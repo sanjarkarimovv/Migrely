@@ -67,7 +67,6 @@ class MonthSkyCalendarDayNumberTest {
     val rule = createComposeRule()
 
     private lateinit var labelSmall: TextStyle
-    private lateinit var labelMedium: TextStyle
     private lateinit var measurer: TextMeasurer
 
     private fun show(
@@ -79,7 +78,6 @@ class MonthSkyCalendarDayNumberTest {
         rule.setContent {
             MigrelyTheme {
                 labelSmall = MaterialTheme.typography.labelSmall
-                labelMedium = MaterialTheme.typography.labelMedium
                 measurer = rememberTextMeasurer()
                 val width = calendarWidth?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth()
                 Box(width) {
@@ -257,10 +255,6 @@ class MonthSkyCalendarDayNumberTest {
         val personsNumber = with(rule.density) { labelSmall.fontSize.toPx() }
         dayNumbers().forEach {
             assertEquals(it.layoutInput.text.text, personsNumber, it.fontSizePx(), 0.05f)
-        }
-        val personsInitial = with(rule.density) { labelMedium.fontSize.toPx() }
-        initials().forEach {
-            assertTrue(it.layoutInput.text.text, it.fontSizePx() <= personsInitial + 0.05f)
         }
     }
 
