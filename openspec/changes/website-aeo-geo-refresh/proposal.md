@@ -13,7 +13,7 @@ and in schema.
 
 - `/about/` "Who makes Migrely?" names Sanjar Karimov (founder and Android developer, Tashkent) with a 120 px photo and
   visible LinkedIn and GitHub links; a `Person` node (`#founder`) and `Organization.founder` in JSON-LD. Never added:
-  phone, personal email, employers, Telegram, the friend on the Sulton UzDev account, or any suggestion that he has
+  phone, personal email, employers, Telegram, any other person, or any suggestion that he has
   migraine. "Published by Sulton UzDev" stays.
 - Language: `/llms.txt` and `/compare/` say the app is in English and German, from `locales_config.xml` (production
   1.4.0 and 1.4.1); the PDF report stays English. The store listing's language is not mentioned. The build compares the
