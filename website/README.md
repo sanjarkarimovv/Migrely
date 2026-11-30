@@ -1,7 +1,7 @@
 # migrely.health
 
-The website for Migrely (BRD D119). It is static: no scripts, cookies, analytics or third-party requests. Fonts and
-images are served from the site itself, and the privacy policy is built from `docs/release/privacy-policy.md`.
+The website for Migrely (BRD D119). It is static, except one redirect Function that only answers 302 (BRD D196): no scripts, cookies or third-party
+requests. Fonts and images are served from the site itself, and the privacy policy is built from `docs/release/privacy-policy.md`.
 
 ## Build
 
@@ -100,6 +100,7 @@ Live since 26 October 2026:
    files", which makes a Worker).
    - Choose **Upload assets** and name it `migrely`.
    - Upload `website/public` as a zip, with its files at the zip's root (`index.html`, `_headers`, …), and deploy.
+   - Then deploy once with the update recipe below (wrangler, with `functions/`); `/go/android-t2` must answer 302.
    - Pages applies `_headers` and serves `404.html` for missing pages.
 4. **Turn off Email Address Obfuscation** (search for it in the dashboard; under Security → Settings, or Scrape
    Shield). If it is on, Cloudflare rewrites every address on the site into "[email protected]" and adds a script that
@@ -120,16 +121,29 @@ Live since 26 October 2026:
      `/support/` and `/delete-data/` answer 200,
      and a missing page answers 404;
    - `www` and `http` redirect with 301;
+   - `https://migrely.health/go/android-t2` answers 302 with the Play link;
    - the response headers include the `Content-Security-Policy` from `_headers`;
    - the pages show `support@` and `privacy@` as plain addresses, with no `email-decode` script;
    - an email from another mailbox to each address arrives.
 
-To update the site:
+**The tap counter (BRD D196).** `website/functions/go/android-t2.js` is the project's only Pages Function. It answers
+`302` to the test-2 Play link and reads, stores and logs nothing; the count is the project's "Functions metrics" in the
+Cloudflare dashboard (Requests, up to three months). A dashboard zip upload does **not** compile `functions/`
+(Cloudflare, "Direct Upload", read 2026-11-23), so the recipe below uses wrangler only.
+**Deploy-day steps for the counter (BRD D196).** The branch is not merged into `develop` before deploy day: on that day the main session sets the date, merges and the owner deploys from that merge. (1) before anything, screenshot Cloudflare → Workers & Pages → migrely → Settings, showing Functions / Logs and any Logpush job; (2) the main session sets the policy's `Effective date:` in `docs/release/privacy-policy.md` to the deploy day in one commit, then regenerates `privacy-policy.html`; (3) build with `SITE_DEPLOY=1 python3 website/build.py`, which stops on an older date; (4) deploy with wrangler from the folder that holds `functions/`; (5) `curl -I /go/android-t2` must be 302. The date check runs only under `SITE_DEPLOY`: after the date commit, builds with and without it pass on that day; a `SITE_DEPLOY` build dated before 28 November 2026 (`T2_POLICY_FROM`, the day after the last live date) or after today stops. The committed date, 27 November 2026, is the live policy's date without the counter paragraph, so it now FAILS under `SITE_DEPLOY=1`: the deploy-day date commit is enforced, and the earliest deploy day is 28 November 2026. On a later day an old date from 28 November on still passes.
+To go back to a direct Play link, set `T2_COUNT = False` in `build.py` and delete `website/functions/`.
 
-1. Run `./gradlew :app:checkReleasePermissions`, then `python3 website/build.py`.
+To update the site (one recipe; a dashboard zip upload is not used, it cannot compile `functions/`):
+
+1. Run `./gradlew :app:checkReleasePermissions`, then `python3 website/build.py` (`SITE_DEPLOY=1 python3 website/build.py`
+   for a deploy build: with the counter on it refuses a policy date before 28 November 2026 or after today).
 2. Commit `website/public` and `website/lastmod.json`.
-3. Zip `website/public` again with its files at the root.
-4. Deployments → **Create deployment** → upload.
+3. In a clean folder put `site/` (a copy of `website/public`, committed bytes) and `functions/` (a copy of
+   `website/functions`). From that folder run
+   `CLOUDFLARE_ACCOUNT_ID=<account> npx wrangler@4.158.0 pages deploy site --project-name migrely --branch main --commit-hash <sha>`
+   (the login is the owner's click). The Pages project's other deploy steps are in the owner's launch notes.
+4. After every deploy run `curl -I https://migrely.health/go/android-t2`: it must answer `302` with the Play link.
+   A deploy without `functions/` answers 404 and leaves `/android-t2/` with dead buttons.
 
 ## Google Play
 
