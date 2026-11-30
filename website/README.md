@@ -46,6 +46,8 @@ This writes `website/public/`. It needs Pillow and `cwebp`. The images come from
 - **Comparison** (`/compare/`, BRD D144) is data in `COMPARE_APPS`: only facts read from each app's own listing,
   permission list, Data safety, website or policy. A fact that can't be verified gets no row. Before updating
   `COMPARE_REVIEWED`, re-read every source on the cards; prices and Data safety change often.
+  The page answers "Migraine Buddy alternative" queries (BRD D300): `COMPARE_LEAD` and `COMPARE_QA` are 40 to 60
+  words each, and the build counts them.
 - **Guides** (BRD D145) are listed once in `GUIDES`: the home page's "Free guides" cards and every footer's "Guides"
   navigation come from it. Add a new guide there, with a summary that claims nothing the page doesn't. The build stops
   when a sitemap page can't be reached by following links from the home page (EC-WEB-19).
