@@ -3,6 +3,23 @@
 Each release's text for Play Console › Create new release › Release notes. Play allows at most 500 characters per
 language. en-US is the default, and other languages fall back to it.
 
+## 1.4.1 (versionCode 17)
+
+Patch over `v1.4.0`, covering `develop` 1f06e038: #288 (the Settings "Warning signs" summary now names both the
+emergency number and urgent medical advice, D171's two steps) and #280 (Rate, Share and the privacy policy link start
+the other app in its own task, EC-SHR-14). The notes name the row, not its new medical wording, so no health sentence
+is added or changed. #279 and the `/android-t2/` site page are tests and website only and are not announced. Only
+en-US: German users see this text unless `aso-seo-specialist` adds a de-DE block (T79). The text is 138 of 500
+characters.
+
+```
+<en-US>
+• Clearer wording for the Warning signs summary in Settings.
+• Rate, Share and the privacy policy now open outside the app.
+• Small fixes.
+</en-US>
+```
+
 ## 1.4.0 (versionCode 16)
 
 The text covers `develop` 860d03e4 since `v1.3.3`: D193 (#255), D197 (#278), D185, D186 and D188 (change 52, T72) and
