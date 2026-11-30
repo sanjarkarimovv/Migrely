@@ -34,6 +34,11 @@ This writes `website/public/`. It needs Pillow and `cwebp`. The images come from
     medicine, the page leaves it to the doctor (EC-WEB-23).
   - `urgent_help()` and the diary PDF's box carry the app's Warning signs page word for word (BRD D171, #199); change
     them only when `settings_warning_signs_*` in the app changes, and send every changed word to `medical-reviewer`.
+- **Language, freshness, early button (BRD D198, D199).** `APP_LANGUAGES` must equal `locales_config.xml` (the build
+  checks); the store listing's language is never stated. Each guide in `GUIDES` has `guide_top()` under its H1 and
+  `early_play()` before its second section, and its JSON-LD carries `dateModified = MODIFIED`, which the build replaces
+  with the sitemap `lastmod`; `check_guides()` stops the build otherwise. `/about/` shows the founder (`FOUNDER`,
+  `FOUNDER_LINKS`): add nothing else about him.
 - **VA page** (`/va-migraine-log/`) uses `urgent_help()` with the Veterans Crisis Line, `reviewed_block()` with
   `VA_DISCLAIMER`, and a `WebPage` JSON-LD. It quotes 38 CFR 4.124a (DC 8100), VA's Headaches DBQ and VA's
   representative FAQ word for word. Before updating `VA_REVIEWED`, re-read all three and check the Federal Register
@@ -144,6 +149,12 @@ To update the site (one recipe; a dashboard zip upload is not used, it cannot co
    (the login is the owner's click). The Pages project's other deploy steps are in the owner's launch notes.
 4. After every deploy run `curl -I https://migrely.health/go/android-t2`: it must answer `302` with the Play link.
    A deploy without `functions/` answers 404 and leaves `/android-t2/` with dead buttons.
+5. After the deploy, check `https://migrely.health/c52090536b354c857cc07559a96e9f80.txt` answers 200 with exactly its own
+   name, then run `python3 website/indexnow.py` (a dry run: URL count and key) and `python3 website/indexnow.py --send`
+   (posts the sitemap's URLs to `https://api.indexnow.org/indexnow`; 200 or 202 means accepted; BRD D199). It sends only
+   the site's public URLs. Never run it before the deploy, and never from the build. It is the owner's step.
+6. `site.css?v=<hash>` changes whenever `site.css` does, and `/assets/*` is immutable for a year: never request the new
+   hash from migrely.health before the deploy; compare on the old deployment's URL instead.
 
 ## Google Play
 
