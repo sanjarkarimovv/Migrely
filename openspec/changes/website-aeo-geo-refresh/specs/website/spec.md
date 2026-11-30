@@ -2,7 +2,7 @@
 
 ### Requirement: About page
 
-The site SHALL serve `/about/`. It states, under question headings, who makes Migrely and who publishes it, why it keeps entries on the phone, how it is paid for (Premium only, no ads, no data sales), what stays free, what Migrely will never do, which classification its medication note follows (ICHD-3) and how to get in touch. It SHALL state only facts that can be checked, with no invented story, patient, review, credential or number. About its maker it SHALL give only name, role, city, experience, one photo and links to his LinkedIn and GitHub profiles, and SHALL NOT give a phone, personal email, employer, messenger handle, the other holder of the developer account, or any suggestion that he has migraine.
+The site SHALL serve `/about/`. It states, under question headings, who makes Migrely and who publishes it, why it keeps entries on the phone, how it is paid for (Premium only, no ads, no data sales), what stays free, what Migrely will never do, which classification its medication note follows (ICHD-3) and how to get in touch. It SHALL state only facts that can be checked, with no invented story, patient, review, credential or number. About its maker it SHALL give only name, role, city, experience, one photo and links to his LinkedIn and GitHub profiles, and SHALL NOT give a phone, personal email, employer, messenger handle, any other person, or any suggestion that he has migraine.
 
 #### Scenario: A visitor wants to know who is behind the app
 
