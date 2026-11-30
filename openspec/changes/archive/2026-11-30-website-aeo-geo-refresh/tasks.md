@@ -6,5 +6,5 @@
 - [x] 4. Guides: top "Last reviewed", `dateModified`, early Play button, `check_guides()`. Verify: build; negative controls stop it.
 - [x] 5. IndexNow key file and `website/indexnow.py` (not run with `--send`). Verify: dry run prints 11 URLs.
 - [x] 6. `website/README.md` deploy notes. Verify: read.
-- [ ] 7. Part 2 (home-page wording; maybe a page) on this branch, from Search Console and AI-answer data.
-- [ ] 8. `openspec validate website-aeo-geo-refresh --strict`, archive, PR merge and deploy only after part 2 and the owner's "ha".
+- [x] 7. Part 2 dropped after the first Search Console read (2026-11-30); later site work gets its own change.
+- [x] 8. `openspec validate website-aeo-geo-refresh --strict`, archive, PR merge; deploy on the owner's "ha" (given 2026-11-30).

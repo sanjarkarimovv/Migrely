@@ -23,9 +23,9 @@ and in schema.
 - IndexNow: key file at the site root and `website/indexnow.py` (dry run by default, `--send` posts the sitemap URLs).
   Not run here; it runs after the deploy, which is the owner's step.
 
-**Out of scope:** home-page wording, new pages, FAQPage on guides, per-page OG images, `/de/`, any deploy. Part 2
-(home wording from Search Console and AI-answer data) comes later on the same branch; this change is not archived or
-merged until then.
+**Out of scope:** home-page wording, new pages, FAQPage on guides, per-page OG images, `/de/`. The first Search
+Console read (2026-11-30: 80 impressions, 0 external links, no impressions for app-type queries) showed home-page
+wording would not move search yet, so part 2 is dropped from this change; any later site work is its own change.
 
 ## Capabilities
 
