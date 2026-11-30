@@ -3,6 +3,23 @@
 Each release's text for Play Console › Create new release › Release notes. Play allows at most 500 characters per
 language. en-US is the default, and other languages fall back to it.
 
+## 1.4.1 (versionCode 17)
+
+Patch over `v1.4.0`, covering `develop` 1f06e038: #288 (the Settings "Warning signs" summary now names both the
+emergency number and urgent medical advice, D171's two steps) and #280 (Rate, Share and the privacy policy link start
+the other app in its own task, EC-SHR-14). The notes name the row, not its new medical wording, so no health sentence
+is added or changed. #279 and the `/android-t2/` site page are tests and website only and are not announced. Only
+en-US: German users see this text unless `aso-seo-specialist` adds a de-DE block (T79). The text is 138 of 500
+characters.
+
+```
+<en-US>
+• Clearer wording for the Warning signs summary in Settings.
+• Rate, Share and the privacy policy now open outside the app.
+• Small fixes.
+</en-US>
+```
+
 ## 1.4.0 (versionCode 16)
 
 The text covers `develop` 860d03e4 since `v1.3.3`: D193 (#255), D197 (#278), D185, D186 and D188 (change 52, T72) and
@@ -25,6 +42,25 @@ Fixes:
 • At very large text, you can reach the "Still going?" card and all of the pain and effect dialogs.
 • A setting that couldn't be saved no longer looks saved.
 </en-US>
+```
+
+German, DRAFT (T79, aso-140, 2026-11-27). It mirrors the en-US text bullet for bullet, with the app's own German labels
+("Hält sie noch an?", "Teilen und bewerten"). To fit 500 characters it is narrower than the English in three places, never wider:
+the switch is "(abschaltbar)" without naming its screen, TalkBack names "die meisten scrollbaren Seiten" without "dialogs",
+and "all of the pain and effect dialogs" became "die Dialoge zu Schmerz und Wirkung" (medical verdict: "Wirkung" is the app's label for the effect dialog). It needs `medical-reviewer`, and the owner pastes it
+once the de-DE listing exists. The text is 494 of 500 characters. **It targets the next release, not 1.4.0:** 1.4.0 is already in review with en-US notes only, so German users see the English text for 1.4.0.
+
+```
+<de-DE>
+Neu:
+• Deutsch: Migrely folgt der Handysprache, ab Android 13 der App-Sprache. Der PDF-Bericht bleibt auf Englisch.
+• „Teilen und bewerten“ ist neu in den Einstellungen.
+• Der Bericht für die Arztpraxis endet mit einer Zeile zu Migrely (abschaltbar).
+Korrekturen:
+• TalkBack liest die meisten scrollbaren Seiten der Reihe nach.
+• Bei sehr großer Schrift erreichst du „Hält sie noch an?“ und die Dialoge zu Schmerz und Wirkung.
+• Eine nicht gespeicherte Einstellung wirkt nicht mehr gespeichert.
+</de-DE>
 ```
 
 ## 1.3.3 (versionCode 15)

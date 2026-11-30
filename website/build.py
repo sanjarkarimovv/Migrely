@@ -1,8 +1,8 @@
 """Builds migrely.health into website/public (BRD D119).
 
-The site is static, fast and sends nothing anywhere: no scripts, no cookies, no analytics, and fonts and images are
-served from the site itself, as Migrely's promise of privacy deserves. The privacy policy is generated from
-docs/release/privacy-policy.md, so the store, the app and the site always say the same thing.
+The site is static, except one redirect Function that only answers 302 (BRD D196). It sends nothing anywhere: no
+scripts, no cookies, and fonts and images are served from the site itself, as Migrely's promise of privacy deserves.
+The privacy policy is generated from docs/release/privacy-policy.md, so the store, the app and the site always say the same thing.
 
 Run from the repo root: python3 website/build.py
 It needs Pillow and the cwebp tool for the images. It checks /privacy-check/ against the release build's permission
@@ -12,9 +12,10 @@ committed with the site (BRD D136).
 import hashlib
 import html
 import json
+import os
 import re
 import subprocess
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -71,7 +72,8 @@ PROMO_SCENES = [
     'and how you rated your medications." Insights in the app. "Sample data, not a real patient."',
     '"Private by design. No internet permission. Android lists every app\'s permissions. Internet is not on Migrely\'s '
     'list. No account. No ads. Check it yourself: migrely.health/privacy-check." Android\'s list of Migrely\'s '
-    'permissions: show notifications, view network connections, prevent phone from sleeping, and run at startup.',
+    'permissions: show notifications, view network connections, prevent phone from sleeping, and run at startup. '
+    'The video does not give the Android version: the check works on Android 13 and later.',
     '"Migrely. Private migraine diary for Android. Free to log on Google Play. migrely.health"',
     'Music: Erik Satie, Gymnopédie No. 1, played by Robin Alciatore (Musopen), public domain.',
 ]
@@ -108,7 +110,7 @@ GUIDES = [
 TRUST_PAGES = [
     ('/about/', 'About Migrely', 'Who makes Migrely, how Premium pays for it, and what it will never do.'),
     ('/privacy-check/', 'Check Migrely\'s privacy yourself',
-     'How to see on your own phone that Migrely has no internet permission, and what each of its permissions is for.'),
+     'How to see on your own phone, on Android 13 and later, that Migrely has no internet permission, and what each of its permissions is for.'),
     ('/support/', 'Migrely help',
      'What can leave your phone, Premium prices, moving to a new phone, cancelling, refunds and deleting everything.'),
     ('/privacy/', 'Privacy policy',
@@ -382,6 +384,25 @@ BIO_PLAY_EXPECTED = ('https://play.google.com/store/apps/details?id=com.migrely.
                      '%26utm_campaign%3Dbio')
 
 
+# The test-2 landing page /android-t2/ (tracker T62, BRD D196): the ad test ig-ads-test2's destination. Same words as
+# /android/, fewer of them before the button, and the button counts taps (see T2_COUNT).
+T2_TAGS = 'utm_source=instagram&utm_medium=paid_social&utm_campaign=ig-ads-test2'
+T2_PLAY = f'{PLAY}&{T2_TAGS}&referrer={quote(T2_TAGS, safe="")}'
+T2_PLAY_EXPECTED = ('https://play.google.com/store/apps/details?id=com.migrely.app&utm_source=instagram'
+                    '&utm_medium=paid_social&utm_campaign=ig-ads-test2&referrer=utm_source%3Dinstagram'
+                    '%26utm_medium%3Dpaid_social%26utm_campaign%3Dig-ads-test2')
+# True: the page's two buttons point at our own /go/android-t2, a Pages Function that only answers 302 to T2_PLAY, so
+# Cloudflare's Functions metrics count taps (no IP, cookie, script or log of ours). False: the buttons point straight
+# at Play and the tap stays uncounted. The owner's device test decides (BRD D196); flip this one value to fall back.
+T2_COUNT = True
+T2_GO = '/go/android-t2'
+T2_FUNCTION = ROOT / 'website/functions/go/android-t2.js'
+T2_QR_FILE = 'qr-ig-ads-test2-v1.svg'
+# A deploy build (SITE_DEPLOY=1) with the counter on stops while the policy still carries a date from before the counter
+# sentence existed; the main session sets the real deploy day in the policy first (BRD D196).
+T2_POLICY_FROM = date(2026, 11, 28)
+
+
 def ad_play_button(label='Get it on Google Play', link=None):
     return (f'<a class="play" href="{esc(link or AD_PLAY)}">'
             '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'
@@ -439,7 +460,7 @@ FAQ = [
      'The app itself sends nothing over the internet: it has no internet permission, so Android stops it from connecting. Three things '
      'are up to Android, Google Play or you. Android\'s own backup may copy Migrely\'s entries to your Google account. '
      f'{BACKUP_RULE} Google Play handles buying Premium and ratings, under Google\'s privacy policy. And a backup, '
-     'spreadsheet or PDF report goes wherever you choose to send it.',
+     'spreadsheet or PDF report, or, from version 1.4.0, the text you share with Share Migrely, goes wherever you choose to send it.',
      ('Check Migrely\'s privacy yourself', '/privacy-check/')),
     ('What does Premium cost?',
      f'Premium is {PREMIUM_PRICES}. The yearly plan\'s free trial is for new subscribers. Google Play shows the '
@@ -528,7 +549,7 @@ def home():
     <li>Export a backup or a spreadsheet, or delete everything, whenever you like. A file you export goes where you
       send it.</li>
   </ul>
-  <p><a class="quiet" href="/privacy-check/">Check it yourself in two minutes</a></p>
+  <p><a class="quiet" href="/privacy-check/">Check it yourself in two minutes (Android 13 and later)</a></p>
 </div></section>
 
 <section class="wrap block"><h2>Free guides</h2><div class="features">{guides}</div></section>
@@ -538,8 +559,8 @@ def home():
     <p>Logging, your whole history, medications, reminders, backup and spreadsheet export, and every safety
       warning are free. Premium adds only the doctor report and Insights, with a 7-day free trial on the yearly plan.</p></div>
   <div><h2>Safety first</h2>
-    <p>The warning signs that need urgent care are always in Settings. Migrely is a diary, not a medical device: it
-      helps you keep a record and talk to your doctor.</p></div>
+    <p>The warning signs, when to call your local emergency number and when to get urgent medical advice, are always
+      in Settings. Migrely is a diary, not a medical device: it helps you keep a record and talk to your doctor.</p></div>
 </section>
 
 <section class="wrap block measure faq"><h2>Questions before you install</h2>{questions}
@@ -626,7 +647,7 @@ def about():
   <h2>Why does Migrely keep everything on the phone?</h2>
   <p>A headache diary holds some of the most personal things a phone can know: when you were in pain, what you took
     and your cycle. Migrely keeps all of it on your phone and has no internet permission, so the app itself cannot send it to us or
-    over the internet. <a href="/privacy-check/">You can check that yourself</a>, and see what Android's own backup and
+    over the internet. <a href="/privacy-check/">On Android 13 and later you can check that yourself</a>, and see what Android's own backup and
     the files you choose to share do. <a href="/compare/">See how other migraine diaries compare</a>.</p>
   <p>It is built for the moment a migraine starts: one tap to log, a dark screen, and the details later.</p>
   <h2>How does Migrely make money?</h2>
@@ -674,19 +695,22 @@ def privacy_check():
     cards = ''.join(f'<article><h3>{esc(title)}</h3><p><code>{breakable(name)}</code></p><p>{esc(why)}</p></article>'
                     for title, name, why in PERMISSIONS)
     body = f'''<section class="wrap block narrow prose"><h1>Check Migrely's privacy yourself</h1>
-  <p class="lead">Many apps promise privacy. With Migrely you can check it: the app has no internet permission, so
-    Android itself stops it from connecting to the internet. It takes about two minutes.</p>
+  <p class="lead">Many apps promise privacy. With Migrely you can check it on Android 13 and later: the app has no internet
+    permission, so Android itself stops it from connecting to the internet. It takes about two minutes.</p>
   <h2>Does Migrely connect to the internet?</h2>
   <p>No. An Android app can reach the internet only if it asks for the internet permission, and Migrely does not ask
     for it. Android then blocks every connection the app tries, so the app itself cannot send what you enter over
     the internet.</p>
   <h2>How can I check it on my phone?</h2>
+  <p>This check works on Android 13 and later.</p>
   {steps_list(CHECK_STEPS)}
-  <p>The names can differ a little between phone makers. The check for developers below is the same on every
-    phone.</p>
+  <p>Migrely's list does show “view network connections”. That is not internet access (see below).</p>
+  <p>On Android 12 and earlier this path may not show the list: on Android 8, Migrely's Permissions row says “No
+    permissions requested”. Use the check for developers below, which works on every version (it needs a computer and USB debugging). The names can
+    differ a little between phone makers.</p>
   <h2>Does airplane mode prove it?</h2>
   <p>It shows half of it. Turn on airplane mode and Migrely works as usual: logging, your history, reminders and export
-    all work offline. That shows Migrely does not need the internet; the permission list shows it cannot use it.
+    all work offline. That shows Migrely does not need the internet; the permission list (Android 13 and later) or the developer check shows it cannot use it.
     Buying or restoring Premium, and rating Migrely, need Google Play to be online.</p>
   <h2>What are Migrely's {count} permissions for?</h2>
   <p>These are all the permissions Migrely asks for. Those in quotes appear in the list under those names. On
@@ -704,8 +728,8 @@ def privacy_check():
       settings.</li>
     <li><strong>Google Play.</strong> When you buy Premium or rate Migrely, Google Play's own window handles it, under
       Google's privacy policy. Migrely never sees your payment details or your rating.</li>
-    <li><strong>Files you share.</strong> A backup, spreadsheet or PDF report goes wherever you choose to send
-      it.</li></ul>
+    <li><strong>Files and text you share.</strong> A backup, spreadsheet or PDF report, or, from version 1.4.0, the text you
+      share with Share Migrely, goes wherever you choose to send it.</li></ul>
   <p>The <a href="/privacy/">privacy policy</a> has the details.</p>
   <h2>How can a developer check it?</h2>
   <p>With USB debugging on and Migrely installed, run:</p>
@@ -714,10 +738,11 @@ def privacy_check():
   <pre><code>adb shell dumpsys package com.migrely.app | grep INTERNET</code></pre>
   <p>It prints nothing.</p>
   <p>{play_button(path)}</p></section>'''
-    steps = how_to_ld(path, 'Check Migrely\'s privacy yourself', CHECK_STEPS, totalTime='PT2M')
+    steps = how_to_ld(path, 'Check Migrely\'s privacy yourself', CHECK_STEPS, totalTime='PT2M',
+                      description='This check works on Android 13 and later.')
     ld = page_ld(path, 'WebPage', 'Check Migrely\'s privacy yourself', steps, mainEntity={'@id': steps['@id']})
     return page(path, 'Check Migrely\'s privacy yourself · Migrely',
-                'Migrely has no internet permission. Check it on your own phone in two minutes, and see what each of '
+                'Migrely has no internet permission. On Android 13 and later, check it on your own phone in two minutes, and see what each of '
                 f'its {count} permissions is for.', body, ld)
 
 
@@ -799,10 +824,10 @@ def android_landing():
 <section class="ad-sec band" id="privacy" aria-labelledby="privacy-h"><div class="wrap split">
   <div class="stack"><p class="eyebrow">Private by design</p>
     <h2 id="privacy-h">No internet permission.</h2>
-    <p>Android lists every app's permissions. The internet permission, shown as \u201chave full network access\u201d, is not on Migrely's list.</p>
+    <p>On Android 13 and later, Android lists every app's permissions. The internet permission, shown as \u201chave full network access\u201d, is not on Migrely's list.</p>
     <ul class="ticks" role="list"><li>No account</li><li>No ads</li></ul>
     <p>{esc(AD_BACKUP)}</p>
-    <p>Check it yourself: <a href="/privacy-check/">migrely.health/privacy-check</a></p></div>
+    <p>Check it yourself (Android 13 and later): <a href="/privacy-check/">migrely.health/privacy-check</a></p></div>
   <figure class="window"><img src="/assets/img/ad1-perms-v1.webp" width="880" height="655" loading="lazy" alt="{esc(ALT_PERMS)}">
     <figcaption>{esc(AD_PERMS_NOTE)}</figcaption></figure>
 </div></section>
@@ -856,10 +881,60 @@ def instagram_bio():
 <section class="ad-sec band" id="privacy" aria-labelledby="privacy-h"><div class="wrap stack">
   <p class="eyebrow">Private by design</p>
   <h2 id="privacy-h">No internet permission.</h2>
-  <p>Android lists every app's permissions. The internet permission, shown as \u201chave full network access\u201d, is not on Migrely's list.</p>
+  <p>On Android 13 and later, Android lists every app's permissions. The internet permission, shown as \u201chave full network access\u201d, is not on Migrely's list.</p>
   <ul class="ticks" role="list"><li>No account</li><li>No ads</li></ul>
   <p>{esc(AD_BACKUP)}</p>
-  <p>Check it yourself: <a href="/privacy-check/">migrely.health/privacy-check</a></p>
+  <p>Check it yourself (Android 13 and later): <a href="/privacy-check/">migrely.health/privacy-check</a></p>
+</div></section>
+'''
+    return page(path, 'Migrely: private migraine diary for Android',
+                '3 taps log an attack, even in a dark room. No account, no internet permission. Free to log on '
+                'Google Play.', body, landing=True)
+
+
+def android_t2_landing():
+    """/android-t2/: where the Instagram ad test ig-ads-test2 sends people (tracker T62, BRD D196). Test 1 lost most
+    people between the page and Google Play, so the button comes first: app name, headline, the Android-only line,
+    the button. Every sentence is copied word for word from /android/ or /instagram/; nothing new is claimed."""
+    path = '/android-t2/'
+    link = T2_GO if T2_COUNT else T2_PLAY
+    body = f'''
+<section class="ad-hero" id="hero" aria-labelledby="hero-h"><div class="wrap">
+  <div class="hero-copy">
+    <p class="eyebrow">Migraine diary for Android</p>
+    <h1 id="hero-h"><span class="h1-a">3 taps.</span> <span class="h1-b">Migraine logged.</span></h1>
+    <p class="meta">For Android {MIN_ANDROID_NUMBER} and later. Not available for iPhone.</p>
+    {ad_play_button(link=link)}
+    <p class="meta">Free to log on Google Play</p>
+    <p class="lead">Even in a dark room. Migrely keeps the time until the end is logged.</p>
+    <div class="qr"><img src="/assets/img/{T2_QR_FILE}" alt="QR code for Migrely on Google Play" width="160" height="160" loading="lazy">
+      <p>{esc(AD_QR_NOTE)}</p></div>
+  </div>
+</div></section>
+
+<section class="ad-sec band" id="privacy" aria-labelledby="privacy-h"><div class="wrap stack">
+  <p class="eyebrow">Private by design</p>
+  <h2 id="privacy-h">No internet permission.</h2>
+  <p>On Android 13 and later, Android lists every app's permissions. The internet permission, shown as \u201chave full network access\u201d, is not on Migrely's list.</p>
+  <ul class="ticks" role="list"><li>No account</li><li>No ads</li></ul>
+  <p>{esc(AD_BACKUP)}</p>
+  <p>Check it yourself (Android 13 and later): <a href="/privacy-check/">migrely.health/privacy-check</a></p>
+</div></section>
+
+<section class="ad-sec" id="plans" aria-labelledby="plans-h"><div class="wrap stack">
+  <h2 id="plans-h">Free, and Premium</h2>
+  <div class="plans">
+    <article class="plan"><h3>Free</h3><ul class="ticks" role="list"><li>Logging</li><li>The full history</li><li>Medications</li><li>Reminders</li><li>Backup and spreadsheet export</li></ul>
+      <p class="meta">Safety warnings are never Premium.</p></article>
+    <article class="plan premium"><h3>Premium</h3><ul class="ticks" role="list"><li>The doctor report</li><li>Insights</li></ul>
+      <p>{esc(AD_PREMIUM_TERMS)}</p>
+      <p class="meta">{esc(AD_PREMIUM_BUY)}</p></article>
+  </div>
+</div></section>
+
+<section class="ad-sec" id="diary" aria-labelledby="diary-h"><div class="wrap stack">
+  <h2 id="diary-h">It's a diary.</h2><p class="lead">{esc(AD_DIARY)}</p>
+  {ad_play_button(link=link)}
 </div></section>
 '''
     return page(path, 'Migrely: private migraine diary for Android',
@@ -1059,8 +1134,8 @@ def headache_diary():
     Page 6 of the template has boxes for these counts.</p>
   {urgent_help()}
   <h2>What's in the template?</h2>
-  <p>The free template is a 6-page PDF that covers 8 weeks. Page 1 explains how to use it and lists the warning signs
-    that need urgent care. Pages 2 to 5 have one row for each day, two weeks to a page. Page 6 is a summary for your
+  <p>The free template is a 6-page PDF that covers 8 weeks. Page 1 explains how to use it and lists the warning signs for
+    emergency help and for urgent medical advice. Pages 2 to 5 have one row for each day, two weeks to a page. Page 6 is a summary for your
     doctor, with medicine days counted by kind.</p>
   <p>It prints well in black and white, on A4 or US Letter.</p>
   <h2>Would you rather use your phone?</h2>
@@ -1473,13 +1548,13 @@ COMPARE_APPS = [
         ('Platforms', 'Android only'),
         ('Account', 'None'),
         ('Internet permission', 'None: Android stops it from connecting (see how to check, linked below)'),
-        ('Play Data safety: shared', 'Declared to Google Play: none shared. The Play listing is not public yet'),
+        ('Play Data safety: shared', 'Declared to Google Play: none shared. Migrely is on Google Play'),
         ('Free', 'Logging, the whole history, medications, reminders, backup and spreadsheet export, and every safety '
                  'warning'),
         ('Premium', f'Doctor PDF report and Insights: {PREMIUM_PRICES}'),
         ('Doctor report', 'A PDF report (Premium); spreadsheet export is free'),
         ('Does well', 'One-tap logging with a dark attack screen; medicine days counted by kind; privacy you can '
-                      'check yourself'),
+                      'check yourself on Android 13 and later'),
         ('Limits', 'New, with no reviews yet; Android only; English only; no weather, sleep or wearable data'),
     ], 'sources': [('Check Migrely\'s privacy yourself', '/privacy-check/'), ('About Migrely', '/about/')]},
     {'name': 'Bearable', 'maker': 'Bearable Ltd', 'rows': [
@@ -1700,6 +1775,8 @@ PAGES = [('/', 'index.html', home), ('/about/', 'about/index.html', about),
 AD_PAGES = [('/android/', 'android/index.html', android_landing)]
 # The Instagram bio page: same rules (noindex, off the sitemap, linked from nowhere), its own Play link and its own check.
 BIO_PAGES = [('/instagram/', 'instagram/index.html', instagram_bio)]
+# The test-2 page: same rules, two buttons that share one destination (T2_COUNT), and a QR code that always goes to Play.
+T2_PAGES = [('/android-t2/', 'android-t2/index.html', android_t2_landing)]
 
 
 BANNED_AD = re.compile(r'never goes online|100% offline|nothing leaves your phone|your migraine|your month|while you rest'
@@ -1798,6 +1875,117 @@ def check_bio_pages(built):
             raise fail('viewport needs viewport-fit=cover and must allow zoom.')
 
 
+# The Function, line by line, apart from comment lines. An allowlist: anything else (a header read, a branch, an import, a
+# trailing comment, a second export) stops the build, so "unconditional and reads nothing" is checked, not trusted.
+T2_FUNCTION_CODE = f"""const PLAY = '{T2_PLAY_EXPECTED}';
+export function onRequest() {{
+return new Response(null, {{
+status: 302,
+headers: {{
+Location: PLAY,
+'Cache-Control': 'no-store',
+'Referrer-Policy': 'no-referrer',
+'X-Robots-Tag': 'noindex',
+}},
+}});
+}}"""
+
+
+def function_code(source):
+    """The Function's lines without comment lines, blank lines and indentation."""
+    return '\n'.join(line.strip() for line in source.split('\n') if line.strip() and not line.strip().startswith('//'))
+
+
+def text_segments(content):
+    return {seg.strip() for seg in re.split(r'<[^>]+>', html.unescape(content)) if seg.strip()}
+
+
+def check_t2_pages(built, cleared):
+    """Stops the build when /android-t2/ or its counter drifts (BRD D196): the exact test-2 Play link, on the two
+    buttons directly (T2_COUNT off) or through /go/android-t2 (on), where the Function must carry the same link and
+    read, store and call nothing; noindex, no script, image or style beyond the QR; every text segment already on
+    /android/ or /instagram/; at most 20 words and the Android-only line before the first button; and no other page
+    links to /go/. robots.txt is left alone on purpose (BRD D196): a Disallow would add nothing a crawler needs and
+    is the one line Meta's cloaking rules could be read against."""
+    if T2_PLAY != T2_PLAY_EXPECTED:
+        raise SystemExit(f'The test-2 Play link changed: {T2_PLAY}')
+    for path, (_, content) in built.items():
+        fail = lambda why: SystemExit(f'{path}: {why}')
+        if T2_COUNT:
+            if content.count(f'href="{T2_GO}"') != 2 or 'play.google.com' in content:
+                raise fail(f'must have exactly two buttons to {T2_GO} and no Play link of its own.')
+        elif content.count(f'href="{esc(T2_PLAY_EXPECTED)}"') != 2 or content.count('play.google.com') != 2:
+            raise fail('must carry the exact test-2 Play link on exactly two buttons.')
+        elif '/go/' in content:
+            raise fail('T2_COUNT is off, so the page must not link to /go/.')
+        if '<meta name="robots" content="noindex">' not in content:
+            raise fail('must be noindex.')
+        if f'<link rel="canonical" href="{BASE}{path}">' not in content:
+            raise fail('needs a canonical to itself.')
+        if re.search(r'<script|<video|autoplay|iframe', content):
+            raise fail('must have no script, video or iframe.')
+        for bad in ['market://', 'intent://', 'http-equiv="refresh"', 'target="_blank"', ' style="', '<style', 'onclick']:
+            if bad in content:
+                raise fail(f'must not contain {bad}.')
+        if len(re.findall(r'<h1\b', content)) != 1:
+            raise fail('needs exactly one h1.')
+        images = re.findall(r'<img\b[^>]*>', content.replace('<img src="/favicon.svg"', ''))
+        if len(images) != 1 or f'/assets/img/{T2_QR_FILE}' not in images[0] or 'loading="lazy"' not in images[0]:
+            raise fail('the only image is the lazy QR code.')
+        found = BANNED_AD.search(html.unescape(content))
+        if found:
+            raise fail(f'banned wording: {found.group(0)}')
+        for needed in (AD_BACKUP, AD_DIARY, AD_PREMIUM_TERMS, AD_PREMIUM_BUY, 'not a medical device'):
+            if needed not in html.unescape(content):
+                raise fail(f'missing: {needed}')
+        viewport = re.search(r'<meta name="viewport" content="([^"]*)"', content).group(1)
+        if 'viewport-fit=cover' not in viewport or 'maximum-scale' in viewport or 'user-scalable' in viewport:
+            raise fail('viewport needs viewport-fit=cover and must allow zoom.')
+        new = text_segments(content[content.index('<main'):content.index('</main>')]) - cleared
+        if new:
+            raise fail(f'text that is not on /android/ or /instagram/: {sorted(new)}')
+        before = content[content.index('<main'):content.index('class="play"')]
+        words = len(re.sub(r'<[^>]+>', ' ', html.unescape(before)).split())
+        if words > 20:
+            raise fail(f'{words} words before the first button, at most 20.')
+        if f'Not available for iPhone.' not in before:
+            raise fail('the Android-only line must come before the first button.')
+    if not (SITE / 'assets/img' / T2_QR_FILE).exists():
+        raise SystemExit(f'{T2_QR_FILE} is missing.')
+    functions = sorted(p.relative_to(ROOT / 'website') for p in (ROOT / 'website/functions').rglob('*') if p.is_file()) \
+        if (ROOT / 'website/functions').exists() else []
+    if not T2_COUNT:
+        if functions:
+            raise SystemExit(f'T2_COUNT is off, so website/functions must be empty, found {functions}.')
+        return
+    if T2_GO != '/go/' + T2_FUNCTION.stem or T2_FUNCTION.parent.name != 'go':
+        raise SystemExit(f'{T2_GO} must be the path of the Function file {T2_FUNCTION}.')
+    if [str(f) for f in functions] != ['functions/go/android-t2.js']:
+        raise SystemExit(f'the project must have exactly one Function (its metrics are project-wide), found {functions}.')
+    policy = (ROOT / 'docs/release/privacy-policy.md').read_text().replace('\n', ' ')
+    if 'Cloudflare, counts how many times that link is used' not in policy or 'scripts, analytics' in policy:
+        raise SystemExit('with T2_COUNT on, the privacy policy must describe the counter and no longer say the site runs '
+                         'no "analytics" (BRD D196): it goes live no later than /go/.')
+    if os.environ.get('SITE_DEPLOY'):
+        dated = re.search(r'Effective date: (\d{1,2} [A-Z][a-z]+ \d{4})', policy)
+        try:
+            stamp = datetime.strptime(dated.group(1), '%d %B %Y').date()
+        except (AttributeError, ValueError):
+            raise SystemExit("SITE_DEPLOY is set but the policy's \"Effective date: D Month YYYY\" line cannot be read.")
+        if not T2_POLICY_FROM <= stamp <= date.today():
+            raise SystemExit(f"SITE_DEPLOY is set and the counter is on: the policy's effective date {stamp} must be "
+                             f'between {T2_POLICY_FROM} and today ({date.today()}, this machine\'s clock, Tashkent). Set it '
+                             'to the deploy day.')
+    raw = T2_FUNCTION.read_bytes()
+    odd = sorted({b for b in raw if b != 10 and not 0x20 <= b <= 0x7E})
+    if odd:
+        raise SystemExit(f'the Function must be plain ASCII with \\n line ends only (JavaScript ends a comment at '
+                         f'U+2028 and U+2029, Python does not): found bytes {odd}.')
+    if function_code(raw.decode('ascii')) != T2_FUNCTION_CODE:
+        raise SystemExit('the Function must be exactly the expected code: the test-2 Play link, a 302 for every request, '
+                         'and nothing read, stored or called (BRD D196).')
+
+
 def check_no_links_to(pages, targets):
     """Stops the build when a page links to a page that only the bio or an ad may reach."""
     for path, (_, content) in pages.items():
@@ -1886,7 +2074,7 @@ def llms_txt():
         f'An Android app ({MIN_ANDROID} and later), in English, published by Sulton UzDev on Google Play: '
         f'{play_link("llms")}',
         'No internet permission: Android stops it from connecting, so the app itself cannot send entries over the '
-        f'internet. Anyone can check this on their own phone: {BASE}/privacy-check/',
+        f'internet. On Android 13 and later, anyone can check this on their own phone: {BASE}/privacy-check/',
         'Android\'s own backup may copy the entries to the user\'s Google account. '
         + BACKUP_RULE.replace('Migrely allows this', 'the app allows this')
         + ' Files the user exports go wherever they send them.',
@@ -1929,17 +2117,25 @@ def main():
     check_ad_pages(ads)
     bio = {path: (rel, build()) for path, rel, build in BIO_PAGES}
     check_bio_pages(bio)
-    check_no_links_to({**built, **ads, **bio}, [*ads, *bio])
+    t2 = {path: (rel, build()) for path, rel, build in T2_PAGES}
+    cleared = text_segments(ads['/android/'][1]) | text_segments(bio['/instagram/'][1])
+    check_t2_pages(t2, cleared)
+    check_no_links_to({**built, **ads, **bio, **t2}, [*ads, *bio, *t2])
+    llms_text = llms_txt()
+    for path, content in [*((p, c) for p, (_, c) in {**built, **ads, **bio}.items()), ('/404.html', not_found()),
+                          ('/llms.txt', llms_text)]:
+        if '/go/' in content:
+            raise SystemExit(f'{path} links to /go/, which only /android-t2/ may.')
     check_orphans(built)
     check_direct_answers(built)
     llms = llms_txt()
     check_llms(llms, built)
-    for rel, content in [*built.values(), *ads.values(), *bio.values(), ('404.html', not_found())]:
+    for rel, content in [*built.values(), *ads.values(), *bio.values(), *t2.values(), ('404.html', not_found())]:
         target = SITE / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
     images()
-    dates = lastmods({path: content for path, (_, content) in {**built, **ads, **bio}.items()})
+    dates = lastmods({path: content for path, (_, content) in {**built, **ads, **bio, **t2}.items()})
     (SITE / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{BASE}{path}</loc><lastmod>{dates[path]}</lastmod></url>\n' for path in built)

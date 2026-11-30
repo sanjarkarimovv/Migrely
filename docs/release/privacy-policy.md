@@ -1,6 +1,6 @@
 # Migrely privacy policy
 
-Effective date: 14 November 2026.
+Effective date: 30 November 2026.
 
 Migrely is a headache diary for Android, published on Google Play by Sulton UzDev ("we"). This policy explains what
 happens to the information you enter in the app, and, near the end, what happens on the website. In short: **Migrely has no internet permission, so the app cannot send your entries over the internet, and we never receive them.**
@@ -16,6 +16,11 @@ Migrely keeps what you enter on your phone:
 - your settings, such as reminders, the theme and whether you track periods;
 - whether Migrely Premium is on (see Purchases below);
 - how many times Google Play's rating window has run, and when it last did (see Rating Migrely below);
+- from version 1.4.0, whether the last page of your doctor report carries a line naming Migrely (see Files you choose
+  to share below);
+- from version 1.4.0, when Migrely last showed one of its safety cards (the "Sudden, extremely bad pain?" and "Still
+  going?" cards, and the card about your medication days in the last 30 days), so that it asks for no rating soon
+  after one (see Rating Migrely below);
 - up to three automatic copies of your entries, made before an import replaces them.
 
 Migrely does not ask for your name, email, location, contacts, photos or any account. It has no internet permission,
@@ -44,6 +49,12 @@ Google's privacy policy, and we cannot see it. You can turn it off in your phone
 You can export a backup file, a spreadsheet file or a PDF report for your doctor. Migrely creates the file, and you
 choose where it goes, for example by email or to a cloud drive. What happens to it then depends on the service you
 choose.
+
+From version 1.4.0, the last page of the PDF report for your doctor carries one small line of plain text: "Made with
+Migrely, a personal migraine diary app. Not a medical device. migrely.health". It has no logo, link or code of its own
+and no tracking, and it adds nothing you entered. It is on by default, and you can turn it off with the switch in
+Doctor report. The first page of the report has always said "Made with Migrely" with the date it was made; that
+stays when the switch is off.
 
 ## Notifications
 
@@ -76,6 +87,21 @@ Google Play's window has run and when it last did, so that it asks no more than 
 all. This is kept
 with your settings: it is part of Android's backup, and Settings → Delete all data removes it.
 
+From version 1.4.0, Migrely also waits three days after one of its safety cards before it asks Google Play to show
+the rating window. For that it keeps when it last showed a safety card. This is kept with your settings in the same
+way: it is part of Android's backup, and Settings → Delete all data removes it.
+
+## Sharing and rating Migrely
+
+From version 1.4.0, Settings has a "Share and rate" section. Share Migrely opens Android's share sheet with a short
+text and a link to Migrely on Google Play. Your entries are not included. The link carries campaign tags (for example
+utm_source=app), the same for everyone, which Google Play uses in install reports for the app's publisher. The Migrely
+app does not read them. The text is the same for everyone, in English. Migrely does not learn which app or person you
+choose. Rate Migrely on Google Play opens Migrely's page in the Google Play app or a browser; once you are in Google
+Play, Google Play's own handling applies, under Google's privacy policy. What the app you choose does with the text is
+up to that app. Neither row shows while an attack is in progress. Neither is rewarded or counted, and Migrely keeps
+nothing about them. Migrely still has no internet permission: both only hand over to other apps.
+
 ## Deleting your information
 
 - **Settings → Delete all data** removes every entry, setting and copy Migrely keeps on your phone. Android's own backup
@@ -101,11 +127,16 @@ described above. If you have a question about your rights, contact us at the add
 
 This section is about the website migrely.health, not the app.
 
-The website sets no cookies and runs no scripts, analytics, advertising or tracking code of its own. Its host,
+The website sets no cookies and runs no scripts, advertising or tracking code of its own. Its host,
 Cloudflare, delivers each page and, like most web hosts, may keep standard technical records of requests, such as the
 IP address and the page asked for. We do not use them to identify you. Cloudflare also asks some browsers to send it a
 short report when a page fails to load; visits that load are not reported. Cloudflare handles this under its own
 privacy policy.
+
+On some pages, the "Get it on Google Play" button goes through a short link on this site that sends you straight on to
+Google Play. Our host, Cloudflare, counts how many times that link is used, and we read that total in our Cloudflare
+account. The count is a number only: it holds no IP address, cookie, browser or device details, or the page you came
+from, and we cannot tell who used the link.
 
 If you arrive from an ad, the link may carry campaign tags, for example utm_source=instagram. Our pages do not use
 them. The "Get it on Google Play" button passes the same tags on to Google Play, which uses them in install reports for
