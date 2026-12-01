@@ -6,7 +6,6 @@ import SwiftUI
 
 public struct HomeScreen: View {
     @State private var viewModel: HomeViewModel
-    @State private var isTodayUnavailable = false
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var zone
 
@@ -33,8 +32,7 @@ public struct HomeScreen: View {
                     Text(dependencies.todayUiMapper.toUi(today, locale: locale, zone: zone).text)
                         .font(.title2)
                         .accessibilityIdentifier("home.today")
-                }
-                if isTodayUnavailable {
+                case .unavailable:
                     Text("home_today_unavailable", bundle: .module)
                         .foregroundStyle(.secondary)
                 }
@@ -48,13 +46,7 @@ public struct HomeScreen: View {
                 viewModel: viewModel,
                 onEnter: { viewModel.onEnter() },
                 onResume: { viewModel.onResume() },
-                onNavigationEvent: onNavigationEvent,
-                onNotification: { notification in
-                    switch notification {
-                    case .todayUnavailable:
-                        isTodayUnavailable = true
-                    }
-                }
+                onNavigationEvent: onNavigationEvent
             )
         )
     }

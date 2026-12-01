@@ -34,7 +34,7 @@ public final class HomeViewModel: BaseViewModel<HomeViewState, HomePresentationN
                 updateViewState(.loaded(today: todayPresentationMapper.toPresentation(today)))
             },
             onError: { [weak self] _ in
-                self?.notify(.todayUnavailable)
+                self?.updateViewState(.unavailable)
             }
         )
     }

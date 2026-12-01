@@ -1,5 +1,4 @@
 import ArchitecturePresentation
 
-public enum HomePresentationNotification: PresentationNotification, Equatable {
-    case todayUnavailable
-}
+/// Home has no one-time messages yet.
+public enum HomePresentationNotification: PresentationNotification, Equatable {}

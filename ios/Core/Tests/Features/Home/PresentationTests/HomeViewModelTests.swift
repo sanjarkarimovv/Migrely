@@ -31,18 +31,12 @@ struct HomeViewModelTests {
         }
     }
 
-    @Test func tellsTheUserWhenTodayIsUnavailable() async {
+    @Test func showsUnavailableWhenTodayCannotBeRead() async throws {
         let viewModel = makeViewModel(StubUseCase { throw StubError() })
-        let events = viewModel.events.subscribe()
 
         viewModel.onEnter()
 
-        var iterator = events.makeAsyncIterator()
-        guard case .notification(.todayUnavailable) = await iterator.next() else {
-            Issue.record("expected todayUnavailable")
-            return
-        }
-        #expect(viewModel.viewState == .loading)
+        try await waitUntil { viewModel.viewState == .unavailable }
     }
 
     @Test func aSlowEarlierReadNeverOverwritesALaterOne() async throws {
