@@ -766,6 +766,12 @@ When a screenshot, the link-preview image or the video changes, the site SHALL p
 - **THEN** the build writes `02-sky-v3.webp` from `02-sky.png` and the home page links only the new name
 - **AND** `02-sky-v2.webp` stays in `/assets/img/` unlinked
 
+#### Scenario: A store screenshot is re-captured from a newer app
+
+- **WHEN** slide 03 is captured again from the build that fixed the Period chip gap (BRD D302)
+- **THEN** the build writes `03-report-v3.webp` from `03-report.png` and the home page links only the new name
+- **AND** `03-report-v2.webp` stays in `/assets/img/` unlinked
+
 #### Scenario: The link preview changes
 
 - **WHEN** the feature graphic changes
