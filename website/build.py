@@ -1507,7 +1507,7 @@ ECFR_4124A = 'https://www.ecfr.gov/current/title-38/chapter-I/part-4/subpart-B/s
 VA_DBQ = 'https://www.benefits.va.gov/compensation/docs/Headaches_Including_Migraines.pdf'
 ECFR_3159 = 'https://www.ecfr.gov/current/title-38/section-3.159'
 VA_EVIDENCE = 'https://www.va.gov/disability/how-to-file-claim/evidence-needed/'
-VA_FORM_21_10210 = 'https://www.va.gov/find-forms/about-form-21-10210/'
+VA_FORM_21_10210 = 'https://www.va.gov/forms/21-10210/'
 VA_FIND_REP = 'https://www.va.gov/get-help-from-accredited-representative/find-rep/'
 VA_CRISIS_LINE = '''
   <p>Veterans in crisis can dial 988, then press 1, or text 838255 (Veterans Crisis Line).</p>'''
@@ -1526,7 +1526,7 @@ VA_SOURCES = [
     ('38 CFR 4.124a, Schedule of ratings: neurological conditions and convulsive disorders, diagnostic code 8100 '
      '(eCFR)', ECFR_4124A),
     ('38 CFR 3.159(a), Department of Veterans Affairs assistance in developing claims: competent medical evidence and '
-     'competent lay evidence (eCFR)', ECFR_3159),
+     'competent lay evidence (eCFR), read 1 December 2026', ECFR_3159),
     ('VA, Evidence needed for your disability claim, last updated 24 November 2026', VA_EVIDENCE),
     ('VA, Lay/Witness Statement (VA Form 21-10210), last updated 3 November 2026', VA_FORM_21_10210),
     ('VA, Headaches (including migraine headaches) Disability Benefits Questionnaire, updated 9 July 2024', VA_DBQ),
@@ -1566,14 +1566,14 @@ def va_migraine_log():
     different: it comes from a person "qualified through education, training, or experience to offer medical
     diagnoses, statements, or opinions" (38 CFR 3.159(a)(1)). So a veteran or a witness can describe what they
     experienced or saw in their own words: how often attacks happened, how long they lasted and what had to stop. A
-    statement does not replace medical evidence, and a rating is for VA to decide. Your representative can tell you
-    what your claim needs.</p>
+    statement is lay evidence, not medical evidence, and a rating is for VA to decide. An accredited representative
+    can help you gather evidence for a claim.</p>
   <h2>How can a migraine log help with a lay statement?</h2>
-  <p>A dated log lets you, or someone who saw your attacks, write from notes made at the time instead of from memory.
-    It can show how many attacks there were, how long each lasted and what you had to stop doing. It is your own
-    record: it does not replace medical evidence, and VA decides what it counts for.</p>
+  <p>A dated log lets you write from notes made at the time instead of from memory. It can show how many attacks
+    there were, how long each lasted and what you had to stop doing. It is your own record, not medical evidence, and
+    VA decides what it counts for.</p>
   <p>A witness such as a family member, a friend or a coworker can describe what they saw and when, for example that
-    you left work early or cancelled plans on a given day. They can compare their dates with yours.</p>
+    you left work early or cancelled plans on a given day. They should describe only what they saw themselves.</p>
   <h2>What should a migraine log record?</h2>
   <ul><li>the date of every attack, the mild ones too, so the record is complete;</li>
     <li>when it started and when it ended;</li>
