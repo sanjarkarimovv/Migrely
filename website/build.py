@@ -525,7 +525,7 @@ def home():
         f'<figure><img src="/assets/img/{name}.webp" alt="{esc(alt)}" width="360" height="640" loading="lazy"></figure>'
         for name, alt in [('01-log-v2', 'Attack mode: Migrely keeps the time until the end is logged'),
                           ('02-sky-v3', 'Each month, drawn as a night sky'),
-                          ('03-report-v2', 'A clear report for your doctor'),
+                          ('03-report-v3', 'A clear report for your doctor'),
                           ('04-insights-v2', 'Insights: triggers often logged with migraines, and when they come')])
     features = ''.join(f'<article><h3>{esc(t)}</h3><p>{esc(d)}</p></article>' for t, d in FEATURES)
     scenes = ''.join(f'<li>{esc(scene)}</li>' for scene in PROMO_SCENES)
@@ -1877,8 +1877,8 @@ def images():
     img = ASSETS / 'img'
     img.mkdir(parents=True, exist_ok=True)
     # /assets/ is immutable for a year, so a changed picture gets a new name (EC-WEB-20): 02-sky-v2 and 03-report-v2 are the store
-    # screenshot 02-sky without the green "fewer migraine days" line (#209). Bump the suffix for the next change (T65: 01-log-v2, 02-sky-v3, 04-insights-v2, og-v2).
-    for name in ['01-log-v2', '02-sky-v3', '03-report-v2', '04-insights-v2']:
+    # screenshot 02-sky without the green "fewer migraine days" line (#209). Bump the suffix for the next change (T65: 01-log-v2, 02-sky-v3, 04-insights-v2, og-v2; 03-report-v3: the Period chips no longer touch, #305, and the new "Mention Migrely in the report" row shows).
+    for name in ['01-log-v2', '02-sky-v3', '03-report-v3', '04-insights-v2']:
         source = re.sub(r'-v\d+$', '', name)  # the store screenshot keeps its Play name: 01-log-v2 comes from 01-log
         src = STORE_ART / 'screenshots' / f'{source}.png'
         tmp = img / f'{name}.png'
