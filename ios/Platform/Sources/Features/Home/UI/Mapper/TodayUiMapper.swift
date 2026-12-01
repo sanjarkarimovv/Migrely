@@ -5,7 +5,8 @@ public struct TodayUiMapper: Sendable {
     public init() {}
 
     /// Builds the day at noon in `zone` and formats it in the same zone, so the shown day is always the
-    /// domain's day. Noon, not midnight: in some zones a daylight-saving change skips midnight.
+    /// domain's day. Noon, not midnight: Foundation moves a skipped midnight (a daylight-saving day) to 01:00 of
+    /// the same day today, and noon keeps the day right without relying on that.
     public func toUi(_ today: TodayPresentationModel, locale: Locale, zone: TimeZone) -> TodayUiModel {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = zone

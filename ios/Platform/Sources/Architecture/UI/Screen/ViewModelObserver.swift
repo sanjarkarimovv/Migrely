@@ -7,7 +7,8 @@ import SwiftUI
 /// - Subscribes to the view model's events before it calls `onEnter`, so nothing sent during
 ///   `onEnter` is lost.
 /// - `onEnter` runs once per screen; `onResume` runs when the screen appears again (back from a pushed
-///   screen) and when the app returns from the background.
+///   screen) and when the app returns from the background while the screen is visible. A screen hidden under a
+///   pushed one is not resumed: it is not listening, and it resumes when it appears again.
 /// - The subscription ends with the screen's task, so a screen that leaves stops listening.
 public struct ViewModelObserver<ViewState: Sendable & Equatable, Notification: PresentationNotification>:
     ViewModifier
@@ -19,6 +20,7 @@ public struct ViewModelObserver<ViewState: Sendable & Equatable, Notification: P
     private let onNotification: @MainActor (Notification) -> Void
 
     @State private var hasEntered = false
+    @State private var isVisible = false
     @State private var wasInBackground = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -38,6 +40,8 @@ public struct ViewModelObserver<ViewState: Sendable & Equatable, Notification: P
 
     public func body(content: Content) -> some View {
         content
+            .onAppear { isVisible = true }
+            .onDisappear { isVisible = false }
             .task {
                 let events = viewModel.events.subscribe()
                 if hasEntered {
@@ -59,7 +63,7 @@ public struct ViewModelObserver<ViewState: Sendable & Equatable, Notification: P
                 switch newPhase {
                 case .background:
                     wasInBackground = true
-                case .active where wasInBackground && hasEntered:
+                case .active where wasInBackground && hasEntered && isVisible:
                     wasInBackground = false
                     onResume()
                 default:

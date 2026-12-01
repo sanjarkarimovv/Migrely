@@ -32,13 +32,12 @@ final class HomeSmokeUITests: XCTestCase {
     }
 
     @MainActor
-    func testShowsTodayAtTheLargestTextSizeInLandscape() throws {
+    func testNoTextIsClippedAtTheLargestTextSizeInLandscape() throws {
         let app = launch(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCUIDevice.shared.orientation = .landscapeLeft
 
-        let today = app.staticTexts["home.today"]
-        XCTAssertTrue(today.waitForExistence(timeout: 10))
-        XCTAssertTrue(today.isHittable)
+        XCTAssertTrue(app.staticTexts["home.today"].waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit(for: [.textClipped, .dynamicType])
     }
 
     @MainActor
@@ -49,24 +48,28 @@ final class HomeSmokeUITests: XCTestCase {
         try app.performAccessibilityAudit()
     }
 
+    /// UTC+14 and UTC-12 are 26 hours apart, so their dates always differ: this fails at any hour if the app
+    /// ignored the device's zone.
     @MainActor
-    func testShowsTheDeviceDayInAFarAheadZone() throws {
-        // UTC+14: for ten hours of every day this is already tomorrow in most of the world.
-        let zone = try XCTUnwrap(TimeZone(identifier: "Pacific/Kiritimati"))
-        let app = launch(
-            arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
-            environment: ["TZ": zone.identifier]
-        )
-
-        let today = app.staticTexts["home.today"]
-        XCTAssertTrue(today.waitForExistence(timeout: 10))
-        let style = Date.FormatStyle(
-            date: .complete,
-            time: .omitted,
-            locale: Locale(identifier: "en_US"),
-            calendar: Calendar(identifier: .gregorian),
-            timeZone: zone
-        )
-        XCTAssertEqual(today.label, Date().formatted(style))
+    func testShowsTheDateOfTheDeviceZone() throws {
+        let labels = try ["Pacific/Kiritimati", "Etc/GMT+12"].map { identifier in
+            let zone = try XCTUnwrap(TimeZone(identifier: identifier))
+            let app = launch(
+                arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
+                environment: ["TZ": identifier]
+            )
+            let today = app.staticTexts["home.today"]
+            XCTAssertTrue(today.waitForExistence(timeout: 10))
+            let style = Date.FormatStyle(
+                date: .complete,
+                time: .omitted,
+                locale: Locale(identifier: "en_US"),
+                calendar: Calendar(identifier: .gregorian),
+                timeZone: zone
+            )
+            XCTAssertEqual(today.label, Date().formatted(style), identifier)
+            return today.label
+        }
+        XCTAssertNotEqual(labels[0], labels[1])
     }
 }

@@ -83,15 +83,21 @@ must be cheap and free of side effects: SwiftUI may call it more than once and k
 
 ## 7. Network binding
 
-None, as on Android. iOS has no INTERNET permission, so the proof is made three times:
+None, as on Android. iOS has no INTERNET permission, so three layers block the known routes. Each is a denylist: it
+stops what it names, not everything imaginable, so every Apple framework the app adopts is reviewed against it and the
+list grows in the same commit.
 
-1. Source: SwiftLint `no_network_api`, `no_remote_url_literal` and `no_logging`; the architecture check forbids the
-   network and web frameworks.
+1. Source: SwiftLint `no_network_api`, `no_remote_url_literal`, `no_contents_of_url` (`contentsOf:` also downloads a
+   web address; files are read only through `LocalFileReader`, which refuses a non-file URL), `no_logging` and
+   `no_file_protection_off`; the architecture check forbids the network, web, location and messaging frameworks.
 2. Built app: `ios/scripts/check-privacy.py` scans every Mach-O file in the Release bundle (the app, a debug dylib,
-   embedded frameworks) for network frameworks and symbols; checks `Info.plist` (no transport exceptions, local
-   network, Bonjour, background modes, tracking prompt or unapproved usage description; `ITSAppUsesNonExemptEncryption`
-   is NO); checks the entitlements (no iCloud, push, associated domains, HealthKit, Sign in with Apple); and checks
-   `PrivacyInfo.xcprivacy` (no tracking, no collected data, a reason for every required-reason API the binary uses).
+   embedded frameworks) for those frameworks and networking symbols; checks `Info.plist` (no transport exceptions,
+   local network, Bonjour, background modes, tracking prompt or unapproved usage description;
+   `ITSAppUsesNonExemptEncryption` is NO); reads the entitlements from the code signature and the simulator's
+   `__TEXT,__entitlements` section (no iCloud, push, associated domains, HealthKit, Sign in with Apple, location, and
+   no `default-data-protection` of `NSFileProtectionNone`); and checks `PrivacyInfo.xcprivacy` (no tracking, no
+   collected data, a reason for every required-reason API the binary imports or sends as a selector). Its
+   `--self-test` compiles nine probe apps and fails unless each bad one is caught and the clean one passes.
 3. App Store: the App Privacy answer is "Data Not Collected".
 
 StoreKit 2 talks to the App Store through the system, as Play Billing does through the Play Store app. Links the user
@@ -107,8 +113,8 @@ opens (the privacy policy) go to the browser through SwiftUI's `openURL`; their 
 - Times are stored as epoch milliseconds plus the IANA zone id where the event started (BRD EC-TIM-01), as on Android.
   `ClockDataSource.zone()` returns a fixed snapshot of the device zone.
 - The database file lives in Application Support with iOS's default data protection (complete until first unlock), so
-  reminder actions can read it while the phone is locked after the first unlock. Turning protection off is forbidden
-  by the privacy check.
+  reminder actions can read it while the phone is locked after the first unlock. Turning protection off is blocked by
+  SwiftLint (`no_file_protection_off`) and by the entitlement check.
 - Opening the database can fail (a full disk at first launch). The app must not crash: the composition root hands
   features a datasource that fails every call, and screens show their "unavailable" state, never an empty diary.
 - A full disk can surface as `SQLITE_FULL` or as an I/O error during a WAL write; map both to the storage-full value

@@ -74,6 +74,17 @@ custom_rules:
     excluded: 'App/Sources/Links/ExternalLinks\.swift$'
     message: "Web addresses live only in App/Sources/Links/ExternalLinks.swift and open in the browser."
     severity: error
+  no_contents_of_url:
+    name: "No contentsOf: outside the file reader"
+    regex: '\(\s*contentsOf\s*:'
+    excluded: 'Platform/Sources/DataSource/Implementation/File/LocalFileReader\.swift$'
+    message: "contentsOf: also downloads a web address. Read files through LocalFileReader, which refuses non-file URLs."
+    severity: error
+  no_file_protection_off:
+    name: "No file without data protection"
+    regex: '\.noFileProtection\b|FileProtectionType\.none\b|NSFileProtectionNone'
+    message: "Health data keeps iOS data protection; never write a file without it (profile §7a)."
+    severity: error
   view_model_reads_state:
     name: "View model reads its state"
     regex: '\bviewState\b'

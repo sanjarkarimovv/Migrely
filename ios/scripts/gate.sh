@@ -22,8 +22,12 @@ SOURCES=(Core/Sources Core/Tests Platform/Sources Platform/Tests App/Sources App
 started=$(date +%s)
 step() { printf '\n== %s\n' "$1"; }
 
-# What the working tree looks like now: status (with untracked files) plus the content of every change.
-tree_state() { git status --porcelain --untracked-files=all -- . | sort; git diff --no-ext-diff -- . | shasum; }
+# What the whole working tree looks like: status, the content of every change and of every untracked file.
+tree_state() {
+    git status --porcelain --untracked-files=all | sort
+    git diff --no-ext-diff | shasum
+    git ls-files --others --exclude-standard -z | xargs -0 shasum 2>/dev/null | sort | shasum
+}
 tree_before=$(tree_state)
 
 step "toolchain"
@@ -47,7 +51,7 @@ core_log="$IOS/.build/core-test.log"
 mkdir -p "$IOS/.build"
 (cd Core && swift build --build-tests --explicit-target-dependency-import-check error >/dev/null)
 if ! (cd Core && swift test --explicit-target-dependency-import-check error) >"$core_log" 2>&1; then
-    grep -E "error:|✘|failed" "$core_log" | head -40
+    { grep -E "error:|✘|failed" "$core_log" || true; } | head -40
     echo "Core tests FAILED (full log: $core_log)"
     exit 1
 fi
@@ -79,7 +83,7 @@ ios_log="$IOS/.build/ios-test.log"
 if ! xcodebuild test -project App/Migrely.xcodeproj -scheme Migrely \
     -destination "platform=iOS Simulator,name=$SIM" -derivedDataPath "$DERIVED" \
     -resultBundlePath "$RESULT" -quiet >"$ios_log" 2>&1; then
-    grep -E "error:|failed|Failing tests|✘" "$ios_log" | head -40
+    { grep -E "error:|failed|Failing tests|✘" "$ios_log" || true; } | head -40
     echo "iOS build or tests FAILED (full log: $ios_log, results: $RESULT)"
     exit 1
 fi
@@ -89,6 +93,7 @@ step "Release build and privacy proof"
 xcodebuild build -project App/Migrely.xcodeproj -scheme Migrely -configuration Release \
     -destination "generic/platform=iOS Simulator" -derivedDataPath "$DERIVED" -quiet >"$IOS/.build/release.log" 2>&1 \
     || { tail -30 "$IOS/.build/release.log"; echo "Release build FAILED"; exit 1; }
+python3 scripts/check-privacy.py --self-test
 python3 scripts/check-privacy.py "$DERIVED/Build/Products/Release-iphonesimulator/Migrely.app"
 
 step "the gate changed no file in the tree"

@@ -179,8 +179,20 @@ SUFFIX_BY_FOLDER = [
 ]
 
 TYPE_DECLARATION = re.compile(
-    r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private|open|final|nonisolated)\s+)*"
+    r"^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private|open|final|nonisolated|indirect)\s+)*"
     r"(struct|enum|class|actor|protocol)\s+([A-Za-z_]\w*)",
+    re.M,
+)
+
+
+ATTRIBUTES = r"(?:@[\w.]+(?:\([^)]*\))?\s+)*"
+IMPORT = re.compile(
+    rf"^\s*{ATTRIBUTES}(?:(?:public|package|internal|private|fileprivate)\s+)?import\s+"
+    r"(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_]\w*)"
+)
+PUBLIC_FUNCTION = re.compile(
+    rf"^\s*{ATTRIBUTES}((?:(?:public|package|open|static|class|nonisolated|final|override|mutating)\s+)*)"
+    r"func\s+(\w+)",
     re.M,
 )
 
@@ -190,18 +202,27 @@ def check_file(module, path, allowed, own_modules):
     relative = os.path.relpath(path, IOS)
     source = strip_comments_and_strings(open(path, encoding="utf-8").read())
     for number, line in enumerate(source.splitlines(), 1):
-        match = re.match(r"^\s*(?:@\w+\s+)*(?:(?:public|package|internal|private|fileprivate)\s+)?import\s+"
-                         r"(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_]\w*)", line)
-        if not match:
-            continue
-        imported = match.group(1)
-        if imported in FORBIDDEN_EVERYWHERE:
-            violations.append(f"{relative}:{number}: {module.name} imports {imported}, which Migrely never uses "
-                              "(no network, web, cloud, tracking or health sharing)")
-        elif allowed is not None and imported not in allowed:
-            violations.append(f"{relative}:{number}: {module.name} may not import {imported}")
+        for statement in line.split(";"):
+            match = IMPORT.match(statement)
+            if match:
+                violations += import_violations(module, relative, number, match.group(1), allowed)
     if module.is_test:
         return violations
+    violations += naming_violations(module, path, relative, source)
+    return violations
+
+
+def import_violations(module, relative, number, imported, allowed):
+    if imported in FORBIDDEN_EVERYWHERE:
+        return [f"{relative}:{number}: {module.name} imports {imported}, which Migrely never uses "
+                "(no network, web, cloud, tracking or health sharing)"]
+    if allowed is not None and imported not in allowed:
+        return [f"{relative}:{number}: {module.name} may not import {imported}"]
+    return []
+
+
+def naming_violations(module, path, relative, source):
+    violations = []
     folders = set(os.path.relpath(os.path.dirname(path), module.path).split(os.sep))
     top_level = [m for m in TYPE_DECLARATION.finditer(source) if not source[: m.start()].rstrip().endswith("{")
                  and _depth(source, m.start()) == 0]
@@ -217,9 +238,10 @@ def check_file(module, path, allowed, own_modules):
         violations.append(f"{relative}: the file is named {stem} but declares "
                           f"{', '.join(d.group(2) for d in top_level)}; name the file after its main type")
     if "Mapper" in folders:
-        for match in re.finditer(r"^\s*(?:public|package)\s+func\s+(\w+)", source, re.M):
-            if not re.fullmatch(r"to[A-Z]\w*", match.group(1)):
-                violations.append(f"{relative}: mapper function {match.group(1)}() must be named to{{Layer}}()")
+        for match in PUBLIC_FUNCTION.finditer(source):
+            modifiers, name = match.group(1).split(), match.group(2)
+            if ({"public", "package", "open"} & set(modifiers)) and not re.fullmatch(r"to[A-Z]\w*", name):
+                violations.append(f"{relative}: mapper function {name}() must be named to{{Layer}}()")
     return violations
 
 
@@ -237,7 +259,9 @@ def check_dependencies(module, own_modules, shared):
 
 def check_markers(module):
     files = list(swift_files(module.path))
-    markers = [f for f in files if re.search(r"Module(Tests)?\.swift$", f)]
+    subject = re.sub(r"Tests$", "", module.name)
+    marker_names = {f"{subject}Module.swift", f"{subject}ModuleTests.swift"}
+    markers = [f for f in files if os.path.basename(f) in marker_names]
     if markers and len(files) > len(markers):
         return [f"{os.path.relpath(m, IOS)}: delete the generator marker now that {module.name} has real code"
                 for m in markers]
@@ -277,6 +301,17 @@ def self_test():
         "file named unlike its type": ("presentation", "Sources/Model/Wrong.swift",
                                        "struct RightPresentationModel {}\n"),
         "use case without suffix": ("domain", "Sources/UseCase/Save.swift", "struct Save {}\n"),
+        "@_spi import of Domain in UI": ("ui", "Sources/View/BScreen.swift",
+                                         "@_spi(Internal) import HomeDomain\nstruct BScreen {}\n"),
+        "second import on one line": ("ui", "Sources/View/CScreen.swift",
+                                      "import SwiftUI; import HomeDomain\nstruct CScreen {}\n"),
+        "Network after Foundation on one line": ("data", "Sources/Repository/BRepository.swift",
+                                                 "import Foundation; import Network\nstruct BRepository {}\n"),
+        "static mapper function": ("data", "Sources/Mapper/BMapper.swift",
+                                   "struct BMapper {\n    public static func map() {}\n}\n"),
+        "attributed mapper function": ("presentation", "Sources/Mapper/CMapper.swift",
+                                       "struct CMapper {\n    @MainActor public func map() {}\n}\n"),
+        "indirect enum without suffix": ("domain", "Sources/Model/Attack.swift", "indirect enum Attack {}\n"),
     }
     failures = []
     for title, (kind, relative, text) in cases.items():
@@ -295,6 +330,12 @@ def self_test():
         open(os.path.join(root, "Sources/Real.swift"), "w").write("enum Real {}\n")
         if not check_markers(Module("HomeDomain", "domain", "Home", os.path.join(root, "Sources"), [], False)):
             failures.append("marker left beside real code")
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(os.path.join(root, "Sources"))
+        open(os.path.join(root, "Sources/DoseScheduleModule.swift"), "w").write("enum DoseScheduleModule {}\n")
+        open(os.path.join(root, "Sources/Real.swift"), "w").write("enum Real {}\n")
+        if check_markers(Module("HomeDomain", "domain", "Home", os.path.join(root, "Sources"), [], False)):
+            failures.append("a real *Module.swift file was taken for a generator marker")
     bad_dependency = Module("HomeUI", "ui", "Home", IOS, ["HomeDomain"], False)
     if not check_dependencies(bad_dependency, {"HomeDomain"}, []):
         failures.append("UI declares Domain")
@@ -304,7 +345,7 @@ def self_test():
     if failures:
         print("self-test FAILED, these rules did not fire: " + "; ".join(failures))
         return 1
-    print(f"self-test OK: {len(cases) + 3} rules caught their bad examples")
+    print(f"self-test OK: {len(cases) + 3} bad examples caught, 2 clean examples passed")
     return 0
 
 

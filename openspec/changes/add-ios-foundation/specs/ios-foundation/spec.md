@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
-### Requirement: The iOS app proves that health data stays on the device
-The iOS gate SHALL fail when the built Release app links a network or web framework, references a networking symbol,
-declares transport exceptions, local network, Bonjour, background modes, the tracking prompt or a usage description no
-BRD decision allows, holds an entitlement that reaches a server, or lacks a privacy manifest that declares no tracking
-and no collected data (D303, D44).
+### Requirement: The iOS gate blocks the known ways health data could leave the device
+The iOS gate SHALL fail when the built Release app links a denylisted network, web, location or messaging framework,
+references a networking symbol, declares an Info.plist key that opens a route out (transport exceptions, local
+network, background modes, tracking) or an unapproved usage description, holds an entitlement that reaches a server or
+turns data protection off, or lacks a privacy manifest with no tracking and no collected data (D303, D44).
 
 #### Scenario: Network code is added
 - **WHEN** app code uses URLSession and the gate runs
@@ -12,7 +12,15 @@ and no collected data (D303, D44).
 
 #### Scenario: A clean build
 - **WHEN** the gate runs on code with no network use
-- **THEN** the privacy check passes and reports how many binaries it scanned
+- **THEN** the privacy check passes and reports how many binaries and entitlements it checked
+
+#### Scenario: Every rule can fail
+- **WHEN** the gate runs the privacy check's self-test
+- **THEN** each bad probe app is caught, the clean probe passes, and the gate stops otherwise
+
+#### Scenario: An iCloud entitlement on a simulator build
+- **WHEN** a simulator build carries an iCloud entitlement only in its __entitlements section
+- **THEN** the privacy check fails and names the entitlement
 
 ### Requirement: Required-reason APIs are declared
 The iOS gate SHALL fail when the built app uses an API that Apple requires a reason for (user defaults, file
@@ -79,12 +87,12 @@ decodes (D303).
 
 ### Requirement: Home shows today's date in the device's zone
 The iOS home screen SHALL show today's full date in the user's language and calendar and in the device's current time
-zone. The text SHALL stay readable at the largest accessibility text size in landscape, and the screen SHALL pass the
-system accessibility audit (D303, D36, EC-TIM-01).
+zone. No text SHALL be clipped at the largest accessibility text size in landscape, a failed read SHALL show an
+unavailable state, and the screen SHALL pass the system accessibility audit (D303, D36, EC-TIM-01).
 
-#### Scenario: A zone ahead of the rest of the world
-- **WHEN** the device is in Pacific/Kiritimati
-- **THEN** the home screen shows the date in that zone, which may already be tomorrow elsewhere
+#### Scenario: Zones 26 hours apart
+- **WHEN** the app starts once in Pacific/Kiritimati (UTC+14) and once in Etc/GMT+12 (UTC-12)
+- **THEN** each start shows the date of its zone, and the two dates differ at any hour
 
 #### Scenario: A day whose midnight was skipped
 - **WHEN** the day is 7 September 2025 in America/Santiago, where clocks jumped from 00:00 to 01:00
@@ -103,6 +111,11 @@ SHALL delete a feature only while its modules hold nothing but markers (D303).
 - **WHEN** a feature is generated and then removed before any real code is added
 - **THEN** both package manifests and the app project are byte-identical to before
 
-#### Scenario: Remove with real code
-- **WHEN** remove is asked for a feature that has a real source file
-- **THEN** nothing is deleted and the real file is named
+#### Scenario: Remove with real work
+- **WHEN** remove is asked for a feature that holds any file the generator did not write, or a generated file the
+  engineer changed, such as filled-in strings
+- **THEN** nothing is deleted and those files are named
+
+#### Scenario: A manifest the generator cannot edit
+- **WHEN** the app project lists its products in a form the generator does not recognise
+- **THEN** the generator stops before writing any file and says nothing was changed

@@ -41,7 +41,8 @@ struct TodayUiMapperTests {
     }
 
     @Test func showsTheDayWhoseMidnightIsSkipped() throws {
-        // Santiago skipped midnight on 7 September 2025 (clocks went from 00:00 to 01:00).
+        // Santiago skipped midnight on 7 September 2025 (clocks went from 00:00 to 01:00). A regression guard:
+        // Foundation resolves the skipped midnight to the same day, so this passes with midnight too.
         let skipped = TodayPresentationModel(year: 2025, month: 9, day: 7)
 
         let text = mapper.toUi(skipped, locale: Locale(identifier: "en_US"), zone: try zone("America/Santiago")).text
