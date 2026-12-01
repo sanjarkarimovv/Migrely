@@ -1,9 +1,13 @@
 # Play store listing, German (de-DE)
 
-DRAFT for review (T79, 2026-11-27, `aso-seo-specialist` aso-140). Not approved and not in Play Console. It needs `medical-reviewer`
-for every health sentence and `legal-finance-analyst` for claims, product names and policy, and the owner enters it in Play
-Console (BRD §5 of the handbook). It covers Germany, Austria and Switzerland: Play has one German listing (`de-DE`), and
-Google shows it to German-language users in all three. The English listing is [`listing.md`](listing.md).
+APPROVED on 2026-12-01 for the owner to enter (T79, `aso-seo-specialist` aso-de-final). Not in Play Console yet: the owner
+enters it in Play Console only after 1.4.1 is live (handbook section 5). Written 2026-11-27 (aso-140). Reviews: `medical-reviewer`
+2026-11-27 (re-check at a8aa0cf2 covers the title and DE-FULL-31) and `legal-finance-analyst` 2026-11-27 (`reports/2026-11-27-legal-aso140.md`,
+section 10, and `reports/2026-11-27-legal-tm-knockout.md` for the name). Re-checked on 2026-12-01 against the privacy policy
+of 30 November 2026: the only changes since 27 November are the effective date and the website section, so every app,
+permission, backup and purchase sentence still matches. Open limits, as in the app: no native speaker and no German-speaking
+clinician (T31) have read it, and the trademark question Migrely/Migrelle stays with a lawyer. It covers Germany, Austria
+and Switzerland: Play has one German listing (`de-DE`), and Google shows it to German-language users in all three. The English listing is [`listing.md`](listing.md).
 
 Sources of the wording: the app's own German strings (`values-de`) and the decisions in D195: du-form, "kein
 Medizinprodukt", "Bericht für die Arztpraxis", "Akutmedikation", "Einmalkauf", never "Anfall". The PDF report and the CSV stay
