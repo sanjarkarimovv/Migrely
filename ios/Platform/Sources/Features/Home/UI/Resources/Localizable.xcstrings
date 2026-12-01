@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "home_loading" : {
+      "comment" : "VoiceOver label while today's date loads.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading" } }
+      }
+    },
+    "home_title" : {
+      "comment" : "Title of the home screen: the app's name.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Migrely" } }
+      }
+    },
+    "home_today_unavailable" : {
+      "comment" : "Shown when today's date could not be read.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today's date could not be read." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
