@@ -88,7 +88,7 @@ MOH_REVIEWED = ('2026-11-04', '4 November 2026')
 MOH_TITLE = 'Medication-overuse headache: the 10- and 15-day rules'
 MENSTRUAL_REVIEWED = ('2026-11-04', '4 November 2026')
 MENSTRUAL_TITLE = 'Menstrual migraine: the day −2 to +3 window'
-VA_REVIEWED = ('2026-10-29', '29 October 2026')
+VA_REVIEWED = ('2026-12-01', '1 December 2026')
 VA_TITLE = 'Keeping a migraine log for a VA claim'
 COMPARE_REVIEWED = ('2026-11-30', '30 November 2026')
 COMPARE_TITLE = 'Migraine Buddy alternatives for Android, compared on facts'
@@ -1505,6 +1505,9 @@ def menstrual_migraine():
 
 ECFR_4124A = 'https://www.ecfr.gov/current/title-38/chapter-I/part-4/subpart-B/section-4.124a'
 VA_DBQ = 'https://www.benefits.va.gov/compensation/docs/Headaches_Including_Migraines.pdf'
+ECFR_3159 = 'https://www.ecfr.gov/current/title-38/section-3.159'
+VA_EVIDENCE = 'https://www.va.gov/disability/how-to-file-claim/evidence-needed/'
+VA_FORM_21_10210 = 'https://www.va.gov/forms/21-10210/'
 VA_FIND_REP = 'https://www.va.gov/get-help-from-accredited-representative/find-rep/'
 VA_CRISIS_LINE = '''
   <p>Veterans in crisis can dial 988, then press 1, or text 838255 (Veterans Crisis Line).</p>'''
@@ -1522,6 +1525,10 @@ VA_SOURCES = [
     ('NHS, Meningitis', NHS_MENINGITIS),
     ('38 CFR 4.124a, Schedule of ratings: neurological conditions and convulsive disorders, diagnostic code 8100 '
      '(eCFR)', ECFR_4124A),
+    ('38 CFR 3.159(a), Department of Veterans Affairs assistance in developing claims: competent medical evidence and '
+     'competent lay evidence (eCFR), read 1 December 2026', ECFR_3159),
+    ('VA, Evidence needed for your disability claim, last updated 24 November 2026', VA_EVIDENCE),
+    ('VA, Lay/Witness Statement (VA Form 21-10210), last updated 3 November 2026', VA_FORM_21_10210),
     ('VA, Headaches (including migraine headaches) Disability Benefits Questionnaire, updated 9 July 2024', VA_DBQ),
     ('VA, VA-accredited representative FAQs, last updated 8 August 2024',
      'https://www.va.gov/resources/va-accredited-representative-faqs/'),
@@ -1550,6 +1557,23 @@ def va_migraine_log():
     the term prostrating means 'causing extreme exhaustion, powerlessness, debilitation or incapacitation with
     substantial inability to engage in ordinary activities.'" It then asks how often such attacks happened, on
     average, over the last several months.</p>
+  <h2>What is a lay statement for a VA migraine claim?</h2>
+  <p>VA calls it lay evidence: written testimony by you or someone who knows about your condition or related events.
+    Anyone can provide it, with no specific training or education. You can write it on plain paper or on VA Form
+    21-10210, the Lay/Witness Statement, also called a "buddy statement". VA reviews it with your other evidence.</p>
+  <p>The regulation says lay evidence is competent if the person "has knowledge of facts or circumstances and conveys
+    matters that can be observed and described by a lay person" (38 CFR 3.159(a)(2)). Competent medical evidence is
+    different: it comes from a person "qualified through education, training, or experience to offer medical
+    diagnoses, statements, or opinions" (38 CFR 3.159(a)(1)). So a veteran or a witness can describe what they
+    experienced or saw in their own words: how often attacks happened, how long they lasted and what had to stop. A
+    statement is lay evidence, not medical evidence, and a rating is for VA to decide. An accredited representative
+    can help you gather evidence for a claim.</p>
+  <h2>How can a migraine log help with a lay statement?</h2>
+  <p>A dated log lets you write from notes made at the time instead of from memory. It can show how many attacks
+    there were, how long each lasted and what you had to stop doing. It is your own record, not medical evidence, and
+    VA decides what it counts for.</p>
+  <p>A witness such as a family member, a friend or a coworker can describe what they saw and when, for example that
+    you left work early or cancelled plans on a given day. They should describe only what they saw themselves.</p>
   <h2>What should a migraine log record?</h2>
   <ul><li>the date of every attack, the mild ones too, so the record is complete;</li>
     <li>when it started and when it ended;</li>
@@ -1559,7 +1583,8 @@ def va_migraine_log():
     <li>the medicines you took, and whether they helped;</li>
     <li>work or plans you missed.</li></ul>
   <p>Keep it for months, written at the time or soon after. A steady, honest record is easier for your doctor and
-    your representative to rely on than memory.</p>
+    your representative to rely on than memory. To show the impact accurately, note what can be observed and
+    described: the date, the hours, and what you did or stopped doing, rather than only a score.</p>
   <h2>What does Migrely record?</h2>
   <p>Migrely, our app for Android, keeps the start and end of each attack, the worst pain, the medicines you took and
     a note. "Impact on your day" lets you record how each attack affected you: No impact, Less active, Had to stop or
@@ -2197,12 +2222,15 @@ def check_diary_pdfs():
 # The guides whose question headings open with a 40- to 60-word answer, and the headings that are not answers to a
 # search: the app sections, the privacy section, the sources and the urgent-help section, whose headings are the
 # app's Warning signs wording and cannot be shortened (BRD D149, D171).
-ANSWER_PAGES = ['/headache-diary/', '/medication-overuse-headache/', '/menstrual-migraine/', '/compare/']
+ANSWER_PAGES = ['/headache-diary/', '/medication-overuse-headache/', '/menstrual-migraine/', '/compare/',
+                '/va-migraine-log/']
 ANSWER_EXEMPT = {'When should I get help straight away?',
                  'Call your local emergency number if a headache comes with any of these:',
                  'Get urgent medical advice if you have a migraine attack and:',
                  'Would you rather use your phone?', 'How can I keep count?', 'Is my period data private in Migrely?',
-                 'Sources', 'The apps, one by one'}
+                 'Sources', 'The apps, one by one',
+                 # the VA page's older sections: a list, the app's features and a legal summary, not search answers
+                 'What should a migraine log record?', 'What does Migrely record?', 'Who can help with a claim?'}
 
 
 APP_NAMES = {app['name'] for app in COMPARE_APPS}
