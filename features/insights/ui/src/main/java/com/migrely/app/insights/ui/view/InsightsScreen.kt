@@ -158,7 +158,10 @@ fun InsightsContents(
                             .pageScroll(rememberScrollState())
                             .padding(16.dp)
                     ) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             MONTH_CHOICES.forEach { choice ->
                                 FilterChip(
                                     selected = months == choice,

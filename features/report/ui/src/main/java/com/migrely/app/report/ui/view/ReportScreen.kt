@@ -330,7 +330,10 @@ fun ReportContents(
                         } else {
                             period
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             shownOptions?.lastVisitEpochDay?.let { lastVisit ->
                                 SinceVisitChip(
                                     lastVisit = LocalDate.ofEpochDay(lastVisit),
