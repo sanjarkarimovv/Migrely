@@ -24,4 +24,4 @@ Modified: `website`.
 ## Impact
 
 `docs/release/store/screenshots/03-report.png`, `website/build.py` (name and comment), `website/public/` (built),
-`website/lastmod.json`; BRD D301.
+`website/lastmod.json`; BRD D302.

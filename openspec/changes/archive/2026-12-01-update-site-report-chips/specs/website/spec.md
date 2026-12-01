@@ -12,7 +12,7 @@ When a screenshot, the link-preview image or the video changes, the site SHALL p
 
 #### Scenario: A store screenshot is re-captured from a newer app
 
-- **WHEN** slide 03 is captured again from the build that fixed the Period chip gap (BRD D301)
+- **WHEN** slide 03 is captured again from the build that fixed the Period chip gap (BRD D302)
 - **THEN** the build writes `03-report-v3.webp` from `03-report.png` and the home page links only the new name
 - **AND** `03-report-v2.webp` stays in `/assets/img/` unlinked
 

@@ -42,7 +42,8 @@ This writes `website/public/`. It needs Pillow and `cwebp`. The images come from
 - **VA page** (`/va-migraine-log/`) uses `urgent_help()` with the Veterans Crisis Line, `reviewed_block()` with
   `VA_DISCLAIMER`, and a `WebPage` JSON-LD. It quotes 38 CFR 4.124a (DC 8100), VA's Headaches DBQ and VA's
   representative FAQ word for word. Before updating `VA_REVIEWED`, re-read all three and check the Federal Register
-  for a final rule under RIN 2900-AQ73.
+  for a final rule under RIN 2900-AQ73. The lay-statement sections (BRD D301) also rest on VA's evidence page, VA's
+  Form 21-10210 page and 38 CFR 3.159(a): re-read them too, and keep the page free of outcome claims.
 - **Comparison** (`/compare/`, BRD D144) is data in `COMPARE_APPS`: only facts read from each app's own listing,
   permission list, Data safety, website or policy. A fact that can't be verified gets no row. Before updating
   `COMPARE_REVIEWED`, re-read every source on the cards; prices and Data safety change often.
