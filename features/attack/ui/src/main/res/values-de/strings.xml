@@ -36,12 +36,12 @@
     <string name="pain_peak">Stärkster Schmerz %1$d/10</string>
     <string name="pain_not_recorded">Nicht erfasst</string>
     <string name="pain_entry">%1$s · %2$d/10</string>
-    <string name="pain_remove">Schmerzstärke %1$d um %2$s entfernen</string>
+    <string name="pain_remove">Schmerzstärke %1$d entfernen, %2$s</string>
     <string name="pain_add">Schmerzstärke hinzufügen</string>
     <string name="pain_dialog_title">Wie stark war es?</string>
     <string name="pain_dialog_value">%1$d/10</string>
-    <string name="pain_dialog_time">Um %1$s</string>
-    <string name="pain_dialog_change_time">Um %1$s, Zeit ändern</string>
+    <string name="pain_dialog_time">Zeitpunkt: %1$s</string>
+    <string name="pain_dialog_change_time">Zeitpunkt: %1$s. Ändern.</string>
     <string name="pain_dialog_add">Hinzufügen</string>
     <string name="pain_level_mild">Leicht</string>
     <string name="pain_level_moderate">Mäßig</string>

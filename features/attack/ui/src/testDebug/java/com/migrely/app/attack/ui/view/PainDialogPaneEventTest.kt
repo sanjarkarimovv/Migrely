@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val TITLE = "Wie stark war es?"
 private const val ADD_PAIN = "Schmerzstärke hinzufügen"
-private const val CHANGE_TIME = "Zeit ändern"
+private const val CHANGE_TIME = "Ändern."
 
 // Longer than Compose's 100 ms between accessibility checks, several times over.
 private const val SETTLE_MILLIS = 2_000L
