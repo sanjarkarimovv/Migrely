@@ -256,7 +256,9 @@ internal fun TrendsSection(trends: List<InsightsMonthUiModel>) {
     Section(stringResource(R.string.insights_trends_title)) {
         BodyText(stringResource(R.string.insights_trends_note), muted = true)
         trends.forEach { month ->
-            val name = monthName(month.year, month.month)
+            // The month opens the bar's label and what TalkBack says of it, so it starts upper case:
+            // "Diciembre de 2026", "Décembre 2026" (BRD D304 (5), design D3).
+            val name = capitalizedStart(monthName(month.year, month.month))
             val days = pluralStringResource(
                 R.plurals.insights_migraine_days,
                 month.migraineDays,
@@ -274,20 +276,17 @@ internal fun TrendsSection(trends: List<InsightsMonthUiModel>) {
                 month.bedRestMigraines,
                 month.bedRestMigraines
             )
-            // The month opens the row and what TalkBack says of it (design D3).
             BarRow(
-                label = capitalizedStart(name),
+                label = name,
                 value = days,
                 fraction = month.fraction,
-                description = capitalizedStart(
-                    stringResource(
-                        R.string.insights_month_description,
-                        name,
-                        days,
-                        migraines,
-                        medication,
-                        bedRest
-                    )
+                description = stringResource(
+                    R.string.insights_month_description,
+                    name,
+                    days,
+                    migraines,
+                    medication,
+                    bedRest
                 ),
                 details = stringResource(
                     R.string.insights_month_details,

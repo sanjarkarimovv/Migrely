@@ -51,7 +51,8 @@ archive.
   `home/ui/view/TodayContents.kt:229` (attack row), `history/ui/view/HistoryScreen.kt:447` (day title), `:653` (row
   description), `:680` (row), `history/ui/view/HistoryCalendar.kt:111` (day description),
   `history/ui/view/MonthSkyCard.kt:77`, `:93` (card title and description), `history/ui/view/MonthSummary.kt:64`
-  (summary title), `insights/ui/view/InsightsSections.kt:279`, `:282` (month bar and description),
+  (summary title), `insights/ui/view/InsightsSections.kt:261` (the month, which opens the bar and its
+  description; `InsightsMonthCapitalTest` es, fr, de, en, red with the call removed: review finding 2),
   `medication/ui/view/LogMedicationScreen.kt:443` (taken-at value), `reminders/ui/view/DoctorVisitSection.kt:118`
   (next visit value), `designsystem/picker/MigrelyDatePicker.kt:162`, `:164` (headline, shown and spoken). Not
   changed: dates that start with a digit (report "Covers", Your data, subscription dates) and dates inside a sentence
@@ -129,7 +130,7 @@ archive.
   scan per language. Verify: ranking table and scan in `migrely-work/l10n-150/walk-plan.md`.
 - [ ] 6.2 Walk each screen in its longest language at 200% portrait and landscape and the 130% thresholds; the safety
   paths, attack mode, the paywall and Delete all data in all three; English comparison for every failure; device
-  settings restored. Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
+  settings restored. French rows include the Insights month bar ("Décembre 2026", label and TalkBack; review of PR 1). Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
 - [ ] 6.3 Spot checks: es-MX decimal point and dates, pt-PT Brazilian text with Portugal's dates, fr-CA dates, `[ca-ES,
   es-ES]`, `[ru-RU, en-US, fr-FR]` English, `[tr-TR, es-ES]` shortcut label recorded, update from 1.4.1 on a pt-BR
   emulator with a planned reminder, the CSV separator on es-MX and es-ES systems, French "1 234" drawn without a box.
