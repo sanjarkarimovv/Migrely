@@ -71,14 +71,17 @@ class ReportDateTimeFormatterTest {
      * phone's 12- or 24-hour setting stay; pt-PT and fr-CA guard the next two languages.
      */
     @Test
-    fun `Given a 12-hour phone in a translated language then the PDF's time is English with the region`() {
-        listOf("es-US", "es-MX", "es-ES", "pt-PT", "pt-BR", "fr-CA", "fr-FR", "de-DE").forEach { tag ->
+    fun `Given a 12-hour phone in a translated language then the PDF's time is English`() {
+        val phones = listOf("es-US", "es-MX", "es-ES", "pt-PT", "pt-BR", "fr-CA", "fr-FR", "de-DE")
+        phones.forEach { tag ->
             locale = Locale.forLanguageTag(tag)
             val english = Locale.forLanguageTag("en-${locale.country}")
 
             assertEquals(
                 tag,
-                DateTimeFormatter.ofPattern("h:mm a", english).format(AFTERNOON).replace(' ', '\u00A0'),
+                DateTimeFormatter.ofPattern("h:mm a", english)
+                    .format(AFTERNOON)
+                    .replace(' ', '\u00A0'),
                 classUnderTest.formatTime(AFTERNOON)
             )
             assertEquals(tag, english to "hm", asked.last())
@@ -86,7 +89,7 @@ class ReportDateTimeFormatterTest {
     }
 
     @Test
-    fun `Given a translated language then the time keeps the first-day keyword and the week stays the phone's`() {
+    fun `Given a translated language then the time keeps the phone's first day`() {
         locale = Locale.forLanguageTag("es-MX-u-fw-mon")
 
         classUnderTest.formatTime(AFTERNOON)

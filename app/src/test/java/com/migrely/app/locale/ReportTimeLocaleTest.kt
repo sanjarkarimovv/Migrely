@@ -29,21 +29,22 @@ class ReportTimeLocaleTest(
     companion object {
         private val LANGUAGES = setOf("en", "de", "es", "pt", "fr")
 
-        private fun english(region: String) = DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("en-$region"))
-            .format(AFTERNOON)
-            .replace(' ', ' ')
+        private fun english(region: String): String =
+            DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("en-$region"))
+                .format(AFTERNOON)
+                .replace(' ', '\u00A0')
 
         @JvmStatic
         @Parameterized.Parameters(name = "[{0}] prints {1} in the PDF, weeks from {2}")
         fun parameters() = listOf(
-            arrayOf<Any?>("es-US", "2:30 PM", DayOfWeek.SUNDAY),
-            arrayOf<Any?>("es-MX", "2:30 PM", DayOfWeek.SUNDAY),
-            arrayOf<Any?>("pt-PT", "2:30 PM", DayOfWeek.SUNDAY),
-            arrayOf<Any?>("it-IT,pt-BR", "2:30 PM", DayOfWeek.MONDAY),
+            arrayOf<Any?>("es-US", "2:30\u00A0PM", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("es-MX", "2:30\u00A0PM", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("pt-PT", "2:30\u00A0PM", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("it-IT,pt-BR", "2:30\u00A0PM", DayOfWeek.MONDAY),
             arrayOf<Any?>("fr-CA", english("CA"), DayOfWeek.SUNDAY),
             arrayOf<Any?>("fr-FR", english("FR"), DayOfWeek.MONDAY),
             arrayOf<Any?>("de-DE", english("DE"), DayOfWeek.MONDAY),
-            arrayOf<Any?>("en-US", "2:30 PM", DayOfWeek.SUNDAY)
+            arrayOf<Any?>("en-US", "2:30\u00A0PM", DayOfWeek.SUNDAY)
         )
     }
 
@@ -56,7 +57,7 @@ class ReportTimeLocaleTest(
     )
 
     @Test
-    fun `Given a 12-hour phone then the PDF's time is English with the phone's region and first day`() {
+    fun `Given a 12-hour phone then the PDF's time is English with the region and first day`() {
         locale = resolved.resolve(phone.split(",").map(Locale::forLanguageTag))
 
         assertEquals(time, classUnderTest.formatTime(AFTERNOON))
