@@ -169,10 +169,10 @@ class FormattingLocaleResolverNamesTest {
     }
 
     @Test
-    fun `Given Spanish (Mexico) with the shipped languages then English with Mexico's region`() {
+    fun `Given Spanish (Mexico) with the shipped languages then Spanish with Mexico's region`() {
         val resolved = classUnderTest.resolve(listOf(Locale.forLanguageTag("es-MX")))
 
-        assertEquals("en-MX", resolved.toLanguageTag())
+        assertEquals("es-MX", resolved.toLanguageTag())
     }
 
     @Test

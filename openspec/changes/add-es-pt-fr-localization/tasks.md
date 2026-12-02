@@ -108,17 +108,40 @@ archive.
 
 ## 3. Spanish, PR 2 (`feature/add-es-strings`)
 
-- [ ] 3.1 `values-es/strings.xml` in `:app` and the 11 feature `ui` modules from the reviewed glossary; plurals with
+- [x] 3.1 `values-es/strings.xml` in `:app` and the 11 feature `ui` modules from the reviewed glossary; plurals with
   one, many, other; `l10n/es/same-as-english.txt`, `l10n/es/long-words.txt`; `es` in `APP_LANGUAGES` and
   `locales_config.xml`. `ux-designer` settles the open copy choices first ("Ajustes" or "Configuración", "Análisis" or
   "Estadísticas", a gender-neutral "doctor report" within the length limits; design D1, D5). Verify: gate exit 0;
   `grep -c '<string ' ` per module equals English minus not-translatable.
-- [ ] 3.2 Review packets (design D8) to `medical-reviewer` and `legal-finance-analyst`, with the D5 banned-word list
+  Done fb30f62a: 750 entries (708 strings, 40 plurals with one/many/other, 2 arrays) in the 12 modules, from
+  `ux-copy-choices.md` (Configuración, Estadísticas, Informe para tu médico, item 6 word for word) and the medical
+  glossary; tables and generator in `migrely-work/l10n-150/es/tr/`, `gen_es.py`. `<string` count per module equals
+  English minus not-translatable in all 12 (`es/logs/count-table.md`). Lists: 6 same-as-English values (Migrely,
+  Premium, Migrely Premium, Aura, Alcohol, No), no long word. `FormattingLocaleResolverTest`'s shipped es-MX row now
+  expects es-MX; `ReportCreditSummaryTest` adds the Spanish quote. Gate on 74e8298d: `nice -n 19 ./gradlew
+  --max-workers=2 assembleDebug test ktlintCheck detekt lint :app:checkReleasePermissions` exit 0 (BUILD SUCCESSFUL in
+  2m 23s), 4134 tests in 639 suites, 0 failures, 0 skipped; `LocalizationCompletenessTest` 9 of 9 green with es;
+  release manifest without INTERNET (`es/logs/release-permissions.txt`). Glossary scan over overuse/indicator, the
+  safety page and every value: 0 hits, control 23 hits (`es/banned-words.log`). Smoke walk on emulator-5570 in es-MX,
+  16 rows PASS, no clipping (`es/walk/walk.md`); not walked: landscape, TalkBack, 130%, the rest of 6.2.
+- [x] 3.2 Review packets (design D8) to `medical-reviewer` and `legal-finance-analyst`, with the D5 banned-word list
   run over the overuse and indicator keys (0 hits) and the "not a medical device" string checked against the lead
   formula; `ux-designer` copy review (voice, gender-neutral address, 0 and 1 plurals, click labels, regional words). Verify: PASS per key for every medical key and every legal key,
   recorded with dates in the packet.
-- [ ] 3.3 Notification lock-screen test in Spanish (twin of `NotificationLockScreenGermanTest`): the visit reminder names
+  Note 2026-12-02: reviews applied, re-pass pending. Medical (245 PASS, 1 change), legal (104 PASS, 6 changes), ux
+  (825 PASS, 13 keys / 15 rows) applied as given, `settings_delete_what` as the lead merged it: 19 keys / 21 rows in
+  `migrely-work/l10n-150/es/repass.tsv`. Banned-word scan rerun: 0 hits, control 23 hits.
+  Re-pass 2026-12-02 at 6437cac4: medical 10/10 rows PASS, legal 8/8 PASS, the 14 ux rows equal ux's text (script
+  check), `settings_delete_what` PASS by legal. Every medical and legal key now has a PASS (non-clinician, no native
+  reader: T31). `code-reviewer`: MERGE. The PDF time fix (58210951) formats the time in English with the phone's
+  region, so a 12-hour German phone now prints "pm" (en-DE) where 1.4.x printed "PM" (de-DE): the same as the English
+  app in that region, as the doctor-report spec asks; German defaults to 24-hour.
+- [x] 3.3 Notification lock-screen test in Spanish (twin of `NotificationLockScreenGermanTest`): the visit reminder names
   no doctor, migraine or headache. Verify: test red on a mutated visit text, green after.
+  Done 74e8298d: `NotificationLockScreenSpanishTest` (es-rMX, glossary row 17 words médic, doctor, consulta, migraña,
+  cefalea, cabeza, premium; public title "Recordatorio"). Red with `notification_visit_text` mutated to "Haz un informe
+  para tu médico." (1 of 4 failed: `"médic" shows: tu cita es el vie, 20 de nov de 2099 haz un informe para tu
+  médico. recordatorio`), green with the shipped text, 4 of 4 (`es/logs/3.3-red.log`, `3.3-green.log`).
 
 ## 4. Portuguese (Brazil), PR 3 (`feature/add-pt-strings`)
 

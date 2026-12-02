@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="shortcut_start_attack">Empezó la migraña</string>
+    <string name="shortcut_start_attack_long">Anotar que empezó una migraña</string>
+    <string name="notification_channel_daily">Recordatorio diario</string>
+    <string name="notification_channel_effect">¿Te ayudó?</string>
+    <string name="notification_daily_title">¿Qué tal fue hoy?</string>
+    <string name="notification_daily_text">Marca un día sin dolor o anota una migraña.</string>
+    <string name="notification_daily_pain_free">Día sin dolor</string>
+    <string name="notification_daily_log">Anotar una migraña</string>
+    <string name="notification_attack_logged">Sin marcar. Abre Migrely para ver el día de hoy.</string>
+    <string name="notification_effect_title">¿Te ayudó?</string>
+    <string name="notification_effect_text">Toca para responder en Migrely.</string>
+    <string name="notification_public_title">Recordatorio</string>
+    <string name="notification_channel_visit">Cita médica</string>
+    <string name="notification_channel_visit_description">Un recordatorio dos días antes de tu próxima cita</string>
+    <string name="notification_visit_title">Tu cita es el %1$s</string>
+    <string name="notification_visit_text">Prepara un informe para tu cita.</string>
+</resources>

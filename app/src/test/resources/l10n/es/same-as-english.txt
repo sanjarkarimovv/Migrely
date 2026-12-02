@@ -1,0 +1,9 @@
+# Spanish values that are rightly the same as English (BRD D304, design D6 check 4). One whole string value per line,
+# then a tab and why. ux-designer reviews this list in task 3.2; a value is not a word, so "No" here allows only a
+# string that is exactly "No".
+Migrely	brand name
+Premium	product tier name, glossary D5
+Migrely Premium	brand and tier name
+Aura	medical term, glossary row 5
+Alcohol	Spanish word, same spelling
+No	Spanish word, same spelling (onboarding answer)

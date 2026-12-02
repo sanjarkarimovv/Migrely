@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="history_title">Historial</string>
+    <string name="history_navigate_back">Atrás</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_month">Mes siguiente</string>
+    <string name="month_card_open">%1$s. Abre Historial.</string>
+    <string name="legend_mild">Leve</string>
+    <string name="legend_moderate">Moderado</string>
+    <string name="legend_severe">Intenso</string>
+    <string name="history_legend_medication_only">Solo medicación para las crisis</string>
+    <string name="legend_not_logged">Sin anotar</string>
+    <string name="legend_pain_free">Sin dolor</string>
+    <string name="legend_period">Menstruación</string>
+    <string name="day_today">Hoy, %1$s</string>
+    <string name="day_chosen">Elegido</string>
+    <string name="day_nothing_logged">%1$s: nada anotado.</string>
+    <string name="history_day_medication_only">%1$s: se tomó medicación para las crisis, ninguna migraña anotada.</string>
+    <string name="history_day_with_attack_medication">%1$s Se tomó medicación para las crisis.</string>
+    <string name="day_pain_free">%1$s: sin dolor.</string>
+    <string name="day_with_period">%1$s Menstruación.</string>
+    <string name="day_future_with_period">%1$s: menstruación.</string>
+    <string name="day_in_progress">%1$s: lluvia. Migraña en curso.</string>
+    <string name="day_attacks">%1$s: %2$s. %3$s. Dolor máximo: %4$s.</string>
+    <plurals name="day_attack_count">
+        <item quantity="one">%d migraña</item>
+        <item quantity="many">%d migrañas</item>
+        <item quantity="other">%d migrañas</item>
+    </plurals>
+    <string name="history_sky_hazy">brumoso</string>
+    <string name="history_sky_cloudy">nublado</string>
+    <string name="history_sky_storm">tormenta</string>
+    <string name="summary_title_so_far">%1$s hasta ahora</string>
+    <string name="stat_migraines">Migrañas que empezaron</string>
+    <string name="stat_migraine_days">Días con migraña</string>
+    <string name="stat_pain_free_days">Días sin dolor</string>
+    <string name="stat_average_peak">Dolor máximo medio</string>
+    <string name="stat_attack_medication_days">Días con medicación para las crisis</string>
+    <string name="stat_description">%1$s: %2$s</string>
+    <string name="stat_no_peak_description">ninguna intensidad anotada</string>
+    <string name="chronic_notice">15 o más días con migraña en %1$s. Son muchos. Háblalo con tu médico.</string>
+    <plurals name="progress_fewer_than_month">
+        <item quantity="one">%1$d día con migraña menos que en %2$s</item>
+        <item quantity="many">%1$d días con migraña menos que en %2$s</item>
+        <item quantity="other">%1$d días con migraña menos que en %2$s</item>
+    </plurals>
+    <plurals name="progress_fewer_this_time">
+        <item quantity="one">%1$d día con migraña menos que en estas fechas el mes pasado</item>
+        <item quantity="many">%1$d días con migraña menos que en estas fechas el mes pasado</item>
+        <item quantity="other">%1$d días con migraña menos que en estas fechas el mes pasado</item>
+    </plurals>
+    <plurals name="progress_more_than_month">
+        <item quantity="one">%1$d día con migraña más que en %2$s</item>
+        <item quantity="many">%1$d días con migraña más que en %2$s</item>
+        <item quantity="other">%1$d días con migraña más que en %2$s</item>
+    </plurals>
+    <plurals name="progress_more_this_time">
+        <item quantity="one">%1$d día con migraña más que en estas fechas el mes pasado</item>
+        <item quantity="many">%1$d días con migraña más que en estas fechas el mes pasado</item>
+        <item quantity="other">%1$d días con migraña más que en estas fechas el mes pasado</item>
+    </plurals>
+    <string name="progress_same_month">Tantos días con migraña como en %1$s</string>
+    <string name="progress_same_this_time">Tantos días con migraña como en estas fechas el mes pasado</string>
+    <string name="peak_mild">leve</string>
+    <string name="peak_moderate">moderado</string>
+    <string name="peak_severe">intenso</string>
+    <string name="peak_not_recorded">sin anotar</string>
+    <plurals name="month_attack_count">
+        <item quantity="one">%1$d migraña en %2$s</item>
+        <item quantity="many">%1$d migrañas en %2$s</item>
+        <item quantity="other">%1$d migrañas en %2$s</item>
+    </plurals>
+    <string name="month_no_attacks">Ninguna migraña anotada en %1$s</string>
+    <string name="day_no_attacks">Ninguna migraña anotada este día.</string>
+    <string name="show_all_month">Mostrar todo %1$s</string>
+    <string name="history_add_past_attack">Añadir una migraña pasada</string>
+    <string name="attack_range">%1$s – %2$s</string>
+    <string name="attack_in_progress">En curso</string>
+    <string name="attack_peak">%1$d/10</string>
+    <string name="attack_peak_not_recorded">Sin anotar</string>
+    <string name="attack_description">De %1$s a %2$s, %3$s. Abre los detalles.</string>
+    <string name="attack_in_progress_description">%1$s, en curso, %2$s. Abre los detalles.</string>
+    <string name="attack_peak_spoken">dolor máximo %1$d de 10</string>
+    <string name="attack_peak_not_recorded_spoken">dolor máximo sin anotar</string>
+    <string name="empty_title">Todavía no hay migrañas anotadas</string>
+    <string name="empty_body">Cada día que anotas se convierte en un pequeño cielo: brumoso, nublado o con tormenta, según el dolor más fuerte. Tu mes de un vistazo, para ti y para tu médico.</string>
+    <string name="log_first_attack">Anotar tu primera migraña</string>
+    <string name="history_snackbar_attack_deleted">Migraña borrada</string>
+    <string name="history_snackbar_undo">Deshacer</string>
+    <string name="history_snackbar_undo_delete_description">Deshacer el borrado</string>
+    <string name="history_snackbar_dismiss">Cerrar</string>
+    <string name="history_message_undone">Se deshizo.</string>
+    <string name="history_message_undo_not_possible">Esto ya no se puede deshacer.</string>
+    <string name="history_message_generic">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="mark_period">Menstruación</string>
+    <string name="mark_pain_free">Día sin dolor</string>
+    <string name="mark_pain_free_blocked">Hay una migraña anotada este día.</string>
+    <string name="message_attack_logged_on_day">Hay una migraña anotada este día, así que no puede ser un día sin dolor.</string>
+    <string name="history_message_saved">Guardado.</string>
+    <string name="history_message_storage_full">No se pudo guardar. El almacenamiento del teléfono está lleno.</string>
+    <string name="history_doctor_report">Informe para tu médico</string>
+    <string name="history_insights">Estadísticas</string>
+</resources>

@@ -48,4 +48,14 @@ class ReportCreditSummaryTest {
             summary.contains("„$REPORT_CREDIT“")
         )
     }
+
+    /** The PDF stays English for Spanish too (BRD D304), so the summary quotes it in “…”. */
+    @Test
+    @Config(qualifiers = "es")
+    fun `The Spanish summary quotes the PDF's English credit line exactly`() {
+        assertTrue(
+            "\"$summary\" should quote \"$REPORT_CREDIT\" in “…”",
+            summary.contains("“$REPORT_CREDIT”")
+        )
+    }
 }

@@ -1,0 +1,4 @@
+# Spanish words over 16 letters (BRD D304, design D6 check 5). One word per line: the word, a tab, the screen where it
+# shows, a tab, and "seen YYYY-MM-DD": the date of the walk where it was seen whole at 200% font on a 360 dp phone
+# in portrait and landscape. A word without that date fails the gate; a word that does not fit is rewritten.
+# None: every Spanish value keeps its words at 16 letters or fewer ("acetilsalicílico" is 16).
