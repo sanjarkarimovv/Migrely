@@ -168,7 +168,7 @@ fun PaywallDependencies.Paywall(
     BackHandler(onBack = onClose)
     PaywallContents(
         context = context,
-        pdfLanguageNoted = pdfLanguageNoteShownResolver.resolve(),
+        pdfLanguageNoted = pdfLanguageNoted(),
         viewState = paywallViewStateUiMapper.toUi(viewState),
         chosen = chosen,
         unlocked = unlocked,

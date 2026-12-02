@@ -7,7 +7,6 @@ import com.migrely.app.report.presentation.model.ReportPresentationNotification
 import com.migrely.app.report.presentation.model.ReportViewState
 import com.migrely.app.report.presentation.navigation.ReportPresentationNavigationEvent
 import com.migrely.app.report.presentation.viewmodel.ReportViewModel
-import com.migrely.app.report.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.report.ui.mapper.ReportEventPresenter
 import com.migrely.app.report.ui.mapper.ReportMessageBehaviourUiMapper
 import com.migrely.app.report.ui.mapper.ReportPeriodPresentationMapper
@@ -19,7 +18,8 @@ class ReportDependencies(
     val reportPeriodPresentationMapper: ReportPeriodPresentationMapper,
     val reportEventPresenter: ReportEventPresenter,
     val reportMessageBehaviourUiMapper: ReportMessageBehaviourUiMapper,
-    val pdfLanguageNoteShownResolver: PdfLanguageNoteShownResolver,
+    /** Whether the app's language needs the line that the PDF is in English; `:app` holds the rule (D304). */
+    val pdfLanguageNoted: () -> Boolean,
     navigationMapper: NavigationEventDestinationMapper<ReportPresentationNavigationEvent>,
     notificationMapper: NotificationUiMapper<ReportPresentationNotification>
 ) : BaseComposeHolder<ReportViewState, ReportPresentationNotification>(

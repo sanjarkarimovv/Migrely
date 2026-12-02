@@ -10,11 +10,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import com.migrely.app.designsystem.theme.MigrelyTheme
-import com.migrely.app.report.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
 import com.migrely.app.report.ui.model.ReportPeriodUiModel
 import com.migrely.app.report.ui.model.ReportViewStateUiModel
-import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,8 +30,7 @@ class ReportPdfLanguageNoteTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private fun showReport(appLocale: Locale, phoneLocales: LocaleList? = null) {
-        val pdfLanguageNoted = PdfLanguageNoteShownResolver { appLocale }.resolve()
+    private fun showReport(pdfLanguageNoted: Boolean, phoneLocales: LocaleList? = null) {
         rule.setContent {
             val configuration = phoneLocales?.let { locales ->
                 Configuration(LocalConfiguration.current).apply { setLocales(locales) }
@@ -58,7 +55,7 @@ class ReportPdfLanguageNoteTest {
     @Test
     @Config(qualifiers = "de-rDE")
     fun `Given German then the screen says the PDF is in English`() {
-        showReport(Locale.GERMANY)
+        showReport(pdfLanguageNoted = true)
 
         rule.onNodeWithText("Das PDF ist auf Englisch.").assertExists()
     }
@@ -66,18 +63,21 @@ class ReportPdfLanguageNoteTest {
     @Test
     @Config(qualifiers = "en-rUS")
     fun `Given English then no line about the PDF's language`() {
-        showReport(Locale.US)
+        showReport(pdfLanguageNoted = false)
 
         rule.onAllNodesWithText("The PDF is in English.").assertCountEquals(0)
         rule.onNodeWithText("Create report").assertExists()
     }
 
-    /** Russian, then English (United States): the app is English (en-RU), its first locale Russian. */
+    /**
+     * Russian, then English (United States): `:app` resolves en-RU and gives no line (its D195 row), while the
+     * configuration's first locale is Russian. The screen follows what it is given, never that first locale.
+     */
     @Test
     @Config(qualifiers = "en-rUS")
     fun `Given Russian then English then no line, although the first locale is not English`() {
         showReport(
-            appLocale = Locale.forLanguageTag("en-RU"),
+            pdfLanguageNoted = false,
             phoneLocales = LocaleList.forLanguageTags("ru-RU,en-US")
         )
 

@@ -179,7 +179,7 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
     )
     ReportContents(
         viewState = reportViewStateUiMapper.toUi(viewState),
-        pdfLanguageNoted = pdfLanguageNoteShownResolver.resolve(),
+        pdfLanguageNoted = pdfLanguageNoted(),
         period = period,
         includeNotes = includeNotes,
         actions = ReportActions(

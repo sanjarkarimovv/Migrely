@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.migrely.app.designsystem.theme.MigrelyTheme
-import com.migrely.app.subscription.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.subscription.ui.model.PaywallContextUiModel
 import com.migrely.app.subscription.ui.model.PaywallViewStateUiModel
 import com.migrely.app.subscription.ui.model.PremiumStatusUiModel
@@ -23,7 +22,6 @@ import com.migrely.app.test.talkback.TalkBackTree
 import com.migrely.app.test.talkback.mergedNodes
 import com.migrely.app.test.talkback.mergedWords
 import com.migrely.app.test.talkback.turnOnTalkBack
-import java.util.Locale
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -38,8 +36,9 @@ private const val ENGLISH_LEAD = "Premium adds the doctor report and Insights."
 
 /**
  * The paywall says the PDF is in English, under the lead text and before the plans, whenever the app's language is
- * not English (BRD D304 (11), EC-L10N-39, change add-es-pt-fr-localization design D4). The app's language is the one
- * `:app` resolves from the phone's list (design D2), never the configuration's first locale.
+ * not English (BRD D304 (11), EC-L10N-39, change add-es-pt-fr-localization design D4). `:app` decides that from the
+ * resolved app language (`PdfLanguageNoteShownResolver`, design D2); the paywall follows it, never the configuration's
+ * first locale.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -54,8 +53,7 @@ class PaywallPdfLanguageNoteTest {
     )
     private var unlocked by mutableStateOf<PremiumStatusUiModel?>(null)
 
-    private fun show(appLocale: Locale, phoneLocales: LocaleList? = null) {
-        val pdfLanguageNoted = PdfLanguageNoteShownResolver { appLocale }.resolve()
+    private fun show(pdfLanguageNoted: Boolean, phoneLocales: LocaleList? = null) {
         rule.setContent {
             val configuration = phoneLocales?.let { locales ->
                 Configuration(LocalConfiguration.current).apply { setLocales(locales) }
@@ -79,7 +77,7 @@ class PaywallPdfLanguageNoteTest {
     @Test
     @Config(qualifiers = "+de-rDE")
     fun `Given German then every entry says the PDF is in English`() {
-        show(Locale.GERMANY)
+        show(pdfLanguageNoted = true)
 
         PaywallContextUiModel.entries.forEach { entry ->
             rule.runOnIdle { context = entry }
@@ -90,7 +88,7 @@ class PaywallPdfLanguageNoteTest {
     @Test
     @Config(qualifiers = "+de-rDE")
     fun `Given German then the line stays while loading, unavailable or unreachable`() {
-        show(Locale.GERMANY)
+        show(pdfLanguageNoted = true)
 
         listOf(
             PaywallViewStateUiModel.Loading,
@@ -106,7 +104,7 @@ class PaywallPdfLanguageNoteTest {
     @Test
     @Config(qualifiers = "+de-rDE")
     fun `Given German when Premium is unlocked then the success has no line`() {
-        show(Locale.GERMANY)
+        show(pdfLanguageNoted = true)
 
         rule.runOnIdle { unlocked = PremiumStatusUiModel.Lifetime(subscriptionRenewsToo = false) }
 
@@ -117,7 +115,7 @@ class PaywallPdfLanguageNoteTest {
     @Config(qualifiers = "+en-rUS")
     fun `Given English then no line about the PDF's language`() {
         context = PaywallContextUiModel.Settings
-        show(Locale.US)
+        show(pdfLanguageNoted = false)
 
         rule.onNodeWithText(ENGLISH_LEAD).assertExists()
         rule.onAllNodesWithText(ENGLISH_NOTE).assertCountEquals(0)
@@ -132,7 +130,7 @@ class PaywallPdfLanguageNoteTest {
     fun `Given Russian then English then no line, although the first locale is not English`() {
         context = PaywallContextUiModel.Settings
         show(
-            appLocale = Locale.forLanguageTag("en-RU"),
+            pdfLanguageNoted = false,
             phoneLocales = LocaleList.forLanguageTags("ru-RU,en-US")
         )
 
@@ -144,7 +142,7 @@ class PaywallPdfLanguageNoteTest {
     @Config(qualifiers = "+de-rDE")
     fun `Given German then TalkBack reads the line before the first plan card`() {
         rule.runOnUiThread { rule.activity.turnOnTalkBack() }
-        show(Locale.GERMANY)
+        show(pdfLanguageNoted = true)
         rule.waitForIdle()
         val nodes = rule.mergedNodes()
         val reading = mutableListOf<Int>()
