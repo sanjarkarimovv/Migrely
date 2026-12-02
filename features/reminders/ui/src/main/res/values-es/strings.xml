@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="reminders_title">Recordatorios</string>
+    <string name="reminders_back">Atrás</string>
+    <string name="reminders_daily_title">Recordatorio diario</string>
+    <string name="reminders_daily_summary">“¿Qué tal fue hoy?” una vez al día, para que puedas marcar un día sin dolor</string>
+    <string name="reminders_daily_time">Hora</string>
+    <string name="reminders_daily_time_description">Hora del recordatorio, %1$s. Cambiarla.</string>
+    <string name="reminders_effect_title">Preguntar si un medicamento ayudó</string>
+    <string name="reminders_effect_summary">Dos horas después de anotar un medicamento para una crisis</string>
+    <string name="reminders_notifications_off">Las notificaciones de Migrely están desactivadas, así que los recordatorios no pueden llegar.</string>
+    <string name="reminders_open_settings">Abrir configuración</string>
+    <string name="reminders_unavailable">Ahora no se pueden mostrar los recordatorios.</string>
+    <string name="reminders_picker_title">Hora del recordatorio</string>
+    <string name="reminders_picker_ok">Aceptar</string>
+    <string name="reminders_picker_cancel">Cancelar</string>
+    <string name="reminders_message_saved">Guardado.</string>
+    <string name="reminders_message_storage_full">No se pudo guardar. El almacenamiento del teléfono está lleno.</string>
+    <string name="reminders_message_something_went_wrong">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="reminders_message_dismiss">Cerrar</string>
+    <string name="reminders_offer_turn_on">Activar: %1$s</string>
+    <string name="reminders_offer_not_now">Ahora no</string>
+    <string name="reminders_visit_title">Cita médica</string>
+    <string name="reminders_visit_summary">Un recordatorio dos días antes, para preparar el informe para tu médico</string>
+    <string name="reminders_visit_next">Próxima cita</string>
+    <string name="reminders_visit_not_set">Sin fecha</string>
+    <string name="reminders_visit_description">Próxima cita, %1$s. Cambiarla.</string>
+    <string name="reminders_visit_description_not_set">Próxima cita, sin fecha. Elegir una fecha.</string>
+    <string name="reminders_visit_remove">Quitar</string>
+    <string name="reminders_visit_remove_description">Quitar la próxima cita</string>
+    <string name="reminders_visit_home_only">Este recordatorio solo puede mostrarse en Inicio.</string>
+    <string name="reminders_visit_channel_off">Las notificaciones de “Cita médica” están desactivadas, así que este recordatorio solo puede mostrarse en Inicio.</string>
+    <string name="reminders_open_settings_description">Abrir la configuración de notificaciones</string>
+    <string name="reminders_message_visit_removed">Cita quitada</string>
+    <string name="reminders_snackbar_undo">Deshacer</string>
+    <string name="reminders_snackbar_undo_visit_description">Deshacer y recuperar la cita</string>
+    <string name="reminders_message_undone">Se deshizo.</string>
+    <string name="reminders_visit_picker_title">Próxima cita</string>
+    <string name="reminders_visit_picker_none">Elige un día</string>
+    <string name="reminders_visit_picker_done">Listo</string>
+    <string name="reminders_visit_picker_cancel">Cancelar</string>
+    <string name="reminders_visit_card_text">Tu cita médica es el %1$s.</string>
+    <string name="reminders_visit_card_report">Hacer un informe</string>
+    <string name="reminders_visit_card_close_description">Cerrar el recordatorio de la cita</string>
+</resources>

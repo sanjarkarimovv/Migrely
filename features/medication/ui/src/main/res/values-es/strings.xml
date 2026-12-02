@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="medication_navigate_back">Atrás</string>
+    <string name="log_title">Medicamento tomado</string>
+    <string name="log_taken_at">Hora de la toma</string>
+    <string name="log_manage">Gestionar medicamentos</string>
+    <string name="log_logged">Se anotó %1$s: %2$s</string>
+    <string name="log_undo">Deshacer</string>
+    <string name="log_done">Listo</string>
+    <string name="log_medication_description">Anotar %1$s</string>
+    <string name="log_first_title">Añadir el medicamento tomado</string>
+    <string name="log_first_body">Después puedes añadir la dosis y otros medicamentos en Mis medicamentos.</string>
+    <string name="log_add_and_log">Añadir y anotar</string>
+    <string name="picker_title">¿Cuándo lo tomaste?</string>
+    <string name="picker_out_of_range">Elige una hora que no esté en el futuro.</string>
+    <string name="medication_picker_next">Siguiente</string>
+    <string name="medication_picker_cancel">Cancelar</string>
+    <string name="medication_picker_confirm">Aceptar</string>
+    <string name="list_title">Mis medicamentos</string>
+    <string name="list_add">Añadir medicamento</string>
+    <string name="list_empty">Todavía no hay medicamentos. Añade los que tomas para la migraña y podrás anotarlos con dos toques.</string>
+    <string name="list_remove">Quitar %1$s</string>
+    <string name="list_item_description">%1$s. Lo abre para editarlo.</string>
+    <string name="edit_title_add">Añadir medicamento</string>
+    <string name="edit_title_edit">Editar medicamento</string>
+    <string name="edit_name">Nombre</string>
+    <string name="edit_dose">Dosis habitual (opcional)</string>
+    <string name="edit_dose_hint">Por ejemplo, 400 mg</string>
+    <string name="edit_counter">%1$d/%2$d</string>
+    <string name="edit_kind">Uso</string>
+    <string name="kind_acute">Para una crisis</string>
+    <string name="kind_preventive">Preventivo</string>
+    <string name="edit_category">Tipo</string>
+    <string name="edit_save">Guardar</string>
+    <string name="edit_not_found">Este medicamento ya no existe.</string>
+    <string name="category_simple">Analgésico simple</string>
+    <string name="category_simple_examples">Ibuprofeno, paracetamol (acetaminofeno), ácido acetilsalicílico</string>
+    <string name="category_triptan">Triptán</string>
+    <string name="category_triptan_examples">Sumatriptán, rizatriptán, zolmitriptán</string>
+    <string name="category_combination">Combinación u otro</string>
+    <string name="category_combination_examples">Pastillas combinadas, otros medicamentos con receta</string>
+    <string name="category_not_sure">No lo sé</string>
+    <string name="problem_duplicate">Ya tienes %1$s.</string>
+    <string name="problem_archived_name">%1$s está entre los medicamentos que quitaste. Añádelo como nuevo para recuperarlo.</string>
+    <string name="problem_invalid_name">Escribe un nombre.</string>
+    <string name="problem_invalid_dose">La dosis puede tener hasta 20 caracteres.</string>
+    <string name="message_archived">Medicamento quitado</string>
+    <string name="message_undo_archive_description">Deshacer y recuperar el medicamento</string>
+    <string name="medication_message_undone">Se deshizo.</string>
+    <string name="message_intake_undone">Quitado. No se anotó nada.</string>
+    <string name="message_in_future">Elige una hora que no esté en el futuro.</string>
+    <string name="message_limit_reached">Puedes tener hasta 50 medicamentos. Quita uno que ya no tomes.</string>
+    <string name="medication_message_storage_full">No se pudo guardar. El almacenamiento del teléfono está lleno.</string>
+    <string name="medication_message_generic">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="medication_message_intake_kept_storage_full">Sigue anotado. El almacenamiento del teléfono está lleno.</string>
+    <string name="medication_message_intake_kept_generic">Sigue anotado. Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="medication_snackbar_undo">Deshacer</string>
+    <string name="medication_snackbar_dismiss">Cerrar</string>
+    <string name="prompt_effect_title">¿Cuánto te ayudó %1$s?</string>
+    <string name="prompt_effect_taken">Toma: %1$s</string>
+    <string name="prompt_effect_taken_dose">Toma: %1$s · %2$s</string>
+    <string name="prompt_effect_taken_dose_spoken">Toma: %1$s, %2$s</string>
+    <string name="prompt_effect_skip">No preguntar por este</string>
+    <string name="effect_not_at_all">No ayudó</string>
+    <string name="effect_a_little">Un poco</string>
+    <string name="effect_a_lot">Mucho</string>
+    <string name="effect_completely">Por completo</string>
+    <plurals name="overuse_title_simple">
+        <item quantity="one">Analgésicos simples en %1$d de los últimos 30 días</item>
+        <item quantity="many">Analgésicos simples en %1$d de los últimos 30 días</item>
+        <item quantity="other">Analgésicos simples en %1$d de los últimos 30 días</item>
+    </plurals>
+    <plurals name="overuse_title_triptan">
+        <item quantity="one">Triptanes en %1$d de los últimos 30 días</item>
+        <item quantity="many">Triptanes en %1$d de los últimos 30 días</item>
+        <item quantity="other">Triptanes en %1$d de los últimos 30 días</item>
+    </plurals>
+    <plurals name="overuse_title_other">
+        <item quantity="one">Combinaciones u otros medicamentos en %1$d de los últimos 30 días</item>
+        <item quantity="many">Combinaciones u otros medicamentos en %1$d de los últimos 30 días</item>
+        <item quantity="other">Combinaciones u otros medicamentos en %1$d de los últimos 30 días</item>
+    </plurals>
+    <plurals name="overuse_title_multiple">
+        <item quantity="one">Medicación para las crisis en %1$d de los últimos 30 días</item>
+        <item quantity="many">Medicación para las crisis en %1$d de los últimos 30 días</item>
+        <item quantity="other">Medicación para las crisis en %1$d de los últimos 30 días</item>
+    </plurals>
+    <string name="overuse_body_soft">Tomarlos a menudo puede provocar más dolores de cabeza. Conviene tenerlo en cuenta.</string>
+    <string name="overuse_body_doctor">Tomarlos con esta frecuencia puede hacer más frecuentes los dolores de cabeza. Vale la pena hablarlo con tu médico.</string>
+    <string name="overuse_got_it">Entendido</string>
+    <string name="indicator_title">Últimos 30 días</string>
+    <plurals name="indicator_row_simple">
+        <item quantity="one">Analgésicos simples: %1$d día</item>
+        <item quantity="many">Analgésicos simples: %1$d días</item>
+        <item quantity="other">Analgésicos simples: %1$d días</item>
+    </plurals>
+    <plurals name="indicator_row_triptan">
+        <item quantity="one">Triptanes: %1$d día</item>
+        <item quantity="many">Triptanes: %1$d días</item>
+        <item quantity="other">Triptanes: %1$d días</item>
+    </plurals>
+    <plurals name="indicator_row_other">
+        <item quantity="one">Combinación u otro: %1$d día</item>
+        <item quantity="many">Combinación u otro: %1$d días</item>
+        <item quantity="other">Combinación u otro: %1$d días</item>
+    </plurals>
+    <plurals name="indicator_row_multiple">
+        <item quantity="one">Toda la medicación para las crisis: %1$d día</item>
+        <item quantity="many">Toda la medicación para las crisis: %1$d días</item>
+        <item quantity="other">Toda la medicación para las crisis: %1$d días</item>
+    </plurals>
+    <string name="indicator_row_reached">%1$s. Los médicos se fijan en %2$d o más días al mes.</string>
+    <string name="indicator_reached">Tomar medicación con esta frecuencia, mes tras mes, puede hacer más frecuentes los dolores de cabeza. Vale la pena hablarlo con tu médico.</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_skip_description">Omitir este paso</string>
+    <string name="onboarding_goal_title">¿Qué te trae a Migrely?</string>
+    <string name="onboarding_goal_doctor">Llevar un registro para mi médico</string>
+    <string name="onboarding_goal_triggers">Descubrir qué desencadena mis migrañas</string>
+    <string name="onboarding_goal_painkillers">Llevar la cuenta de mis días con medicación</string>
+    <string name="onboarding_disclaimer">Migrely es un diario de dolores de cabeza. No diagnostica ni trata.</string>
+    <string name="onboarding_restore">Restaurar desde una copia de seguridad</string>
+    <string name="onboarding_frequency_title">¿Con qué frecuencia tienes migrañas?</string>
+    <string name="onboarding_frequency_under_four">Menos de 4 al mes</string>
+    <string name="onboarding_frequency_four_to_fourteen">De 4 a 14 al mes</string>
+    <string name="onboarding_frequency_fifteen_or_more">15 o más al mes</string>
+    <string name="onboarding_period_title">¿Registrar también tu menstruación?</string>
+    <string name="onboarding_period_body">Las migrañas suelen seguir el ciclo. Puedes cambiarlo en Configuración.</string>
+    <string name="onboarding_period_yes">Sí</string>
+    <string name="onboarding_period_no">No</string>
+    <string name="onboarding_reminder_title">¿Un recordatorio diario?</string>
+    <string name="onboarding_reminder_body">Cada noche, Migrely te pregunta qué tal fue tu día, para que los días sin dolor también cuenten.</string>
+    <string name="onboarding_not_saved">No se pudo guardar esa respuesta. Migrely funciona sin ella.</string>
+    <string name="onboarding_message_dismiss">Cerrar</string>
+</resources>

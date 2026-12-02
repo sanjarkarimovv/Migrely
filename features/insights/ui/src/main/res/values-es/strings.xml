@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="insights_title">Estadísticas</string>
+    <string name="insights_back">Atrás</string>
+    <plurals name="insights_months">
+        <item quantity="one">%d mes</item>
+        <item quantity="many">%d meses</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <string name="insights_loading">Leyendo tus registros</string>
+    <string name="insights_percent">%d %%</string>
+    <string name="insights_percent_below">&lt;%d %%</string>
+    <string name="insights_percent_above">&gt;%d %%</string>
+    <string name="insights_unavailable">Ahora no se pueden leer tus registros. Inténtalo de nuevo en un momento.</string>
+    <plurals name="insights_more_migraines">
+        <item quantity="one">%d migraña más para ver tus patrones</item>
+        <item quantity="many">%d migrañas más para ver tus patrones</item>
+        <item quantity="other">%d migrañas más para ver tus patrones</item>
+    </plurals>
+    <plurals name="insights_more_days">
+        <item quantity="one">Los patrones aparecen tras 30 días de registros: falta %d día.</item>
+        <item quantity="many">Los patrones aparecen tras 30 días de registros: faltan %d días.</item>
+        <item quantity="other">Los patrones aparecen tras 30 días de registros: faltan %d días.</item>
+    </plurals>
+    <string name="insights_triggers_title">Anotados a menudo con tus migrañas</string>
+    <plurals name="insights_trigger_share">
+        <item quantity="one">%1$s — %2$d de %3$d migraña (%4$s)</item>
+        <item quantity="many">%1$s — %2$d de %3$d migrañas (%4$s)</item>
+        <item quantity="other">%1$s — %2$d de %3$d migrañas (%4$s)</item>
+    </plurals>
+    <string name="insights_no_triggers">No se anotaron desencadenantes en estas fechas.</string>
+    <string name="insights_trigger_stress">Estrés</string>
+    <string name="insights_trigger_too_little_sleep">Poco sueño</string>
+    <string name="insights_trigger_too_much_sleep">Demasiado sueño</string>
+    <string name="insights_trigger_skipped_meal">Saltarse una comida</string>
+    <string name="insights_trigger_dehydration">Deshidratación</string>
+    <string name="insights_trigger_alcohol">Alcohol</string>
+    <string name="insights_trigger_caffeine">Cafeína</string>
+    <string name="insights_trigger_period">Menstruación</string>
+    <string name="insights_trigger_weather">Clima</string>
+    <string name="insights_trigger_bright_light_or_screens">Luz intensa o pantallas</string>
+    <string name="insights_trigger_smell">Olores</string>
+    <string name="insights_trigger_physical_effort">Esfuerzo físico</string>
+    <string name="insights_trigger_travel">Viajes</string>
+    <string name="insights_when_title">Cuándo llegan las migrañas</string>
+    <string name="insights_weekdays_title">Por día de la semana</string>
+    <string name="insights_times_title">Por momento del día</string>
+    <string name="insights_count_of">%1$d de %2$d</string>
+    <plurals name="insights_bar_description">
+        <item quantity="one">%1$s: %2$d de %3$d migraña</item>
+        <item quantity="many">%1$s: %2$d de %3$d migrañas</item>
+        <item quantity="other">%1$s: %2$d de %3$d migrañas</item>
+    </plurals>
+    <string name="insights_busiest_monday">Más a menudo los lunes: %1$d de %2$d</string>
+    <string name="insights_busiest_tuesday">Más a menudo los martes: %1$d de %2$d</string>
+    <string name="insights_busiest_wednesday">Más a menudo los miércoles: %1$d de %2$d</string>
+    <string name="insights_busiest_thursday">Más a menudo los jueves: %1$d de %2$d</string>
+    <string name="insights_busiest_friday">Más a menudo los viernes: %1$d de %2$d</string>
+    <string name="insights_busiest_saturday">Más a menudo los sábados: %1$d de %2$d</string>
+    <string name="insights_busiest_sunday">Más a menudo los domingos: %1$d de %2$d</string>
+    <string name="insights_no_busiest_day">Ningún día destaca</string>
+    <string name="insights_busiest_night">Más a menudo de madrugada: %1$d de %2$d</string>
+    <string name="insights_busiest_morning">Más a menudo por la mañana: %1$d de %2$d</string>
+    <string name="insights_busiest_afternoon">Más a menudo por la tarde: %1$d de %2$d</string>
+    <string name="insights_busiest_evening">Más a menudo por la noche: %1$d de %2$d</string>
+    <string name="insights_no_busiest_time">Ningún momento del día destaca</string>
+    <string name="insights_monday">Lunes</string>
+    <string name="insights_tuesday">Martes</string>
+    <string name="insights_wednesday">Miércoles</string>
+    <string name="insights_thursday">Jueves</string>
+    <string name="insights_friday">Viernes</string>
+    <string name="insights_saturday">Sábado</string>
+    <string name="insights_sunday">Domingo</string>
+    <string name="insights_night">Madrugada, 00–06</string>
+    <string name="insights_morning">Mañana, 06–12</string>
+    <string name="insights_afternoon">Tarde, 12–18</string>
+    <string name="insights_evening">Noche, 18–24</string>
+    <string name="insights_zone_note">Cada migraña cuenta en la zona horaria en la que se anotó.</string>
+    <string name="insights_cycle_title">Cerca de tu menstruación</string>
+    <plurals name="insights_cycle_share">
+        <item quantity="one">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migraña (%3$s).</item>
+        <item quantity="many">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migrañas (%3$s).</item>
+        <item quantity="other">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migrañas (%3$s).</item>
+    </plurals>
+    <plurals name="insights_cycle_months">
+        <item quantity="one">este %d mes</item>
+        <item quantity="many">estos %d meses</item>
+        <item quantity="other">estos %d meses</item>
+    </plurals>
+    <plurals name="insights_cycle_base">
+        <item quantity="one">Esos días son el %1$s de %4$s (%2$d de %3$d día).</item>
+        <item quantity="many">Esos días son el %1$s de %4$s (%2$d de %3$d días).</item>
+        <item quantity="other">Esos días son el %1$s de %4$s (%2$d de %3$d días).</item>
+    </plurals>
+    <string name="insights_cycle_text">%1$s %2$s</string>
+    <string name="insights_cycle_window">Los días cercanos a tu menstruación van desde 2 días antes de que empiece hasta el tercer día.</string>
+    <string name="insights_medications_title">Cómo valoraste tus medicamentos</string>
+    <plurals name="insights_helped">
+        <item quantity="one">Ayudó mucho o por completo: %1$d de %2$d respuesta (%3$s)</item>
+        <item quantity="many">Ayudó mucho o por completo: %1$d de %2$d respuestas (%3$s)</item>
+        <item quantity="other">Ayudó mucho o por completo: %1$d de %2$d respuestas (%3$s)</item>
+    </plurals>
+    <string name="insights_needs_answers">Necesita 3 respuestas (tiene %1$d)</string>
+    <string name="insights_no_medications">No se anotó medicación para las crisis en estas fechas.</string>
+    <string name="insights_trends_title">Los últimos 12 meses</string>
+    <string name="insights_trends_note">Las barras muestran los días con migraña de cada mes.</string>
+    <plurals name="insights_migraine_days">
+        <item quantity="one">%d día con migraña</item>
+        <item quantity="many">%d días con migraña</item>
+        <item quantity="other">%d días con migraña</item>
+    </plurals>
+    <plurals name="insights_migraines">
+        <item quantity="one">%d migraña</item>
+        <item quantity="many">%d migrañas</item>
+        <item quantity="other">%d migrañas</item>
+    </plurals>
+    <plurals name="insights_medication_days">
+        <item quantity="one">%d día con medicación para las crisis</item>
+        <item quantity="many">%d días con medicación para las crisis</item>
+        <item quantity="other">%d días con medicación para las crisis</item>
+    </plurals>
+    <plurals name="insights_bed_rest">
+        <item quantity="one">%d migraña con reposo en cama</item>
+        <item quantity="many">%d migrañas con reposo en cama</item>
+        <item quantity="other">%d migrañas con reposo en cama</item>
+    </plurals>
+    <string name="insights_month_details">%1$s, %2$s, %3$s</string>
+    <string name="insights_month_description">%1$s: %2$s, %3$s, %4$s, %5$s</string>
+</resources>
