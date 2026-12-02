@@ -22,7 +22,7 @@
     <string name="list_add">Añadir medicamento</string>
     <string name="list_empty">Todavía no hay medicamentos. Añade los que tomas para la migraña y podrás anotarlos con dos toques.</string>
     <string name="list_remove">Quitar %1$s</string>
-    <string name="list_item_description">%1$s. Lo abre para editarlo.</string>
+    <string name="list_item_description">%1$s. Abre el medicamento para editarlo.</string>
     <string name="edit_title_add">Añadir medicamento</string>
     <string name="edit_title_edit">Editar medicamento</string>
     <string name="edit_name">Nombre</string>
@@ -62,7 +62,7 @@
     <string name="prompt_effect_taken">Toma: %1$s</string>
     <string name="prompt_effect_taken_dose">Toma: %1$s · %2$s</string>
     <string name="prompt_effect_taken_dose_spoken">Toma: %1$s, %2$s</string>
-    <string name="prompt_effect_skip">No preguntar por este</string>
+    <string name="prompt_effect_skip">No preguntar por esta toma</string>
     <string name="effect_not_at_all">No ayudó</string>
     <string name="effect_a_little">Un poco</string>
     <string name="effect_a_lot">Mucho</string>

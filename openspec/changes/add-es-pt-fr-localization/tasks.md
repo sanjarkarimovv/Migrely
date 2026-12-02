@@ -128,6 +128,9 @@ archive.
   run over the overuse and indicator keys (0 hits) and the "not a medical device" string checked against the lead
   formula; `ux-designer` copy review (voice, gender-neutral address, 0 and 1 plurals, click labels, regional words). Verify: PASS per key for every medical key and every legal key,
   recorded with dates in the packet.
+  Note 2026-12-02: reviews applied, re-pass pending. Medical (245 PASS, 1 change), legal (104 PASS, 6 changes), ux
+  (825 PASS, 13 keys / 15 rows) applied as given, `settings_delete_what` as the lead merged it: 19 keys / 21 rows in
+  `migrely-work/l10n-150/es/repass.tsv`. Banned-word scan rerun: 0 hits, control 23 hits.
 - [x] 3.3 Notification lock-screen test in Spanish (twin of `NotificationLockScreenGermanTest`): the visit reminder names
   no doctor, migraine or headache. Verify: test red on a mutated visit text, green after.
   Done 74e8298d: `NotificationLockScreenSpanishTest` (es-rMX, glossary row 17 words médic, doctor, consulta, migraña,

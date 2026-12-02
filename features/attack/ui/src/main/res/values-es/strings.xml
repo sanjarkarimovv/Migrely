@@ -4,7 +4,7 @@
 <resources>
     <string name="attack_details_title">Migraña</string>
     <string name="attack_navigate_back">Atrás</string>
-    <string name="section_time">Tiempo</string>
+    <string name="section_time">Horas</string>
     <string name="time_started">Inicio</string>
     <string name="time_ended">Final</string>
     <string name="time_in_progress">En curso</string>
@@ -136,8 +136,8 @@
     <string name="medication_none">Ninguno anotado todavía.</string>
     <string name="medication_row">%1$s · %2$s</string>
     <string name="medication_remove">Quitar %1$s</string>
-    <string name="medication_row_description">%1$s, %2$s. Abre cuánto ayudó.</string>
-    <string name="medication_row_description_answered">%1$s, %2$s, %3$s. Abre cuánto ayudó.</string>
+    <string name="medication_row_description">%1$s, %2$s. Abre la pregunta de cuánto ayudó.</string>
+    <string name="medication_row_description_answered">%1$s, %2$s, %3$s. Abre la pregunta de cuánto ayudó.</string>
     <string name="medication_effect_title">¿Cuánto te ayudó %1$s?</string>
     <string name="medication_effect_not_at_all">No ayudó</string>
     <string name="medication_effect_a_little">Un poco</string>

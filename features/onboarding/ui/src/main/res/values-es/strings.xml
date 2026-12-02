@@ -16,7 +16,7 @@
     <string name="onboarding_frequency_four_to_fourteen">De 4 a 14 al mes</string>
     <string name="onboarding_frequency_fifteen_or_more">15 o más al mes</string>
     <string name="onboarding_period_title">¿Registrar también tu menstruación?</string>
-    <string name="onboarding_period_body">Las migrañas suelen seguir el ciclo. Puedes cambiarlo en Configuración.</string>
+    <string name="onboarding_period_body">Las migrañas a menudo siguen el ciclo. Puedes cambiarlo en Configuración.</string>
     <string name="onboarding_period_yes">Sí</string>
     <string name="onboarding_period_no">No</string>
     <string name="onboarding_reminder_title">¿Un recordatorio diario?</string>

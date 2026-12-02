@@ -40,11 +40,11 @@
     <string name="settings_play_unavailable">Este teléfono no tiene ninguna app que pueda abrir Google Play.</string>
     <string name="settings_share_unavailable">Este teléfono no tiene ninguna app para compartir el enlace.</string>
     <string name="settings_delete_all">Borrar todos los datos</string>
-    <string name="settings_delete_all_summary">Todos los registros, ajustes y copias de este teléfono</string>
+    <string name="settings_delete_all_summary">Todos los registros, la configuración y las copias de este teléfono</string>
     <string name="settings_delete_title">¿Borrar todos los datos?</string>
     <string name="settings_delete_warning">Todo lo que Migrely guarda en este teléfono desaparece, y no se puede deshacer.</string>
-    <string name="settings_delete_what">Es decir, cada migraña, medicamento y día marcado, tu configuración, las copias automáticas y los informes, y los recordatorios se detienen. Las copias de seguridad que exportaste se quedan donde las guardaste.</string>
-    <string name="settings_android_backup">La copia de seguridad propia de Android de Migrely se reemplaza la próxima vez que tu teléfono haga una copia de seguridad, normalmente en un día.</string>
+    <string name="settings_delete_what">Es decir: cada migraña, medicamento y día marcado, tu configuración, las copias automáticas y cualquier informe. Los recordatorios se detienen. Las copias de seguridad que exportaste se quedan donde las guardaste.</string>
+    <string name="settings_android_backup">La copia de seguridad propia de Android de Migrely se reemplaza la próxima vez que tu teléfono haga una copia de seguridad, normalmente en el plazo de un día.</string>
     <string name="settings_delete_field">Escribe %1$s para confirmar</string>
     <string name="settings_delete_confirm">Borrar todo</string>
     <string name="settings_deleting">Borrando tus datos</string>

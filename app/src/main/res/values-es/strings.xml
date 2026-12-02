@@ -17,5 +17,5 @@
     <string name="notification_channel_visit">Cita médica</string>
     <string name="notification_channel_visit_description">Un recordatorio dos días antes de tu próxima cita</string>
     <string name="notification_visit_title">Tu cita es el %1$s</string>
-    <string name="notification_visit_text">Haz un informe para llevar.</string>
+    <string name="notification_visit_text">Prepara un informe para tu cita.</string>
 </resources>

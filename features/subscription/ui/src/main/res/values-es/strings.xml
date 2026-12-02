@@ -23,7 +23,7 @@
     <string name="subscription_plans_title">Elige un plan</string>
     <string name="subscription_plan_yearly">Anual</string>
     <string name="subscription_plan_monthly">Mensual</string>
-    <string name="subscription_plan_lifetime">De por vida</string>
+    <string name="subscription_plan_lifetime">Compra única</string>
     <plurals name="subscription_price_yearly_trial_days">
         <item quantity="one">%1$d día gratis, luego %2$s/año</item>
         <item quantity="many">%1$d días gratis, luego %2$s/año</item>
@@ -42,7 +42,7 @@
     <string name="subscription_card_description_current">%1$s. %2$s. Tu plan.</string>
     <string name="subscription_start_trial">Empezar la prueba gratis</string>
     <string name="subscription_subscribe">Suscribirse</string>
-    <string name="subscription_buy_once">Comprar una vez</string>
+    <string name="subscription_buy_once">Comprar con pago único</string>
     <string name="subscription_terms_renews">Se renueva automáticamente. Cancela cuando quieras en Google Play.</string>
     <string name="subscription_terms_trial">Cancela antes de que termine la prueba y no se te cobrará.</string>
     <string name="subscription_terms_once">Un solo pago. Nada se renueva.</string>
@@ -61,7 +61,7 @@
     <string name="subscription_success_trial_title">Tu prueba gratis ya está en marcha</string>
     <string name="subscription_success_text">Gracias. Ya tienes acceso al informe para tu médico y a Estadísticas.</string>
     <string name="subscription_success_trial_text">Termina el %1$s. Cancela antes en Google Play y no se te cobrará.</string>
-    <string name="subscription_success_lifetime_text">Gracias. Premium es tuyo para siempre.</string>
+    <string name="subscription_success_lifetime_text">Gracias. Premium se queda contigo.</string>
     <string name="subscription_cancel_subscription">Tu suscripción todavía se renueva. Migrely no puede cancelarla por ti: cancélala en Google Play para que no se te cobre de nuevo.</string>
     <string name="subscription_manage">Gestionar suscripción</string>
     <string name="subscription_continue">Continuar</string>
@@ -78,12 +78,12 @@
     <string name="subscription_status_yearly">Premium · anual</string>
     <string name="subscription_status_monthly">Premium · mensual</string>
     <string name="subscription_status_premium">Premium</string>
-    <string name="subscription_status_lifetime">Premium · de por vida</string>
+    <string name="subscription_status_lifetime">Premium · compra única</string>
     <string name="subscription_status_trial">Prueba gratis</string>
     <string name="subscription_status_pending">Pago pendiente</string>
     <string name="subscription_status_change_plan">Cambiar de plan</string>
     <string name="subscription_status_trial_ends">La prueba termina el %1$s</string>
-    <string name="subscription_status_lifetime_summary">Tuyo para siempre</string>
+    <string name="subscription_status_lifetime_summary">Se queda contigo</string>
     <string name="subscription_status_still_renews">Tu suscripción todavía se renueva. Cancélala en Google Play.</string>
     <string name="subscription_restore_summary">Comprueba en Google Play lo que compró esta cuenta</string>
     <string name="subscription_checking">Comprobando con Google Play</string>

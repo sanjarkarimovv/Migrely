@@ -80,9 +80,9 @@
     <string name="insights_zone_note">Cada migraña cuenta en la zona horaria en la que se anotó.</string>
     <string name="insights_cycle_title">Cerca de tu menstruación</string>
     <plurals name="insights_cycle_share">
-        <item quantity="one">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migraña (%3$s).</item>
-        <item quantity="many">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migrañas (%3$s).</item>
-        <item quantity="other">Inicio en los días cercanos a tu menstruación: %1$d de %2$d migrañas (%3$s).</item>
+        <item quantity="one">Migrañas que empezaron en los días cercanos a tu menstruación: %1$d de %2$d (%3$s).</item>
+        <item quantity="many">Migrañas que empezaron en los días cercanos a tu menstruación: %1$d de %2$d (%3$s).</item>
+        <item quantity="other">Migrañas que empezaron en los días cercanos a tu menstruación: %1$d de %2$d (%3$s).</item>
     </plurals>
     <plurals name="insights_cycle_months">
         <item quantity="one">este %d mes</item>
