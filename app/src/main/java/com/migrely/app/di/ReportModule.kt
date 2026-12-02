@@ -24,6 +24,7 @@ import com.migrely.app.report.presentation.mapper.ReportOptionsPresentationMappe
 import com.migrely.app.report.presentation.mapper.ReportPeriodDomainMapper
 import com.migrely.app.report.presentation.viewmodel.ReportViewModel
 import com.migrely.app.report.ui.di.ReportDependencies
+import com.migrely.app.report.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.report.ui.mapper.ReportEventPresenter
 import com.migrely.app.report.ui.mapper.ReportMessageBehaviourUiMapper
 import com.migrely.app.report.ui.mapper.ReportNotificationUiMapper
@@ -97,7 +98,11 @@ internal object ReportModule {
 
     @Provides
     @Singleton
-    fun providesReportDependencies(reportViewModel: ReportViewModel): ReportDependencies {
+    fun providesReportDependencies(
+        @ApplicationContext context: Context,
+        formattingLocales: FormattingLocales,
+        reportViewModel: ReportViewModel
+    ): ReportDependencies {
         val presenter = ReportEventPresenter()
         return ReportDependencies(
             reportViewModel = reportViewModel,
@@ -105,6 +110,10 @@ internal object ReportModule {
             reportPeriodPresentationMapper = ReportPeriodPresentationMapper(),
             reportEventPresenter = presenter,
             reportMessageBehaviourUiMapper = ReportMessageBehaviourUiMapper(),
+            // The app's language as resolved from the phone's list (BRD D304, design D2, D4).
+            pdfLanguageNoteShownResolver = PdfLanguageNoteShownResolver {
+                formattingLocales.of(context)
+            },
             navigationMapper = ReportNavigationEventDestinationMapper(),
             notificationMapper = ReportNotificationUiMapper(presenter)
         )

@@ -22,6 +22,7 @@ import com.migrely.app.subscription.ui.mapper.PaywallEventPresenter
 import com.migrely.app.subscription.ui.mapper.PaywallMessageBehaviourUiMapper
 import com.migrely.app.subscription.ui.mapper.PaywallProductPresentationMapper
 import com.migrely.app.subscription.ui.mapper.PaywallViewStateUiMapper
+import com.migrely.app.subscription.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.subscription.ui.mapper.PremiumSectionShownResolver
 import com.migrely.app.subscription.ui.mapper.PremiumSectionViewStateUiMapper
 import com.migrely.app.subscription.ui.mapper.TrialBannerViewStateUiMapper
@@ -29,7 +30,8 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The paywall screen (BRD D109). [purchaseUpdates] signals each purchase change Google Play
- * reported outside a sheet, once the app has checked it (review I1).
+ * reported outside a sheet, once the app has checked it (review I1). [pdfLanguageNoteShownResolver]
+ * says whether the app's language needs the line that the PDF is in English (BRD D304 (11)).
  */
 class PaywallDependencies(
     val paywallViewModel: PaywallViewModel,
@@ -39,6 +41,7 @@ class PaywallDependencies(
     val paywallProductPresentationMapper: PaywallProductPresentationMapper,
     val paywallEventPresenter: PaywallEventPresenter,
     val paywallMessageBehaviourUiMapper: PaywallMessageBehaviourUiMapper,
+    val pdfLanguageNoteShownResolver: PdfLanguageNoteShownResolver,
     navigationMapper: NavigationEventDestinationMapper<PaywallPresentationNavigationEvent>,
     notificationMapper: NotificationUiMapper<PaywallPresentationNotification>
 ) : BaseComposeHolder<PaywallViewState, PaywallPresentationNotification>(

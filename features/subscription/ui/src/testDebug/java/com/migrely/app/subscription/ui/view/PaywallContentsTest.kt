@@ -72,6 +72,7 @@ class PaywallContentsTest {
             MigrelyTheme {
                 PaywallContents(
                     context = PaywallContextUiModel.Report,
+                    pdfLanguageNoted = false,
                     viewState = viewState,
                     chosen = chosen,
                     unlocked = null,

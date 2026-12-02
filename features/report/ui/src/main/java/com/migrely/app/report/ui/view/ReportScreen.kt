@@ -94,7 +94,6 @@ import com.migrely.app.report.ui.model.ShownReportMessageUiModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 import kotlinx.coroutines.flow.onSubscription
 
 private val CONTENT_MAX_WIDTH = 600.dp
@@ -180,6 +179,7 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
     )
     ReportContents(
         viewState = reportViewStateUiMapper.toUi(viewState),
+        pdfLanguageNoted = pdfLanguageNoteShownResolver.resolve(),
         period = period,
         includeNotes = includeNotes,
         actions = ReportActions(
@@ -239,6 +239,7 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
 @Composable
 fun ReportContents(
     viewState: ReportViewStateUiModel,
+    pdfLanguageNoted: Boolean,
     period: ReportPeriodUiModel,
     includeNotes: Boolean,
     actions: ReportActions,
@@ -441,10 +442,9 @@ fun ReportContents(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        // The PDF stays English in 1.4.0 (BRD D195, EC-L10N-09): said once, only in another
-                        // language.
-                        val appLanguage = LocalConfiguration.current.locales[0].language
-                        if (appLanguage != Locale.ENGLISH.language) {
+                        // The PDF stays English (BRD D195, EC-L10N-09): said once, only in another app
+                        // language, as `:app` resolves it, never the configuration's first locale (D304).
+                        if (pdfLanguageNoted) {
                             Text(
                                 stringResource(R.string.report_pdf_language_note),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -620,6 +620,7 @@ private fun ReportPreview() {
             viewState = ReportViewStateUiModel.Ready(
                 ReportOptionsUiModel(20_660, 20_751, anythingLogged = true)
             ),
+            pdfLanguageNoted = false,
             period = DEFAULT_PERIOD,
             includeNotes = false,
             actions = ReportActions({}, {}, {}, {}, {}, {}),
@@ -636,6 +637,7 @@ private fun ReportEmptyPreview() {
             viewState = ReportViewStateUiModel.Ready(
                 ReportOptionsUiModel(20_721, 20_751, anythingLogged = false)
             ),
+            pdfLanguageNoted = false,
             period = ReportPeriodUiModel.LastMonths(1),
             includeNotes = false,
             actions = ReportActions({}, {}, {}, {}, {}, {}),

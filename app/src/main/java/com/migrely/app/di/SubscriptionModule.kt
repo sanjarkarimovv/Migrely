@@ -1,5 +1,6 @@
 package com.migrely.app.di
 
+import android.content.Context
 import com.migrely.app.architecture.domain.UseCaseExecutor
 import com.migrely.app.coroutine.CoroutineContextProvider
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
@@ -9,6 +10,7 @@ import com.migrely.app.datasource.network.datasource.NetworkStateDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.schedule.datasource.PremiumCheckScheduleDataSource
+import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.navigation.mapper.PaywallGateNavigationEventDestinationMapper
 import com.migrely.app.navigation.mapper.PaywallNavigationEventDestinationMapper
 import com.migrely.app.navigation.mapper.PaywallTriggerNavigationEventDestinationMapper
@@ -54,6 +56,7 @@ import com.migrely.app.subscription.ui.mapper.PaywallNotificationUiMapper
 import com.migrely.app.subscription.ui.mapper.PaywallProductPresentationMapper
 import com.migrely.app.subscription.ui.mapper.PaywallTriggerNotificationUiMapper
 import com.migrely.app.subscription.ui.mapper.PaywallViewStateUiMapper
+import com.migrely.app.subscription.ui.mapper.PdfLanguageNoteShownResolver
 import com.migrely.app.subscription.ui.mapper.PremiumPlanUiMapper
 import com.migrely.app.subscription.ui.mapper.PremiumSectionNotificationUiMapper
 import com.migrely.app.subscription.ui.mapper.PremiumSectionShownResolver
@@ -63,6 +66,7 @@ import com.migrely.app.subscription.ui.mapper.TrialBannerViewStateUiMapper
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -216,6 +220,8 @@ internal object SubscriptionModule {
     @Provides
     @Singleton
     fun providesPaywallDependencies(
+        @ApplicationContext context: Context,
+        formattingLocales: FormattingLocales,
         paywallViewModel: PaywallViewModel,
         purchaseUpdatesWatcher: PurchaseUpdatesWatcher,
         premiumStatusUiMapper: PremiumStatusUiMapper
@@ -233,6 +239,10 @@ internal object SubscriptionModule {
             paywallProductPresentationMapper = PaywallProductPresentationMapper(),
             paywallEventPresenter = presenter,
             paywallMessageBehaviourUiMapper = PaywallMessageBehaviourUiMapper(),
+            // The app's language as resolved from the phone's list (BRD D304, design D2, D4).
+            pdfLanguageNoteShownResolver = PdfLanguageNoteShownResolver {
+                formattingLocales.of(context)
+            },
             navigationMapper = PaywallNavigationEventDestinationMapper(),
             notificationMapper = PaywallNotificationUiMapper(presenter, premiumStatusUiMapper)
         )
