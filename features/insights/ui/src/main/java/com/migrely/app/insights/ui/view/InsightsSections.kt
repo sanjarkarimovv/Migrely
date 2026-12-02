@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.insights.ui.R
 import com.migrely.app.insights.ui.model.InsightsCycleUiModel
 import com.migrely.app.insights.ui.model.InsightsMedicationUiModel
@@ -273,17 +274,20 @@ internal fun TrendsSection(trends: List<InsightsMonthUiModel>) {
                 month.bedRestMigraines,
                 month.bedRestMigraines
             )
+            // The month opens the row and what TalkBack says of it (design D3).
             BarRow(
-                label = name,
+                label = capitalizedStart(name),
                 value = days,
                 fraction = month.fraction,
-                description = stringResource(
-                    R.string.insights_month_description,
-                    name,
-                    days,
-                    migraines,
-                    medication,
-                    bedRest
+                description = capitalizedStart(
+                    stringResource(
+                        R.string.insights_month_description,
+                        name,
+                        days,
+                        migraines,
+                        medication,
+                        bedRest
+                    )
                 ),
                 details = stringResource(
                     R.string.insights_month_details,

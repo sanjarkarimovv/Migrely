@@ -40,6 +40,7 @@ import com.migrely.app.attack.ui.model.AttackDetailsUiModel
 import com.migrely.app.attack.ui.model.IntensityPointUiModel
 import com.migrely.app.designsystem.button.MigrelyIconButton
 import com.migrely.app.designsystem.dialog.MigrelyScrollingAlertDialog
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.layout.isCompactHeight
 import com.migrely.app.designsystem.layout.ownWords
@@ -128,7 +129,8 @@ private fun PainEntryRow(
             .padding(start = 4.dp)
     ) {
         Text(
-            text = stringResource(R.string.pain_entry, time, point.value),
+            // A time on another day opens the line with its weekday (design D3).
+            text = capitalizedStart(stringResource(R.string.pain_entry, time, point.value)),
             style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)

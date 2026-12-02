@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.theme.MigrelyColors
 import com.migrely.app.history.ui.R
@@ -60,7 +61,9 @@ internal fun MonthSummary(
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                text = if (current) stringResource(R.string.summary_title_so_far, name) else name,
+                text = capitalizedStart(
+                    if (current) stringResource(R.string.summary_title_so_far, name) else name
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier

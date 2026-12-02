@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.sky.CalendarDay
 import com.migrely.app.designsystem.sky.DaySkyAppearance
 import com.migrely.app.designsystem.sky.LegendEntry
@@ -106,12 +107,16 @@ private fun dayDescription(
             described
         }
     }
-    return when {
-        !day.period -> sky
-        // A future date has no sky to describe, so the mark takes its place: "Sunday, 25 October: period." (D50).
-        day.sky == DaySkyUiModel.Future -> stringResource(R.string.day_future_with_period, sky)
-        else -> stringResource(R.string.day_with_period, sky)
-    }
+    // The day's weekday opens what TalkBack says (design D3).
+    return capitalizedStart(
+        when {
+            !day.period -> sky
+            // A future date has no sky to describe, so the mark takes its place:
+            // "Sunday, 25 October: period." (D50).
+            day.sky == DaySkyUiModel.Future -> stringResource(R.string.day_future_with_period, sky)
+            else -> stringResource(R.string.day_with_period, sky)
+        }
+    )
 }
 
 @Composable
