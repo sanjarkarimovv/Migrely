@@ -107,11 +107,11 @@ phone's language and offer no choice inside the app (BRD EC-L10N-05, EC-L10N-31,
 - **THEN** Migrely is in that language, and switching the phone to English switches Migrely to English
 
 ### Requirement: No untranslated text passes the gate
-Every string, plural and array in every module's default resources SHALL have a value in each app language, or be
-marked `translatable="false"`. Placeholders and array lengths SHALL match English. A copy of English SHALL come only from
-that language's reviewed list. No value, read as compiled, SHALL hold a soft hyphen, a zero-width character, U+202F,
-U+2011 or a plain space between a number and its unit. The gate SHALL fail otherwise (BRD EC-L10N-12, EC-L10N-13,
-EC-L10N-35, D195, D304).
+Every string, plural and array in every module SHALL have a value in each app language or be `translatable="false"`.
+Placeholders and array lengths SHALL match English; a copy of English SHALL come only from that language's reviewed
+list. No compiled value SHALL hold a soft hyphen, a zero-width character, U+202F, U+2009, U+2007, U+2010, U+2011 or a
+plain space between a number and its unit. The gate SHALL fail otherwise (BRD EC-L10N-12, EC-L10N-13, EC-L10N-35, D195,
+D304).
 
 #### Scenario: A new English-only string
 - **WHEN** a change adds a string to any module's `values/strings.xml` without a German, Spanish, Portuguese or French
@@ -133,7 +133,8 @@ EC-L10N-35, D195, D304).
 - **THEN** the gate fails
 
 #### Scenario: An invisible break or a split unit
-- **WHEN** a value holds a soft hyphen, a zero-width space, U+202F or U+2011, or "15 min" with a plain space
+- **WHEN** a value holds a soft hyphen, a zero-width space, U+202F, U+2009, U+2007, U+2010 or U+2011, or "15 min"
+  with a plain space
 - **THEN** the gate fails, and passes with a no-break space (U+00A0) between the number and its unit
 
 #### Scenario: An escaped invisible break
@@ -154,8 +155,9 @@ EC-L10N-35, D195, D304).
 - **THEN** the gate fails
 
 #### Scenario: French punctuation on a plain space
-- **WHEN** a French value has a plain space before "?", "!", ":", ";" or "»", or after "«"
-- **THEN** the gate fails, and passes with a no-break space
+- **WHEN** a French value has a plain space before "?", "!", ":", ";", "»" or "%", or after "«", or an ASCII `\'`
+  apostrophe
+- **THEN** the gate fails, and passes with a no-break space (U+00A0) and the apostrophe ’ (U+2019)
 
 ## ADDED Requirements
 
@@ -182,20 +184,25 @@ while the others ship (BRD EC-L10N-37, D304 (4)).
 
 ### Requirement: One text serves every region of its language
 Spanish SHALL be one neutral text for every Spanish region, Portuguese one Brazilian text, French one text of France.
-None SHALL use a word only one region uses where a shared one exists. The voice SHALL be "tú", "você" and "vous" unless
-`ux-designer` decides otherwise with evidence (BRD EC-L10N-32, D304 (1)).
+None SHALL use a word only one region uses where a shared one exists. The voice SHALL be "tú", "você" and "vous",
+never mixed, and no word SHALL address the user by gender (BRD EC-L10N-32, D304 (1)).
 
 #### Scenario: A Spanish phone in Argentina
 - **WHEN** the phone's language is Spanish (Argentina)
 - **THEN** the app shows the one Spanish text, which says "teléfono" and never "celular" or "móvil"
+
+#### Scenario: Asking the user to confirm
+- **WHEN** a Spanish or French dialog asks the person to confirm deleting something
+- **THEN** it asks with a verb ("¿Quieres borrar…?", "Voulez-vous vraiment… ?"), never with "seguro/segura" or "sûr/sûre"
+  agreeing with the person
 
 #### Scenario: A Portuguese phone in Portugal
 - **WHEN** the phone's language is Portuguese (Portugal)
 - **THEN** the app shows the Brazilian text, recorded as a known limit, not as a pt-PT translation
 
 ### Requirement: Plurals follow each language's rules
-Every plural SHALL have "one", "many" and "other" values in Spanish, Portuguese and French, and its "one" value SHALL
-read correctly for 0 and 1 where the language puts 0 there. Android's own plural rules for the formatting locale SHALL
+Every plural SHALL have "one", "many" and "other" values in Spanish, Portuguese and French, "many" equal to "other". Its
+"one" value SHALL keep the number and read correctly for 0 and 1 where the language puts 0 there. Android's own plural rules for the formatting locale SHALL
 choose the form (BRD EC-L10N-33, D304 (8)).
 
 #### Scenario: Zero days in French
@@ -205,6 +212,10 @@ choose the form (BRD EC-L10N-33, D304 (8)).
 #### Scenario: Zero in Portuguese on a phone of Portugal
 - **WHEN** the app is Portuguese on a phone in Portuguese (Portugal) and a count is 0
 - **THEN** Android picks the "other" form, and it reads correctly
+
+#### Scenario: A many value that differs
+- **WHEN** a Portuguese "many" value is not byte for byte its "other" value
+- **THEN** the gate fails
 
 #### Scenario: Many on an old phone
 - **WHEN** a count would take "many" and the phone's plural rules do not know "many"
@@ -249,12 +260,22 @@ D171, D174, D304 (7)).
 
 #### Scenario: Warning signs in Spanish
 - **WHEN** the app is Spanish and the Warning signs page is opened
-- **THEN** it lists the same signs as English, in the same order, and tells the person to call the emergency services,
-  with no phone number
+- **THEN** it lists the same signs as English, in the same order, and tells the person to call "el número local de
+  emergencias", with no digits and never "urgencias"
 
 #### Scenario: A migraine and a seizure
 - **WHEN** the French Warning signs page names a seizure and the app names one migraine elsewhere
 - **THEN** the two words differ, so the seizure sign cannot be read as a migraine
+
+#### Scenario: Not a medical device in Spanish
+- **WHEN** the Spanish app, listing or page says Migrely is not a medical device
+- **THEN** it says "no es un dispositivo médico (producto sanitario)", the same everywhere, never "producto sanitario"
+  alone, followed by the sentence that it does not diagnose, treat or prevent
+
+#### Scenario: Painkillers and triptans apart
+- **WHEN** a Spanish, Portuguese or French overuse title names simple painkillers
+- **THEN** it says "Analgésicos simples", "Analgésicos simples" or "Antalgiques simples", never the bare word, and
+  triptans ("Triptanes", "Triptanas", "Triptans") have their own title
 
 #### Scenario: Overuse wording is not a limit
 - **WHEN** a Spanish, Portuguese or French overuse or indicator string is read
@@ -289,9 +310,9 @@ Google's language (BRD EC-L10N-23, D304 (7)).
 - **THEN** Google Play's sheet shows in Google's own language and the app adds no text to it
 
 ### Requirement: The paywall names the PDF's language
-While the PDF report is English, the paywall SHALL say before purchase, in the app's language, that the PDF is in
-English, whenever the app's language is not English. In English it SHALL NOT say so. Free and Premium SHALL NOT change
-(BRD EC-L10N-39, D195 (4), D304 (11)).
+While the PDF report is English, every paywall entry SHALL say under its lead text, before the plan cards, in the app's
+language, that the PDF is in English, whenever the app's language as the language rule resolves it is not English. In
+English it SHALL NOT say so. Free and Premium SHALL NOT change (BRD EC-L10N-39, D195 (4), D304 (11)).
 
 #### Scenario: Buying in Portuguese
 - **WHEN** the app is Portuguese and a Free user opens the paywall from the doctor report
@@ -300,6 +321,14 @@ English, whenever the app's language is not English. In English it SHALL NOT say
 #### Scenario: Buying in German
 - **WHEN** the app is German and the paywall opens
 - **THEN** it says in German that the PDF is in English, a change from 1.4.x
+
+#### Scenario: Buying from Settings
+- **WHEN** the app is French and the paywall opens from Settings, onboarding or Insights
+- **THEN** the line shows under the lead text, and TalkBack reads it before the first plan card
+
+#### Scenario: An English app on a Russian phone
+- **WHEN** the phone's list is Russian (Russia), then English (United States), so the app is English
+- **THEN** the paywall shows no PDF-language line, although the phone's first language is not English
 
 #### Scenario: Buying in English
 - **WHEN** the app is English
@@ -315,7 +344,8 @@ its own and SHALL read naturally inside TalkBack's own frame for that language (
 
 #### Scenario: A click label in Spanish
 - **WHEN** the phone is in Spanish and TalkBack focuses the privacy policy link in Settings
-- **THEN** it reads the label's own key inside TalkBack's Spanish frame as one natural sentence
+- **THEN** it reads "Toca dos veces para leer la política de privacidad completa", the label's own key as a lower-case
+  infinitive phrase inside TalkBack's Spanish frame
 
 #### Scenario: Spanish for Migrely on an English phone
 - **WHEN** on Android 13 or newer the phone is English, Migrely is Spanish and TalkBack is on
@@ -364,14 +394,19 @@ recorded limit (BRD EC-L10N-41, D304 (15)).
 
 ### Requirement: Spanish, Portuguese and French outside the app follow the app
 Each listing SHALL translate the main listing, promise only what the app does, say the PDF is English, name no
-competitor and show screenshots in its own language only. The site SHALL change its statement of the app's languages
-only once 1.5.0 is live, and SHALL add no Spanish or Portuguese page in this change. No permission SHALL be added (BRD
-EC-L10N-44, EC-L10N-45, EC-L10N-46, D148, D304).
+competitor, show screenshots in its own language only, and go live only after a human search of the trademark registers.
+The site SHALL change its statement of the app's languages only once 1.5.0 is live, with no Spanish or Portuguese page
+here. No permission SHALL be added (BRD EC-L10N-44 to EC-L10N-46, D148, D304).
 
 #### Scenario: The Spanish listing in three codes
 - **WHEN** the Spanish listing is entered in Play Console
-- **THEN** the same text stands under es-419, es-ES and es-US, and its name avoids the words a similarly named
-  competitor uses unless `legal-finance-analyst` released them
+- **THEN** the same text stands under es-419, es-ES and es-US, and no name has "Diario", "Diário" or "Suivi" as the
+  first word after the colon, though the descriptions may use them
+
+#### Scenario: A name before the register search
+- **WHEN** a Spanish, Portuguese or French listing is ready but nobody has searched EUIPO/TMview, OEPM, INPI BR and
+  INPI FR for its name
+- **THEN** it is not published
 
 #### Scenario: Screenshots in the listing's language
 - **WHEN** the Portuguese listing is published

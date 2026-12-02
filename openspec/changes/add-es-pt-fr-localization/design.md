@@ -13,7 +13,7 @@ else changes: no new screen, no new setting, no new tap. The same holds in Mexic
 
 ## D1. Languages, folders and regions
 
-| Language | Folder | Text | Regions served | Voice (proposed, `ux-designer` confirms) |
+| Language | Folder | Text | Regions served | Voice (confirmed by `ux-designer`, 2026-12-02) |
 |---|---|---|---|---|
 | Spanish | `values-es` | one neutral text, no regional words | every `es-*` | "tú" |
 | Portuguese | `values-pt` | Brazilian | every `pt-*`, pt-PT as a known limit | "você" |
@@ -23,10 +23,30 @@ Why language-level folders: Android matches `es-MX`, `es-419` and `es-US` to `va
 them. A `values-pt-rBR` folder would leave a Portuguese (Portugal) phone in English, which is worse for her than the
 Brazilian text. Regional variants wait for evidence.
 
-Why these voices: a private diary speaks to one person, and these are the everyday forms of address; the listing
-proposals in the internal keyword research (2026-12-02) already use them ("Anota", "Anote", "Notez"). Nobody has checked
-them against the market yet: `ux-designer` does, as it did for German "du" (18 apps counted), and may change them with
-evidence. Once decided, a voice is binding and never mixed within a language.
+Voice, confirmed by `ux-designer` (task 1.1, 2026-12-02): Spanish "tú", Portuguese (Brazil) "você", French "vous".
+Of 15 migraine apps in each Play store, 14 use that form; TalkBack, Apple and Microsoft's style guides use the same
+forms. No language mixes forms: no "usted" or voseo in Spanish, no "tu/teu" in Portuguese, no "tu" in French. Buttons
+and menu items use the infinitive with no pronoun (es "Guardar", pt "Salvar", fr "Enregistrer"); running text uses the
+imperative of the chosen form (es "Anota", pt "Anote", fr "Notez").
+
+- **No gendered word addresses the user.** Most people with migraine are women, and a masculine default excludes them.
+  Rewrite instead: es "¿Estás seguro?" becomes "¿Quieres borrar…?", "No estoy seguro" becomes "No lo sé"; fr "Êtes-vous
+  sûr ?" becomes "Voulez-vous vraiment… ?"; no French past participle that agrees with "vous". Never "o(a)", "@", "x",
+  "·e" or "-e".
+- Calm and adult, as in German: no exclamation marks (so no "¡"), no diminutives, slang, emoji or cheerleading.
+- The brand takes no article in es and fr ("en Migrely", "dans Migrely"); pt says "o Migrely".
+
+Regional words (binding for UI words; health words follow D5): Spanish uses only words every es-* region reads the same
+way ("teléfono", "archivo", "tocar", "tomar"; never "celular", "móvil", "fichero", "pulsar", "coger", "vale"); if none
+exists, the sentence is rewritten. Portuguese follows Google pt-BR terms ("tela", "Salvar", "Compartilhar", "Excluir",
+"arquivo", "Configurações", "o app") and says "telefone". French is French of France with "téléphone", "appuyer",
+"application", no "week-end" and no écriture inclusive. In each language one verb deletes data (es Borrar, pt Excluir,
+fr Supprimer) and another removes an item from a list (Quitar, Remover, Retirer).
+
+Open copy choices, decided by `ux-designer` in each language's copy task (3.1, 4.1, 5.1; lead decision 2026-12-02):
+es "Ajustes" or "Configuración" (ux leans "Ajustes", 13 letters is the top-bar budget); "Análisis" or "Estadísticas"
+for Insights in all three (medical: "análisis" also means a lab test); fr "De fond" or "Préventif" for the preventive
+kind; a gender-neutral "doctor report" in es and pt within the length limits (D5 row "doctor report").
 
 ## D2. The language rule (`:app`, `locale/FormattingLocaleResolver.kt`)
 
@@ -72,62 +92,143 @@ diciembre" for home's "EEEEdMMMM" (`features/home/ui/.../TimeUiFormatter.kt:47`)
 
 The report screen already shows `report_pdf_language_note` when the app's language is not English
 (`ReportScreen.kt:446`). The paywall does not: a Free user can buy on "relatório para o médico" and receive an English
-PDF. New: the paywall shows one line that the PDF is in English, under the report headline or benefit, when the app's
-language is not English (the same check as the report screen). `ux-designer` places it; the copy is a new key
-`subscription_pdf_language_note` in en (never shown in English, kept for the gate) and de, es, pt, fr. German users see
-it from 1.5.0; `legal-finance-analyst` reads it in all four.
+PDF. The internal legal draft (2026-12-02) treats the PDF's language as a main characteristic of what Premium sells, so
+leaving it out is a misleading-omission risk under EU, Spanish and Brazilian consumer rules and Play's subscription
+policy: the line is needed in all four non-English languages, German included.
+
+Placement (`ux-designer`, task 1.1; lead decision 2026-12-02): inside the paywall's headline block, directly under the
+lead text, in every paywall entry (onboarding, patterns, report, Insights, Settings, change plan), so it is seen and read
+by TalkBack before the plan cards and the buy button. Today's order is headline, plans with the buy button, Restore,
+benefits, so a line under the report benefit would come after the buy button. Style as `report_pdf_language_note`
+(`bodyMedium`, `onSurfaceVariant`, no icon, not a heading, not a live region, no `maxLines`). It stays in Loading, Ready,
+Unavailable and Unreachable and is gone in the success state, which replaces the offer.
+
+When it shows: only when the app's language, as resolved by D2, is not English. Not `locales[0]`: on `[ru-RU, en-US]` the
+app is English while `locales[0]` is Russian (flagged by the legal draft). Task 2.3 proves it with a test, and the report
+screen's own check at `ReportScreen.kt:446` gets the same fix if it differs.
+
+Copy, key `subscription_pdf_language_note` (no "for now", no "yet": that would promise a translation):
+
+| Lang | Text | Status |
+|---|---|---|
+| en | The PDF report for your doctor is in English. | Final; kept for the gate, never shown |
+| de | Der PDF-Bericht für deine Arztpraxis ist auf Englisch. | Final from `ux-designer` |
+| es | El informe en PDF para tu médico está en inglés. | Draft; follows D5 row "doctor report" |
+| pt | O relatório em PDF para o médico está em inglês. | Draft; same |
+| fr | Le rapport PDF pour votre médecin est en anglais. | Draft |
+
+`legal-finance-analyst` reads the final text in all five. The same disclosure goes on the Play product benefit and the
+full description of each listing (D10).
 
 ## D5. Translation and glossary
 
 Who and how: as D195 (8) and the German design D5. `android-engineer` drafts each language from the glossary below and
 the English source (never from the German); `ux-designer` owns the copy; `medical-reviewer` passes every health and
 safety key per language; `legal-finance-analyst` checks subscription and privacy keys. No outside translation service.
-The candidates below come from the internal keyword research and are **not yet reviewed**: `medical-reviewer` decides
-each health term in task 1.2 and the table becomes binding then.
 
-| English (app) | Spanish (candidate) | Portuguese, BR (candidate) | French (candidate) | Rule |
+**Health terms: reviewed (medical-reviewer, non-clinician, 2026-12-02).** Sources: the official ICHD-3 translations
+(Spanish, Brazilian Portuguese by the Sociedade Brasileira de Cefaleia, French by SFEMC), the Spanish Neurology
+Society's medication-overuse paper, MedlinePlus en español, sante.fr, Brazil's Ministry of Health, the NHS migraine page
+for the safety lists. No clinician and no native speaker has read them (T31). Nothing here is "medically reviewed".
+The glossary decides terms; every health key still needs its own PASS (tasks 3.2, 4.2, 5.2).
+
+| English (app) | Spanish | Portuguese (Brazil) | French | Rule |
 |---|---|---|---|---|
-| migraine (condition) | migraña | enxaqueca | migraine | FR equals English: same-as-English list |
-| one migraine (episode) | crisis de migraña / migraña | crise de enxaqueca / enxaqueca | crise de migraine / migraine | Must differ from the seizure word |
-| seizure (warning sign) | convulsiones | convulsões | convulsions | Never "crisis"/"crise" alone |
-| headache | dolor de cabeza; cefalea | dor de cabeça; cefaleia | maux de tête; céphalée | |
-| trigger | desencadenante | gatilho | déclencheur | Co-occurrence wording only (D174) |
-| simple painkiller | analgésico simple | analgésico simples | antalgique / analgésique simple | One word per language, everywhere |
-| triptan | triptán | triptano | triptan | FR equals English: list |
-| attack medication | medicación para las crisis | medicação para as crises | traitement de crise | Never "medicine against X" (D174) |
-| medication overuse headache (store, site only) | cefalea por uso excesivo de medicación | cefaleia por uso excessivo de medicamentos | céphalée par abus médicamenteux | Clinician's term; never in app strings |
-| mild / moderate / severe | leve / moderado / intenso | leve / moderada / forte | légère / modérée / sévère | |
-| Did it help? | ¿Te ayudó? | Ajudou? | Ça a aidé ? | Same answer words in every key |
-| your local emergency number | los servicios de emergencia | o serviço de emergência | les secours / les urgences | No digits (D95, D171) |
-| get urgent medical advice | busca atención médica urgente | procure atendimento médico urgente | consultez un médecin en urgence | No "today", "now" unless English says it |
-| not a medical device | no es un dispositivo médico / producto sanitario | não é um dispositivo médico | n'est pas un dispositif médical | ES: one term for Spain and Latin America, medical and legal decide |
-| doctor report | informe para tu médico | relatório para o médico | rapport pour votre médecin | Never "informe médico", "relatório médico", "rapport médical" (a report written by a doctor) |
-| doctor visit (lock screen) | n/a | n/a | n/a | The lock-screen visit text never names a doctor, migraine or headache (D168, D169) |
-| Insights | Análisis | Análises | Analyse | Never a word that promises findings |
-| period (menstrual) / period (time span) | menstruación / período | menstruação / período | règles / période | Keep the two apart |
-| Premium, Free | Premium, Gratis | Premium, Grátis | Premium, Gratuit | In-app labels only; the listing avoids "free" words (D304 (12)) |
-| DELETE keyword | DELETE | DELETE | DELETE | Unchanged ASCII; label translated |
+| migraine (condition) | migraña | enxaqueca | migraine | Never "jaqueca" or "migrânea" in the app. FR on the same-as-English list |
+| one migraine (episode) | migraña; "crisis de migraña" in full on the safety page | enxaqueca; "crise de enxaqueca" | migraine; "crise de migraine" | Never "ataque" or "attaque" (read as seizure or stroke). Bare "crisis/crise" is fine away from the safety page ("Para una crisis") |
+| seizure or fit (warning sign) | una convulsión | uma convulsão | des convulsions | **Seizure rule:** on the safety page never "crisis", "crise", "crise convulsiva/convulsive" or "crise d'épilepsie", so a seizure cannot be read as a migraine episode |
+| headache | dolor de cabeza (app); cefalea (store, site) | dor de cabeça (app); cefaleia (store, site) | mal/maux de tête (app); céphalée (store, site) | Plain word in the app |
+| aura | aura | aura | aura | Same-as-English list in all three |
+| trigger | desencadenante | gatilho | déclencheur ("facteurs déclenchants" in a title) | Co-occurrence only (D174); never "causa", "provoca", "cause", "provoque" in Insights |
+| simple painkiller | analgésico simple | analgésico simples | **antalgique simple** | One term everywhere; the "simple(s)" qualifier stays in the overuse titles too (never bare "analgésicos/antalgiques"); triptans are always named on their own |
+| examples (Ibuprofen, paracetamol, aspirin) | **Ibuprofeno, paracetamol (acetaminofeno), ácido acetilsalicílico** | **Ibuprofeno, paracetamol, ácido acetilsalicílico** | Ibuprofène, paracétamol, aspirine | No brand, as German avoided "Aspirin" |
+| triptan | triptán, plural **triptanes** | **triptana, plural triptanas** | triptan, triptans | Examples: es "Sumatriptán, rizatriptán, zolmitriptán"; pt "Sumatriptana, rizatriptana, zolmitriptana"; fr as English (list) |
+| combination or other | Combinación u otro | Combinação ou outro | Combiné ou autre | |
+| attack medication | medicación para las crisis | medicamentos para crise | traitement de crise | Never "contra la migraña / contra a enxaqueca / contre la migraine" (D174) |
+| kind: For an attack / Preventive | Para una crisis / Preventivo | Para uma crise / Preventivo | Pour une crise / De fond or Préventif | FR choice: `ux-designer` (D1) |
+| medication overuse headache (store, site only) | cefalea por uso excesivo de medicación | cefaleia por uso excessivo de medicamentos | céphalée par abus médicamenteux | Never in app strings, no acronyms (CUEM, CEM, MOH) |
+| mild / moderate / severe | Leve / Moderado / Intenso | Leve / Moderada / Forte | Légère / Modérée / Sévère | ES not "grave" (also means dangerous) |
+| your local emergency number | **el número local de emergencias** | **o número de emergência** | **le numéro d'urgence** | No digits (D95, D171); keeps "number" as English does so card and page match (D173). Never "urgencias", "pronto-socorro", "les urgences" (the hospital department) |
+| Don't drive yourself to hospital | No conduzcas tú al hospital… | Não dirija até o hospital… | Ne prenez pas le volant pour aller à l'hôpital… | Always ends on calling the number |
+| get urgent medical advice | busca atención médica urgente | procure atendimento médico urgente | consultez un médecin en urgence | No "today", "now", "immediately" unless English says it |
+| not a medical device | **no es un dispositivo médico (producto sanitario)** | não é um dispositivo médico | n'est pas un dispositif médical | Lead decision 2026-12-02, below. Never "producto sanitario" alone. The "doesn't diagnose, treat or prevent" sentence stays in every language |
+| doctor report | informe para tu médico | relatório para o médico | rapport pour votre médecin | Lead decision: medical row 16. Never "informe médico", "relatório médico", "rapport médical", "compte rendu médical". `ux-designer` may propose a gender-neutral es/pt form within the length limits (not a blocker) |
+| doctor visit (lock screen) | "Tu cita es el %1$s" | "Seu compromisso é em %1$s" | "Votre rendez-vous est le %1$s" | Lock-screen test words (case-insensitive): es médic, doctor, consulta, migraña, cefalea, cabeza, premium; pt médic, doutor, consulta, enxaqueca, cefaleia, cabeça, premium; fr médecin, docteur, consultation, migraine, céphalée, tête, premium (D168, D169) |
+| Insights | Análisis or Estadísticas | Análises or Estatísticas | Analyse or Statistiques | `ux-designer` chooses (D1); never "Hallazgos", "Descobertas", "Découvertes" |
+| period (menstrual) | menstruación | menstruação | règles | Never "regla" or "período" for menstruation |
+| period (time span) | **"Fechas" or "Intervalo" as a label; "en estas fechas" in text** | período | période | ES never "período/periodo": everyday Spanish for menstruation |
+| stiff neck (meningitis sign) | rigidez en el cuello | rigidez no pescoço | raideur de la nuque | Only with the high temperature and meningitis signs |
+| neck pain (symptom chip) | Dolor de cuello | Dor no pescoço | Douleur au cou | Never rigidez, rígido, raideur, raide |
+| meningitis; very high temperature | meningitis; fiebre muy alta | meningite; febre muito alta | méningite; très forte fièvre | |
+| nausea / vomiting | Náuseas / Vómitos | Náusea / Vômitos | Nausées / Vomissements | |
+| sensitivity to light / sound / smell | Sensibilidad a la luz / al sonido / a los olores | Sensibilidade à luz / ao som / a cheiros | Sensibilité à la lumière / au bruit / aux odeurs | |
+| dizziness | Mareo | Tontura | **Étourdissements** | FR never "vertiges" (vertigo) |
+| aura symptoms over 1 hour | síntomas del aura | sintomas da aura | symptômes de l'aura | Keep "at a time" |
+| rash not fading under a glass | …manchas en la piel que no desaparecen al presionar un vaso | manchas na pele que não somem ao pressionar um copo | taches sur la peau qui ne s'effacent pas sous un verre | Skin-colour note word for word (D173) |
+| Did it help? and answers | ¿Te ayudó? No ayudó / Un poco / Mucho / Por completo | Ajudou? Não ajudou / Um pouco / Muito / Completamente | Cela vous a-t-il aidé ? Pas du tout / Un peu / Beaucoup / Complètement | Same words in `medication_helped_*` and `insights_helped`; never "alivio", "alívio", "soulagement" |
+| chronic_notice | "15 o más días con migraña en %1$s. Son muchos. Háblalo con tu médico." | "15 ou mais dias com enxaqueca em %1$s. É bastante. Converse com seu médico." | "15 jours de migraine ou plus en %1$s. C'est beaucoup. Parlez-en à votre médecin." | Never "crónica", "crônica", "chronique" (a diagnosis) |
+| progress_* | neutral counts | neutral counts | neutral counts | Never "mejor", "éxito", "solo"; "melhor", "sucesso", "só", "apenas"; "mieux", "succès", "seulement", "ne … que" (D55) |
+| settings_about_doctor | "…y antes de empezar, dejar o cambiar un medicamento." | "…e antes de começar, parar ou trocar um medicamento." | "…et avant de commencer, d'arrêter ou de modifier un traitement." | The "before" is mandatory |
+| Premium, Free | Premium, Gratis | Premium, Grátis | Premium, Gratuit | In-app labels; the listing avoids "free" words (D304 (12)) |
+| DELETE keyword | DELETE; label "Escribe DELETE" | DELETE; "Digite DELETE" | DELETE; "Tapez DELETE" | Unchanged ASCII |
 
-Banned in every overuse and indicator string (D151; `medical-reviewer` completes each list in task 1.2): words for limit,
-maximum, allowed, safe, too much, abuse, excess, stop, reduce and pause, such as ES "límite", "máximo", "permitido",
-"seguro", "demasiado", "abuso", "exceso", "suspender", "reducir"; PT "limite", "máximo", "permitido", "seguro",
-"demais", "abuso", "excesso", "suspender", "reduzir"; FR "limite", "seuil", "maximum", "autorisé", "sans danger",
-"trop", "abus", "excès", "arrêter", "réduire". "Can" stays "puede", "pode", "peut".
+**Spanish "not a medical device" (lead decision 2026-12-02):** "no es un dispositivo médico (producto sanitario)". The
+internal legal draft wants Spain's statutory term present (EU MDR and Real Decreto 192/2023 say "producto sanitario");
+`medical-reviewer` found that "sanitario" alone reads as a public toilet in parts of Latin America (RAE), where
+"dispositivo médico" is the regulator's word. The parenthesis serves both. The same formula goes in the app, the listing
+and any Spanish page; `legal-finance-analyst` reads the final copy.
 
-Typography: Spanish opens questions and exclamations with "¿" and "¡". French puts U+00A0 before "?", "!", ":", ";" and
-"»" and after "«". Every number and unit is joined by U+00A0. Quotation marks per language are `ux-designer`'s choice.
-Sentence case in titles (no English Title Case). No U+00AD, zero-width characters, U+202F or U+2011: Fraunces and Figtree
-lack U+202F and U+2011 (fontTools on `designsystem/src/main/res/font/*.ttf`, 2026-12-02); every other letter the three
-languages need, œ and « » included, is in both fonts.
+**Overuse and indicator strings** (`overuse_title_*`, `overuse_body_*`, `indicator_*`). Every body says "puede", "pode"
+or "peut" where English says "can". The counts are ICHD-3 numbers, not safe limits (D151). Reference meaning, ux owns
+the final copy and any word change goes back to `medical-reviewer`: titles es "Analgésicos simples / Triptanes /
+Combinaciones u otros medicamentos / Medicación para las crisis en %1$d de los últimos 30 días"; pt "Analgésicos simples /
+Triptanas / Combinações ou outros medicamentos / Medicamentos para crise em %1$d dos últimos 30 dias"; fr "Antalgiques
+simples / Triptans / Associations ou autres médicaments / Traitements de crise pris %1$d jours sur les 30 derniers".
+Banned in these keys only (case- and accent-insensitive, whole word; full lists in `medical-reviewer`'s glossary of
+2026-12-02, which the engineer copies into each language's review packet):
 
-Plurals: every `plurals` in es, pt and fr has "one", "many" and "other". "many" is the "other" text with "de" where the
-language needs it before a noun after a large round number ("1 000 000 de días"); it is almost never shown, and Android
-falls back to "other" when the phone's ICU has no "many". French and Brazilian Portuguese put 0 into "one", so each "one"
-value is read with 0 and 1 by `ux-designer`.
+- **ES:** límite, limitar, máximo/a, tope, umbral, permitido/a, aceptable, tolerable, seguro/a, sin riesgo, sin peligro,
+  inofensivo, peligro, peligroso, demasiado(s), exceso, excesivo/a, uso excesivo, sobreuso, de más, abuso, abusar,
+  cefalea por, CUEM, crónica/o, rebote, adicción, dependencia, diagnóstico, suspender, suspende, dejar de, deja de,
+  interrumpir, retirar, reducir, reduce, disminuir, bajar la dosis, pausa, descanso, evitar, evita, no tomes, debes,
+  deberías, tienes que, hay que, recomendado, recomendación, se recomienda, pauta, guía, directriz, referencia, dentro de,
+  por debajo de, hasta + number, alcanzado, alcanzaste, superado, superaste, normal.
+- **PT:** limite, limitar, máximo/a, teto, permitido/a, aceitável, tolerável, seguro/a, sem risco, sem perigo,
+  inofensivo, perigo, perigoso, demais, em excesso, excesso, excessivo/a, uso excessivo, abuso, abusar, cefaleia por, CEM,
+  crônica/o, rebote, vício, viciar, dependência, diagnóstico, suspender, parar, pare, interromper, retirar, largar,
+  reduzir, reduza, diminuir, pausa, descanso, evitar, evite, não tome, você deve, deveria, precisa, recomendado,
+  recomendação, diretriz, referência, dentro de, abaixo de, até + number, atingido, atingiu, ultrapassou, normal.
+- **FR:** limite, limiter, seuil, maximum, maximal/e, plafond, autorisé/e, permis, toléré, acceptable, sûr/e, sans
+  danger, sans risque, sécurité, inoffensif, danger, dangereux, trop, excès, excessif/ve, surconsommation, surutilisation,
+  mésusage, abus, céphalée par, CPAM, chronique, rebond, dépendance, accoutumance, addiction, diagnostic, arrêter,
+  arrêtez, arrêt, cesser, sevrage, réduire, réduisez, diminuer, pause, éviter, évitez, ne prenez pas, vous devez, vous
+  devriez, il faut, recommandé, recommandation, référence, en dessous de, sous + number, jusqu'à + number, atteint,
+  dépassé, normal.
 
-Click labels: TalkBack wraps them in its own frame per language. Each label keeps its own key (D195 (20) (b)) and is
-written so the frame reads as one sentence; `ux-designer` checks the frames on the device, since their exact words come
-from TalkBack, not from Migrely.
+Scope: "dejar, parar, arrêter" are allowed in `settings_about_doctor`, where "before" frames them; trigger names such as
+"Demasiado sueño" are outside. On the safety page bare "crisis/crise" and "urgencias", "pronto-socorro", "les urgences"
+are banned too.
+
+Typography (`ux-designer`, task 1.1): Spanish and Portuguese “…” with ‘…’ inside; French « … » with U+00A0 inside and
+“…” within. French apostrophe ’ (U+2019). The ellipsis is "…". The only no-break space is U+00A0: before French ? ! : ;
+» and after «, between every number and its unit, and before % in Spanish and French ("25 %"); Portuguese writes "25%".
+The only hyphen is U+002D; avoid hyphenated compounds in titles, buttons and chips where another form exists. Never
+U+202F, U+2011, U+2010, U+2009, U+2007, U+00AD or a zero-width character: Figtree lacks all of the first five and
+Fraunces all but U+2010 (fontTools, 2026-12-02). Sentence case in titles; weekday and month names lower case in running text,
+capitalised only at the start of a line (D3).
+
+Plurals: every `plurals` in es, pt and fr has "one", "many" and "other". **"many" is the "other" text, byte for byte**:
+the app's counts never reach a million. French and Brazilian Portuguese put 0 into "one", which is correct in both
+("0 jour", OQLF; "0 dia", Brazilian norm). So a "one" value always keeps its `%d`, never spells out "un/une/um/uma",
+and contains nothing that agrees with the user or a typed name. A Portuguese (Portugal) phone puts 0 into "other" (CLDR
+`pt_PT`), which also reads correctly. `ux-designer` reads every pt and fr "one" value with 0 and 1.
+
+Click labels: TalkBack's frames (google/talkback `strings_compositor.xml`) are es "Toca dos veces para %s", pt "Tocar duas
+vezes para %s" and fr "Appuyer deux fois pour %s"; long press adds "y mantén pulsado", "e mantenha pressionado", "et
+maintenir enfoncé". Each label keeps its own key and is a lower-case infinitive phrase with no final punctuation, for
+example `settings_privacy_policy_action` es "leer la política de privacidad completa", pt "ler a política de
+privacidade completa", fr "lire toute la politique de confidentialité". The walk confirms the frames on the device's
+TalkBack. An English frame around a per-app language is the known limit.
 
 ## D6. The gate per language
 
@@ -141,16 +242,18 @@ from TalkBack, not from Migrely.
 
 New for this change:
 
-8. no U+202F or U+2011 in any value of any language (German included; `values-de` has none today, the engineer checks);
-9. French only: no plain space before "?", "!", ":", ";", "»" or after "«";
-10. every es, pt and fr `plurals` has "one", "many" and "other" (Android Lint `MissingQuantity` may already require
-    "many"; the test makes it explicit either way).
+8. no U+202F, U+2011, U+2010, U+2009 or U+2007 in any value of any language (German included; `values-de` had no
+   U+202F or U+2011 on 2026-12-02, the engineer checks the rest);
+9. French only: no plain space before "?", "!", ":", ";", "»" or "%" and none after "«" (each needs U+00A0), and no
+   ASCII `\'` apostrophe (’ U+2019 instead);
+10. every es, pt and fr `plurals` has "one", "many" and "other", and "many" equals "other" byte for byte (Android Lint
+    `MissingQuantity` may already require "many"; the test makes it explicit either way).
 
 The German lists move to `l10n/de/` unchanged. Failure messages name the language. Negative controls, each shown red and
 reverted: a missing Spanish string; a Portuguese `%1$d` turned into `%1$s`; a French value copied from English not on
 the list; a 17-letter Spanish word not on the list; `values-fr` deleted in one module; `fr` removed from
-`locales_config` only; a U+202F in a Portuguese value; a French "?" after a plain space; a Spanish plural without
-"many".
+`locales_config` only; a U+202F in a Portuguese value; a U+2010 in a German value; a French "?" after a plain space; a French
+`\'`; a Spanish plural without "many"; a Portuguese "many" that differs from its "other".
 
 ## D7. Layout, accessibility and the walk (speed mode)
 
@@ -166,6 +269,9 @@ To stay inside speed mode, the walk does not triple:
   the overuse card and indicators, the paywall with the PDF line, Delete all data.
 - **The English-text scan in all three:** QA's `qa/a11y_audit.py` on every state with per-app locale switching, plus
   an `en-US` control that must report hits.
+- `ux-designer`'s predicted hot spots (task 1.1, from the code and the German walk, no device yet): attack mode, top
+  bar titles, the paywall, Delete all data and dialog titles are expected longest in French; "Did it help?" at 130% and
+  the licences title in Spanish; the home date header in Portuguese. Where the ranking script disagrees, walk both.
 - `ux-designer` scans titles, buttons, chips and dialog titles for words of 13 to 16 letters per language before the
   walk, as in German.
 
@@ -193,12 +299,39 @@ PASS (D304 (4)).
 ## D10. Outside the app (owners other than engineering)
 
 - `aso-seo-specialist`: `docs/release/listing-es.md`, `listing-pt-BR.md`, `listing-fr.md` from the internal keyword
-  research's proposals (names, short descriptions, keyword sets), at least 4 screenshots per language with the de-DE
-  method (the first should carry the privacy point), feature graphic, and the site's language statements on the day
-  1.5.0 is live. `medical-reviewer` and `legal-finance-analyst` read every listing and caption.
-- `legal-finance-analyst`: whether "Diario", "Diário" and "Suivi" may appear in a name next to a similarly named
-  competitor; the Spanish term for "not a medical device".
+  research's proposals, at least 4 screenshots per language with the de-DE method (the first should carry the privacy
+  point), feature graphic, and the site's language statements on the day 1.5.0 is live. `medical-reviewer` and
+  `legal-finance-analyst` read every listing and caption.
+- **Names (lead decision 2026-12-02, internal legal draft):** "Migrely: Registro de migrañas", "Migrely: Registro de
+  enxaqueca" (30 characters, no slack; "Migrely: Enxaqueca e cefaleia" is the accepted fallback) and "Migrely: Journal de
+  migraine" stay drafts (French typography puts U+00A0 before ":"; `aso-seo-specialist` decides it for the title, 29
+  characters then). "Diario", "Diário" and "Suivi" are descriptive and free to use, but never as the first word
+  after the colon, because a similarly named competitor's titles start that way; they may appear in the descriptions.
+  No competitor is named in any public text.
+- **Register search before any listing publish:** automated access to the official trademark registers (EUIPO/TMview,
+  OEPM, INPI BR, INPI FR) was blocked on 2026-12-02, so no name is cleared. A human runs that search (about 20 minutes)
+  before the listings go live; the owner decides who. The brand question against the similarly named competitor stays open, possibly closer in
+  Spanish and Portuguese than in German.
+- **Same disclosure in each listing:** Play product benefit 1 names the English PDF, as the German one does (candidates
+  es "Informe PDF para tu médico (inglés)", pt "Relatório PDF para o médico (inglês)", fr "Rapport PDF pour votre
+  médecin (anglais)", 40-character limit), and the full description has one line that the PDF, the CSV and the privacy
+  policy are in English.
+- Store wording from `medical-reviewer`: "cefalea por uso excesivo de medicación", "cefaleia por uso excessivo de
+  medicamentos", "céphalée par abus médicamenteux"; "migraña y menstruación / enxaqueca e menstruação / migraine et
+  règles", never "migraña menstrual" as something the app tracks.
 - The owner: Play uploads and listings, never during an open Play review.
+
+## Known limits (recorded, not fixed here)
+
+- The privacy policy page stays English for Spanish, Portuguese and French users, as for German; the app says so in each
+  language. Whether that suffices (GDPR art. 12, LGPD) is on the lawyer's list.
+- Spain's new withdrawal-function rule (consumer law art. 106 bis, in force 2027-01-25) is out of scope; the lawyer
+  decides whether it touches a purchase in Google's checkout.
+- Policy citation: Google Play's Impersonation policy is answer/9888374; answer/9888077 is the Deceptive Behavior policy
+  (earlier internal notes cited it for impersonation).
+- fr-CA may expect "instrument médical" (Health Canada) rather than "dispositif médical": not verified, part of the
+  fr-CA known limit.
+- No native speaker, linguist or clinician has read any of the three languages (T31).
 
 ## Risks
 

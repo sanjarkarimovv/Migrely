@@ -25,13 +25,16 @@ review process and the walk. This change reuses all of it and records only what 
 - **A date that starts a line starts with a capital (D304 (5)):** Spanish, Portuguese and French format month and weekday
   names in lower case. Where a date opens a line, a title or a button, its first letter is capitalised by that
   language's rule. English and German are unchanged.
-- **The paywall names the PDF's language (D304 (11)):** in every app language other than English, German included, the
-  paywall says before purchase that the PDF report is in English. One visible change for German users.
+- **The paywall names the PDF's language (D304 (11), (17)):** in every app language other than English, German
+  included, every paywall entry says under its lead text, before the plan cards, that the PDF report is in English. One
+  visible change for German users.
 - **The gate covers every language (D304 (5), (8), (9)):** the D195 checks run for each language in `APP_LANGUAGES`, with
   per-language reviewed lists; each plural carries "one", "many" and "other"; French punctuation needs a no-break space;
-  no U+202F or U+2011 in any string (the brand fonts lack them).
+  no U+202F, U+2011, U+2010, U+2009 or U+2007 in any string (the brand fonts lack them); "many" equals "other".
 - **Reviews (D304 (7)):** `ux-designer` owns the copy and the voice per language; `medical-reviewer` passes every health
-  and safety key in each language; `legal-finance-analyst` checks subscription and privacy keys in each.
+  and safety key in each language; `legal-finance-analyst` checks subscription and privacy keys in each. The voice,
+  the health glossary (non-clinician) and the legal read were done on 2026-12-02 (tasks 1.1 to 1.3); where they
+  differed, team-lead decided (D304 (17)).
 - **Outside the app (D304 (12), (13)):** `aso-seo-specialist` writes `docs/release/listing-es.md`, `listing-pt-BR.md`
   and `listing-fr.md` and at least 4 screenshots per language; the site's statements of the app's languages are
   corrected the day 1.5.0 is live. Uploads and "Publish changes" stay with the owner.
