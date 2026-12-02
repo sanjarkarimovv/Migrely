@@ -68,12 +68,16 @@ archive.
   `[ru-RU, en-US]` (red with a `locales[0]` check, green with the resolved language). Verify:
   `./gradlew :features:subscription:ui:testDebugUnitTest :features:report:ui:testDebugUnitTest` green.
   Done 52eceb77: `subscription_pdf_language_note` in `values` and `values-de` (D4 copy), under the lead in
-  `Headline`, so in every entry and every offer state, gone on success. The language comes from
-  `PdfLanguageNoteShownResolver { formattingLocales.of(context) }` (D2's resolved language) in `PaywallDependencies`;
-  the report screen's check at `ReportScreen.kt:446` read `locales[0]` and now uses its own resolver the same way.
+  `Headline`, so in every entry and every offer state, gone on success. Made explicit: both screens read
+  FormattingLocales. One `PdfLanguageNoteShownResolver { formattingLocales.of(context) }` (D2's resolved language)
+  lives in `:app` (`locale/`, from `LocaleModule`) and reaches `PaywallDependencies` and `ReportDependencies` as
+  `pdfLanguageNoted: () -> Boolean` (review finding 1, 306b74c2), so the two screens cannot disagree. The report
+  screen's earlier `locales[0]` check at `ReportScreen.kt:446` was not wrong in production, because MainActivity's
+  `applyOverrideConfiguration` already puts the resolved locale first; it now reads the same source instead of relying
+  on that. The `[ru-RU, en-US]` -> en-RU guarantee is the D195 row in `FormattingLocaleResolverTest`.
   `PaywallPdfLanguageNoteTest` 6 (German in all 5 entries; Loading, Ready, Unavailable, Unreachable; not on success;
   absent in English; absent for `[ru-RU, en-US]`; TalkBack reads it before the first plan card),
-  `ReportPdfLanguageNoteTest` 3, resolver tests 8 + 8; the walk screens add "Paywall with the PDF line". A
+  `ReportPdfLanguageNoteTest` 3, one resolver test of 8 rows in `:app`; the walk screens add "Paywall with the PDF line". A
   `locales[0]` check turns both `[ru-RU, en-US]` tests red (`2.3-red-locales0.log`); subscription UI 62 and report UI 33
   green. New text for QA: "The PDF report for your doctor is in English." / "Der PDF-Bericht für deine Arztpraxis ist
   auf Englisch."
@@ -86,7 +90,9 @@ archive.
   per language. 9 of 9 green on the clean tree (`values-de` and English have none of the five characters). All 12 D6
   controls (a fixture adds es, pt, fr built from German, green first), each red with its named message and reverted,
   then the clean tree green, `git status` empty: `migrely-work/l10n-150/gate-controls.log` (run 3; runs 1 and 2 were
-  harness mistakes, recorded there).
+  harness mistakes, recorded there). Review finding 3 (d497b1fe): check 8 also reads the `translatable="false"` values
+  (licence arrays, `settings_share_text`); controls C13 (U+2010 in `settings_share_text`) and C14 (in
+  `settings_licences_ofl`) were not red before it and are red after it; all 14 red, clean tree green.
 - [x] 2.5 Gate and permissions on PR 1. Verify: gate exit 0 (with `set -o pipefail`, test count printed), and
   `./gradlew :app:checkReleasePermissions` exit 0 with no INTERNET.
   Done on 0a716a13: `nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt lint` exit 0 (BUILD

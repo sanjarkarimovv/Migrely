@@ -46,6 +46,8 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("pt-BR,de-DE", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
             // English ahead of German: today's rule on the first language, unchanged.
             arrayOf<Any?>("ru-RU,en-US,de-DE", "en-RU", DayOfWeek.MONDAY),
+            // Russian, then English: English (en-RU), so no PDF-language line on the paywall or the report screen.
+            arrayOf<Any?>("ru-RU,en-US", "en-RU", DayOfWeek.MONDAY),
             arrayOf<Any?>("en-DE", "en-DE", DayOfWeek.MONDAY),
             // Android 13's app language comes first in the configuration's list.
             arrayOf<Any?>("en-US,de-DE", "en-US", DayOfWeek.SUNDAY),
