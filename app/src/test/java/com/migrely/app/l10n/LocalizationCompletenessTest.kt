@@ -180,11 +180,13 @@ class LocalizationCompletenessTest {
         val translated = translations().map { it.label to it.translated }
         assertNoProblems(
             (english + translated).flatMap { (label, strings) ->
-                strings.texts().filterValues(MISSING_GLYPHS::containsMatchIn).map { (key, value) ->
-                    val found = MISSING_GLYPHS.findAll(value)
-                        .joinToString { "U+%04X".format(it.value.single().code) }
-                    "$label: $key has $found, which the brand fonts lack"
-                }
+                // The untranslatable entries too: licence names and the share text reach the screen.
+                (strings.texts() + strings.untranslatableTexts)
+                    .filterValues(MISSING_GLYPHS::containsMatchIn).map { (key, value) ->
+                        val found = MISSING_GLYPHS.findAll(value)
+                            .joinToString { "U+%04X".format(it.value.single().code) }
+                        "$label: $key has $found, which the brand fonts lack"
+                    }
             }
         )
     }
@@ -323,13 +325,17 @@ class LocalizationCompletenessTest {
         val label: String get() = "[$language] ${translated.label}"
     }
 
-    /** One `strings.xml`, with the entries marked `translatable="false"` set apart. */
+    /**
+     * One `strings.xml`, with the entries marked `translatable="false"` set apart: their names, and their texts for the
+     * checks that hold in every language (check 8).
+     */
     private class Strings(
         val label: String,
         val strings: Map<String, String>,
         val plurals: Map<String, Map<String, String>>,
         val arrays: Map<String, List<String>>,
-        val untranslatable: List<String>
+        val untranslatable: List<String>,
+        val untranslatableTexts: Map<String, String>
     ) {
         fun names(kind: Kind): Set<String> = when (kind) {
             Kind.Single -> strings.keys
@@ -361,7 +367,17 @@ class LocalizationCompletenessTest {
                         array.getAttribute("name") to
                             childElements(array).map { decoded(it.textContent) }
                     },
-                    untranslatable = untranslatable.map { it.getAttribute("name") }
+                    untranslatable = untranslatable.map { it.getAttribute("name") },
+                    untranslatableTexts = untranslatable.flatMap { element ->
+                        val name = element.getAttribute("name")
+                        if (element.tagName == Kind.Single.tag) {
+                            listOf(name to decoded(element.textContent))
+                        } else {
+                            childElements(element).mapIndexed { i, item ->
+                                "$name[$i]" to decoded(item.textContent)
+                            }
+                        }
+                    }.toMap()
                 )
             }
         }
