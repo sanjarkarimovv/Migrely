@@ -16,6 +16,10 @@
     <string name="subscription_lead_insights">Premium shows triggers often logged with your migraines, when they come, and how you rated your medications.</string>
     <string name="subscription_headline_settings">Migrely Premium</string>
     <string name="subscription_lead_settings">Premium adds the doctor report and Insights.</string>
+    <!-- Under the lead text in every paywall entry, before the plans, only when the app is not in English: the PDF is
+         English (BRD D304 (11), EC-L10N-39, change add-es-pt-fr-localization design D4). Kept here for the gate; never
+         shown in English. -->
+    <string name="subscription_pdf_language_note">The PDF report for your doctor is in English.</string>
     <string name="subscription_benefits_title">What Premium adds</string>
     <string name="subscription_benefit_report">A PDF report for your doctor</string>
     <string name="subscription_benefit_triggers">Triggers often logged with your migraines</string>

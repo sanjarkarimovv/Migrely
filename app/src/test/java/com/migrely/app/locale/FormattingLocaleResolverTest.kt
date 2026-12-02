@@ -13,7 +13,8 @@ import org.junit.runners.Parameterized
 
 /**
  * The first supported language of the phone's list decides; German keeps its own locale, anything else gets English
- * with the phone's region (BRD D117, D195, design D1's table).
+ * with the phone's region (BRD D117, D195, design D1's table). These rows run on the shipped [APP_LANGUAGES] and stay
+ * as they were before Spanish, Portuguese and French (BRD D304).
  */
 @RunWith(Parameterized::class)
 class FormattingLocaleResolverTest(
@@ -45,6 +46,8 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("pt-BR,de-DE", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
             // English ahead of German: today's rule on the first language, unchanged.
             arrayOf<Any?>("ru-RU,en-US,de-DE", "en-RU", DayOfWeek.MONDAY),
+            // Russian, then English: English (en-RU), so no PDF-language line on the paywall or the report screen.
+            arrayOf<Any?>("ru-RU,en-US", "en-RU", DayOfWeek.MONDAY),
             arrayOf<Any?>("en-DE", "en-DE", DayOfWeek.MONDAY),
             // Android 13's app language comes first in the configuration's list.
             arrayOf<Any?>("en-US,de-DE", "en-US", DayOfWeek.SUNDAY),
@@ -56,6 +59,66 @@ class FormattingLocaleResolverTest(
     }
 
     private val classUnderTest = FormattingLocaleResolver()
+
+    @Test
+    fun `When resolving then the first supported language with the phone's region`() {
+        val resolved = classUnderTest.resolve(phone.split(",").map(Locale::forLanguageTag))
+
+        assertEquals(formatting, resolved.toLanguageTag())
+        assertEquals(firstDay, WeekFields.of(resolved).firstDayOfWeek)
+    }
+}
+
+/**
+ * The same rule with Spanish, Portuguese and French supported (BRD D304, change add-es-pt-fr-localization design D2's
+ * table): any supported language other than English keeps its own locale, its region and the phone's first day.
+ * A test-only language set, so the rule is proven before any of the three ships.
+ */
+@RunWith(Parameterized::class)
+class FormattingLocaleResolverMoreLanguagesTest(
+    private val phone: String,
+    private val formatting: String,
+    private val firstDay: DayOfWeek
+) {
+    companion object {
+        private val LANGUAGES = setOf("en", "de", "es", "pt", "fr")
+
+        private fun firstDayOf(tag: String) =
+            WeekFields.of(Locale.forLanguageTag(tag)).firstDayOfWeek
+
+        @JvmStatic
+        @Parameterized.Parameters(name = "[{0}] formats as {1}, weeks from {2}")
+        fun parameters() = listOf(
+            arrayOf<Any?>("es-MX", "es-MX", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("es-419", "es-419", firstDayOf("es-419")),
+            arrayOf<Any?>("pt-BR", "pt-BR", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("pt-PT", "pt-PT", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("fr-CA", "fr-CA", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("fr-FR", "fr-FR", DayOfWeek.MONDAY),
+            // An unsupported language first: the first supported one, with the first language's
+            // first day.
+            arrayOf<Any?>("ca-ES,es-ES", "es-ES", DayOfWeek.MONDAY),
+            arrayOf<Any?>("ru-RU,es-ES", "es-ES", DayOfWeek.MONDAY),
+            arrayOf<Any?>("it-IT,pt-BR", "pt-BR-u-fw-mon", DayOfWeek.MONDAY),
+            arrayOf<Any?>("tr-TR,es-ES", "es-ES", DayOfWeek.MONDAY),
+            // English ahead: today's rule on the first language, unchanged.
+            arrayOf<Any?>("ru-RU,en-US,fr-FR", "en-RU", DayOfWeek.MONDAY),
+            arrayOf<Any?>("ru-RU,en-US", "en-RU", DayOfWeek.MONDAY),
+            // Android 13's per-app Español on an English (United States) phone: the tag as given.
+            arrayOf<Any?>("es,en-US", "es", firstDayOf("es")),
+            // A first day chosen in Android's regional preferences stays.
+            arrayOf<Any?>("pt-BR-u-fw-mon", "pt-BR-u-fw-mon", DayOfWeek.MONDAY),
+            // German and English as before.
+            arrayOf<Any?>("de-DE", "de-DE", DayOfWeek.MONDAY),
+            arrayOf<Any?>("ru-RU,de-DE", "de-DE", DayOfWeek.MONDAY),
+            arrayOf<Any?>("fr-FR,de-DE", "fr-FR", DayOfWeek.MONDAY),
+            arrayOf<Any?>("ru-RU,en-US,de-DE", "en-RU", DayOfWeek.MONDAY),
+            arrayOf<Any?>("en-US", "en-US", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("uz-UZ", "en-UZ", DayOfWeek.MONDAY)
+        )
+    }
+
+    private val classUnderTest = FormattingLocaleResolver(LANGUAGES)
 
     @Test
     fun `When resolving then the first supported language with the phone's region`() {
@@ -90,6 +153,26 @@ class FormattingLocaleResolverNamesTest {
             DateTimeFormatter.ofPattern("EEEE, d. MMMM", resolved)
                 .format(LocalDate.of(2026, 11, 22))
         )
+    }
+
+    @Test
+    fun `Given Spanish (Mexico) with Spanish supported then Spanish names and a decimal point`() {
+        val resolved = FormattingLocaleResolver(setOf("en", "de", "es"))
+            .resolve(listOf(Locale.forLanguageTag("es-MX")))
+
+        assertEquals(
+            "miércoles, 2 de diciembre",
+            DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", resolved)
+                .format(LocalDate.of(2026, 12, 2))
+        )
+        assertEquals("2.5", String.format(resolved, "%.1f", 2.5))
+    }
+
+    @Test
+    fun `Given Spanish (Mexico) with the shipped languages then English with Mexico's region`() {
+        val resolved = classUnderTest.resolve(listOf(Locale.forLanguageTag("es-MX")))
+
+        assertEquals("en-MX", resolved.toLanguageTag())
     }
 
     @Test

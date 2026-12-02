@@ -14,26 +14,39 @@ private fun millis(local: String, zone: ZoneId = TASHKENT) =
     LocalDateTime.parse(local).atZone(zone).toInstant().toEpochMilli()
 
 class HistoryTimeUiFormatterTest {
-    private fun formatter(is24Hour: Boolean = true) = HistoryTimeUiFormatter(
-        locale = { Locale.UK },
-        is24HourFormat = { is24Hour },
-        deviceZone = { TASHKENT },
-        bestDateTimePattern = { _, skeleton ->
-            when (skeleton) {
-                "Hm" -> "HH:mm"
-                "hm" -> "h:mm a"
-                "MMMMy" -> "MMMM y"
-                "MMMM" -> "LLLL"
-                "EEEEdMMMM" -> "EEEE, d MMMM"
-                "EEEdMMM" -> "EEE d MMM"
-                else -> "EEE"
+    private fun formatter(is24Hour: Boolean = true, locale: Locale = Locale.UK) =
+        HistoryTimeUiFormatter(
+            locale = { locale },
+            is24HourFormat = { is24Hour },
+            deviceZone = { TASHKENT },
+            bestDateTimePattern = { _, skeleton ->
+                when (skeleton) {
+                    "Hm" -> "HH:mm"
+                    "hm" -> "h:mm a"
+                    "MMMMy" -> "MMMM y"
+                    "MMMM" -> "LLLL"
+                    "EEEEdMMMM" -> "EEEE, d MMMM"
+                    "EEEdMMM" -> "EEE d MMM"
+                    else -> "EEE"
+                }
             }
-        }
-    )
+        )
 
     @Test
     fun `When formatting the month header then month and year`() {
         assertEquals("October 2026", formatter().formatMonthTitle(2026, 10))
+    }
+
+    /** French writes months in lower case; the month header starts upper case, its accent kept (design D3). */
+    @Test
+    fun `Given French when formatting the month header then it starts upper case`() {
+        assertEquals("Décembre 2026", formatter(locale = Locale.FRANCE).formatMonthTitle(2026, 12))
+    }
+
+    /** The month name also sits inside sentences, so it keeps its language's case. */
+    @Test
+    fun `Given French when formatting the month name then its case is kept`() {
+        assertEquals("décembre", formatter(locale = Locale.FRANCE).formatMonthName(2026, 12))
     }
 
     @Test

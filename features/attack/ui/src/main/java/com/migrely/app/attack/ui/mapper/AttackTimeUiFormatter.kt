@@ -1,5 +1,6 @@
 package com.migrely.app.attack.ui.mapper
 
+import com.migrely.app.designsystem.format.capitalizeStart
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.ZoneId
@@ -53,9 +54,11 @@ class AttackTimeUiFormatter(
         }
     }
 
-    /** "Friday, 23 October" for the day the attack started. */
-    fun formatDay(epochMillis: Long, zoneId: String): String =
-        pattern("EEEEdMMMM").format(Instant.ofEpochMilli(epochMillis).atZone(zoneOf(zoneId)))
+    /** "Friday, 23 October" for the day the attack started, under the title, capitalised (D3). */
+    fun formatDay(epochMillis: Long, zoneId: String): String = capitalizeStart(
+        pattern("EEEEdMMMM").format(Instant.ofEpochMilli(epochMillis).atZone(zoneOf(zoneId))),
+        locale()
+    )
 
     private fun clockSkeleton() = if (is24HourFormat()) "Hm" else "hm"
 

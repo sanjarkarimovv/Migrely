@@ -11,6 +11,7 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSourceImpl
 import com.migrely.app.locale.FormattingLocales
+import com.migrely.app.locale.PdfLanguageNoteShownResolver
 import com.migrely.app.navigation.mapper.ReportNavigationEventDestinationMapper
 import com.migrely.app.report.data.mapper.ReportDateTimeFormatter
 import com.migrely.app.report.data.mapper.ReportDocumentMapper
@@ -97,7 +98,10 @@ internal object ReportModule {
 
     @Provides
     @Singleton
-    fun providesReportDependencies(reportViewModel: ReportViewModel): ReportDependencies {
+    fun providesReportDependencies(
+        pdfLanguageNoteShownResolver: PdfLanguageNoteShownResolver,
+        reportViewModel: ReportViewModel
+    ): ReportDependencies {
         val presenter = ReportEventPresenter()
         return ReportDependencies(
             reportViewModel = reportViewModel,
@@ -105,6 +109,7 @@ internal object ReportModule {
             reportPeriodPresentationMapper = ReportPeriodPresentationMapper(),
             reportEventPresenter = presenter,
             reportMessageBehaviourUiMapper = ReportMessageBehaviourUiMapper(),
+            pdfLanguageNoted = pdfLanguageNoteShownResolver::resolve,
             navigationMapper = ReportNavigationEventDestinationMapper(),
             notificationMapper = ReportNotificationUiMapper(presenter)
         )

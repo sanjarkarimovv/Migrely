@@ -34,6 +34,7 @@ import com.migrely.app.attack.ui.model.AttackRangeUiModel
 import com.migrely.app.attack.ui.model.TimeErrorReasonUiModel
 import com.migrely.app.attack.ui.model.TimeErrorUiModel
 import com.migrely.app.attack.ui.model.TimeFieldUiModel
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.picker.DateTimePickerLabels
 import com.migrely.app.designsystem.picker.MigrelyDateTimePicker
 import java.time.LocalDate
@@ -225,8 +226,9 @@ internal fun TimeRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = shown
                 )
+                // The value opens its line, so a Spanish weekday starts upper case (design D3).
                 Text(
-                    text = value,
+                    text = capitalizedStart(value),
                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                     color = if (onClick == null) {
                         MaterialTheme.colorScheme.onSurfaceVariant

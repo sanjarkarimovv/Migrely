@@ -29,27 +29,81 @@ archive.
 
 ## 2. Shared code, PR 1 (no new language visible)
 
-- [ ] 2.1 `:app` `locale/FormattingLocaleResolver.kt`: replace the German-only branch with "first supported non-English
+- [x] 2.1 `:app` `locale/FormattingLocaleResolver.kt`: replace the German-only branch with "first supported non-English
   language" (design D2); `APP_LANGUAGES` stays en, de in this PR. Tests: every row of the D2 table in
   `FormattingLocaleResolverTest`, run with a test-only language set that includes es, pt, fr. Verify:
   `./gradlew :app:testDebugUnitTest --tests '*FormattingLocaleResolverTest'` green, and the D195 rows unchanged.
-- [ ] 2.2 `designsystem/format`: `capitalizeStart(text, locale)` (design D3) with tests: es, pt, fr dates start upper
+  Done 6c233987: `FormattingLocaleResolver(appLanguages = APP_LANGUAGES)`, "first supported non-English language"
+  keeps its locale and region; no other German-only branch in `app/src/main` (`git grep -n 'GERMAN\|"de"'`: only
+  `APP_LANGUAGES` and `locales_config.xml`). `FormattingLocaleResolverMoreLanguagesTest` (20 D2 rows on en, de, es, pt,
+  fr) red with the German branch (14 failed), green after; the 21 D195 rows unchanged; 48 of 48 green. CLDR gives pt-PT
+  a Sunday first day (the row says so). Logs `migrely-work/l10n-150/pr1/2.1-red.log`, `2.1-green.log`.
+- [x] 2.2 `designsystem/format`: `capitalizeStart(text, locale)` (design D3) with tests: es, pt, fr dates start upper
   case, "é" becomes "É", a digit or an upper-case start is untouched, English and German output byte-identical. Wire it
   into each formatter whose date opens a line, listed here with file:line. Verify: `./gradlew :designsystem:test` and the
   affected `:features:*:ui` tests green; the list of call sites in this task.
-- [ ] 2.3 `features/subscription/ui`: the paywall's PDF-language line in the headline block under the lead text, in
+  Done 5a5af6c1: `designsystem/format/CapitalizeStart.kt` (`capitalizeStart(text, locale)`, `capitalizedStart(text)`
+  for a composed line). Formatters whose date always opens a line capitalise inside; a date that also sits inside
+  sentences stays as CLDR gives it and the view capitalises the composed line (never a line a typed name can open).
+  Call sites: `home/ui/mapper/TimeUiFormatter.kt:48` (day title), `attack/ui/mapper/AttackTimeUiFormatter.kt:58` (day
+  under the title), `history/ui/mapper/HistoryTimeUiFormatter.kt:26` (month header); views
+  `attack/ui/view/AttackTimeSection.kt:231` (time row value), `attack/ui/view/AttackPainSection.kt:133` (pain row),
+  `home/ui/view/TodayContents.kt:229` (attack row), `history/ui/view/HistoryScreen.kt:447` (day title), `:653` (row
+  description), `:680` (row), `history/ui/view/HistoryCalendar.kt:111` (day description),
+  `history/ui/view/MonthSkyCard.kt:77`, `:93` (card title and description), `history/ui/view/MonthSummary.kt:64`
+  (summary title), `insights/ui/view/InsightsSections.kt:261` (the month, which opens the bar and its
+  description; `InsightsMonthCapitalTest` es, fr, de, en, red with the call removed: review finding 2),
+  `medication/ui/view/LogMedicationScreen.kt:443` (taken-at value), `reminders/ui/view/DoctorVisitSection.kt:118`
+  (next visit value), `designsystem/picker/MigrelyDatePicker.kt:162`, `:164` (headline, shown and spoken). Not
+  changed: dates that start with a digit (report "Covers", Your data, subscription dates) and dates inside a sentence
+  (notifications, visit card, attack mode's "Started"). `CapitalizeStartTest` 9 (es, pt, fr upper case, "é" to "É",
+  digit and upper case untouched, every day of a year in 10 patterns and 7 en/de locales unchanged) and one test per
+  formatter; a no-op helper turns 8 of them red (`2.2-red.log`). `:designsystem:test` 391 and the home, attack,
+  history, insights, medication, reminders UI tests (134, 192, 71, 21, 160, 33) green.
+- [x] 2.3 `features/subscription/ui`: the paywall's PDF-language line in the headline block under the lead text, in
   every paywall entry, before the plan cards (design D4), new key `subscription_pdf_language_note` in `values` and
   `values-de` with the D4 copy (legal reads it). "Not English" is the app language as resolved by D2, never
   `locales[0]`; if the report screen's check at `ReportScreen.kt:446` differs, it gets the same source. Tests: shown in
   German from every entry and read by TalkBack before the first plan card; absent in English; absent for the list
   `[ru-RU, en-US]` (red with a `locales[0]` check, green with the resolved language). Verify:
   `./gradlew :features:subscription:ui:testDebugUnitTest :features:report:ui:testDebugUnitTest` green.
-- [ ] 2.4 `app/src/test/.../l10n/LocalizationCompletenessTest.kt`: run every check per language in `APP_LANGUAGES` minus
+  Done 52eceb77: `subscription_pdf_language_note` in `values` and `values-de` (D4 copy), under the lead in
+  `Headline`, so in every entry and every offer state, gone on success. Made explicit: both screens read
+  FormattingLocales. One `PdfLanguageNoteShownResolver { formattingLocales.of(context) }` (D2's resolved language)
+  lives in `:app` (`locale/`, from `LocaleModule`) and reaches `PaywallDependencies` and `ReportDependencies` as
+  `pdfLanguageNoted: () -> Boolean` (review finding 1, 306b74c2), so the two screens cannot disagree. The report
+  screen's earlier `locales[0]` check at `ReportScreen.kt:446` was not wrong in production, because MainActivity's
+  `applyOverrideConfiguration` already puts the resolved locale first; it now reads the same source instead of relying
+  on that. The `[ru-RU, en-US]` -> en-RU guarantee is the D195 row in `FormattingLocaleResolverTest`.
+  `PaywallPdfLanguageNoteTest` 6 (German in all 5 entries; Loading, Ready, Unavailable, Unreachable; not on success;
+  absent in English; absent for `[ru-RU, en-US]`; TalkBack reads it before the first plan card),
+  `ReportPdfLanguageNoteTest` 3, one resolver test of 8 rows in `:app`; the walk screens add "Paywall with the PDF line". A
+  `locales[0]` check turns both `[ru-RU, en-US]` tests red (`2.3-red-locales0.log`); subscription UI 62 and report UI 33
+  green. New text for QA: "The PDF report for your doctor is in English." / "Der PDF-Bericht für deine Arztpraxis ist
+  auf Englisch."
+- [x] 2.4 `app/src/test/.../l10n/LocalizationCompletenessTest.kt`: run every check per language in `APP_LANGUAGES` minus
   English, lists moved to `l10n/de/`, new checks 8 to 10 (design D6), messages naming the language. Verify: the nine
   negative controls of design D6, each red then reverted, logged to `migrely-work/l10n-150/gate-controls.log`; clean
   tree green.
-- [ ] 2.5 Gate and permissions on PR 1. Verify: gate exit 0 (with `set -o pipefail`, test count printed), and
+  Done 0a716a13: checks per language with "[lang]" in every message; `l10n/de/same-as-english.txt` and
+  `l10n/de/long-words.txt` (moved unchanged, the second renamed); checks 8 (also English values), 9 and 10 added; units
+  per language. 9 of 9 green on the clean tree (`values-de` and English have none of the five characters). All 12 D6
+  controls (a fixture adds es, pt, fr built from German, green first), each red with its named message and reverted,
+  then the clean tree green, `git status` empty: `migrely-work/l10n-150/gate-controls.log` (run 3; runs 1 and 2 were
+  harness mistakes, recorded there). Review finding 3 (d497b1fe): check 8 also reads the `translatable="false"` values
+  (licence arrays, `settings_share_text`); controls C13 (U+2010 in `settings_share_text`) and C14 (in
+  `settings_licences_ofl`) were not red before it and are red after it; all 14 red, clean tree green.
+- [x] 2.5 Gate and permissions on PR 1. Verify: gate exit 0 (with `set -o pipefail`, test count printed), and
   `./gradlew :app:checkReleasePermissions` exit 0 with no INTERNET.
+  Done on 0a716a13: `nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt lint` exit 0 (BUILD
+  SUCCESSFUL in 1m 50s), 4139 tests in 639 suites, 0 failures, 0 skipped; `:app:checkReleasePermissions` exit 0,
+  merged release manifest without INTERNET (ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED,
+  WAKE_LOCK). Walk on emulator-5570, develop 37bb31da against this branch, same data, 100% font, 1080x2400: home in
+  German (35 labels) and English (34) byte-identical between the two builds; branch paywall from Settings in German
+  shows the line under the lead and above the Yearly card, in English it does not; attack details on develop for
+  reference. App data backed up and restored (diff empty); `wm size 1080x1140`, font 2.0, app language en-US put back.
+  Not checked: 200% font and landscape on the paywall line, TalkBack on the device (Robolectric order test only), a
+  real `[ru-RU, en-US]` system list on the device (unit tests only). Evidence `migrely-work/l10n-150/pr1/walk/`.
 - [ ] 2.6 `code-reviewer` on PR 1; fix the real findings; merge into `develop`.
 
 ## 3. Spanish, PR 2 (`feature/add-es-strings`)
@@ -82,7 +136,7 @@ archive.
   scan per language. Verify: ranking table and scan in `migrely-work/l10n-150/walk-plan.md`.
 - [ ] 6.2 Walk each screen in its longest language at 200% portrait and landscape and the 130% thresholds; the safety
   paths, attack mode, the paywall and Delete all data in all three; English comparison for every failure; device
-  settings restored. Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
+  settings restored. French rows include the Insights month bar ("Décembre 2026", label and TalkBack; review of PR 1). Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
 - [ ] 6.3 Spot checks: es-MX decimal point and dates, pt-PT Brazilian text with Portugal's dates, fr-CA dates, `[ca-ES,
   es-ES]`, `[ru-RU, en-US, fr-FR]` English, `[tr-TR, es-ES]` shortcut label recorded, update from 1.4.1 on a pt-BR
   emulator with a planned reminder, the CSV separator on es-MX and es-ES systems, French "1 234" drawn without a box.

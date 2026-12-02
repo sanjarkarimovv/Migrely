@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.migrely.app.designsystem.dialog.MigrelyDialog
 import com.migrely.app.designsystem.format.MigrelyDateFormat
+import com.migrely.app.designsystem.format.capitalizeStart
 import com.migrely.app.designsystem.layout.PageScroll
 import java.time.LocalDate
 
@@ -157,8 +158,11 @@ internal fun DatePickerScreen(
 @Composable
 private fun Headline(picked: LocalDate?, none: String, today: LocalDate) {
     val locale = LocalConfiguration.current.locales[0]
-    val shown = picked?.let { MigrelyDateFormat.short(it, today, locale) } ?: none
-    val spoken = picked?.let { MigrelyDateFormat.spoken(it, locale) } ?: none
+    // The picked date is the headline, so its weekday starts upper case (BRD D304 (5), design D3).
+    val shown = picked?.let { capitalizeStart(MigrelyDateFormat.short(it, today, locale), locale) }
+        ?: none
+    val spoken = picked?.let { capitalizeStart(MigrelyDateFormat.spoken(it, locale), locale) }
+        ?: none
     Text(
         text = shown,
         style = MaterialTheme.typography.titleMedium,

@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.designsystem.button.MigrelyIconButton
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
@@ -443,7 +444,7 @@ private fun DaySection(
     timeUiFormatter: HistoryTimeUiFormatter,
     actions: HistoryActions
 ) {
-    SectionTitle(timeUiFormatter.formatDayTitle(day.epochDay))
+    SectionTitle(capitalizedStart(timeUiFormatter.formatDayTitle(day.epochDay)))
     if (day.attacks.isEmpty()) {
         Text(
             text = stringResource(R.string.day_no_attacks),
@@ -648,11 +649,14 @@ private fun AttackRow(
     } else {
         stringResource(R.string.attack_peak_spoken, peak)
     }
-    val description = if (end == null) {
-        stringResource(R.string.attack_in_progress_description, spokenStart, spokenPeak)
-    } else {
-        stringResource(R.string.attack_description, spokenStart, end, spokenPeak)
-    }
+    // The start's weekday opens the row and what TalkBack says of it (design D3).
+    val description = capitalizedStart(
+        if (end == null) {
+            stringResource(R.string.attack_in_progress_description, spokenStart, spokenPeak)
+        } else {
+            stringResource(R.string.attack_description, spokenStart, end, spokenPeak)
+        }
+    )
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -673,10 +677,12 @@ private fun AttackRow(
                 .clearAndSetSemantics { }
         ) {
             Text(
-                text = stringResource(
-                    R.string.attack_range,
-                    start,
-                    end ?: stringResource(R.string.attack_in_progress)
+                text = capitalizedStart(
+                    stringResource(
+                        R.string.attack_range,
+                        start,
+                        end ?: stringResource(R.string.attack_in_progress)
+                    )
                 ),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurface,

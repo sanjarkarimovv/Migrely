@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.migrely.app.designsystem.button.MigrelyIconButton
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
@@ -223,8 +224,9 @@ private fun AttackSummaryRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .clearAndSetSemantics { }
         ) {
+            // An earlier day's weekday opens the line (design D3).
             Text(
-                text = stringResource(R.string.attack_summary_range, start, end),
+                text = capitalizedStart(stringResource(R.string.attack_summary_range, start, end)),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)

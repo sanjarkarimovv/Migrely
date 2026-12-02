@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.theme.MigrelyTheme
 import com.migrely.app.history.presentation.model.MonthSkyViewState
@@ -73,7 +74,7 @@ fun MonthSkyContents(
 ) {
     val month = (viewState as? MonthSkyViewStateUiModel.Ready)?.month ?: return
     val monthName = mappers.historyTimeUiFormatter.formatMonthName(month.year, month.month)
-    val description = stringResource(R.string.month_card_open, monthName)
+    val description = capitalizedStart(stringResource(R.string.month_card_open, monthName))
     Column(modifier = modifier.padding(top = 20.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -89,7 +90,7 @@ fun MonthSkyContents(
                 .padding(start = 8.dp, end = 4.dp)
         ) {
             Text(
-                text = monthName,
+                text = capitalizedStart(monthName),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.clearAndSetSemantics { }

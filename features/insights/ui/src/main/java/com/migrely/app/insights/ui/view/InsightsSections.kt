@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.insights.ui.R
 import com.migrely.app.insights.ui.model.InsightsCycleUiModel
 import com.migrely.app.insights.ui.model.InsightsMedicationUiModel
@@ -255,7 +256,9 @@ internal fun TrendsSection(trends: List<InsightsMonthUiModel>) {
     Section(stringResource(R.string.insights_trends_title)) {
         BodyText(stringResource(R.string.insights_trends_note), muted = true)
         trends.forEach { month ->
-            val name = monthName(month.year, month.month)
+            // The month opens the bar's label and what TalkBack says of it, so it starts upper case:
+            // "Diciembre de 2026", "Décembre 2026" (BRD D304 (5), design D3).
+            val name = capitalizedStart(monthName(month.year, month.month))
             val days = pluralStringResource(
                 R.plurals.insights_migraine_days,
                 month.migraineDays,
