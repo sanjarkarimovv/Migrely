@@ -17,7 +17,7 @@ This is the project profile that the `clean-arch-for-ios-developers` skill reads
 
 | Item | Version | Notes |
 |---|---|---|
-| Xcode | 26.2 or newer (`ios/toolchain.env`, `XCODE_MIN`) | Xcode 27 needs macOS 26.6+: the owner updates macOS and installs it; then `XCODE_MIN` and the SDK move up in one commit |
+| Xcode | 27.2 or newer (`ios/toolchain.env`, `XCODE_MIN`), iOS 27.2 SDK | Swift 6.4 compiler. A new Xcode moves `XCODE_MIN` and the simulator runtime up in one commit; keep the iOS 26.3 runtime installed so the deployment target (26.0) can still be tested |
 | Swift | 6 language mode, strict concurrency | tools-version 6.2 manifests; `ExistentialAny`; every warning is an error (`treatAllWarnings(as: .error)`, `SWIFT_TREAT_WARNINGS_AS_ERRORS`) |
 | iOS deployment target | 26.0 | one design language (Liquid Glass), no availability branches; newest SDK features behind `if #available` only when they are worth it |
 | Devices | iPhone (`TARGETED_DEVICE_FAMILY = 1`) | portrait and landscape; iPad is a product decision (§15) |
@@ -223,7 +223,6 @@ privacy proof, and a check that the build changed no file in the tree. A change 
 | Decision | Owner | Needed before |
 |---|---|---|
 | Apple Developer account, team id, bank and tax (tracker T26) | the owner | the first TestFlight build |
-| Xcode 27 / iOS 27 SDK on this Mac (macOS 26.6+ first) | the owner | the first ported screen |
 | iCloud and computer backup of the database (§7a) | `product-manager`, `legal-finance-analyst` | the first datasource |
 | iPad support | `product-manager` | the first TestFlight build |
 | iOS design of each screen | `ux-designer` | each screen's port |

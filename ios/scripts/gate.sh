@@ -55,7 +55,11 @@ if ! (cd Core && swift test --explicit-target-dependency-import-check error) >"$
     echo "Core tests FAILED (full log: $core_log)"
     exit 1
 fi
-grep -E "^.*Test run with [0-9]+ tests?" "$core_log" | tail -1
+# Swift 6.4 runs each test target in its own run, one "Test run with N tests" line each: count them all, and
+# fail when nothing ran, so a target that silently stops running its tests cannot pass as green.
+awk '/Test run with [0-9]+ tests? in/ { for (i = 1; i < NF; i++) if ($i == "with") { tests += $(i + 1); runs++ } }
+    END { if (tests == 0) { print "Core: no test ran"; exit 1 }
+          printf "Core: %d tests passed in %d test runs\n", tests, runs }' "$core_log"
 
 if [[ $FAST -eq 1 ]]; then
     printf '\nFAST GATE PASSED in %ss (simulator steps skipped: not a full gate)\n' $(($(date +%s) - started))
