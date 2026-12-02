@@ -98,9 +98,9 @@
     <string name="insights_cycle_window">Os dias perto da sua menstruação vão de 2 dias antes de ela começar até o terceiro dia.</string>
     <string name="insights_medications_title">Como você avaliou seus medicamentos</string>
     <plurals name="insights_helped">
-        <item quantity="one">Ajudou muito ou completamente: %1$d de %2$d resposta (%3$s)</item>
-        <item quantity="many">Ajudou muito ou completamente: %1$d de %2$d respostas (%3$s)</item>
-        <item quantity="other">Ajudou muito ou completamente: %1$d de %2$d respostas (%3$s)</item>
+        <item quantity="one">Ajudou muito ou totalmente: %1$d de %2$d resposta (%3$s)</item>
+        <item quantity="many">Ajudou muito ou totalmente: %1$d de %2$d respostas (%3$s)</item>
+        <item quantity="other">Ajudou muito ou totalmente: %1$d de %2$d respostas (%3$s)</item>
     </plurals>
     <string name="insights_needs_answers">Precisa de 3 respostas (tem %1$d)</string>
     <string name="insights_no_medications">Nenhum medicamento para crise foi anotado neste período.</string>
