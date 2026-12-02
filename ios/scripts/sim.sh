@@ -33,18 +33,23 @@ case "${1:-status}" in
             echo "$name exists: $(udid_of "$name")"
             exit 0
         fi
-        runtime=$(xcrun simctl list runtimes -j | python3 -c '
-import json, sys
-ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
-if not ios:
-    sys.exit("No iOS runtime: xcodebuild -downloadPlatform iOS")
-print(sorted(ios, key=lambda r: [int(p) for p in r["version"].split(".")])[-1]["identifier"])
-')
-        device_type=$(xcrun simctl list devicetypes -j | python3 -c '
+        # The newest runtime and the newest plain "iPhone N" that this runtime runs, chosen together: a new
+        # Xcode can also install a device-only runtime of the same version (iOS-27-2-iPhone19-4 runs only
+        # "iPhone Duo"), and pairing it with an iPhone it does not run makes `simctl create` fail.
+        pair=$(xcrun simctl list runtimes -j | python3 -c '
 import json, re, sys
-phones = [t for t in json.load(sys.stdin)["devicetypes"] if re.fullmatch(r"iPhone \d+", t["name"])]
-print(sorted(phones, key=lambda t: int(t["name"].split()[1]))[-1]["identifier"])
+pairs = [
+    ([int(p) for p in r["version"].split(".")], int(t["name"].split()[1]), t["identifier"], r["identifier"])
+    for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]
+    for t in r.get("supportedDeviceTypes", []) if re.fullmatch(r"iPhone \d+", t["name"])
+]
+if not pairs:
+    sys.exit("No iOS runtime that runs an iPhone: xcodebuild -downloadPlatform iOS")
+print(*max(pairs)[2:])
 ')
+        device_type=${pair% *}
+        runtime=${pair#* }
+        echo "creating $name: $device_type on $runtime"
         xcrun simctl create "$name" "$device_type" "$runtime"
         ;;
     status)
