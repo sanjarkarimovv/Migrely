@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_back">Voltar</string>
+    <string name="settings_cancel">Cancelar</string>
+    <string name="settings_section_diary">Seu diário</string>
+    <string name="settings_section_look">Aparência</string>
+    <string name="settings_section_help">Ajuda</string>
+    <string name="settings_section_privacy">Privacidade e informações</string>
+    <string name="settings_reminders">Lembretes</string>
+    <string name="settings_reminders_summary">Um lembrete diário e a pergunta se um medicamento ajudou</string>
+    <string name="settings_your_data">Seus dados</string>
+    <string name="settings_your_data_summary">Backup, exportar para Excel e importar</string>
+    <string name="settings_track_periods">Registrar a menstruação</string>
+    <string name="settings_track_periods_summary">Marque os dias de menstruação no Início e no Histórico. As marcações que você salvou continuam de qualquer forma.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_system">Igual ao telefone</string>
+    <string name="settings_theme_note">Durante uma enxaqueca, o Migrely fica escuro.</string>
+    <string name="settings_warning_signs">Sinais de alerta</string>
+    <string name="settings_warning_signs_summary">Quando ligar para o número de emergência e quando procurar atendimento médico urgente</string>
+    <string name="settings_about">Sobre o Migrely</string>
+    <string name="settings_about_summary">O que o Migrely é e o que não é</string>
+    <string name="settings_privacy">Privacidade</string>
+    <string name="settings_privacy_summary">O que o Migrely guarda e onde</string>
+    <string name="settings_licences">Licenças de código aberto</string>
+    <string name="settings_licences_summary">As bibliotecas e fontes usadas no Migrely</string>
+    <string name="settings_version">Versão</string>
+    <string name="settings_section_share">Compartilhar e avaliar</string>
+    <string name="settings_share">Compartilhar o Migrely</string>
+    <string name="settings_share_summary">Envie a alguém o link do Migrely. Seus registros não são incluídos.</string>
+    <string name="settings_share_action">escolher com qual app compartilhar</string>
+    <string name="settings_rate">Avaliar o Migrely no Google Play</string>
+    <string name="settings_rate_summary">Abre a página do Migrely na loja, fora do app</string>
+    <string name="settings_rate_action">abrir o Google Play</string>
+    <string name="settings_share_chooser">Compartilhar o Migrely</string>
+    <string name="settings_play_unavailable">Este telefone não tem nenhum app que possa abrir o Google Play.</string>
+    <string name="settings_share_unavailable">Este telefone não tem nenhum app para compartilhar o link.</string>
+    <string name="settings_delete_all">Excluir todos os dados</string>
+    <string name="settings_delete_all_summary">Todos os registros, as configurações e as cópias deste telefone</string>
+    <string name="settings_delete_title">Excluir todos os dados?</string>
+    <string name="settings_delete_warning">Tudo o que o Migrely guarda neste telefone será excluído, e isso não pode ser desfeito.</string>
+    <string name="settings_delete_what">Ou seja: cada enxaqueca, medicamento e dia marcado, suas configurações, as cópias automáticas e qualquer relatório. Os lembretes param. Os backups que você exportou ficam onde você os salvou.</string>
+    <string name="settings_android_backup">O backup do Migrely feito pelo próprio Android é substituído na próxima vez que o telefone fizer backup, normalmente no prazo de um dia.</string>
+    <string name="settings_delete_field">Digite %1$s para confirmar</string>
+    <string name="settings_delete_confirm">Excluir tudo</string>
+    <string name="settings_deleting">Excluindo seus dados</string>
+    <string name="settings_not_deleted">Não foi possível excluir tudo. Tente de novo.</string>
+    <string name="settings_warning_signs_call">Ligue para o número de emergência se uma dor de cabeça vier com qualquer um destes sinais:</string>
+    <string-array name="settings_warning_signs_list">
+        <item>Dor extremamente forte que começou de repente</item>
+        <item>Fraqueza ou perda de movimento em um lado do corpo ou do rosto</item>
+        <item>Dificuldade para falar ou para se lembrar das coisas</item>
+        <item>Perda da visão, ou visão embaçada ou dupla</item>
+        <item>Sonolência ou confusão</item>
+        <item>Uma convulsão</item>
+        <item>Febre muito alta e sinais de meningite, como rigidez no pescoço</item>
+        <item>Manchas na pele que não somem ao pressionar um copo contra elas (isso pode ser mais difícil de ver na pele parda ou negra)</item>
+        <item>Uma lesão na cabeça nos últimos 3 meses</item>
+    </string-array>
+    <string name="settings_warning_signs_no_drive">Não dirija até o hospital. Ligue para o número de emergência.</string>
+    <string name="settings_warning_signs_urgent">Procure atendimento médico urgente se tiver uma crise de enxaqueca e:</string>
+    <string-array name="settings_warning_signs_urgent_list">
+        <item>Já durou mais de 72 horas</item>
+        <item>Os sintomas da aura duram mais de 1 hora de cada vez</item>
+        <item>Está grávida ou teve um bebê há pouco tempo</item>
+    </string-array>
+    <string name="settings_warning_signs_other">Se tiver qualquer outro sintoma que preocupe você, procure atendimento médico urgente.</string>
+    <string name="settings_about_diary">O Migrely é um diário de dores de cabeça. Ajuda você a registrar suas enxaquecas, os medicamentos que toma e o que pode desencadeá-las, para que veja padrões e converse sobre eles com o seu médico.</string>
+    <string name="settings_about_not_medical">O Migrely não é um dispositivo médico. Não diagnostica, não trata nem previne nenhuma doença, e nada nele é aconselhamento médico. As contagens e os padrões do app vêm unicamente do que você anotou.</string>
+    <string name="settings_about_doctor">Converse com um médico sobre suas dores de cabeça, e antes de começar, parar ou trocar um medicamento.</string>
+    <string name="settings_about_urgent">Se uma dor de cabeça vier com algum dos sinais de emergência da página “Sinais de alerta”, ligue para o número de emergência.</string>
+    <string name="settings_privacy_offline">O Migrely não tem permissão de acesso à internet, então o próprio app não pode enviar nada pela internet. Não há conta para criar nem nada em que fazer login.</string>
+    <string name="settings_privacy_purchase">O Premium é comprado pelo Google Play, que se conecta à internet para a compra.</string>
+    <string name="settings_privacy_phone">Seus registros ficam neste telefone. Se o backup do próprio Android estiver ativado, também pode copiá-los para a sua Conta do Google. No Android 9 e versões mais recentes, só faz isso quando pode criptografar a cópia de ponta a ponta, o que exige um bloqueio de tela. No Android 8, o Migrely não pode exigir isso, então a cópia pode não ter criptografia de ponta a ponta. O Android também pode transferir seus registros para um telefone novo quando você o configura.</string>
+    <string name="settings_privacy_files">Além do backup do próprio Android e da transferência para um telefone novo, seus registros só saem do telefone em um arquivo exportado por você: um backup, uma planilha ou um relatório para o seu médico. Esse arquivo vai para onde você o enviar.</string>
+    <string name="settings_privacy_delete">“Excluir todos os dados”, no fim das Configurações, exclui tudo o que o Migrely guarda neste telefone.</string>
+    <string name="settings_licences_intro">O Migrely é feito com estas bibliotecas e fontes de código aberto.</string>
+    <string name="settings_not_saved">Não foi possível salvar. Tente de novo.</string>
+    <string name="settings_message_dismiss">Fechar</string>
+    <string name="settings_privacy_policy_link">Ler a política de privacidade completa (em inglês)</string>
+    <string name="settings_privacy_policy_action">ler a política de privacidade completa</string>
+</resources>

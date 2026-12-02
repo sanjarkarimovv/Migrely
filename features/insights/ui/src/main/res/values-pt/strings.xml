@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="insights_title">Estatísticas</string>
+    <string name="insights_back">Voltar</string>
+    <plurals name="insights_months">
+        <item quantity="one">%d mês</item>
+        <item quantity="many">%d meses</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <string name="insights_loading">Lendo seus registros</string>
+    <string name="insights_percent">%d%%</string>
+    <string name="insights_percent_below">&lt;%d%%</string>
+    <string name="insights_percent_above">&gt;%d%%</string>
+    <string name="insights_unavailable">Não é possível ler seus registros agora. Tente de novo daqui a pouco.</string>
+    <plurals name="insights_more_migraines">
+        <item quantity="one">Falta %d enxaqueca para ver seus padrões</item>
+        <item quantity="many">Faltam %d enxaquecas para ver seus padrões</item>
+        <item quantity="other">Faltam %d enxaquecas para ver seus padrões</item>
+    </plurals>
+    <plurals name="insights_more_days">
+        <item quantity="one">Os padrões aparecem depois de 30 dias de registros: falta %d dia.</item>
+        <item quantity="many">Os padrões aparecem depois de 30 dias de registros: faltam %d dias.</item>
+        <item quantity="other">Os padrões aparecem depois de 30 dias de registros: faltam %d dias.</item>
+    </plurals>
+    <string name="insights_triggers_title">Anotados muitas vezes com suas enxaquecas</string>
+    <plurals name="insights_trigger_share">
+        <item quantity="one">%1$s — %2$d de %3$d enxaqueca (%4$s)</item>
+        <item quantity="many">%1$s — %2$d de %3$d enxaquecas (%4$s)</item>
+        <item quantity="other">%1$s — %2$d de %3$d enxaquecas (%4$s)</item>
+    </plurals>
+    <string name="insights_no_triggers">Nenhum gatilho foi anotado neste período.</string>
+    <string name="insights_trigger_stress">Estresse</string>
+    <string name="insights_trigger_too_little_sleep">Pouco sono</string>
+    <string name="insights_trigger_too_much_sleep">Sono demais</string>
+    <string name="insights_trigger_skipped_meal">Refeição pulada</string>
+    <string name="insights_trigger_dehydration">Desidratação</string>
+    <string name="insights_trigger_alcohol">Álcool</string>
+    <string name="insights_trigger_caffeine">Cafeína</string>
+    <string name="insights_trigger_period">Menstruação</string>
+    <string name="insights_trigger_weather">Clima</string>
+    <string name="insights_trigger_bright_light_or_screens">Luz forte ou telas</string>
+    <string name="insights_trigger_smell">Cheiros</string>
+    <string name="insights_trigger_physical_effort">Esforço físico</string>
+    <string name="insights_trigger_travel">Viagens</string>
+    <string name="insights_when_title">Quando as enxaquecas aparecem</string>
+    <string name="insights_weekdays_title">Por dia da semana</string>
+    <string name="insights_times_title">Por período do dia</string>
+    <string name="insights_count_of">%1$d de %2$d</string>
+    <plurals name="insights_bar_description">
+        <item quantity="one">%1$s: %2$d de %3$d enxaqueca</item>
+        <item quantity="many">%1$s: %2$d de %3$d enxaquecas</item>
+        <item quantity="other">%1$s: %2$d de %3$d enxaquecas</item>
+    </plurals>
+    <string name="insights_busiest_monday">Com mais frequência às segundas: %1$d de %2$d</string>
+    <string name="insights_busiest_tuesday">Com mais frequência às terças: %1$d de %2$d</string>
+    <string name="insights_busiest_wednesday">Com mais frequência às quartas: %1$d de %2$d</string>
+    <string name="insights_busiest_thursday">Com mais frequência às quintas: %1$d de %2$d</string>
+    <string name="insights_busiest_friday">Com mais frequência às sextas: %1$d de %2$d</string>
+    <string name="insights_busiest_saturday">Com mais frequência aos sábados: %1$d de %2$d</string>
+    <string name="insights_busiest_sunday">Com mais frequência aos domingos: %1$d de %2$d</string>
+    <string name="insights_no_busiest_day">Nenhum dia se destaca</string>
+    <string name="insights_busiest_night">Com mais frequência de madrugada: %1$d de %2$d</string>
+    <string name="insights_busiest_morning">Com mais frequência de manhã: %1$d de %2$d</string>
+    <string name="insights_busiest_afternoon">Com mais frequência à tarde: %1$d de %2$d</string>
+    <string name="insights_busiest_evening">Com mais frequência à noite: %1$d de %2$d</string>
+    <string name="insights_no_busiest_time">Nenhum período do dia se destaca</string>
+    <string name="insights_monday">Segunda</string>
+    <string name="insights_tuesday">Terça</string>
+    <string name="insights_wednesday">Quarta</string>
+    <string name="insights_thursday">Quinta</string>
+    <string name="insights_friday">Sexta</string>
+    <string name="insights_saturday">Sábado</string>
+    <string name="insights_sunday">Domingo</string>
+    <string name="insights_night">Madrugada, 00–06</string>
+    <string name="insights_morning">Manhã, 06–12</string>
+    <string name="insights_afternoon">Tarde, 12–18</string>
+    <string name="insights_evening">Noite, 18–24</string>
+    <string name="insights_zone_note">Cada enxaqueca conta no fuso horário em que foi anotada.</string>
+    <string name="insights_cycle_title">Perto da sua menstruação</string>
+    <plurals name="insights_cycle_share">
+        <item quantity="one">Enxaquecas que começaram nos dias perto da sua menstruação: %1$d de %2$d (%3$s).</item>
+        <item quantity="many">Enxaquecas que começaram nos dias perto da sua menstruação: %1$d de %2$d (%3$s).</item>
+        <item quantity="other">Enxaquecas que começaram nos dias perto da sua menstruação: %1$d de %2$d (%3$s).</item>
+    </plurals>
+    <plurals name="insights_cycle_months">
+        <item quantity="one">neste %d mês</item>
+        <item quantity="many">nestes %d meses</item>
+        <item quantity="other">nestes %d meses</item>
+    </plurals>
+    <plurals name="insights_cycle_base">
+        <item quantity="one">Esses dias são %1$s dos dias %4$s (%2$d de %3$d dia).</item>
+        <item quantity="many">Esses dias são %1$s dos dias %4$s (%2$d de %3$d dias).</item>
+        <item quantity="other">Esses dias são %1$s dos dias %4$s (%2$d de %3$d dias).</item>
+    </plurals>
+    <string name="insights_cycle_text">%1$s %2$s</string>
+    <string name="insights_cycle_window">Os dias perto da sua menstruação vão de 2 dias antes de ela começar até o terceiro dia.</string>
+    <string name="insights_medications_title">Como você avaliou seus medicamentos</string>
+    <plurals name="insights_helped">
+        <item quantity="one">Ajudou muito ou completamente: %1$d de %2$d resposta (%3$s)</item>
+        <item quantity="many">Ajudou muito ou completamente: %1$d de %2$d respostas (%3$s)</item>
+        <item quantity="other">Ajudou muito ou completamente: %1$d de %2$d respostas (%3$s)</item>
+    </plurals>
+    <string name="insights_needs_answers">Precisa de 3 respostas (tem %1$d)</string>
+    <string name="insights_no_medications">Nenhum medicamento para crise foi anotado neste período.</string>
+    <string name="insights_trends_title">Os últimos 12 meses</string>
+    <string name="insights_trends_note">As barras mostram os dias com enxaqueca de cada mês.</string>
+    <plurals name="insights_migraine_days">
+        <item quantity="one">%d dia com enxaqueca</item>
+        <item quantity="many">%d dias com enxaqueca</item>
+        <item quantity="other">%d dias com enxaqueca</item>
+    </plurals>
+    <plurals name="insights_migraines">
+        <item quantity="one">%d enxaqueca</item>
+        <item quantity="many">%d enxaquecas</item>
+        <item quantity="other">%d enxaquecas</item>
+    </plurals>
+    <plurals name="insights_medication_days">
+        <item quantity="one">%d dia com medicamento para crise</item>
+        <item quantity="many">%d dias com medicamento para crise</item>
+        <item quantity="other">%d dias com medicamento para crise</item>
+    </plurals>
+    <plurals name="insights_bed_rest">
+        <item quantity="one">%d enxaqueca com repouso na cama</item>
+        <item quantity="many">%d enxaquecas com repouso na cama</item>
+        <item quantity="other">%d enxaquecas com repouso na cama</item>
+    </plurals>
+    <string name="insights_month_details">%1$s, %2$s, %3$s</string>
+    <string name="insights_month_description">%1$s: %2$s, %3$s, %4$s, %5$s</string>
+</resources>

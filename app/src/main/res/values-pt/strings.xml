@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="shortcut_start_attack">A enxaqueca começou</string>
+    <string name="shortcut_start_attack_long">Anotar que uma enxaqueca começou</string>
+    <string name="notification_channel_daily">Lembrete diário</string>
+    <string name="notification_channel_effect">Ajudou?</string>
+    <string name="notification_daily_title">Como foi hoje?</string>
+    <string name="notification_daily_text">Marque um dia sem dor ou anote uma enxaqueca.</string>
+    <string name="notification_daily_pain_free">Dia sem dor</string>
+    <string name="notification_daily_log">Anotar uma enxaqueca</string>
+    <string name="notification_attack_logged">Sem marcação. Abra o Migrely para ver o dia de hoje.</string>
+    <string name="notification_effect_title">Ajudou?</string>
+    <string name="notification_effect_text">Toque para responder no Migrely.</string>
+    <string name="notification_public_title">Lembrete</string>
+    <string name="notification_channel_visit">Consulta médica</string>
+    <string name="notification_channel_visit_description">Um lembrete dois dias antes da sua próxima consulta</string>
+    <string name="notification_visit_title">Seu compromisso é em %1$s</string>
+    <string name="notification_visit_text">Prepare um relatório para o seu compromisso.</string>
+</resources>

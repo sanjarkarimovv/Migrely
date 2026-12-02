@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="reminders_title">Lembretes</string>
+    <string name="reminders_back">Voltar</string>
+    <string name="reminders_daily_title">Lembrete diário</string>
+    <string name="reminders_daily_summary">“Como foi hoje?” uma vez por dia, para você poder marcar um dia sem dor</string>
+    <string name="reminders_daily_time">Horário</string>
+    <string name="reminders_daily_time_description">Horário do lembrete, %1$s. Alterar.</string>
+    <string name="reminders_effect_title">Perguntar se um medicamento ajudou</string>
+    <string name="reminders_effect_summary">Duas horas depois de anotar um medicamento para uma crise</string>
+    <string name="reminders_notifications_off">As notificações do Migrely estão desativadas, então os lembretes não podem chegar.</string>
+    <string name="reminders_open_settings">Abrir configurações</string>
+    <string name="reminders_unavailable">Não é possível mostrar os lembretes agora.</string>
+    <string name="reminders_picker_title">Horário do lembrete</string>
+    <string name="reminders_picker_ok">OK</string>
+    <string name="reminders_picker_cancel">Cancelar</string>
+    <string name="reminders_message_saved">Salvo.</string>
+    <string name="reminders_message_storage_full">Não foi possível salvar. O armazenamento do telefone está cheio.</string>
+    <string name="reminders_message_something_went_wrong">Algo deu errado. Tente de novo.</string>
+    <string name="reminders_message_dismiss">Fechar</string>
+    <string name="reminders_offer_turn_on">Ativar: %1$s</string>
+    <string name="reminders_offer_not_now">Agora não</string>
+    <string name="reminders_visit_title">Consulta médica</string>
+    <string name="reminders_visit_summary">Um lembrete dois dias antes, para preparar o relatório para o seu médico</string>
+    <string name="reminders_visit_next">Próxima consulta</string>
+    <string name="reminders_visit_not_set">Sem data</string>
+    <string name="reminders_visit_description">Próxima consulta, %1$s. Alterar.</string>
+    <string name="reminders_visit_description_not_set">Próxima consulta, sem data. Escolher uma data.</string>
+    <string name="reminders_visit_remove">Remover</string>
+    <string name="reminders_visit_remove_description">Remover a próxima consulta</string>
+    <string name="reminders_visit_home_only">Este lembrete só pode aparecer no Início.</string>
+    <string name="reminders_visit_channel_off">As notificações de “Consulta médica” estão desativadas, então este lembrete só pode aparecer no Início.</string>
+    <string name="reminders_open_settings_description">Abrir as configurações de notificações</string>
+    <string name="reminders_message_visit_removed">Consulta removida</string>
+    <string name="reminders_snackbar_undo">Desfazer</string>
+    <string name="reminders_snackbar_undo_visit_description">Desfazer a remoção da consulta</string>
+    <string name="reminders_message_undone">Desfeito.</string>
+    <string name="reminders_visit_picker_title">Próxima consulta</string>
+    <string name="reminders_visit_picker_none">Escolha um dia</string>
+    <string name="reminders_visit_picker_done">Concluído</string>
+    <string name="reminders_visit_picker_cancel">Cancelar</string>
+    <string name="reminders_visit_card_text">Sua consulta médica é em %1$s.</string>
+    <string name="reminders_visit_card_report">Fazer um relatório</string>
+    <string name="reminders_visit_card_close_description">Fechar o lembrete da consulta</string>
+</resources>

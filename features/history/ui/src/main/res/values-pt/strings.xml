@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="history_title">Histórico</string>
+    <string name="history_navigate_back">Voltar</string>
+    <string name="previous_month">Mês anterior</string>
+    <string name="next_month">Próximo mês</string>
+    <string name="month_card_open">%1$s. Abre Histórico.</string>
+    <string name="legend_mild">Leve</string>
+    <string name="legend_moderate">Moderada</string>
+    <string name="legend_severe">Forte</string>
+    <string name="history_legend_medication_only">Apenas medicamentos para crise</string>
+    <string name="legend_not_logged">Sem anotação</string>
+    <string name="legend_pain_free">Sem dor</string>
+    <string name="legend_period">Menstruação</string>
+    <string name="day_today">Hoje, %1$s</string>
+    <string name="day_chosen">Escolhido</string>
+    <string name="day_nothing_logged">%1$s: nada anotado.</string>
+    <string name="history_day_medication_only">%1$s: medicamento para crise tomado, nenhuma enxaqueca anotada.</string>
+    <string name="history_day_with_attack_medication">%1$s Medicamento para crise tomado.</string>
+    <string name="day_pain_free">%1$s: sem dor.</string>
+    <string name="day_with_period">%1$s Menstruação.</string>
+    <string name="day_future_with_period">%1$s: menstruação.</string>
+    <string name="day_in_progress">%1$s: chuva. Enxaqueca em andamento.</string>
+    <string name="day_attacks">%1$s: %2$s. %3$s. Dor máxima: %4$s.</string>
+    <plurals name="day_attack_count">
+        <item quantity="one">%d enxaqueca</item>
+        <item quantity="many">%d enxaquecas</item>
+        <item quantity="other">%d enxaquecas</item>
+    </plurals>
+    <string name="history_sky_hazy">nebuloso</string>
+    <string name="history_sky_cloudy">nublado</string>
+    <string name="history_sky_storm">tempestade</string>
+    <string name="summary_title_so_far">%1$s até agora</string>
+    <string name="stat_migraines">Enxaquecas que começaram</string>
+    <string name="stat_migraine_days">Dias com enxaqueca</string>
+    <string name="stat_pain_free_days">Dias sem dor</string>
+    <string name="stat_average_peak">Dor máxima média</string>
+    <string name="stat_attack_medication_days">Dias com medicamento para crise</string>
+    <string name="stat_description">%1$s: %2$s</string>
+    <string name="stat_no_peak_description">nenhuma intensidade anotada</string>
+    <string name="chronic_notice">15 ou mais dias com enxaqueca em %1$s. É bastante. Converse com o seu médico sobre isso.</string>
+    <plurals name="progress_fewer_than_month">
+        <item quantity="one">%1$d dia com enxaqueca a menos que em %2$s</item>
+        <item quantity="many">%1$d dias com enxaqueca a menos que em %2$s</item>
+        <item quantity="other">%1$d dias com enxaqueca a menos que em %2$s</item>
+    </plurals>
+    <plurals name="progress_fewer_this_time">
+        <item quantity="one">%1$d dia com enxaqueca a menos que no mesmo período do mês passado</item>
+        <item quantity="many">%1$d dias com enxaqueca a menos que no mesmo período do mês passado</item>
+        <item quantity="other">%1$d dias com enxaqueca a menos que no mesmo período do mês passado</item>
+    </plurals>
+    <plurals name="progress_more_than_month">
+        <item quantity="one">%1$d dia com enxaqueca a mais que em %2$s</item>
+        <item quantity="many">%1$d dias com enxaqueca a mais que em %2$s</item>
+        <item quantity="other">%1$d dias com enxaqueca a mais que em %2$s</item>
+    </plurals>
+    <plurals name="progress_more_this_time">
+        <item quantity="one">%1$d dia com enxaqueca a mais que no mesmo período do mês passado</item>
+        <item quantity="many">%1$d dias com enxaqueca a mais que no mesmo período do mês passado</item>
+        <item quantity="other">%1$d dias com enxaqueca a mais que no mesmo período do mês passado</item>
+    </plurals>
+    <string name="progress_same_month">Tantos dias com enxaqueca quanto em %1$s</string>
+    <string name="progress_same_this_time">Tantos dias com enxaqueca quanto no mesmo período do mês passado</string>
+    <string name="peak_mild">leve</string>
+    <string name="peak_moderate">moderada</string>
+    <string name="peak_severe">forte</string>
+    <string name="peak_not_recorded">sem registro</string>
+    <plurals name="month_attack_count">
+        <item quantity="one">%1$d enxaqueca em %2$s</item>
+        <item quantity="many">%1$d enxaquecas em %2$s</item>
+        <item quantity="other">%1$d enxaquecas em %2$s</item>
+    </plurals>
+    <string name="month_no_attacks">Nenhuma enxaqueca anotada em %1$s</string>
+    <string name="day_no_attacks">Nenhuma enxaqueca anotada neste dia.</string>
+    <string name="show_all_month">Mostrar todo o mês de %1$s</string>
+    <string name="history_add_past_attack">Adicionar uma enxaqueca passada</string>
+    <string name="attack_range">%1$s – %2$s</string>
+    <string name="attack_in_progress">Em andamento</string>
+    <string name="attack_peak">%1$d/10</string>
+    <string name="attack_peak_not_recorded">Sem registro</string>
+    <string name="attack_description">De %1$s a %2$s, %3$s. Abre os detalhes.</string>
+    <string name="attack_in_progress_description">%1$s, em andamento, %2$s. Abre os detalhes.</string>
+    <string name="attack_peak_spoken">dor máxima %1$d de 10</string>
+    <string name="attack_peak_not_recorded_spoken">dor máxima sem registro</string>
+    <string name="empty_title">Nenhuma enxaqueca anotada ainda</string>
+    <string name="empty_body">Cada dia que você anota vira um pequeno céu: nebuloso, nublado ou com tempestade, conforme a dor mais forte. Seu mês de relance, para você e para o seu médico.</string>
+    <string name="log_first_attack">Anotar sua primeira enxaqueca</string>
+    <string name="history_snackbar_attack_deleted">Enxaqueca excluída</string>
+    <string name="history_snackbar_undo">Desfazer</string>
+    <string name="history_snackbar_undo_delete_description">Desfazer a exclusão</string>
+    <string name="history_snackbar_dismiss">Fechar</string>
+    <string name="history_message_undone">Desfeito.</string>
+    <string name="history_message_undo_not_possible">Isso não pode mais ser desfeito.</string>
+    <string name="history_message_generic">Algo deu errado. Tente de novo.</string>
+    <string name="mark_period">Menstruação</string>
+    <string name="mark_pain_free">Dia sem dor</string>
+    <string name="mark_pain_free_blocked">Há uma enxaqueca anotada neste dia.</string>
+    <string name="message_attack_logged_on_day">Há uma enxaqueca anotada neste dia, então não pode ser um dia sem dor.</string>
+    <string name="history_message_saved">Salvo.</string>
+    <string name="history_message_storage_full">Não foi possível salvar. O armazenamento do telefone está cheio.</string>
+    <string name="history_doctor_report">Relatório para o médico</string>
+    <string name="history_insights">Estatísticas</string>
+</resources>
