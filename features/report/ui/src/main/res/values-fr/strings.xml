@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="report_title">Rapport pour votre médecin</string>
+    <string name="report_back">Retour</string>
+    <string name="report_period">Période</string>
+    <plurals name="report_months">
+        <item quantity="one">%d mois</item>
+        <item quantity="many">%d mois</item>
+        <item quantity="other">%d mois</item>
+    </plurals>
+    <string name="report_custom">Personnalisée</string>
+    <string name="report_covers">Du %1$s au %2$s</string>
+    <string name="report_since_visit">Depuis le %1$s</string>
+    <string name="report_since_visit_description">Depuis votre dernier rendez-vous, %1$s</string>
+    <string name="report_covers_since_visit">Depuis votre dernier rendez-vous : du %1$s au %2$s</string>
+    <string name="report_notes">Inclure les notes</string>
+    <string name="report_notes_summary">Vos notes sur chaque migraine. Elles sont personnelles : elles ne sont incluses que si vous le choisissez.</string>
+    <string name="report_credit_switch">Mentionner Migrely dans le rapport</string>
+    <string name="report_credit_switch_summary">Une petite ligne sur la dernière page : « Made with Migrely, a personal migraine diary app. Not a medical device. migrely.health »</string>
+    <string name="report_create">Créer le rapport</string>
+    <string name="report_nothing_logged">Rien n’a été noté pendant cette période.</string>
+    <string name="report_working">Création de votre rapport</string>
+    <string name="report_pdf_language_note">Le PDF est en anglais.</string>
+    <string name="report_about">Un PDF pour votre médecin : le résumé, un calendrier, vos migraines et vos médicaments. Chaque page indique que les données ont été saisies par vous et ne sont pas un diagnostic.</string>
+    <string name="report_unavailable">Vos données ne peuvent pas être lues pour le moment. Réessayez dans un instant.</string>
+    <string name="report_share">Partager le rapport</string>
+    <string name="report_range_title">Choisissez les dates</string>
+    <string name="report_range_confirm">Terminé</string>
+    <string name="report_range_cancel">Annuler</string>
+    <string name="report_range_start">Date de début</string>
+    <string name="report_range_end">Date de fin</string>
+    <string name="report_range_headline_description">Date de début, %1$s, date de fin, %2$s</string>
+    <string name="report_range_not_chosen">non choisie</string>
+    <string name="report_message_nothing">Rien n’a été noté pendant cette période.</string>
+    <string name="report_message_storage">La mémoire de votre téléphone est pleine. Libérez de l’espace et réessayez.</string>
+    <string name="report_message_failed">Un problème est survenu. Réessayez.</string>
+    <string name="report_message_no_app">Aucune application de ce téléphone ne permet de partager le rapport.</string>
+    <string name="report_message_not_saved">Impossible d’enregistrer. Réessayez.</string>
+    <string name="report_message_dismiss">Fermer</string>
+</resources>

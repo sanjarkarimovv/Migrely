@@ -59,7 +59,7 @@
         <item>Una convulsión</item>
         <item>Fiebre muy alta y signos de meningitis, como rigidez en el cuello</item>
         <item>Erupción o manchas en la piel que no desaparecen al presionar un vaso contra ellas (puede ser más difícil de ver en la piel morena o negra)</item>
-        <item>Una lesión en la cabeza en los últimos 3 meses</item>
+        <item>Un golpe o una lesión en la cabeza en los últimos 3 meses</item>
     </string-array>
     <string name="settings_warning_signs_no_drive">No conduzcas tú al hospital. Llama al número local de emergencias.</string>
     <string name="settings_warning_signs_urgent">Busca atención médica urgente si tienes una crisis de migraña y:</string>

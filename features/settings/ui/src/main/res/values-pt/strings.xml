@@ -59,7 +59,7 @@
         <item>Uma convulsão</item>
         <item>Febre muito alta e sinais de meningite, como rigidez no pescoço</item>
         <item>Manchas na pele que não somem ao pressionar um copo contra elas (isso pode ser mais difícil de ver na pele parda ou negra)</item>
-        <item>Uma lesão na cabeça nos últimos 3 meses</item>
+        <item>Um golpe ou uma lesão na cabeça nos últimos 3 meses</item>
     </string-array>
     <string name="settings_warning_signs_no_drive">Não dirija até o hospital. Ligue para o número de emergência.</string>
     <string name="settings_warning_signs_urgent">Procure atendimento médico urgente se tiver uma crise de enxaqueca e:</string>

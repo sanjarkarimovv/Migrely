@@ -15,7 +15,9 @@ import org.junit.runners.Parameterized
  * The first supported language of the phone's list decides; a supported language keeps its own locale, anything
  * else gets English with the phone's region (BRD D117, D195, D304, design D1's table). These rows run on the shipped
  * [APP_LANGUAGES]. Portuguese shipped in BRD D304: pt-BR and pt-PT keep their locale (Brazilian text, Portugal's
- * dates), and the German-after-an-unsupported-language row uses Japanese, Sunday-first as pt-BR was.
+ * dates), and the German-after-an-unsupported-language row uses Japanese, Sunday-first as pt-BR was. French shipped
+ * in BRD D304 too: fr-FR and fr-CA keep their locale (the text of France, each region's dates and first day), and an
+ * English language ahead of French still gives English.
  */
 @RunWith(Parameterized::class)
 class FormattingLocaleResolverTest(
@@ -38,6 +40,13 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("pt-BR", "pt-BR", DayOfWeek.SUNDAY),
             arrayOf<Any?>("pt-PT", "pt-PT", DayOfWeek.SUNDAY),
             arrayOf<Any?>("pt-BR,de-DE", "pt-BR", DayOfWeek.SUNDAY),
+            // French (BRD D304): the text of France everywhere, each region's own dates and first day.
+            arrayOf<Any?>("fr-FR", "fr-FR", DayOfWeek.MONDAY),
+            arrayOf<Any?>("fr-CA", "fr-CA", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("fr-BE", "fr-BE", DayOfWeek.MONDAY),
+            arrayOf<Any?>("fr-FR,de-DE", "fr-FR", DayOfWeek.MONDAY),
+            arrayOf<Any?>("ja-JP,fr-FR", "fr-FR-u-fw-sun", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("ru-RU,en-US,fr-FR", "en-RU", DayOfWeek.MONDAY),
             arrayOf<Any?>("ar-EG", "en-EG", DayOfWeek.SATURDAY),
             // A first day chosen in Android's regional preferences stays.
             arrayOf<Any?>("ru-RU-u-fw-sun", "en-RU-u-fw-sun", DayOfWeek.SUNDAY),

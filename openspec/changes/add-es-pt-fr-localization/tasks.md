@@ -158,8 +158,19 @@ archive.
 
 ## 5. French, PR 4 (`feature/add-fr-strings`)
 
-- [ ] 5.1 to 5.3 as 3.1 to 3.3 with `values-fr` and `l10n/fr/` ("Migraine", "Aura", "Triptan" expected on the
+- [x] 5.1 to 5.3 as 3.1 to 3.3 with `values-fr` and `l10n/fr/` ("Migraine", "Aura", "Triptan" expected on the
   same-as-English list; `ux-designer` chooses "De fond" or "Préventif" and "Analyse" or "Statistiques"). Extra verify: the French punctuation check passes with no exceptions.
+  Note 2026-12-03: "Préventif", "Statistiques". 5.1 and 5.3 by android-engineer (lock-screen test red 4/4 before fr
+  was registered, 1/4 on a mutated visit text, then green; walk fix "Totalement"). 5.2: medical 245/246 PASS + 1
+  CHANGE, legal 107/110 PASS + 3 CHANGEs (no "reste acquis", "continue de se renouveler"), ux 839/840 PASS + 1 CHANGE,
+  all applied in bd19e9c4 and re-passed (medical 1/1, legal 3/3). `code-reviewer`: MERGE. The French punctuation
+  check (check 9) now also fails a missing no-break space, not only a plain one (06f01881; red on planted
+  "Pourquoi?" and "«texte»", green on the files with no exception). Safety, all three languages: medical changed the
+  warning-sign item "head injury" to name a knock too (fr "Un choc ou une blessure…", es "Un golpe o una lesión…",
+  pt "Um golpe ou uma lesão…", e8dae8b4), because the old words could read as a visible wound only; re-pass PASS.
+  Known S4, not fixed here: U+202F before AM/PM in runtime 12-hour times on fr and de phones (#314). Not walked:
+  History, Statistiques, onboarding, Vos données, Rappels, landscape, TalkBack (task 6.2). Not checked by a
+  clinician or native reader (T31).
 
 ## 6. Walk (`android-engineer`, emulator-5570; design D7)
 
