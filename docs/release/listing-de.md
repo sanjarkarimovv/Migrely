@@ -25,6 +25,8 @@ in English (D195 (4), (5)), so this listing never says the PDF is German and say
 
 ## Full description (≤ 4000)
 
+Note (2026-12-03): the last sentence of the "Für deine Arztpraxis" section (five app languages) goes live only with 1.5.0, in the same Console send as the es, pt-BR and fr listings.
+
 ```text
 Migrely ist ein privates Migräne-Tagebuch für Android. Notiere eine Attacke mit drei Fingertipps, auch im dunklen Zimmer, sieh jeden Monat als Nachthimmel und nimm einen klaren Bericht mit zur Arztpraxis.
 
@@ -46,7 +48,7 @@ Akutmedikation im Blick
 
 Für deine Arztpraxis (Premium)
 • Ein PDF-Bericht mit Zusammenfassung, Kalender sowie jeder Migräne und jedem Medikament, den du deiner Ärztin oder deinem Arzt zeigen kannst
-• Der PDF-Bericht, die Tabellen-Datei (CSV) und die Datenschutzerklärung sind auf Englisch. Die App selbst gibt es auf Deutsch und Englisch
+• Der PDF-Bericht, die Tabellen-Datei (CSV) und die Datenschutzerklärung sind auf Englisch. Die App selbst gibt es auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch
 
 Auswertung (Premium)
 • Auslöser, die oft zusammen mit deiner Migräne notiert wurden, wann sie auftritt, wie du deine Medikamente bewertet hast, die Tage um deine Periode und die letzten 12 Monate auf einen Blick
