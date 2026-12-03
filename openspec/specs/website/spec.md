@@ -17,14 +17,14 @@ EC-WEB-01…24).
 
 ### Requirement: About page
 
-The site SHALL serve `/about/`. It states, under question headings, who publishes Migrely, why it keeps entries on the phone, how it is paid for (Premium only, no ads, no data sales), what stays free, what Migrely will never do, which classification its medication note follows (ICHD-3) and how to get in touch. It SHALL state only facts that can be checked, with no invented story, patient, review, credential or number.
+The site SHALL serve `/about/`. It states, under question headings, who makes Migrely and who publishes it, why it keeps entries on the phone, how it is paid for (Premium only, no ads, no data sales), what stays free, what Migrely will never do, which classification its medication note follows (ICHD-3) and how to get in touch. It SHALL state only facts that can be checked, with no invented story, patient, review, credential or number.
 
 #### Scenario: A visitor wants to know who is behind the app
 
 - **WHEN** a visitor opens `https://migrely.health/about/`
 - **THEN** the page answers "Who makes Migrely?", "How does Migrely make money?", "What stays free?", "What will
   Migrely never do?", "Where do the medication limits come from?" and "How can I contact you?"
-- **AND** it names Sulton UzDev as the Google Play publisher, links to `/privacy-check/` and the ICHD-3 page on
+- **AND** it names Sanjar Karimov and Sulton UzDev as the Google Play publisher, links to `/privacy-check/` and the ICHD-3 page on
   medication-overuse headache, and ends with a Google Play button
 
 #### Scenario: The medication note's limits
@@ -94,9 +94,29 @@ Every page SHALL have "About" in its main menu, and `/about/` and `/privacy-chec
 - **WHEN** a visitor is on any page, the 404 page included
 - **THEN** the menu links to `/about/`, and the footer links to `/about/` and `/privacy-check/`
 
+### Requirement: About page maker
+
+On `/about/`, the answer to "Who makes Migrely?" SHALL give about its maker only his name, role, city, experience, one
+photo and links to his LinkedIn and GitHub profiles. It SHALL NOT give a phone, personal email, employer, messenger
+handle, any other person, or any suggestion that he has migraine.
+
+#### Scenario: The maker is shown
+
+- **WHEN** the page is read
+- **THEN** it shows his photo at 120 px with width, height and alt "Sanjar Karimov", and links to LinkedIn and both
+  GitHub profiles
+- **AND** it says he is a software developer, not a doctor, and that each health guide lists its sources and the date
+  it was last checked, which is true of every guide
+
+#### Scenario: Nothing private is shown
+
+- **WHEN** the page is read
+- **THEN** it shows no phone number, no personal email, no employer, no messenger handle and no other person
+- **AND** nothing on it says or suggests that its maker has migraine
+
 ### Requirement: Organization structured data
 
-The home page SHALL publish one JSON-LD `@graph` with an `Organization` (Migrely: url, logo, email, contactPoint), a `WebSite` published by it and the `MobileApplication`, whose publisher stays Sulton UzDev. `/about/` SHALL publish an `AboutPage` about the same `Organization`. `sameAs` SHALL list exactly the official profiles in `SOCIAL_PROFILES`, and every footer SHALL link them with `rel="me"`.
+The home page SHALL publish one JSON-LD `@graph` with an `Organization` (Migrely: url, logo, email, contactPoint, founder), a `WebSite` published by it and the `MobileApplication`, whose publisher stays Sulton UzDev. The `Organization`'s `sameAs` SHALL list exactly the official profiles in `SOCIAL_PROFILES`, and every footer SHALL link them with `rel="me"`.
 
 #### Scenario: Search engines read the home page
 
@@ -114,6 +134,17 @@ The home page SHALL publish one JSON-LD `@graph` with an `Organization` (Migrely
 
 - **WHEN** `SOCIAL_PROFILES` is empty
 - **THEN** the `Organization` has no `sameAs` and no footer shows a profile link
+
+### Requirement: Founder structured data
+
+`/about/` SHALL publish an `AboutPage` about the same `Organization` and a `Person` (`#founder`) with name, jobTitle,
+image, homeLocation and `sameAs`.
+
+#### Scenario: The founder
+
+- **WHEN** a crawler parses `/about/`
+- **THEN** it finds a `Person` with `@id` `https://migrely.health/#founder`, whose `image` is a file the site serves,
+  and the `Organization`'s `founder` is that `@id`
 
 ### Requirement: Accurate sitemap dates
 
@@ -400,21 +431,34 @@ The site SHALL serve `/va-migraine-log/`. Before anything else it SHALL state th
 
 ### Requirement: Fact-based comparison page
 
-The site SHALL serve `/compare/`. Its lead SHALL say Migrely's makers wrote it, name the sources and the date read, and say prices change. Each app SHALL have a card with the same set of fields in the same order, each fact from that app's own listing, website or policy, linked from the card; an unverified fact SHALL be left out. Each card SHALL list the app's strengths, and Migrely's its own limits.
+The site SHALL serve `/compare/` as the answer to "What is a good Migraine Buddy alternative on Android?". Its H1 SHALL name Migraine Buddy alternatives, and the lead and each question heading SHALL open with a 40 to 60 word answer, which the build checks. Each app's card SHALL give only facts from its own sources, linked and dated; an unverified fact SHALL be left out. Migrely's card SHALL list its limits, and the page SHALL NOT call Migrely best or the only one.
+
+#### Scenario: A visitor wants a Migraine Buddy alternative without an account
+
+- **WHEN** a visitor opens `/compare/`
+- **THEN** the H1 names Migraine Buddy alternatives for Android and the lead, before any card, names the apps that say
+  no account is needed and says Migraine Buddy's help center describes a private account
+- **AND** "Which Migraine Buddy alternatives need no account?" answers in 40 to 60 words
 
 #### Scenario: A visitor wants an app without internet access
 
-- **WHEN** a visitor reads "Which apps have no internet permission?"
+- **WHEN** a visitor reads "Which Migraine Buddy alternatives have no internet permission?"
 - **THEN** the page names Migrely and the open-source Migraine Log as requesting no internet permission, and says the
-  others request "full network access" according to their Google Play permission lists
-- **AND** it credits Nagi and Dark Logger for saying their diaries work offline, and does not call Migrely the only one
+  others request "full network access" according to their Google Play permission lists, Megrim's F-Droid list
+- **AND** it does not call Migrely the only one
 
 #### Scenario: Fair to competitors
 
 - **WHEN** a visitor reads any competitor's card
-- **THEN** it shows the same set of fields as the others, with that app's strengths from its own listing, and links to the
-  sources read on the stated date
-- **AND** it adds no criticism beyond the shared fields
+- **THEN** it shows that app's fields, with its strengths from its own listing, and links to the sources read on the
+  stated date
+- **AND** it adds no criticism beyond those fields
+
+#### Scenario: Migrely's trade-offs
+
+- **WHEN** a visitor reads "What does Migrely leave out?" or Migrely's card
+- **THEN** it says Migrely is Android only, new and without reviews, in English and German, that the PDF report is
+  Premium, and that with no cloud sync a new phone needs Android's own transfer or a backup file
 
 #### Scenario: Something could not be verified
 
@@ -591,7 +635,7 @@ Every sitemap page SHALL publish one JSON-LD `@graph` with the `Organization` an
 
 ### Requirement: A site summary for AI tools
 
-The site SHALL serve `/llms.txt` in the llmstxt.org format. It SHALL include the site name, the 40–60-word definition, the app's facts (no internet permission, no account, what is free, what Premium adds and costs, Android 8 and later, English only, not a medical device), and every sitemap page with one sentence. It SHALL be built from the same lists as the pages.
+The site SHALL serve `/llms.txt` in the llmstxt.org format. It SHALL include the site name, the 40–60-word definition, the app's facts (no internet permission, no account, what is free, what Premium adds and costs, Android 8 and later, the app's languages, not a medical device), and every sitemap page with one sentence. It SHALL be built from the same lists as the pages. It SHALL state the app's languages and not the store listing's.
 
 #### Scenario: A new guide
 
@@ -722,6 +766,12 @@ When a screenshot, the link-preview image or the video changes, the site SHALL p
 - **THEN** the build writes `02-sky-v3.webp` from `02-sky.png` and the home page links only the new name
 - **AND** `02-sky-v2.webp` stays in `/assets/img/` unlinked
 
+#### Scenario: A store screenshot is re-captured from a newer app
+
+- **WHEN** slide 03 is captured again from the build that fixed the Period chip gap (BRD D302)
+- **THEN** the build writes `03-report-v3.webp` from `03-report.png` and the home page links only the new name
+- **AND** `03-report-v2.webp` stays in `/assets/img/` unlinked
+
 #### Scenario: The link preview changes
 
 - **WHEN** the feature graphic changes
@@ -792,3 +842,60 @@ The QR code on `/android-t2/` SHALL encode the test-2 Play link directly, and `d
 - **WHEN** `assets/img/qr-ig-ads-test2-v1.svg` is rendered and decoded
 - **THEN** the decoded text equals the test-2 Play link byte for byte
 - **AND** the `ig-ads-test1` QR code does not decode to it
+
+### Requirement: The stated app languages match the app
+
+The build SHALL read the languages in `app/src/main/res/xml/locales_config.xml` and stop when they differ from the ones the site states, or when the site says "English only". `/llms.txt` and `/compare/` SHALL say the app is in English and German and that the PDF report stays in English.
+
+#### Scenario: A language is added
+
+- **WHEN** `locales_config.xml` gains a third language and the site is built
+- **THEN** the build stops and says which wording to update
+
+### Requirement: Guides show freshness and an early Play button
+
+Each guide in `GUIDES` SHALL show "Last reviewed: <date>" right under its H1, with the same date as the review block at its end and as `lastReviewed`. Its JSON-LD SHALL carry `dateModified` equal to the page's sitemap `lastmod`. It SHALL have one Play button, built by `play_button(path)`, before its second section. The build SHALL stop if any of these is missing.
+
+#### Scenario: A guide's HTML changes
+
+- **WHEN** a guide's HTML changes and the site is built
+- **THEN** its sitemap `lastmod` and its `dateModified` show the same new date, and `lastReviewed` is unchanged
+
+#### Scenario: The early button is missing
+
+- **WHEN** a guide has no Play button before its second section
+- **THEN** the build stops
+
+### Requirement: IndexNow key and submit script
+
+The site SHALL serve one IndexNow key file at its root, named after its own 32-hex key, with that key as its only content. `website/indexnow.py` SHALL post the sitemap's URLs and the key location to `https://api.indexnow.org/indexnow` only when run with `--send`, and the build SHALL NOT run it.
+
+#### Scenario: A dry run
+
+- **WHEN** `python3 website/indexnow.py` runs without `--send`
+- **THEN** it prints the URL count and the key and sends nothing
+
+### Requirement: VA lay statement sections
+
+`/va-migraine-log/` SHALL answer "What is a lay statement for a VA migraine claim?" and "How can a migraine log help with a lay statement?", each opening with a 40 to 60 word answer. Every fact about lay evidence SHALL come from VA's own pages or 38 CFR 3.159(a), listed with the date read, and the page SHALL NOT state or imply an outcome or a rating.
+
+#### Scenario: A veteran searches "lay statement for migraines"
+
+- **WHEN** a visitor opens `/va-migraine-log/`
+- **THEN** "What is a lay statement for a VA migraine claim?" opens with VA's definition of lay evidence, says anyone can
+  provide it, and names VA Form 21-10210 (the Lay/Witness Statement, also called a "buddy statement")
+- **AND** the section quotes 38 CFR 3.159(a)(1) and (a)(2) and says a statement does not replace medical evidence and
+  that a rating is for VA to decide
+
+#### Scenario: A visitor asks what to record to show the impact
+
+- **WHEN** a visitor reads "How can a migraine log help with a lay statement?" or "What should a migraine log record?"
+- **THEN** the page says to note what can be observed and described (date, hours, what was done or stopped) and calls
+  the log the user's own record
+- **AND** it makes no promise about how VA will weigh it
+
+#### Scenario: Answer length
+
+- **WHEN** the site is built
+- **THEN** `check_direct_answers()` covers `/va-migraine-log/` and stops the build if either new heading's first
+  paragraph is outside 40 to 60 words

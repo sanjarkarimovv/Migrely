@@ -1,0 +1,97 @@
+# The Xcode project is generated from this file: `xcodegen generate` in ios/App. Never edit or commit
+# Migrely.xcodeproj; it is ignored (docs/ARCHITECTURE-ios.md §4).
+name: Migrely
+options:
+  bundleIdPrefix: com.migrely
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # The owner's Apple team is set when the Apple Developer account exists (tracker T26).
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+packages:
+  Core:
+    path: ../Core
+  Platform:
+    path: ../Platform
+targets:
+  Migrely:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Migrely
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Migrely uses no encryption of its own: no export compliance question at each upload.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.migrely.app
+        PRODUCT_NAME: Migrely
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: Core
+        products: [ArchitectureDomain, ArchitecturePresentation, DataSource, HomeDomain, HomeData, HomePresentation]
+      - package: Platform
+        products: [ArchitectureUI, DesignSystem, DataSourceImplementation, HomeUI]
+  MigrelyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.migrely.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Migrely
+  MigrelyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.migrely.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Migrely
+    dependencies:
+      - target: Migrely
+schemes:
+  Migrely:
+    build:
+      targets:
+        Migrely: all
+    test:
+      gatherCoverageData: false
+      targets:
+        - MigrelyTests
+        - MigrelyUITests
+        - package: Platform/ArchitectureUITests
+        - package: Platform/DataSourceImplementationTests
+        - package: Platform/HomeUITests

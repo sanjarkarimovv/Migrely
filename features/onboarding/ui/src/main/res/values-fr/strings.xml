@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="onboarding_step">Étape %1$d sur %2$d</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_skip_description">Passer cette étape</string>
+    <string name="onboarding_goal_title">Qu’attendez-vous de Migrely ?</string>
+    <string name="onboarding_goal_doctor">Tenir un journal pour mon médecin</string>
+    <string name="onboarding_goal_triggers">Trouver ce qui déclenche mes migraines</string>
+    <string name="onboarding_goal_painkillers">Suivre mes jours de médicaments</string>
+    <string name="onboarding_disclaimer">Migrely est un journal des maux de tête. Il ne pose pas de diagnostic et ne traite pas.</string>
+    <string name="onboarding_restore">Restaurer depuis un fichier de sauvegarde</string>
+    <string name="onboarding_frequency_title">À quelle fréquence avez-vous des migraines ?</string>
+    <string name="onboarding_frequency_under_four">Moins de 4 par mois</string>
+    <string name="onboarding_frequency_four_to_fourteen">De 4 à 14 par mois</string>
+    <string name="onboarding_frequency_fifteen_or_more">15 ou plus par mois</string>
+    <string name="onboarding_period_title">Suivre aussi vos règles ?</string>
+    <string name="onboarding_period_body">Les migraines suivent souvent le cycle. Vous pourrez modifier ce choix dans les Paramètres.</string>
+    <string name="onboarding_period_yes">Oui</string>
+    <string name="onboarding_period_no">Non</string>
+    <string name="onboarding_reminder_title">Un rappel quotidien ?</string>
+    <string name="onboarding_reminder_body">Chaque soir, Migrely vous demande comment s’est passée votre journée, pour que les jours sans douleur comptent aussi.</string>
+    <string name="onboarding_not_saved">Impossible d’enregistrer cette réponse. Migrely fonctionne sans elle.</string>
+    <string name="onboarding_message_dismiss">Fermer</string>
+</resources>

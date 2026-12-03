@@ -88,10 +88,10 @@ MOH_REVIEWED = ('2026-11-04', '4 November 2026')
 MOH_TITLE = 'Medication-overuse headache: the 10- and 15-day rules'
 MENSTRUAL_REVIEWED = ('2026-11-04', '4 November 2026')
 MENSTRUAL_TITLE = 'Menstrual migraine: the day −2 to +3 window'
-VA_REVIEWED = ('2026-10-29', '29 October 2026')
+VA_REVIEWED = ('2026-12-01', '1 December 2026')
 VA_TITLE = 'Keeping a migraine log for a VA claim'
-COMPARE_REVIEWED = ('2026-10-29', '29 October 2026')
-COMPARE_TITLE = 'Migraine diary apps for Android, compared on facts'
+COMPARE_REVIEWED = ('2026-11-30', '30 November 2026')
+COMPARE_TITLE = 'Migraine Buddy alternatives for Android, compared on facts'
 # The guides, linked from the home page and every footer (BRD D145): path, name and a summary that makes no claim
 # the page itself does not.
 GUIDES = [
@@ -104,7 +104,7 @@ GUIDES = [
     ('/va-migraine-log/', 'Migraine log for a VA claim',
      'What to record about each attack, and where veterans get free help. Migrely is not affiliated with VA.'),
     ('/compare/', 'Compare migraine apps',
-     'Android migraine diaries side by side, on facts from each app\'s own listing, website and policy.'),
+     'Migraine Buddy alternatives for Android side by side, on facts from each app\'s own listing, website and policy.'),
 ]
 # The other inner pages, for /llms.txt and the breadcrumbs (BRD D147): path, name and a one-sentence summary.
 TRUST_PAGES = [
@@ -158,7 +158,29 @@ ORGANIZATION = {'@type': 'Organization', '@id': f'{BASE}/#organization', 'name':
                 'logo': f'{BASE}/assets/img/icon-512.png', 'email': SUPPORT,
                 'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': SUPPORT},
                 **({'sameAs': [url for _, url in SOCIAL_PROFILES]} if SOCIAL_PROFILES else {})}
+# The person who makes Migrely, as the owner cleared for the site on 2026-11-30 (BRD D198): a name, a role, a city, one
+# photo and three profiles. Nothing else about him goes on the site.
+FOUNDER_PHOTO = 'sanjar-karimov-400.jpg'
+FOUNDER_LINKS = [('LinkedIn', 'https://www.linkedin.com/in/sanjar-karimov/'),
+                 ('GitHub (Migrely)', 'https://github.com/sanjarkarimovv'),
+                 ('GitHub (since 2018)', 'https://github.com/AndroidDeveloperSanjar')]
+FOUNDER = {'@type': 'Person', '@id': f'{BASE}/#founder', 'name': 'Sanjar Karimov',
+           'jobTitle': 'Founder and Android developer', 'worksFor': {'@id': f'{BASE}/#organization'},
+           'image': f'{BASE}/assets/img/{FOUNDER_PHOTO}',
+           'homeLocation': {'@type': 'Place', 'name': 'Tashkent, Uzbekistan'},
+           'sameAs': [url for _, url in FOUNDER_LINKS]}
+ORGANIZATION['founder'] = {'@id': FOUNDER['@id']}
 BY_MIGRELY = {'@id': ORGANIZATION['@id']}
+# The app's languages, checked against locales_config.xml at build time (BRD D198). The store listing's language is
+# not the app's and is not stated here.
+APP_LANGUAGES = {'en': 'English', 'de': 'German'}
+# The app's own language, not the store listing's. The PDF report and the spreadsheet export stay English (BRD D195).
+LANGUAGES_FACT = ('The app is in English and German. It follows the phone\'s language or, on Android 13 and later, the '
+                  'app language in Android\'s settings. The PDF report stays in English.')
+LANGUAGES_LIMIT = 'the app is in English and German, and its PDF report is in English'
+LOCALES = ROOT / 'app' / 'src' / 'main' / 'res' / 'xml' / 'locales_config.xml'
+# In a page's JSON-LD until the build knows its sitemap date: dateModified always equals lastmod (BRD D136, D199).
+MODIFIED = '@@LASTMOD@@'
 # Every permission the release build asks for, and what Migrely uses it for (BRD D134). Titles in quotes are the
 # names Android 16 shows in Settings → Apps → Migrely → Permissions → All permissions; the emulator, without Google
 # Play, did not list the other two. check_permissions() keeps this list equal to the release build's.
@@ -503,7 +525,7 @@ def home():
         f'<figure><img src="/assets/img/{name}.webp" alt="{esc(alt)}" width="360" height="640" loading="lazy"></figure>'
         for name, alt in [('01-log-v2', 'Attack mode: Migrely keeps the time until the end is logged'),
                           ('02-sky-v3', 'Each month, drawn as a night sky'),
-                          ('03-report-v2', 'A clear report for your doctor'),
+                          ('03-report-v3', 'A clear report for your doctor'),
                           ('04-insights-v2', 'Insights: triggers often logged with migraines, and when they come')])
     features = ''.join(f'<article><h3>{esc(t)}</h3><p>{esc(d)}</p></article>' for t, d in FEATURES)
     scenes = ''.join(f'<li>{esc(scene)}</li>' for scene in PROMO_SCENES)
@@ -638,12 +660,20 @@ def delete_data():
 
 def about():
     path = '/about/'
+    founder_links = ' · '.join(f'<a href="{esc(url)}" rel="me">{esc(name)}</a>' for name, url in FOUNDER_LINKS)
     body = f'''<section class="wrap block narrow prose"><h1>About Migrely</h1>
   <p class="lead">Migrely is a private migraine diary for Android. Here is who makes it, how it is paid for, and
     what it will never do.</p>
   <h2>Who makes Migrely?</h2>
-  <p>Migrely is published on Google Play by Sulton UzDev. Questions and ideas reach us at
-    <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+  <div class="founder"><img src="/assets/img/{FOUNDER_PHOTO}" width="120" height="120" alt="Sanjar Karimov">
+    <div><p>Migrely is made by Sanjar Karimov, its founder and Android developer, in Tashkent, Uzbekistan. He has
+    built Android apps since 2019, about four of those years on banking apps, where keeping people's data safe comes
+    first. He made Migrely because people with migraine are asked to keep a headache diary, and he wanted one that
+    works offline, needs no account and keeps every entry on the phone.</p>
+    <p>Sanjar is a software developer, not a doctor. Each health guide on this site lists its sources and the date it
+    was last checked. On Google Play, Migrely is published under the developer name Sulton UzDev. Questions and ideas
+    reach us at <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+    <p class="meta">{founder_links}</p></div></div>
   <h2>Why does Migrely keep everything on the phone?</h2>
   <p>A headache diary holds some of the most personal things a phone can know: when you were in pain, what you took
     and your cycle. Migrely keeps all of it on your phone and has no internet permission, so the app itself cannot send it to us or
@@ -677,7 +707,8 @@ def about():
   <p>{play_button(path)}</p></section>'''
     return page(path, 'About Migrely: who makes it and how it is paid for',
                 'Migrely is a migraine diary paid for by Premium, not by your data: no ads, no account and no internet '
-                'permission. Who makes it, and why.', body, page_ld(path, 'AboutPage', 'About Migrely', about=BY_MIGRELY))
+                'permission. Who makes it, and why.', body,
+                page_ld(path, 'AboutPage', 'About Migrely', FOUNDER, about=BY_MIGRELY, dateModified=MODIFIED))
 
 
 # The phone check on /privacy-check/, shown and as a HowTo (BRD D147).
@@ -1024,10 +1055,21 @@ def reviewed_block(sources, reviewed, disclaimer=MEDICAL_DISCLAIMER):
   <p class="meta">Last reviewed: {reviewed[1]}. Written by Migrely from the sources above; {disclaimer}</p>'''
 
 
+def guide_top(path, reviewed):
+    """Under a guide's H1: the date its facts were last checked, which the bottom block repeats (BRD D199)."""
+    return f'<p class="meta">Last reviewed: {reviewed[1]}</p>'
+
+
+def early_play(path):
+    """One calm Play button right after a guide's opening answer, tagged like the one at the end (BRD D199)."""
+    return f'<p>{play_button(path)}</p>'
+
+
 def medical_ld(path, name, reviewed, condition):
     """A medical page's MedicalWebPage JSON-LD, dated like its "Last reviewed" line and written by Migrely, as it says.
     It names no reviewer, because no clinician reviewed it (BRD D147)."""
-    return page_ld(path, 'MedicalWebPage', name, lastReviewed=reviewed[0], about=condition, author=BY_MIGRELY)
+    return page_ld(path, 'MedicalWebPage', name, lastReviewed=reviewed[0], dateModified=MODIFIED,
+                   about=condition, author=BY_MIGRELY)
 
 
 def headache_diary():
@@ -1036,6 +1078,7 @@ def headache_diary():
                         for size, label in [('a4', 'Download the template (A4, PDF)'),
                                             ('letter', 'Download US Letter (PDF)')])
     body = f'''<section class="wrap block narrow prose"><h1>{esc(DIARY_TITLE)}</h1>
+  {guide_top(path, DIARY_REVIEWED)}
   <p class="lead">A headache diary turns hazy weeks into facts your doctor can use. Here is what UK guidance suggests
     recording, for how long, and a free 8-week template to print.</p>
   <div class="cta">{downloads}</div>
@@ -1044,6 +1087,7 @@ def headache_diary():
     headaches. A diary also shows whether a treatment is working, and gives you and your doctor something concrete to
     talk about. The Migraine Trust adds that it can show patterns in your attacks and help you recognise triggers and
     warning signs.</p>
+  {early_play(path)}
   <h2>What should I write down?</h2>
   <p>For each headache, write the date, when it started and stopped, how bad it was and any other symptoms, such as
     nausea, or light or sound bothering you. Add every medicine you took for it, prescribed or bought, and whether it
@@ -1186,10 +1230,12 @@ def medication_overuse():
     path = '/medication-overuse-headache/'
     rows = ''.join(f'<tr><th scope="row">{esc(kind)}</th><td>{esc(days)}</td></tr>' for kind, days in MOH_DAYS)
     body = f'''<section class="wrap block narrow prose"><h1>{esc(MOH_TITLE)}</h1>
+  {guide_top(path, MOH_REVIEWED)}
   <p class="lead">Medication-overuse headache is headache on 15 or more days a month that comes from taking medicine
     for headache too often for more than 3 months: on 10 or more days a month for triptans, ergots, opioids,
     combination painkillers or a mix of kinds, or on 15 or more days a month for simple painkillers alone, one or
     several.</p>
+  {early_play(path)}
   <h2>What is medication-overuse headache?</h2>
   <p>Medication-overuse headache is headache on 15 or more days a month that comes from taking medicine for headache
     too often, in someone who already has a headache disorder such as migraine. It used to be called rebound headache.
@@ -1334,11 +1380,13 @@ def menstrual_migraine():
     path = '/menstrual-migraine/'
     rows = ''.join(f'<tr><th scope="row">{esc(day)}</th><td>{esc(what)}</td></tr>' for day, what in MENSTRUAL_DAYS)
     body = f'''<section class="wrap block narrow prose"><h1>{esc(MENSTRUAL_TITLE)}</h1>
+  {guide_top(path, MENSTRUAL_REVIEWED)}
   <p class="lead">Menstrual migraine means migraine attacks that happen from 2 days before a period to its 3rd day
     (days −2 to +3, where day 1 is the first day of bleeding and there is no day 0) in at least 2 of 3 cycles. If
     attacks happen only then, it is called pure menstrual migraine. If they also happen at other times, it is
     menstrually-related migraine, which is far more common. A doctor confirms it, usually from a diary kept over a few
     cycles.</p>
+  {early_play(path)}
   <h2>What is menstrual migraine?</h2>
   <p>Menstrual migraine is migraine linked to periods: attacks from day −2 to day +3 in at least 2 of 3 cycles. In
     pure menstrual migraine, attacks happen only then. In menstrually-related migraine, they also happen at other times.
@@ -1457,6 +1505,9 @@ def menstrual_migraine():
 
 ECFR_4124A = 'https://www.ecfr.gov/current/title-38/chapter-I/part-4/subpart-B/section-4.124a'
 VA_DBQ = 'https://www.benefits.va.gov/compensation/docs/Headaches_Including_Migraines.pdf'
+ECFR_3159 = 'https://www.ecfr.gov/current/title-38/section-3.159'
+VA_EVIDENCE = 'https://www.va.gov/disability/how-to-file-claim/evidence-needed/'
+VA_FORM_21_10210 = 'https://www.va.gov/forms/21-10210/'
 VA_FIND_REP = 'https://www.va.gov/get-help-from-accredited-representative/find-rep/'
 VA_CRISIS_LINE = '''
   <p>Veterans in crisis can dial 988, then press 1, or text 838255 (Veterans Crisis Line).</p>'''
@@ -1474,6 +1525,10 @@ VA_SOURCES = [
     ('NHS, Meningitis', NHS_MENINGITIS),
     ('38 CFR 4.124a, Schedule of ratings: neurological conditions and convulsive disorders, diagnostic code 8100 '
      '(eCFR)', ECFR_4124A),
+    ('38 CFR 3.159(a), Department of Veterans Affairs assistance in developing claims: competent medical evidence and '
+     'competent lay evidence (eCFR), read 1 December 2026', ECFR_3159),
+    ('VA, Evidence needed for your disability claim, last updated 24 November 2026', VA_EVIDENCE),
+    ('VA, Lay/Witness Statement (VA Form 21-10210), last updated 3 November 2026', VA_FORM_21_10210),
     ('VA, Headaches (including migraine headaches) Disability Benefits Questionnaire, updated 9 July 2024', VA_DBQ),
     ('VA, VA-accredited representative FAQs, last updated 8 August 2024',
      'https://www.va.gov/resources/va-accredited-representative-faqs/'),
@@ -1484,10 +1539,12 @@ def va_migraine_log():
     path = '/va-migraine-log/'
     rows = ''.join(f'<tr><th scope="row">{esc(rating)}</th><td>{esc(words)}</td></tr>' for rating, words in DC_8100)
     body = f'''<section class="wrap block narrow prose"><h1>{esc(VA_TITLE)}</h1>
+  {guide_top(path, VA_REVIEWED)}
   <p class="lead">Migrely is not affiliated with or endorsed by the U.S. Department of Veterans Affairs (VA), and it is
     not a VA-accredited representative, so it cannot help you prepare or file a claim. This page is general
     information, not legal or medical advice, and no log or app can promise a rating. Accredited Veterans Service
     Organization (VSO) representatives help with VA claims for free.</p>
+  {early_play(path)}
   <h2>How does VA rate migraine?</h2>
   <p>VA rates migraine under diagnostic code 8100. The 10% and 30% levels depend on how often "prostrating" attacks
     happen, on average, over the last several months. The 50% level also asks whether attacks are completely
@@ -1500,6 +1557,23 @@ def va_migraine_log():
     the term prostrating means 'causing extreme exhaustion, powerlessness, debilitation or incapacitation with
     substantial inability to engage in ordinary activities.'" It then asks how often such attacks happened, on
     average, over the last several months.</p>
+  <h2>What is a lay statement for a VA migraine claim?</h2>
+  <p>VA calls it lay evidence: written testimony by you or someone who knows about your condition or related events.
+    Anyone can provide it, with no specific training or education. You can write it on plain paper or on VA Form
+    21-10210, the Lay/Witness Statement, also called a "buddy statement". VA reviews it with your other evidence.</p>
+  <p>The regulation says lay evidence is competent if the person "has knowledge of facts or circumstances and conveys
+    matters that can be observed and described by a lay person" (38 CFR 3.159(a)(2)). Competent medical evidence is
+    different: it comes from a person "qualified through education, training, or experience to offer medical
+    diagnoses, statements, or opinions" (38 CFR 3.159(a)(1)). So a veteran or a witness can describe what they
+    experienced or saw in their own words: how often attacks happened, how long they lasted and what had to stop. A
+    statement is lay evidence, not medical evidence, and a rating is for VA to decide. An accredited representative
+    can help you gather evidence for a claim.</p>
+  <h2>How can a migraine log help with a lay statement?</h2>
+  <p>A dated log lets you write from notes made at the time instead of from memory. It can show how many attacks
+    there were, how long each lasted and what you had to stop doing. It is your own record, not medical evidence, and
+    VA decides what it counts for.</p>
+  <p>A witness such as a family member, a friend or a coworker can describe what they saw and when, for example that
+    you left work early or cancelled plans on a given day. They should describe only what they saw themselves.</p>
   <h2>What should a migraine log record?</h2>
   <ul><li>the date of every attack, the mild ones too, so the record is complete;</li>
     <li>when it started and when it ended;</li>
@@ -1509,7 +1583,8 @@ def va_migraine_log():
     <li>the medicines you took, and whether they helped;</li>
     <li>work or plans you missed.</li></ul>
   <p>Keep it for months, written at the time or soon after. A steady, honest record is easier for your doctor and
-    your representative to rely on than memory.</p>
+    your representative to rely on than memory. To show the impact accurately, note what can be observed and
+    described: the date, the hours, and what you did or stopped doing, rather than only a score.</p>
   <h2>What does Migrely record?</h2>
   <p>Migrely, our app for Android, keeps the start and end of each attack, the worst pain, the medicines you took and
     a note. "Impact on your day" lets you record how each attack affected you: No impact, Less active, Had to stop or
@@ -1525,7 +1600,7 @@ def va_migraine_log():
     claim. You can <a href="{VA_FIND_REP}">find a VA-accredited representative or VSO</a> on VA's website.</p>
   {urgent_help(VA_CRISIS_LINE)}
   {reviewed_block(VA_SOURCES, VA_REVIEWED, VA_DISCLAIMER)}</section>'''
-    ld = page_ld(path, 'WebPage', VA_TITLE, lastReviewed=VA_REVIEWED[0], author=BY_MIGRELY)
+    ld = page_ld(path, 'WebPage', VA_TITLE, lastReviewed=VA_REVIEWED[0], dateModified=MODIFIED, author=BY_MIGRELY)
     return page(path, 'Migraine log for a VA claim: what to record · Migrely',
                 'How VA\'s migraine code 8100 rates prostrating attacks, what to record in a migraine log, and where '
                 'to get free help. Not affiliated with VA.', body, ld)
@@ -1541,11 +1616,12 @@ def data_safety(package):
 
 COMPARE_NETWORK = ('Requests "full network access" (Android\'s internet permission), per its Google Play permission '
                    'list')
-# Every app the comparison shows (BRD D144), with only facts read from its own listing, website or policy on
+# Every app the comparison shows (BRD D144, D300), with only facts read from its own listing, website or policy on
 # COMPARE_REVIEWED. A fact that could not be verified has no row (EC-WEB-18). Migrely comes first, then A to Z.
 COMPARE_APPS = [
     {'name': 'Migrely (our app)', 'maker': 'Sulton UzDev', 'rows': [
         ('Platforms', 'Android only'),
+        ('Google Play downloads', '10+'),
         ('Account', 'None'),
         ('Internet permission', 'None: Android stops it from connecting (see how to check, linked below)'),
         ('Play Data safety: shared', 'Declared to Google Play: none shared. Migrely is on Google Play'),
@@ -1555,10 +1631,13 @@ COMPARE_APPS = [
         ('Doctor report', 'A PDF report (Premium); spreadsheet export is free'),
         ('Does well', 'One-tap logging with a dark attack screen; medicine days counted by kind; privacy you can '
                       'check yourself on Android 13 and later'),
-        ('Limits', 'New, with no reviews yet; Android only; English only; no weather, sleep or wearable data'),
-    ], 'sources': [('Check Migrely\'s privacy yourself', '/privacy-check/'), ('About Migrely', '/about/')]},
+        ('Limits', f'New, with no reviews yet; Android only; {LANGUAGES_LIMIT}; no weather, sleep or wearable data; '
+                   'no cloud sync, so a new phone needs Android\'s own transfer or a backup file'),
+    ], 'sources': [('Check Migrely\'s privacy yourself', '/privacy-check/'), ('About Migrely', '/about/'),
+                   ('Google Play listing', play_page('com.migrely.app'))]},
     {'name': 'Bearable', 'maker': 'Bearable Ltd', 'rows': [
         ('Platforms', 'Android and iOS; no browser or desktop version'),
+        ('Google Play downloads', '500K+'),
         ('Account', 'Required: "Currently, we require you to create an account". It says throwaway accounts are '
                     'fine'),
         ('Internet permission', COMPARE_NETWORK),
@@ -1579,8 +1658,25 @@ COMPARE_APPS = [
                     'https://bearable.app/support/common-questions/is-there-a-browser-or-desktop-version-of-bearable/'),
                    ('Sharing data with a doctor', 'https://bearable.app/support/common-questions/'
                     'how-to-share-data-with-a-doctor-therapist-or-other-medical-team-member/')]},
+    {'name': 'Canadian Migraine Tracker', 'maker': 'Migraine Canada', 'rows': [
+        ('Platforms', 'Android and iPhone, in English and French'),
+        ('Google Play downloads', '10K+'),
+        ('Account', 'Its privacy policy says it stores a profile "for users that register on our app", and does not '
+                    'say whether registering is required'),
+        ('Internet permission', COMPARE_NETWORK),
+        ('Play Data safety: shared', '"Personal info, Health and fitness and 6 others"'),
+        ('Free', 'All of it: "full use of this highly-rated migraine tracking/migraine diary app is, and will always '
+                 'be, 100% FREE"'),
+        ('Doctor report', 'Reports go to your health care provider as a PDF or by email (Google Play text)'),
+        ('Does well', 'Free; made by Migraine Canada with the Canadian Headache Society and Migraine Québec; '
+                      'English and French'),
+    ], 'sources': [('Google Play listing', play_page('com.migrainetracker')),
+                   ('Google Play Data safety', data_safety('com.migrainetracker')),
+                   ('Migraine Canada: the tracker', 'https://migrainecanada.org/tools/tracker-app/'),
+                   ('Privacy policy', 'https://migrainetracker.ca/privacy-policy/')]},
     {'name': 'Dark Logger', 'maker': 'ZephLogic', 'rows': [
         ('Platforms', 'Android and iOS'),
+        ('Google Play downloads', '10K+'),
         ('Account', 'None'),
         ('Internet permission', COMPARE_NETWORK + '. Its privacy policy says your logs are stored "solely in your '
                                 'device\'s secure local storage", that it looks up weather (such as Met.no) with your '
@@ -1593,8 +1689,37 @@ COMPARE_APPS = [
     ], 'sources': [('Google Play listing', play_page('com.zephlogic.darklogger.pro')),
                    ('Dark Logger', 'https://zephlogic.com/darklogger.html'),
                    ('Privacy policy', 'https://zephlogic.com/dark-logger-privacy')]},
+    {'name': 'Ember', 'maker': 'Cascade Headache, PLLC', 'rows': [
+        ('Platforms', 'Android and iPhone'),
+        ('Google Play downloads', '100+'),
+        ('Account', 'Its privacy policy says "The core diary is stored on your device"; its Data safety section lists '
+                    'email address and user IDs as collected, for account management'),
+        ('Internet permission', COMPARE_NETWORK + '. Its privacy policy says automatic backup, which is optional, '
+                                'sends an encrypted copy to Google Cloud in the United States, and that weather uses '
+                                'your approximate location'),
+        ('Play Data safety: shared', '"No data shared with third parties"'),
+        ('Free', 'The log, calendar, treatments, insights, provider reports and manual backup'),
+        ('Premium', 'Ember Plus: sleep and workout tracking, weather, Health Connect data and encrypted automatic '
+                    'backup, as a monthly or yearly subscription (price shown in Google Play)'),
+        ('Doctor report', 'A PDF report for your provider (free)'),
+        ('Does well', 'A midnight-dark logging screen; a 90-day calendar; a free provider report'),
+    ], 'sources': [('Google Play listing', play_page('com.cascadeheadache.ember')),
+                   ('Google Play Data safety', data_safety('com.cascadeheadache.ember')),
+                   ('Ember', 'https://embertracker.app/'), ('Privacy policy', 'https://embertracker.app/privacy')]},
+    {'name': 'Megrim', 'maker': 'Steve Maegley (open source)', 'rows': [
+        ('Platforms', 'Android, through F-Droid; we found no Google Play listing under the same package name'),
+        ('Account', 'None: "no accounts, no cloud servers, and zero tracking"'),
+        ('Internet permission', 'Requests "full network access", per F-Droid\'s permission list for version 1.0.9. '
+                                'Its description says it makes no automatic network requests by default, and that '
+                                'weather is opt-in and contacts only Open-Meteo.com'),
+        ('Free', 'Free and open source (GPL-3.0-or-later)'),
+        ('Doctor report', 'A printable PDF report, plus JSON and CSV export and import'),
+        ('Does well', 'Open source; works offline by default; an optional lock with your phone\'s fingerprint, face or '
+                      'PIN'),
+    ], 'sources': [('F-Droid listing', 'https://f-droid.org/en/packages/org.maegley.megrim/')]},
     {'name': 'Migraine Buddy', 'maker': 'Aptar Digital Health', 'rows': [
         ('Platforms', 'Android and iOS'),
+        ('Google Play downloads', '1M+'),
         ('Account', 'Its help center: "You have registered with Migraine Buddy so your data synchronizes '
                     'automatically with our server and is linked with your private account."'),
         ('Internet permission', COMPARE_NETWORK),
@@ -1606,8 +1731,20 @@ COMPARE_APPS = [
                    ('Google Play Data safety', data_safety('com.healint.migraineapp')),
                    ('Help center: account and data', 'https://migrainebuddy.com/help-center/category/account-data/'),
                    ('MBplus', 'https://migrainebuddy.com/mbplus/'), ('Migraine Buddy', 'https://migrainebuddy.com/')]},
+    {'name': 'Migraine Diary', 'maker': 'Milandroid', 'rows': [
+        ('Platforms', 'Android'),
+        ('Google Play downloads', '5K+'),
+        ('Account', 'None: "No accounts required"'),
+        ('Internet permission', COMPARE_NETWORK),
+        ('Play Data safety: shared', '"No data shared with third parties" and "No data collected"'),
+        ('Free', 'Free to install; Google Play labels it "Contains ads" and "In-app purchases"'),
+        ('Does well', 'Simple logging of pain intensity, stress, work days, aura and medication; its description says '
+                      'all data is stored locally on your device'),
+    ], 'sources': [('Google Play listing', play_page('my.personal.migrainediary')),
+                   ('Google Play Data safety', data_safety('my.personal.migrainediary'))]},
     {'name': 'Migraine Insight', 'maker': 'Shiny New App', 'rows': [
         ('Platforms', 'Android and iPhone'),
+        ('Google Play downloads', '50K+'),
         ('Internet permission', COMPARE_NETWORK),
         ('Play Data safety: shared', '"No data shared with third parties"'),
         ('Free', 'Logging, automated tracking, your logs as a list, and doctor reports ("make doctor\'s reports - '
@@ -1620,6 +1757,7 @@ COMPARE_APPS = [
                    ('Migraine Insight', 'https://www.migraineinsight.com/')]},
     {'name': 'Migraine Log', 'maker': 'Eskild Hustvedt (open source)', 'rows': [
         ('Platforms', 'Android (Google Play and F-Droid) and iOS'),
+        ('Google Play downloads', '10K+'),
         ('Account', 'None mentioned; it has no network access'),
         ('Internet permission', 'None: Google Play lists no permissions, and F-Droid lists only the app\'s own '
                                 'internal one'),
@@ -1631,6 +1769,7 @@ COMPARE_APPS = [
                    ('Migraine Log', 'https://migrainelog.zerodogg.org/en')]},
     {'name': 'Migraine Monitor', 'maker': 'RPM Healthcare', 'rows': [
         ('Platforms', 'Android and iPhone, plus a web dashboard for clinicians'),
+        ('Google Play downloads', '10K+'),
         ('Account', 'Required: its FAQ says to create an account and log in; records are kept "in a secure cloud '
                     'server"'),
         ('Internet permission', COMPARE_NETWORK),
@@ -1642,17 +1781,52 @@ COMPARE_APPS = [
                    ('FAQ', 'https://migrainemonitor.com/faq/')]},
     {'name': 'Nagi', 'maker': 'Timothé Duc', 'rows': [
         ('Platforms', 'Android and iPhone'),
-        ('Account', 'None ("No account is created")'),
+        ('Google Play downloads', '100+'),
+        ('Account', 'None needed ("No account is needed"). An optional free account exists, and syncing the diary, '
+                    'which is Premium, keeps a copy on its server in France'),
         ('Internet permission', COMPARE_NETWORK + '. Its privacy policy says recording an attack, completing it and '
                                 'making a report "need no network at all"'),
         ('Play Data safety: shared', '"Personal info, Financial info and 3 others"'),
         ('Free', 'The diary for the last 30 days, and CSV export of all your data'),
-        ('Premium', 'The PDF doctor report, among other features: €59.90 a year (shown as €4.99 a month) or €35.99 '
-                    'every 3 months, 7-day free trial (prices in euros)'),
+        ('Premium', 'The PDF doctor report, among other features: €59.90 a year (shown as €4.99 a month) or '
+                    '€35.99 every 3 months, 7-day free trial (prices in euros)'),
         ('Does well', 'A dark, animation-free attack mode; a widget; correlations worked out on the phone'),
     ], 'sources': [('Google Play listing', play_page('com.timotheduc.nagi')),
                    ('Google Play Data safety', data_safety('com.timotheduc.nagi')),
                    ('Nagi', 'https://nagimigraine.com/'), ('Privacy policy', 'https://nagimigraine.com/privacy/')]},
+    {'name': 'Quiet Log', 'maker': 'Nizami', 'rows': [
+        ('Platforms', 'Android'),
+        ('Google Play downloads', '10+'),
+        ('Account', 'None: "No account, no cloud sync, no ads, no data collected"'),
+        ('Internet permission', COMPARE_NETWORK + '. Its description says the barometric pressure feature needs "no '
+                                'internet or location"'),
+        ('Play Data safety: shared', '"No data shared with third parties" and "No data collected"'),
+        ('Free', 'Logging, attack history with charts, a reminder, backup to a file, and barometric pressure from '
+                 'your phone\'s own sensor if it has one'),
+        ('Premium', 'A one-time purchase, "no subscription, ever": the PDF doctor report, trigger analysis, '
+                    'medication summaries and patterns'),
+        ('Doctor report', 'A PDF report made on your device (Premium)'),
+        ('Does well', 'Two-tap logging; its description says everything is stored only on your device, encrypted; '
+                      'backup to a file for a new phone'),
+    ], 'sources': [('Google Play listing', play_page('com.quietlog.app')),
+                   ('Google Play Data safety', data_safety('com.quietlog.app'))]},
+    {'name': 'Relief', 'maker': 'Exhalo', 'rows': [
+        ('Platforms', 'Android, iPhone and Apple Watch'),
+        ('Google Play downloads', '1K+'),
+        ('Account', 'None: "Relief has no user accounts"'),
+        ('Internet permission', COMPARE_NETWORK + '. Its privacy policy says the Android app sends your approximate '
+                                'coordinates to Open-Meteo to look up the weather, and "does not use product '
+                                'analytics, crash reporting, or the Android advertising ID"'),
+        ('Play Data safety: shared', '"No data shared with third parties"'),
+        ('Free', 'Tracking every stage of an attack, and your history'),
+        ('Premium', 'The forecast, Trends and the doctor report, as a monthly or annual subscription (price shown in '
+                    'Google Play)'),
+        ('Doctor report', 'A PDF report (Premium)'),
+        ('Does well', 'Follows an attack stage by stage with a timer; home screen widgets; a daily weather-based '
+                      'forecast score (Premium)'),
+    ], 'sources': [('Google Play listing', play_page('com.exhalo.relief')),
+                   ('Google Play Data safety', data_safety('com.exhalo.relief')),
+                   ('Relief', 'https://reliefmigraine.app/'), ('Privacy policy', 'https://reliefmigraine.app/privacy')]},
 ]
 COMPARE_SOURCES = [
     ('Android: the INTERNET permission and its label',
@@ -1662,6 +1836,30 @@ COMPARE_SOURCES = [
 ]
 COMPARE_DISCLAIMER = ('not reviewed by the other apps\' makers. Prices and features change, so check each app\'s own '
                       'sources before you choose.')
+# The question headings and their 40- to 60-word answers; check_direct_answers() counts the words (BRD D149, D300).
+COMPARE_LEAD = ('On Android, Migrely, Nagi, Dark Logger, Quiet Log, Migraine Diary, Megrim and Relief each say no '
+                'account is needed, where Migraine Buddy\'s help center says your data synchronizes with its server '
+                'and is linked with your private account. Only Migrely and Migraine Log here request no internet '
+                'permission. We make Migrely, so every fact below links to its source.')
+COMPARE_QA = [
+    ('Which Migraine Buddy alternatives need no account?',
+     'Migrely, Nagi, Dark Logger, Quiet Log, Migraine Diary, Megrim and Relief each say no account is needed, and '
+     'Migraine Log mentions none. Bearable and Migraine Monitor require one. Migraine Buddy\'s help center says your '
+     'data synchronizes with its server and is linked with your private account. Ember and the Canadian Migraine '
+     'Tracker do not say.'),
+    ('Which Migraine Buddy alternatives have no internet permission?',
+     'Of these apps, Migrely and the open-source Migraine Log request no internet permission on Android. The others '
+     'request "full network access" in their Google Play permission lists, and Megrim in its F-Droid list. Several '
+     'say the diary stays on the phone and name what the network is used for, such as weather or backup.'),
+    ('Which Migraine Buddy alternatives are free?',
+     'Migraine Log, Megrim and the Canadian Migraine Tracker are free, and Migraine Monitor is free with ads. The '
+     'others have a free part and a paid part, and what is paid differs: the doctor PDF is Premium in Migrely, Nagi, '
+     'Quiet Log and Relief, but free in Ember and Migraine Insight. Prices are on each card.'),
+    ('What does Migrely leave out?',
+     'Migrely is Android only, new and without reviews yet. The app is in English and German, and its PDF report is '
+     'in English and Premium. It has no weather, sleep or wearable data, and no cloud sync: a new phone needs '
+     'Android\'s own transfer or a backup file. Its whole history and spreadsheet export are free.'),
+]
 
 
 def compare():
@@ -1672,29 +1870,26 @@ def compare():
         links = ' · '.join(f'<a href="{esc(url)}">{esc(label)}</a>' for label, url in app['sources'])
         cards.append(f'<article><h3>{esc(app["name"])}</h3><p class="meta">{esc(app["maker"])}</p><dl>{rows}</dl>'
                      f'<p class="meta">Sources, read on {COMPARE_REVIEWED[1]}: {links}</p></article>')
+    questions = ''.join(f'<h2>{esc(question)}</h2>\n  <p>{esc(answer)}</p>\n  ' for question, answer in COMPARE_QA)
+    names = ', '.join(app['name'].replace(' (our app)', '') for app in COMPARE_APPS[:-1]) \
+        + ' and ' + COMPARE_APPS[-1]['name']
     body = f'''<section class="wrap block narrow prose"><h1>{esc(COMPARE_TITLE)}</h1>
-  <p class="lead">We make Migrely, so we are not neutral. This page sticks to what each app's own Google Play listing,
-    permission list, Data safety section, website and privacy policy said on {COMPARE_REVIEWED[1]}, with links, and
-    it lists what each app does well. Prices and features change, so check the sources before you choose.</p>
-  <h2>Which apps have no internet permission?</h2>
-  <p>Two of these diaries request no internet permission on Android: Migrely and the open-source Migraine Log. The
-    others request "full network access", according to their Google Play permission lists. Nagi and Dark Logger say
-    their diaries work offline; their privacy policies list what they use the network for, such as weather.</p>
-  <h2>Which apps need an account?</h2>
-  <p>Bearable and Migraine Monitor require one. Migraine Buddy's help center says your data synchronizes with its
-    server and is linked with your account. Nagi, Dark Logger and Migrely need none, and Migraine Log mentions
-    none.</p>
-  <h2>The apps, one by one</h2>
+  {guide_top(path, COMPARE_REVIEWED)}
+  <p class="lead">{esc(COMPARE_LEAD)}</p>
+  {early_play(path)}
+  <p>We are not neutral. This page sticks to what each app's own Google Play listing, permission list, Data safety
+    section, website and privacy policy said on {COMPARE_REVIEWED[1]}, with links, and it lists what each app does
+    well. Prices and features change, so check the sources before you choose.</p>
+  {questions}<h2>The apps, one by one</h2>
   <div class="apps">{''.join(cards)}</div>
-  <p>Bearable, Dark Logger, Migraine Buddy, Migraine Insight, Migraine Log, Migraine Monitor and Nagi belong to
-    their owners. Migrely is not affiliated with any of them, and none of them reviewed or endorsed this page. Tell us
-    at <a href="mailto:{SUPPORT}">{SUPPORT}</a> if anything here is out of date.</p>
+  <p>{esc(names)} belong to their owners. Migrely is not affiliated with any of them, and none of them reviewed or
+    endorsed this page. Tell us at <a href="mailto:{SUPPORT}">{SUPPORT}</a> if anything here is out of date.</p>
   <p>{play_button(path)}</p>
   {reviewed_block(COMPARE_SOURCES, COMPARE_REVIEWED, COMPARE_DISCLAIMER)}</section>'''
-    ld = page_ld(path, 'WebPage', COMPARE_TITLE, lastReviewed=COMPARE_REVIEWED[0], author=BY_MIGRELY)
-    return page(path, 'Migraine diary apps for Android, compared · Migrely',
-                'Migraine diary apps for Android compared on their own published facts: account, internet access, '
-                'data shared, free tier and price, with sources.', body, ld)
+    ld = page_ld(path, 'WebPage', COMPARE_TITLE, lastReviewed=COMPARE_REVIEWED[0], dateModified=MODIFIED, author=BY_MIGRELY)
+    return page(path, COMPARE_TITLE + ' · Migrely',
+                'Migraine Buddy alternatives on Android, compared on each app\'s own listing and policy: account, '
+                'internet permission, free tier and price, with sources.', body, ld)
 
 
 def not_found():
@@ -1707,8 +1902,8 @@ def images():
     img = ASSETS / 'img'
     img.mkdir(parents=True, exist_ok=True)
     # /assets/ is immutable for a year, so a changed picture gets a new name (EC-WEB-20): 02-sky-v2 and 03-report-v2 are the store
-    # screenshot 02-sky without the green "fewer migraine days" line (#209). Bump the suffix for the next change (T65: 01-log-v2, 02-sky-v3, 04-insights-v2, og-v2).
-    for name in ['01-log-v2', '02-sky-v3', '03-report-v2', '04-insights-v2']:
+    # screenshot 02-sky without the green "fewer migraine days" line (#209). Bump the suffix for the next change (T65: 01-log-v2, 02-sky-v3, 04-insights-v2, og-v2; 03-report-v3: the Period chips no longer touch, #305, and the new "Mention Migrely in the report" row shows).
+    for name in ['01-log-v2', '02-sky-v3', '03-report-v3', '04-insights-v2']:
         source = re.sub(r'-v\d+$', '', name)  # the store screenshot keeps its Play name: 01-log-v2 comes from 01-log
         src = STORE_ART / 'screenshots' / f'{source}.png'
         tmp = img / f'{name}.png'
@@ -2027,12 +2222,18 @@ def check_diary_pdfs():
 # The guides whose question headings open with a 40- to 60-word answer, and the headings that are not answers to a
 # search: the app sections, the privacy section, the sources and the urgent-help section, whose headings are the
 # app's Warning signs wording and cannot be shortened (BRD D149, D171).
-ANSWER_PAGES = ['/headache-diary/', '/medication-overuse-headache/', '/menstrual-migraine/']
+ANSWER_PAGES = ['/headache-diary/', '/medication-overuse-headache/', '/menstrual-migraine/', '/compare/',
+                '/va-migraine-log/']
 ANSWER_EXEMPT = {'When should I get help straight away?',
                  'Call your local emergency number if a headache comes with any of these:',
                  'Get urgent medical advice if you have a migraine attack and:',
                  'Would you rather use your phone?', 'How can I keep count?', 'Is my period data private in Migrely?',
-                 'Sources'}
+                 'Sources', 'The apps, one by one',
+                 # the VA page's older sections: a list, the app's features and a legal summary, not search answers
+                 'What should a migraine log record?', 'What does Migrely record?', 'Who can help with a claim?'}
+
+
+APP_NAMES = {app['name'] for app in COMPARE_APPS}
 
 
 def check_direct_answers(built):
@@ -2043,8 +2244,8 @@ def check_direct_answers(built):
         questions = re.findall(r'<h([23])[^>]*>(.*?)</h\1>\s*(?:<p[^>]*>(.*?)</p>)?', built[path][1], re.S)
         for _, heading, answer in questions:
             heading = html.unescape(re.sub(r'<[^>]+>', '', heading))
-            count = len(html.unescape(re.sub(r'<[^>]+>', '', answer)).split())
-            if heading not in ANSWER_EXEMPT and not 40 <= count <= 60:
+            count = len(html.unescape(re.sub(r'<[^>]+>', '', answer or '')).split())
+            if heading not in ANSWER_EXEMPT | APP_NAMES and not 40 <= count <= 60:
                 wrong.append(f'{path} "{heading}" ({count} words)')
     if wrong:
         raise SystemExit('These headings need a first paragraph of 40 to 60 words that answers them (BRD D149): '
@@ -2068,11 +2269,43 @@ def check_min_sdk():
                          f'{MIN_SDK}). Update MIN_SDK (EC-WEB-22).')
 
 
+def check_languages():
+    """Stops the build when the languages the site states differ from the ones the app ships (BRD D198)."""
+    shipped = set(re.findall(r'<locale android:name="([A-Za-z-]+)"', LOCALES.read_text()))
+    if shipped != set(APP_LANGUAGES):
+        raise SystemExit(f'{LOCALES.name} lists {sorted(shipped)}, but the site says the app is in '
+                         f'{sorted(APP_LANGUAGES)}. Update APP_LANGUAGES, LANGUAGES_FACT and LANGUAGES_LIMIT (D198).')
+    for name in APP_LANGUAGES.values():
+        if name not in LANGUAGES_FACT or name not in LANGUAGES_LIMIT:
+            raise SystemExit(f'The site\'s language wording does not name {name} (BRD D198).')
+    if 'English only' in LANGUAGES_FACT + LANGUAGES_LIMIT:
+        raise SystemExit('The site says "English only", but the app has more than one language (BRD D198).')
+
+
+def check_guides(built):
+    """Stops the build when a guide lacks a "Last reviewed" line under its H1, an early Play button, or a
+    dateModified that will equal its sitemap date (BRD D199)."""
+    problems = []
+    for path, name, _ in GUIDES:
+        content = built[path][1]
+        top = re.search(r'</h1>\s*<p class="meta">Last reviewed: [^<]+</p>', content)
+        early = content.find('class="play"')
+        if not top:
+            problems.append(f'{path} has no "Last reviewed" line under its H1')
+        second_h2 = content.find('<h2', content.find('<h2') + 1)
+        if not 0 <= early < second_h2:
+            problems.append(f'{path} has no Play button before its second section')
+        if content.count(f'"dateModified": "{MODIFIED}"') != 1:
+            problems.append(f'{path} has no dateModified')
+    if problems:
+        raise SystemExit('; '.join(problems) + ' (BRD D199).')
+
+
 def llms_txt():
     """/llms.txt in the llmstxt.org format (BRD D147): what Migrely is, its facts and every page, with one sentence."""
     facts = [
-        f'An Android app ({MIN_ANDROID} and later), in English, published by Sulton UzDev on Google Play: '
-        f'{play_link("llms")}',
+        f'An Android app ({MIN_ANDROID} and later), published by Sulton UzDev on Google Play: {play_link("llms")}',
+        LANGUAGES_FACT,
         'No internet permission: Android stops it from connecting, so the app itself cannot send entries over the '
         f'internet. On Android 13 and later, anyone can check this on their own phone: {BASE}/privacy-check/',
         'Android\'s own backup may copy the entries to the user\'s Google account. '
@@ -2106,12 +2339,19 @@ def check_llms(text, built):
         raise SystemExit(f'/llms.txt does not list {", ".join(missing)}: add it to GUIDES or TRUST_PAGES.')
 
 
+def write_page(rel, content):
+    target = SITE / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content)
+
+
 def main():
     check_permissions()
     check_diary_pdfs()
     check_promo_video()
     check_faq_unique()
     check_min_sdk()
+    check_languages()
     built = {path: (rel, build()) for path, rel, build in PAGES}
     ads = {path: (rel, build()) for path, rel, build in AD_PAGES}
     check_ad_pages(ads)
@@ -2128,14 +2368,16 @@ def main():
             raise SystemExit(f'{path} links to /go/, which only /android-t2/ may.')
     check_orphans(built)
     check_direct_answers(built)
+    check_guides(built)
     llms = llms_txt()
     check_llms(llms, built)
-    for rel, content in [*built.values(), *ads.values(), *bio.values(), *t2.values(), ('404.html', not_found())]:
-        target = SITE / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content)
+    pages = {**built, **ads, **bio, **t2}
+    # lastmod hashes the pages with MODIFIED still in them, so dateModified can equal it without changing the hash.
+    dates = lastmods({path: content for path, (_, content) in pages.items()})
+    for path, (rel, content) in pages.items():
+        write_page(rel, content.replace(MODIFIED, dates[path]))
+    write_page('404.html', not_found())
     images()
-    dates = lastmods({path: content for path, (_, content) in {**built, **ads, **bio, **t2}.items()})
     (SITE / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{BASE}{path}</loc><lastmod>{dates[path]}</lastmod></url>\n' for path in built)

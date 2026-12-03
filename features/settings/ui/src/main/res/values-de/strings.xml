@@ -62,7 +62,7 @@
         <item>Ein Krampfanfall</item>
         <item>Sehr hohes Fieber und Anzeichen einer Hirnhautentzündung (Meningitis), etwa ein steifer Nacken</item>
         <item>Ein Ausschlag, der nicht verblasst, wenn du ein Glas dagegen drückst (auf brauner oder schwarzer Haut ist das eventuell schwerer zu sehen)</item>
-        <item>Eine Kopfverletzung in den letzten 3 Monaten</item>
+        <item>Ein Schlag auf den Kopf oder eine Kopfverletzung in den letzten 3 Monaten</item>
     </string-array>
     <string name="settings_warning_signs_no_drive">Fahr nicht selbst ins Krankenhaus. Wähle den Notruf.</string>
     <string name="settings_warning_signs_urgent">Hol dir dringend ärztlichen Rat, wenn du eine Migräneattacke hast und:</string>

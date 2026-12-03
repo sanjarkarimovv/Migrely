@@ -18,6 +18,8 @@ class ReportDependencies(
     val reportPeriodPresentationMapper: ReportPeriodPresentationMapper,
     val reportEventPresenter: ReportEventPresenter,
     val reportMessageBehaviourUiMapper: ReportMessageBehaviourUiMapper,
+    /** Whether the app's language needs the line that the PDF is in English; `:app` holds the rule (D304). */
+    val pdfLanguageNoted: () -> Boolean,
     navigationMapper: NavigationEventDestinationMapper<ReportPresentationNavigationEvent>,
     notificationMapper: NotificationUiMapper<ReportPresentationNotification>
 ) : BaseComposeHolder<ReportViewState, ReportPresentationNotification>(

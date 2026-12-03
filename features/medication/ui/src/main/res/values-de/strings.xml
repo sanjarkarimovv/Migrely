@@ -3,9 +3,9 @@
 <resources>
     <string name="medication_navigate_back">Zurück</string>
     <string name="log_title">Medikament genommen</string>
-    <string name="log_taken_at">Genommen um</string>
+    <string name="log_taken_at">Genommen</string>
     <string name="log_manage">Medikamente verwalten</string>
-    <string name="log_logged">%1$s um %2$s notiert</string>
+    <string name="log_logged">%1$s notiert: %2$s</string>
     <string name="log_undo">Rückgängig</string>
     <string name="log_done">Fertig</string>
     <string name="log_medication_description">%1$s notieren</string>
@@ -58,9 +58,9 @@
     <string name="medication_snackbar_undo">Rückgängig</string>
     <string name="medication_snackbar_dismiss">Schließen</string>
     <string name="prompt_effect_title">Wie gut hat %1$s geholfen?</string>
-    <string name="prompt_effect_taken">Genommen um %1$s</string>
-    <string name="prompt_effect_taken_dose">Genommen um %1$s · %2$s</string>
-    <string name="prompt_effect_taken_dose_spoken">Genommen um %1$s, %2$s</string>
+    <string name="prompt_effect_taken">Genommen: %1$s</string>
+    <string name="prompt_effect_taken_dose">Genommen: %1$s · %2$s</string>
+    <string name="prompt_effect_taken_dose_spoken">Genommen: %1$s, %2$s</string>
     <string name="prompt_effect_skip">Bei diesem nicht mehr fragen</string>
     <string name="effect_not_at_all">Gar nicht</string>
     <string name="effect_a_little">Etwas</string>

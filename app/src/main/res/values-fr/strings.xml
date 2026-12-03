@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="shortcut_start_attack">Début de la migraine</string>
+    <string name="shortcut_start_attack_long">Noter le début d’une migraine</string>
+    <string name="notification_channel_daily">Rappel quotidien</string>
+    <string name="notification_channel_effect">Cela a-t-il aidé ?</string>
+    <string name="notification_daily_title">Comment s’est passée la journée ?</string>
+    <string name="notification_daily_text">Marquez un jour sans douleur ou notez une migraine.</string>
+    <string name="notification_daily_pain_free">Jour sans douleur</string>
+    <string name="notification_daily_log">Noter une migraine</string>
+    <string name="notification_attack_logged">Non marqué. Ouvrez Migrely pour voir la journée.</string>
+    <string name="notification_effect_title">Cela a-t-il aidé ?</string>
+    <string name="notification_effect_text">Appuyez pour répondre dans Migrely.</string>
+    <string name="notification_public_title">Rappel</string>
+    <string name="notification_channel_visit">Rendez-vous médical</string>
+    <string name="notification_channel_visit_description">Un rappel deux jours avant votre prochain rendez-vous</string>
+    <string name="notification_visit_title">Votre rendez-vous est le %1$s</string>
+    <string name="notification_visit_text">Préparez un rapport pour votre rendez-vous.</string>
+</resources>

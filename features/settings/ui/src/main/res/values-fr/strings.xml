@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_back">Retour</string>
+    <string name="settings_cancel">Annuler</string>
+    <string name="settings_section_diary">Votre journal</string>
+    <string name="settings_section_look">Apparence</string>
+    <string name="settings_section_help">Aide</string>
+    <string name="settings_section_privacy">Confidentialité et à propos</string>
+    <string name="settings_reminders">Rappels</string>
+    <string name="settings_reminders_summary">Un rappel quotidien et une question sur l’effet d’un médicament</string>
+    <string name="settings_your_data">Vos données</string>
+    <string name="settings_your_data_summary">Sauvegarder, exporter pour Excel et importer</string>
+    <string name="settings_track_periods">Suivre les règles</string>
+    <string name="settings_track_periods_summary">Marquez les jours de règles sur l’Accueil et dans l’Historique. Les marques que vous avez enregistrées restent dans tous les cas.</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_system">Comme le téléphone</string>
+    <string name="settings_theme_note">Pendant une migraine, Migrely reste sombre.</string>
+    <string name="settings_warning_signs">Signes d’alerte</string>
+    <string name="settings_warning_signs_summary">Quand appeler le numéro d’urgence et quand consulter un médecin en urgence</string>
+    <string name="settings_about">À propos de Migrely</string>
+    <string name="settings_about_summary">Ce qu’est Migrely, et ce qu’il n’est pas</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_privacy_summary">Ce que Migrely conserve, et où</string>
+    <string name="settings_licences">Licences open source</string>
+    <string name="settings_licences_summary">Les bibliothèques et polices avec lesquelles Migrely est conçu</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_section_share">Partager et noter</string>
+    <string name="settings_share">Partager Migrely</string>
+    <string name="settings_share_summary">Envoyez à quelqu’un le lien vers Migrely. Vos données ne sont pas incluses.</string>
+    <string name="settings_share_action">choisir avec quelle application partager</string>
+    <string name="settings_rate">Noter Migrely sur Google Play</string>
+    <string name="settings_rate_summary">Ouvre la page de Migrely dans la boutique, en dehors de l’application</string>
+    <string name="settings_rate_action">ouvrir Google Play</string>
+    <string name="settings_share_chooser">Partager Migrely</string>
+    <string name="settings_play_unavailable">Aucune application de ce téléphone ne peut ouvrir Google Play.</string>
+    <string name="settings_share_unavailable">Aucune application de ce téléphone ne permet de partager le lien.</string>
+    <string name="settings_delete_all">Supprimer toutes les données</string>
+    <string name="settings_delete_all_summary">Toutes les données, les paramètres et les copies de ce téléphone</string>
+    <string name="settings_delete_title">Supprimer toutes les données ?</string>
+    <string name="settings_delete_warning">Tout ce que Migrely conserve sur ce téléphone sera supprimé, et cette action ne peut pas être annulée.</string>
+    <string name="settings_delete_what">C’est-à-dire : chaque migraine, médicament et jour marqué, vos paramètres, les copies automatiques et tout rapport. Les rappels s’arrêtent. Les sauvegardes que vous avez exportées restent là où vous les avez enregistrées.</string>
+    <string name="settings_android_backup">La sauvegarde de Migrely faite par Android est remplacée lors de la prochaine sauvegarde de votre téléphone, en général dans un délai d’un jour.</string>
+    <string name="settings_delete_field">Tapez %1$s pour confirmer</string>
+    <string name="settings_delete_confirm">Tout supprimer</string>
+    <string name="settings_deleting">Suppression de vos données</string>
+    <string name="settings_not_deleted">Impossible de tout supprimer. Réessayez.</string>
+    <string name="settings_warning_signs_call">Appelez le numéro d’urgence si un mal de tête s’accompagne de l’un de ces signes :</string>
+    <string-array name="settings_warning_signs_list">
+        <item>Une douleur extrêmement forte, apparue soudainement</item>
+        <item>Une faiblesse ou une perte de mouvement d’un côté du corps ou du visage</item>
+        <item>Des difficultés à parler ou à se souvenir des choses</item>
+        <item>Une perte de la vue, ou une vision floue ou double</item>
+        <item>Une somnolence ou une confusion</item>
+        <item>Des convulsions</item>
+        <item>Une très forte fièvre et des signes de méningite, comme une raideur de la nuque</item>
+        <item>Des taches sur la peau qui ne s’effacent pas sous un verre appuyé dessus (cela peut être plus difficile à voir sur une peau brune ou noire)</item>
+        <item>Un choc ou une blessure à la tête au cours des 3 derniers mois</item>
+    </string-array>
+    <string name="settings_warning_signs_no_drive">Ne prenez pas le volant pour aller à l’hôpital. Appelez le numéro d’urgence.</string>
+    <string name="settings_warning_signs_urgent">Consultez un médecin en urgence si vous avez une crise de migraine et :</string>
+    <string-array name="settings_warning_signs_urgent_list">
+        <item>Elle dure depuis plus de 72 heures</item>
+        <item>Les symptômes de l’aura durent plus de 1 heure à chaque fois</item>
+        <item>Vous êtes enceinte ou venez d’accoucher</item>
+    </string-array>
+    <string name="settings_warning_signs_other">Si un autre symptôme vous inquiète, consultez un médecin en urgence.</string>
+    <string name="settings_about_diary">Migrely est un journal des maux de tête. Il vous aide à garder une trace de vos migraines, des médicaments que vous prenez et de ce qui pourrait les déclencher, pour repérer des tendances et en parler avec votre médecin.</string>
+    <string name="settings_about_not_medical">Migrely n’est pas un dispositif médical. Il ne diagnostique, ne traite ni ne prévient aucune maladie, et rien de son contenu ne constitue un avis médical. Ses chiffres et ses tendances viennent uniquement de ce que vous avez noté.</string>
+    <string name="settings_about_doctor">Parlez à un médecin de vos maux de tête, et avant de commencer, d’arrêter ou de modifier un traitement.</string>
+    <string name="settings_about_urgent">Si un mal de tête s’accompagne de l’un des signes d’urgence de la page « Signes d’alerte », appelez le numéro d’urgence.</string>
+    <string name="settings_privacy_offline">Migrely n’a pas d’autorisation d’accès à Internet : l’application elle-même ne peut donc rien envoyer par Internet. Il n’y a pas de compte à créer ni de connexion.</string>
+    <string name="settings_privacy_purchase">Premium s’achète via Google Play, qui se connecte à Internet pour l’achat.</string>
+    <string name="settings_privacy_phone">Vos données restent sur ce téléphone. Si la sauvegarde d’Android est activée, elle peut aussi les copier dans votre compte Google. Sous Android 9 et versions ultérieures, elle ne le fait que si elle peut chiffrer la copie de bout en bout, ce qui nécessite un verrouillage de l’écran. Sous Android 8, Migrely ne peut pas l’exiger : la copie peut donc ne pas être chiffrée de bout en bout. Android peut aussi transférer vos données vers un nouveau téléphone lors de sa configuration.</string>
+    <string name="settings_privacy_files">En dehors de la sauvegarde d’Android et du transfert vers un nouveau téléphone, vos données ne quittent le téléphone que dans un fichier que vous exportez vous-même : une sauvegarde, une feuille de calcul ou un rapport pour votre médecin. Ce fichier va là où vous l’envoyez.</string>
+    <string name="settings_privacy_delete">« Supprimer toutes les données », à la fin des Paramètres, efface tout ce que Migrely conserve sur ce téléphone.</string>
+    <string name="settings_licences_intro">Migrely est conçu avec ces bibliothèques et polices open source.</string>
+    <string name="settings_not_saved">Impossible d’enregistrer. Réessayez.</string>
+    <string name="settings_message_dismiss">Fermer</string>
+    <string name="settings_privacy_policy_link">Lire toute la politique de confidentialité (en anglais)</string>
+    <string name="settings_privacy_policy_action">lire toute la politique de confidentialité</string>
+</resources>

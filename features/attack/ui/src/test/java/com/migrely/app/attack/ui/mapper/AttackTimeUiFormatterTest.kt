@@ -11,20 +11,23 @@ private val START = Instant.parse("2026-10-23T09:05:00Z").toEpochMilli()
 private const val DAY = 24 * 3_600_000L
 
 class AttackTimeUiFormatterTest {
-    private fun formatter(deviceZone: String = "Asia/Tashkent", is24Hour: Boolean = true) =
-        AttackTimeUiFormatter(
-            locale = { Locale.UK },
-            is24HourFormat = { is24Hour },
-            deviceZone = { ZoneId.of(deviceZone) },
-            bestDateTimePattern = { _, skeleton ->
-                when (skeleton) {
-                    "Hm" -> "HH:mm"
-                    "hm" -> "h:mm a"
-                    "EEEdMMM" -> "EEE d MMM"
-                    else -> "EEEE, d MMMM"
-                }
+    private fun formatter(
+        deviceZone: String = "Asia/Tashkent",
+        is24Hour: Boolean = true,
+        locale: Locale = Locale.UK
+    ) = AttackTimeUiFormatter(
+        locale = { locale },
+        is24HourFormat = { is24Hour },
+        deviceZone = { ZoneId.of(deviceZone) },
+        bestDateTimePattern = { _, skeleton ->
+            when (skeleton) {
+                "Hm" -> "HH:mm"
+                "hm" -> "h:mm a"
+                "EEEdMMM" -> "EEE d MMM"
+                else -> "EEEE, d MMMM"
             }
-        )
+        }
+    )
 
     @Test
     fun `When formatting a date and time then weekday, date and clock`() {
@@ -66,6 +69,24 @@ class AttackTimeUiFormatterTest {
     @Test
     fun `When formatting the day then the full weekday and date`() {
         assertEquals("Friday, 23 October", formatter().formatDay(START, "Asia/Tashkent"))
+    }
+
+    /** French writes weekdays in lower case; the day under the title starts upper case (design D3). */
+    @Test
+    fun `Given French when formatting the day then it starts upper case`() {
+        assertEquals(
+            "Vendredi, 23 octobre",
+            formatter(locale = Locale.FRANCE).formatDay(START, "Asia/Tashkent")
+        )
+    }
+
+    /** A date that may sit inside a sentence keeps its language's case. */
+    @Test
+    fun `Given French when formatting a date and time then its case is kept`() {
+        assertEquals(
+            "ven. 23 oct., 14:05",
+            formatter(locale = Locale.FRANCE).formatDateTime(START, "Asia/Tashkent")
+        )
     }
 
     @Test

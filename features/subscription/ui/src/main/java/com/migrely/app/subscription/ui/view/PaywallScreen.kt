@@ -168,6 +168,7 @@ fun PaywallDependencies.Paywall(
     BackHandler(onBack = onClose)
     PaywallContents(
         context = context,
+        pdfLanguageNoted = pdfLanguageNoted(),
         viewState = paywallViewStateUiMapper.toUi(viewState),
         chosen = chosen,
         unlocked = unlocked,
@@ -210,11 +211,15 @@ fun PaywallDependencies.Paywall(
     )
 }
 
-/** The paywall itself, without its view model. */
+/**
+ * The paywall itself, without its view model. [pdfLanguageNoted] adds the line that the PDF is in
+ * English under the lead text, for an app whose language is not English (BRD D304 (11), design D4).
+ */
 @Suppress("LongParameterList")
 @Composable
 fun PaywallContents(
     context: PaywallContextUiModel,
+    pdfLanguageNoted: Boolean,
     viewState: PaywallViewStateUiModel,
     chosen: PremiumPlanUiModel?,
     unlocked: PremiumStatusUiModel?,
@@ -275,7 +280,7 @@ fun PaywallContents(
                         if (unlocked != null) {
                             PaywallSuccess(unlocked, actions)
                         } else {
-                            PaywallOffer(context, viewState, chosen, actions)
+                            PaywallOffer(context, pdfLanguageNoted, viewState, chosen, actions)
                         }
                     }
                 }
@@ -287,11 +292,12 @@ fun PaywallContents(
 @Composable
 private fun PaywallOffer(
     context: PaywallContextUiModel,
+    pdfLanguageNoted: Boolean,
     viewState: PaywallViewStateUiModel,
     chosen: PremiumPlanUiModel?,
     actions: PaywallActions
 ) {
-    Headline(context)
+    Headline(context, pdfLanguageNoted)
     // The cards stay while Google Play's sheet is open, so the screen does not jump.
     var shownOffers by rememberSaveable { mutableStateOf<PaywallOffersUiModel?>(null) }
     when (viewState) {
@@ -345,8 +351,13 @@ private fun PaywallOffer(
     Benefits()
 }
 
+/**
+ * The headline and lead for the entry; in an app whose language is not English, the line that the
+ * PDF is in English under them, so it is read before the plans and the buy button (BRD D304 (11),
+ * design D4). Styled as the report screen's own line: no icon, not a heading, no live region.
+ */
 @Composable
-private fun Headline(context: PaywallContextUiModel) {
+private fun Headline(context: PaywallContextUiModel, pdfLanguageNoted: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(context.headline()),
@@ -358,6 +369,13 @@ private fun Headline(context: PaywallContextUiModel) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (pdfLanguageNoted) {
+            Text(
+                stringResource(R.string.subscription_pdf_language_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -722,6 +740,7 @@ private fun PaywallPreview() {
     MigrelyTheme {
         PaywallContents(
             context = PaywallContextUiModel.Report,
+            pdfLanguageNoted = false,
             viewState = PaywallViewStateUiModel.Ready(PREVIEW_OFFERS),
             chosen = null,
             unlocked = null,
@@ -737,6 +756,7 @@ private fun PaywallPendingLightPreview() {
     MigrelyTheme(dark = false) {
         PaywallContents(
             context = PaywallContextUiModel.Patterns,
+            pdfLanguageNoted = false,
             viewState = PaywallViewStateUiModel.Ready(
                 PREVIEW_OFFERS.copy(status = PremiumStatusUiModel.Pending)
             ),
@@ -754,6 +774,7 @@ private fun PaywallUnavailablePreview() {
     MigrelyTheme {
         PaywallContents(
             context = PaywallContextUiModel.Insights,
+            pdfLanguageNoted = false,
             viewState = PaywallViewStateUiModel.Unavailable,
             chosen = null,
             unlocked = null,
@@ -769,6 +790,7 @@ private fun PaywallLifetimePreview() {
     MigrelyTheme {
         PaywallContents(
             context = PaywallContextUiModel.Settings,
+            pdfLanguageNoted = false,
             viewState = PaywallViewStateUiModel.Loading,
             chosen = null,
             unlocked = PremiumStatusUiModel.Lifetime(subscriptionRenewsToo = true),

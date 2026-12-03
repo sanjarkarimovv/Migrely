@@ -53,6 +53,7 @@ class ReportCreditSwitchTest {
         MigrelyTheme {
             ReportContents(
                 viewState = viewState,
+                pdfLanguageNoted = false,
                 period = ReportPeriodUiModel.Default,
                 includeNotes = false,
                 actions = ReportActions(

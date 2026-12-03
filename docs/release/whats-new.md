@@ -3,6 +3,72 @@
 Each release's text for Play Console › Create new release › Release notes. Play allows at most 500 characters per
 language. en-US is the default, and other languages fall back to it.
 
+## 1.5.0 (versionCode 18)
+
+The text covers `develop` fd1e2ff6 since `v1.4.1`: D304 (Spanish, Portuguese (Brazil) and French, change
+`add-es-pt-fr-localization`, #310 to #317), D305 (#318, PR #319: the "Still going?" card first when due) and #306 (#304,
+#305). The new languages follow the phone's language list or, on Android 13 and later, Android's per-app language; the
+PDF report stays in English (D304 (11)), so every block says so. The changed warning sign (item 9, D304 (18) (d)) is
+announced only in de-DE, without quoting the item (medical-reviewer's wording, lead pick): the English item did not
+change, and es, pt and fr are new. The "Still going?" bullet stays only while #318's fix (PR #319) is in the release SHA
+and QA acceptance 1 (title and 72-hour line on first view at 200% portrait) passes in all five languages; otherwise
+delete it from all five blocks and recount. Nothing about money or Premium. The es-419 block also goes into es-ES and
+es-US, and fr-FR into fr-CA (D304 (12)). Other languages fall back to en-US. `medical-reviewer` and
+`legal-finance-analyst` PASS 2026-12-03 (each had one CHANGE on the de-DE warning-sign bullet, applied word for word).
+It does not say "medically reviewed" or "approved" (the clinician sign-off, T31, is open). Characters: en-US 307, de-DE
+340, es-419 368, pt-BR 375, fr-FR 443 of 500.
+
+```
+<en-US>
+New:
+• Migrely in Spanish, Portuguese (Brazil) and French. It follows your phone's language, or the app language in Android 13 and later. The PDF report stays in English.
+Fixes:
+• When a migraine has lasted 72 hours, the "Still going?" card now comes first on Home, also with very large text.
+• Small fixes.
+</en-US>
+```
+
+```
+<de-DE>
+Neu:
+• Migrely gibt es jetzt auch auf Spanisch, Portugiesisch (Brasilien) und Französisch.
+Korrekturen:
+• Dauert eine Migräne seit 72 Stunden an, steht „Hält sie noch an?“ jetzt zuerst auf der Startseite, auch bei sehr großer Schrift.
+• Ein Punkt auf der Seite „Warnzeichen“ in den Einstellungen ist klarer formuliert.
+• Kleine Korrekturen.
+</de-DE>
+```
+
+```
+<es-419>
+Novedades:
+• Migrely ahora está en español, portugués (Brasil) y francés. Sigue el idioma de tu teléfono, o el idioma de la app en Android 13 y posteriores. El informe en PDF para tu médico está en inglés.
+Correcciones:
+• Cuando una migraña lleva 72 horas, la tarjeta “¿Sigue?” ahora aparece primero en Inicio, también con el texto muy grande.
+• Pequeñas correcciones.
+</es-419>
+```
+
+```
+<pt-BR>
+Novidades:
+• O Migrely agora está em português (Brasil), espanhol e francês. Ele segue o idioma do seu telefone, ou o idioma do app no Android 13 e posteriores. O relatório em PDF para o seu médico está em inglês.
+Correções:
+• Quando uma enxaqueca chega a 72 horas, o cartão “Continua?” agora aparece primeiro no Início, também com o texto muito grande.
+• Pequenas correções.
+</pt-BR>
+```
+
+```
+<fr-FR>
+Nouveautés :
+• Migrely est maintenant en français, espagnol et portugais (Brésil). L’application suit la langue de votre téléphone, ou la langue de l’application sous Android 13 et versions ultérieures. Le rapport PDF pour votre médecin est en anglais.
+Corrections :
+• Quand une migraine dure depuis 72 heures, la carte « Toujours en cours ? » s’affiche désormais en premier sur l’Accueil, même avec un texte très grand.
+• Petites corrections.
+</fr-FR>
+```
+
 ## 1.4.1 (versionCode 17)
 
 Patch over `v1.4.0`, covering `develop` 1f06e038: #288 (the Settings "Warning signs" summary now names both the

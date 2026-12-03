@@ -1,5 +1,6 @@
 package com.migrely.app.history.ui.mapper
 
+import com.migrely.app.designsystem.format.capitalizeStart
 import com.migrely.app.history.ui.model.HistoryTimeRangeUiModel
 import java.time.DateTimeException
 import java.time.Instant
@@ -20,9 +21,9 @@ class HistoryTimeUiFormatter(
     private val deviceZone: () -> ZoneId,
     private val bestDateTimePattern: (Locale, String) -> String
 ) {
-    /** "October 2026" for the month header. */
+    /** "October 2026" for the month header, with a capital (BRD D304 (5), design D3). */
     fun formatMonthTitle(year: Int, month: Int): String =
-        format("MMMMy", YearMonth.of(year, month).atDay(1))
+        capitalizeStart(format("MMMMy", YearMonth.of(year, month).atDay(1)), locale())
 
     /** "October" for the month card and the list titles. */
     fun formatMonthName(year: Int, month: Int): String =

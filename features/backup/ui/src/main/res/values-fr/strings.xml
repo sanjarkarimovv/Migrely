@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="your_data_title">Vos données</string>
+    <string name="your_data_back">Retour</string>
+    <string name="your_data_export_backup">Exporter une sauvegarde (JSON)</string>
+    <string name="your_data_export_backup_summary">Tout ce que vous avez noté, à restaurer sur ce téléphone ou sur un nouveau</string>
+    <string name="your_data_export_csv">Exporter pour Excel (CSV)</string>
+    <string name="your_data_export_csv_summary">Une ligne par migraine, à lire ou à partager</string>
+    <string name="your_data_import">Importer une sauvegarde</string>
+    <string name="your_data_import_summary">Depuis un fichier de sauvegarde Migrely</string>
+    <string name="your_data_restore_copy">Restaurer la copie du %1$s</string>
+    <string name="your_data_restore_copy_summary">Enregistrée sur ce téléphone avant le dernier remplacement de vos données</string>
+    <string name="your_data_restore_title">Restaurer la copie du %1$s ?</string>
+    <string name="your_data_restore_replaces">Elle remplace ce qui se trouve actuellement sur ce téléphone. Une copie de ce qui s’y trouve est d’abord enregistrée, pour que vous puissiez revenir en arrière.</string>
+    <string name="your_data_restore">Restaurer</string>
+    <plurals name="your_data_restored">
+        <item quantity="one">Copie restaurée : %d migraine.</item>
+        <item quantity="many">Copie restaurée : %d migraines.</item>
+        <item quantity="other">Copie restaurée : %d migraines.</item>
+    </plurals>
+    <string name="your_data_note">Migrely n’a pas d’autorisation d’accès à Internet. Vos données restent sur ce téléphone, dans la sauvegarde d’Android si elle est activée, lors d’un transfert vers un nouveau téléphone et dans tout fichier que vous exportez.</string>
+    <string name="your_data_working">Traitement de votre fichier</string>
+    <string name="your_data_confirm_title">Importer cette sauvegarde ?</string>
+    <string name="your_data_confirm_holds">Elle contient %1$s, %2$s et %3$s.</string>
+    <plurals name="your_data_migraines">
+        <item quantity="one">%d migraine</item>
+        <item quantity="many">%d migraines</item>
+        <item quantity="other">%d migraines</item>
+    </plurals>
+    <plurals name="your_data_medications">
+        <item quantity="one">%d médicament</item>
+        <item quantity="many">%d médicaments</item>
+        <item quantity="other">%d médicaments</item>
+    </plurals>
+    <plurals name="your_data_marked_days">
+        <item quantity="one">%d jour marqué</item>
+        <item quantity="many">%d jours marqués</item>
+        <item quantity="other">%d jours marqués</item>
+    </plurals>
+    <string name="your_data_confirm_choice">Ce téléphone contient déjà des données.\n\n« Ajouter » les conserve et ajoute ce qui est nouveau.\n\n« Remplacer » les remplace par la sauvegarde. Une copie de ce qui s’y trouve est d’abord enregistrée.</string>
+    <string name="your_data_add">Ajouter</string>
+    <string name="your_data_replace">Remplacer</string>
+    <string name="your_data_import_confirm">Importer</string>
+    <string name="your_data_cancel">Annuler</string>
+    <string name="your_data_backup_saved">Sauvegarde enregistrée.</string>
+    <string name="your_data_csv_saved">Enregistré pour Excel.</string>
+    <plurals name="your_data_replaced">
+        <item quantity="one">Sauvegarde importée : %d migraine.</item>
+        <item quantity="many">Sauvegarde importée : %d migraines.</item>
+        <item quantity="other">Sauvegarde importée : %d migraines.</item>
+    </plurals>
+    <plurals name="your_data_added">
+        <item quantity="one">%d migraine ajoutée.</item>
+        <item quantity="many">%d migraines ajoutées.</item>
+        <item quantity="other">%d migraines ajoutées.</item>
+    </plurals>
+    <plurals name="your_data_already_here">
+        <item quantity="one">%d était déjà là.</item>
+        <item quantity="many">%d étaient déjà là.</item>
+        <item quantity="other">%d étaient déjà là.</item>
+    </plurals>
+    <string name="your_data_added_others">Les autres données ont été ajoutées. Toutes les migraines du fichier étaient déjà là.</string>
+    <string name="your_data_added_new_entries">Les nouvelles données ont été ajoutées.</string>
+    <string name="your_data_nothing_new">Rien de nouveau : tout ce que contient le fichier est déjà là.</string>
+    <string name="your_data_not_a_backup">Ce fichier n’est pas une sauvegarde Migrely. Rien n’a été modifié.</string>
+    <string name="your_data_newer">Mettez à jour Migrely pour ouvrir ce fichier.</string>
+    <string name="your_data_storage_full">La mémoire de votre téléphone est pleine. Libérez de l’espace et réessayez.</string>
+    <string name="your_data_something_went_wrong">Un problème est survenu. Rien n’a été modifié.</string>
+    <string name="your_data_no_file_picker">Aucune application de ce téléphone ne permet de choisir un fichier.</string>
+    <string name="your_data_message_dismiss">Fermer</string>
+</resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.migrely.app.designsystem.format.MigrelyDateFormat
+import com.migrely.app.designsystem.format.capitalizeStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.reminders.ui.R
 import java.time.LocalDate
@@ -112,7 +113,10 @@ private fun NextVisitRow(
     onPick: () -> Unit
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val value = nextVisit?.let { MigrelyDateFormat.short(it, today, locale) }
+    // The date opens its line, so its weekday starts upper case (design D3).
+    val value = nextVisit?.let {
+        capitalizeStart(MigrelyDateFormat.short(it, today, locale), locale)
+    }
         ?: stringResource(R.string.reminders_visit_not_set)
     val description = nextVisit?.let {
         stringResource(R.string.reminders_visit_description, MigrelyDateFormat.spoken(it, locale))

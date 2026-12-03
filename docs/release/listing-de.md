@@ -1,9 +1,13 @@
 # Play store listing, German (de-DE)
 
-DRAFT for review (T79, 2026-11-27, `aso-seo-specialist` aso-140). Not approved and not in Play Console. It needs `medical-reviewer`
-for every health sentence and `legal-finance-analyst` for claims, product names and policy, and the owner enters it in Play
-Console (BRD §5 of the handbook). It covers Germany, Austria and Switzerland: Play has one German listing (`de-DE`), and
-Google shows it to German-language users in all three. The English listing is [`listing.md`](listing.md).
+APPROVED on 2026-12-01 for the owner to enter (T79, `aso-seo-specialist` aso-de-final). Not in Play Console yet: the owner
+enters it in Play Console only after 1.4.1 is live (handbook section 5). Written 2026-11-27 (aso-140). Reviews: `medical-reviewer`
+2026-11-27 (re-check at a8aa0cf2 covers the title and DE-FULL-31) and `legal-finance-analyst` 2026-11-27 (`reports/2026-11-27-legal-aso140.md`,
+section 10, and `reports/2026-11-27-legal-tm-knockout.md` for the name). Re-checked on 2026-12-01 against the privacy policy
+of 30 November 2026: the only changes since 27 November are the effective date and the website section, so every app,
+permission, backup and purchase sentence still matches. Open limits, as in the app: no native speaker and no German-speaking
+clinician (T31) have read it, and the trademark question Migrely/Migrelle stays with a lawyer. It covers Germany, Austria
+and Switzerland: Play has one German listing (`de-DE`), and Google shows it to German-language users in all three. The English listing is [`listing.md`](listing.md).
 
 Sources of the wording: the app's own German strings (`values-de`) and the decisions in D195: du-form, "kein
 Medizinprodukt", "Bericht für die Arztpraxis", "Akutmedikation", "Einmalkauf", never "Anfall". The PDF report and the CSV stay
@@ -20,6 +24,8 @@ in English (D195 (4), (5)), so this listing never says the PDF is German and say
 | Graphics | German screenshots and feature graphic: later phase (`aso-140` plan, not in this file) |
 
 ## Full description (≤ 4000)
+
+Note (2026-12-03): the last sentence of the "Für deine Arztpraxis" section (five app languages) goes live only with 1.5.0, in the same Console send as the es, pt-BR and fr listings.
 
 ```text
 Migrely ist ein privates Migräne-Tagebuch für Android. Notiere eine Attacke mit drei Fingertipps, auch im dunklen Zimmer, sieh jeden Monat als Nachthimmel und nimm einen klaren Bericht mit zur Arztpraxis.
@@ -42,7 +48,7 @@ Akutmedikation im Blick
 
 Für deine Arztpraxis (Premium)
 • Ein PDF-Bericht mit Zusammenfassung, Kalender sowie jeder Migräne und jedem Medikament, den du deiner Ärztin oder deinem Arzt zeigen kannst
-• Der PDF-Bericht, die Tabellen-Datei (CSV) und die Datenschutzerklärung sind auf Englisch. Die App selbst gibt es auf Deutsch und Englisch
+• Der PDF-Bericht, die Tabellen-Datei (CSV) und die Datenschutzerklärung sind auf Englisch. Die App selbst gibt es auf Deutsch, Englisch, Spanisch, Portugiesisch und Französisch
 
 Auswertung (Premium)
 • Auslöser, die oft zusammen mit deiner Migräne notiert wurden, wann sie auftritt, wie du deine Medikamente bewertet hast, die Tage um deine Periode und die letzten 12 Monate auf einen Blick

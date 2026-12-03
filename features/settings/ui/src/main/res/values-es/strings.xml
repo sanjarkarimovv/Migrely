@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="settings_title">Configuración</string>
+    <string name="settings_back">Atrás</string>
+    <string name="settings_cancel">Cancelar</string>
+    <string name="settings_section_diary">Tu diario</string>
+    <string name="settings_section_look">Apariencia</string>
+    <string name="settings_section_help">Ayuda</string>
+    <string name="settings_section_privacy">Privacidad e información</string>
+    <string name="settings_reminders">Recordatorios</string>
+    <string name="settings_reminders_summary">Un recordatorio diario y la pregunta de si un medicamento ayudó</string>
+    <string name="settings_your_data">Tus datos</string>
+    <string name="settings_your_data_summary">Copia de seguridad, exportar para Excel e importar</string>
+    <string name="settings_track_periods">Registrar la menstruación</string>
+    <string name="settings_track_periods_summary">Marca los días de menstruación en Inicio y en Historial. Las marcas que guardaste se conservan en cualquier caso.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_system">Igual que el teléfono</string>
+    <string name="settings_theme_note">Durante una migraña, Migrely se mantiene oscuro.</string>
+    <string name="settings_warning_signs">Señales de alarma</string>
+    <string name="settings_warning_signs_summary">Cuándo llamar al número local de emergencias y cuándo buscar atención médica urgente</string>
+    <string name="settings_about">Acerca de Migrely</string>
+    <string name="settings_about_summary">Qué es Migrely y qué no es</string>
+    <string name="settings_privacy">Privacidad</string>
+    <string name="settings_privacy_summary">Qué guarda Migrely y dónde</string>
+    <string name="settings_licences">Licencias de código abierto</string>
+    <string name="settings_licences_summary">Las bibliotecas y fuentes con las que está hecho Migrely</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_section_share">Compartir y valorar</string>
+    <string name="settings_share">Compartir Migrely</string>
+    <string name="settings_share_summary">Envía a alguien el enlace a Migrely. Tus registros no se incluyen.</string>
+    <string name="settings_share_action">elegir con qué app compartir</string>
+    <string name="settings_rate">Valorar Migrely en Google Play</string>
+    <string name="settings_rate_summary">Abre la página de Migrely en la tienda, fuera de la app</string>
+    <string name="settings_rate_action">abrir Google Play</string>
+    <string name="settings_share_chooser">Compartir Migrely</string>
+    <string name="settings_play_unavailable">Este teléfono no tiene ninguna app que pueda abrir Google Play.</string>
+    <string name="settings_share_unavailable">Este teléfono no tiene ninguna app para compartir el enlace.</string>
+    <string name="settings_delete_all">Borrar todos los datos</string>
+    <string name="settings_delete_all_summary">Todos los registros, la configuración y las copias de este teléfono</string>
+    <string name="settings_delete_title">¿Borrar todos los datos?</string>
+    <string name="settings_delete_warning">Todo lo que Migrely guarda en este teléfono desaparece, y no se puede deshacer.</string>
+    <string name="settings_delete_what">Es decir: cada migraña, medicamento y día marcado, tu configuración, las copias automáticas y cualquier informe. Los recordatorios se detienen. Las copias de seguridad que exportaste se quedan donde las guardaste.</string>
+    <string name="settings_android_backup">La copia de seguridad propia de Android de Migrely se reemplaza la próxima vez que tu teléfono haga una copia de seguridad, normalmente en el plazo de un día.</string>
+    <string name="settings_delete_field">Escribe %1$s para confirmar</string>
+    <string name="settings_delete_confirm">Borrar todo</string>
+    <string name="settings_deleting">Borrando tus datos</string>
+    <string name="settings_not_deleted">No se pudo borrar todo. Inténtalo de nuevo.</string>
+    <string name="settings_warning_signs_call">Llama al número local de emergencias si un dolor de cabeza viene con cualquiera de estos signos:</string>
+    <string-array name="settings_warning_signs_list">
+        <item>Un dolor extremadamente fuerte que empezó de repente</item>
+        <item>Debilidad o pérdida de movimiento en un lado del cuerpo o de la cara</item>
+        <item>Problemas para hablar o para recordar cosas</item>
+        <item>Pérdida de la vista, o visión borrosa o doble</item>
+        <item>Somnolencia o confusión</item>
+        <item>Una convulsión</item>
+        <item>Fiebre muy alta y signos de meningitis, como rigidez en el cuello</item>
+        <item>Erupción o manchas en la piel que no desaparecen al presionar un vaso contra ellas (puede ser más difícil de ver en la piel morena o negra)</item>
+        <item>Un golpe o una lesión en la cabeza en los últimos 3 meses</item>
+    </string-array>
+    <string name="settings_warning_signs_no_drive">No conduzcas tú al hospital. Llama al número local de emergencias.</string>
+    <string name="settings_warning_signs_urgent">Busca atención médica urgente si tienes una crisis de migraña y:</string>
+    <string-array name="settings_warning_signs_urgent_list">
+        <item>Ha durado más de 72 horas</item>
+        <item>Los síntomas del aura duran más de 1 hora cada vez</item>
+        <item>Estás embarazada o acabas de tener un bebé</item>
+    </string-array>
+    <string name="settings_warning_signs_other">Si tienes cualquier otro síntoma que te preocupe, busca atención médica urgente.</string>
+    <string name="settings_about_diary">Migrely es un diario de dolores de cabeza. Te ayuda a llevar un registro de tus migrañas, de los medicamentos que tomas y de lo que podría desencadenarlas, para que veas patrones y los hables con tu médico.</string>
+    <string name="settings_about_not_medical">Migrely no es un dispositivo médico (producto sanitario). No diagnostica, trata ni previene ninguna enfermedad, y nada de lo que ofrece es consejo médico. Las cifras y los patrones salen únicamente de lo que anotas.</string>
+    <string name="settings_about_doctor">Habla con un médico sobre tus dolores de cabeza, y antes de empezar, dejar o cambiar un medicamento.</string>
+    <string name="settings_about_urgent">Si un dolor de cabeza viene con alguno de los signos de emergencia de la página “Señales de alarma”, llama al número local de emergencias.</string>
+    <string name="settings_privacy_offline">Migrely no tiene permiso de acceso a internet, así que la propia app no puede enviar nada por internet. No hay ninguna cuenta que crear ni nada en lo que iniciar sesión.</string>
+    <string name="settings_privacy_purchase">Premium se compra a través de Google Play, que se conecta a internet para la compra.</string>
+    <string name="settings_privacy_phone">Tus registros se quedan en este teléfono. Si la copia de seguridad propia de Android está activada, también puede copiarlos en tu cuenta de Google. En Android 9 y versiones posteriores, solo lo hace cuando puede cifrar la copia de extremo a extremo, para lo que se necesita un bloqueo de pantalla. En Android 8, Migrely no puede exigirlo, así que puede que la copia no esté cifrada de extremo a extremo. Android también puede pasar tus registros a un teléfono nuevo cuando lo configuras.</string>
+    <string name="settings_privacy_files">Aparte de la copia de seguridad propia de Android y del paso a un teléfono nuevo, tus registros solo salen del teléfono en un archivo que exportes tú: una copia de seguridad, una hoja de cálculo o un informe para tu médico. Ese archivo va adonde lo envíes.</string>
+    <string name="settings_privacy_delete">“Borrar todos los datos”, al final de Configuración, borra todo lo que Migrely guarda en este teléfono.</string>
+    <string name="settings_licences_intro">Migrely está hecho con estas bibliotecas y fuentes de código abierto.</string>
+    <string name="settings_not_saved">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="settings_message_dismiss">Cerrar</string>
+    <string name="settings_privacy_policy_link">Leer la política de privacidad completa (en inglés)</string>
+    <string name="settings_privacy_policy_action">leer la política de privacidad completa</string>
+</resources>

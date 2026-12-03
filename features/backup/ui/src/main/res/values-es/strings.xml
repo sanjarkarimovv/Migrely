@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, one neutral text for every es-* region (BRD D304): glossary and voice in openspec change
+     add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="your_data_title">Tus datos</string>
+    <string name="your_data_back">Atrás</string>
+    <string name="your_data_export_backup">Exportar una copia de seguridad (JSON)</string>
+    <string name="your_data_export_backup_summary">Todo lo que anotaste, para restaurarlo en este teléfono o en uno nuevo</string>
+    <string name="your_data_export_csv">Exportar para Excel (CSV)</string>
+    <string name="your_data_export_csv_summary">Una fila por migraña, para leer o compartir</string>
+    <string name="your_data_import">Importar una copia de seguridad</string>
+    <string name="your_data_import_summary">Desde un archivo de copia de seguridad de Migrely</string>
+    <string name="your_data_restore_copy">Restaurar la copia del %1$s</string>
+    <string name="your_data_restore_copy_summary">Guardada en este teléfono antes de la última vez que se reemplazaron tus registros</string>
+    <string name="your_data_restore_title">¿Restaurar la copia del %1$s?</string>
+    <string name="your_data_restore_replaces">Reemplaza lo que hay ahora en este teléfono. Antes se guarda una copia de lo que hay, para que puedas volver atrás.</string>
+    <string name="your_data_restore">Restaurar</string>
+    <plurals name="your_data_restored">
+        <item quantity="one">Copia restaurada: %d migraña.</item>
+        <item quantity="many">Copia restaurada: %d migrañas.</item>
+        <item quantity="other">Copia restaurada: %d migrañas.</item>
+    </plurals>
+    <string name="your_data_note">Migrely no tiene permiso de acceso a internet. Tus registros se quedan en este teléfono, en la copia de seguridad propia de Android si está activada, en una transferencia a un teléfono nuevo y en cualquier archivo que exportes.</string>
+    <string name="your_data_working">Procesando tu archivo</string>
+    <string name="your_data_confirm_title">¿Importar esta copia de seguridad?</string>
+    <string name="your_data_confirm_holds">Contiene %1$s, %2$s y %3$s.</string>
+    <plurals name="your_data_migraines">
+        <item quantity="one">%d migraña</item>
+        <item quantity="many">%d migrañas</item>
+        <item quantity="other">%d migrañas</item>
+    </plurals>
+    <plurals name="your_data_medications">
+        <item quantity="one">%d medicamento</item>
+        <item quantity="many">%d medicamentos</item>
+        <item quantity="other">%d medicamentos</item>
+    </plurals>
+    <plurals name="your_data_marked_days">
+        <item quantity="one">%d día marcado</item>
+        <item quantity="many">%d días marcados</item>
+        <item quantity="other">%d días marcados</item>
+    </plurals>
+    <string name="your_data_confirm_choice">Este teléfono ya tiene registros.\n\n“Añadir” los conserva y añade lo nuevo.\n\n“Reemplazar” los cambia por la copia de seguridad. Antes se guarda una copia de lo que hay.</string>
+    <string name="your_data_add">Añadir</string>
+    <string name="your_data_replace">Reemplazar</string>
+    <string name="your_data_import_confirm">Importar</string>
+    <string name="your_data_cancel">Cancelar</string>
+    <string name="your_data_backup_saved">Copia de seguridad guardada.</string>
+    <string name="your_data_csv_saved">Guardado para Excel.</string>
+    <plurals name="your_data_replaced">
+        <item quantity="one">Copia de seguridad importada: %d migraña.</item>
+        <item quantity="many">Copia de seguridad importada: %d migrañas.</item>
+        <item quantity="other">Copia de seguridad importada: %d migrañas.</item>
+    </plurals>
+    <plurals name="your_data_added">
+        <item quantity="one">Se añadió %d migraña.</item>
+        <item quantity="many">Se añadieron %d migrañas.</item>
+        <item quantity="other">Se añadieron %d migrañas.</item>
+    </plurals>
+    <plurals name="your_data_already_here">
+        <item quantity="one">%d ya estaba aquí.</item>
+        <item quantity="many">%d ya estaban aquí.</item>
+        <item quantity="other">%d ya estaban aquí.</item>
+    </plurals>
+    <string name="your_data_added_others">Se añadieron los demás registros. Todas las migrañas que contiene ya estaban aquí.</string>
+    <string name="your_data_added_new_entries">Se añadieron los registros nuevos.</string>
+    <string name="your_data_nothing_new">Nada nuevo: todo lo que contiene ya está aquí.</string>
+    <string name="your_data_not_a_backup">Este archivo no es una copia de seguridad de Migrely. No se cambió nada.</string>
+    <string name="your_data_newer">Actualiza Migrely para abrir este archivo.</string>
+    <string name="your_data_storage_full">Tu teléfono está lleno. Libera espacio e inténtalo de nuevo.</string>
+    <string name="your_data_something_went_wrong">Algo salió mal. No se cambió nada.</string>
+    <string name="your_data_no_file_picker">Este teléfono no tiene ninguna app para elegir un archivo.</string>
+    <string name="your_data_message_dismiss">Cerrar</string>
+</resources>

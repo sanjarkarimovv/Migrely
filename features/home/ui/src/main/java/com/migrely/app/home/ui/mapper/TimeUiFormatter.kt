@@ -1,5 +1,6 @@
 package com.migrely.app.home.ui.mapper
 
+import com.migrely.app.designsystem.format.capitalizeStart
 import com.migrely.app.home.ui.model.AttackTimeRangeUiModel
 import java.time.DateTimeException
 import java.time.Instant
@@ -43,9 +44,12 @@ class TimeUiFormatter(
         end = clockTime(endEpochMillis, zoneId, withCity = true)
     )
 
-    fun formatDayTitle(epochMillis: Long): String =
+    /** Today's date at the top of home, with a capital first letter (BRD D304 (5), design D3). */
+    fun formatDayTitle(epochMillis: Long): String = capitalizeStart(
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), "EEEEdMMMM"), locale())
-            .format(Instant.ofEpochMilli(epochMillis).atZone(deviceZone()))
+            .format(Instant.ofEpochMilli(epochMillis).atZone(deviceZone())),
+        locale()
+    )
 
     private fun clockTime(epochMillis: Long, zoneId: String, withCity: Boolean): String {
         val zone = zoneOf(zoneId)

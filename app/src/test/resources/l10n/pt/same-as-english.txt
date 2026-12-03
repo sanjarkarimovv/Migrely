@@ -1,0 +1,8 @@
+# Portuguese values that are rightly the same as English (BRD D304, design D6 check 4). One whole string value per
+# line, then a tab and why. ux-designer reviews this list in task 4.2; a value is not a word, so "OK" here allows only
+# a string that is exactly "OK".
+Migrely	brand name
+Premium	product tier name, glossary D5
+Migrely Premium	brand and tier name
+Aura	medical term, glossary row 5
+OK	Android's own pt-BR dialog button

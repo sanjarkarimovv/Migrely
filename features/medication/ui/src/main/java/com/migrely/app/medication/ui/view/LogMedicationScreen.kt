@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
+import com.migrely.app.designsystem.format.capitalizedStart
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.input.SingleLineFieldInView
 import com.migrely.app.designsystem.input.limitedEdit
@@ -437,8 +438,9 @@ private fun TimeRow(
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.content
             )
+            // Another day's weekday opens the line (design D3).
             Text(
-                text = time,
+                text = capitalizedStart(time),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                 color = colors.accent
             )

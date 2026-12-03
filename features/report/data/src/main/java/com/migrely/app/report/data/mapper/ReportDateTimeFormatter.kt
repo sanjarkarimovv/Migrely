@@ -23,13 +23,18 @@ class ReportDateTimeFormatter(
 
     /**
      * "9:00 AM" on a 12-hour phone in the US and "09:00" on a 24-hour one, as the app shows it. Its spaces do not
-     * break, so a narrow cell never leaves "AM" alone on a line.
+     * break, so a narrow cell never leaves "AM" alone on a line. The PDF is English (EC-REP-10, EC-L10N-39), so the
+     * time is English with the phone's region and keywords: a 12-hour phone in Spanish, Portuguese or French gets
+     * "PM", never "p. m.".
      */
     fun formatTime(time: ZonedDateTime): String {
-        val locale = locale()
+        val locale = english(locale())
         val skeleton = if (is24HourFormat()) "Hm" else "hm"
         return DateTimeFormatter.ofPattern(bestDateTimePattern(locale, skeleton), locale)
             .format(time)
             .replace(' ', NO_BREAK_SPACE)
     }
+
+    private fun english(locale: Locale): Locale =
+        Locale.Builder().setLocale(locale).setLanguage(Locale.ENGLISH.language).build()
 }

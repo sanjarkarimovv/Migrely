@@ -2,7 +2,8 @@
 
 > Migrely is a migraine and headache diary for Android. Log an attack in a few taps, see each month drawn as a night sky, and get your medicine days counted. It has no account and no internet permission, so it cannot send your entries over the internet. Logging is free; Premium adds a doctor report and Insights.
 
-- An Android app (Android 8 and later), in English, published by Sulton UzDev on Google Play: https://play.google.com/store/apps/details?id=com.migrely.app&referrer=utm_source%3Dmigrely.health%26utm_medium%3Dwebsite%26utm_campaign%3Dllms
+- An Android app (Android 8 and later), published by Sulton UzDev on Google Play: https://play.google.com/store/apps/details?id=com.migrely.app&referrer=utm_source%3Dmigrely.health%26utm_medium%3Dwebsite%26utm_campaign%3Dllms
+- The app is in English and German. It follows the phone's language or, on Android 13 and later, the app language in Android's settings. The PDF report stays in English.
 - No internet permission: Android stops it from connecting, so the app itself cannot send entries over the internet. On Android 13 and later, anyone can check this on their own phone: https://migrely.health/privacy-check/
 - Android's own backup may copy the entries to the user's Google account. On Android 9 and later the app allows this only end-to-end encrypted, which needs a screen lock; without one, the entries move only by direct transfer to a new phone. On Android 8 they are backed up like other apps' data. Files the user exports go wherever they send them.
 - No account, no ads, and no analytics or tracking code of its own.
@@ -19,7 +20,7 @@
 - [Medication-overuse headache](https://migrely.health/medication-overuse-headache/): How headache and medicine days are counted, how they compare with NHS advice, and how it is treated.
 - [Menstrual migraine](https://migrely.health/menstrual-migraine/): The window around your period that doctors use, how long to track it, and keeping period data private.
 - [Migraine log for a VA claim](https://migrely.health/va-migraine-log/): What to record about each attack, and where veterans get free help. Migrely is not affiliated with VA.
-- [Compare migraine apps](https://migrely.health/compare/): Android migraine diaries side by side, on facts from each app's own listing, website and policy.
+- [Compare migraine apps](https://migrely.health/compare/): Migraine Buddy alternatives for Android side by side, on facts from each app's own listing, website and policy.
 
 ## About the app
 

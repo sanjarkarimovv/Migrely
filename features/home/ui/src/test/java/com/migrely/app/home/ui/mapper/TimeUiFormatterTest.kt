@@ -11,20 +11,21 @@ import org.junit.Test
 private val START_MILLIS = Instant.parse("2026-10-23T09:05:00Z").toEpochMilli()
 
 class TimeUiFormatterTest {
-    private fun formatter(is24Hour: Boolean, deviceZone: String) = TimeUiFormatter(
-        locale = { Locale.UK },
-        is24HourFormat = { is24Hour },
-        deviceZone = { ZoneId.of(deviceZone) },
-        bestDateTimePattern = { _, skeleton ->
-            when (skeleton) {
-                "Hm" -> "HH:mm"
-                "hm" -> "h:mm a"
-                "EEE" -> "EEE"
-                "dMMM" -> "d MMM"
-                else -> "EEEE, d MMMM"
+    private fun formatter(is24Hour: Boolean, deviceZone: String, locale: Locale = Locale.UK) =
+        TimeUiFormatter(
+            locale = { locale },
+            is24HourFormat = { is24Hour },
+            deviceZone = { ZoneId.of(deviceZone) },
+            bestDateTimePattern = { _, skeleton ->
+                when (skeleton) {
+                    "Hm" -> "HH:mm"
+                    "hm" -> "h:mm a"
+                    "EEE" -> "EEE"
+                    "dMMM" -> "d MMM"
+                    else -> "EEEE, d MMMM"
+                }
             }
-        }
-    )
+        )
 
     @Test
     fun `Given the attack zone is the device zone when 24-hour then plain time`() {
@@ -74,6 +75,18 @@ class TimeUiFormatterTest {
         ).formatDayTitle(START_MILLIS)
 
         assertEquals("Friday, 23 October", actual)
+    }
+
+    /** Spanish writes weekdays in lower case; at the top of home the date starts upper case (design D3). */
+    @Test
+    fun `Given Spanish when formatting the day title then it starts upper case`() {
+        val actual = formatter(
+            is24Hour = true,
+            deviceZone = "Asia/Tashkent",
+            locale = Locale.forLanguageTag("es-MX")
+        ).formatDayTitle(START_MILLIS)
+
+        assertEquals("Viernes, 23 octubre", actual)
     }
 
     @Test
