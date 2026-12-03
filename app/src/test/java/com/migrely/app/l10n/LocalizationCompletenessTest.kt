@@ -35,8 +35,12 @@ private val LANGUAGE_UNITS = mapOf("de" to """Min\.|Std\.|Tg\.|€""")
 // Spaces and hyphens the brand fonts lack (check 8, design D5): Figtree has none of them, Fraunces only U+2010.
 private val MISSING_GLYPHS = Regex("[\u202F\u2011\u2010\u2009\u2007]")
 
-// French punctuation (check 9): a no-break space before ? ! : ; » % and after «, never a plain one.
-private val FRENCH_PLAIN_SPACE = Regex(""" [?!:;»%]|« """)
+// French punctuation (check 9): a no-break space right before ? ! : ; » % and right after «, so a plain space and no
+// space at all both fail ("Pourquoi ?" with a plain space, "Pourquoi?", "«texte»"). "?!" counts as one mark. A time
+// ("20:00") and a URL are not punctuation and are taken out first.
+private val FRENCH_MISSING_NO_BREAK_SPACE =
+    Regex("""(?<![\u00A0?!])[?!]|(?<!\u00A0)[:;»%]|«(?!\u00A0)""")
+private val FRENCH_NOT_PUNCTUATION = Regex("""\d:\d|\b[a-z][a-z0-9+.-]*://[^\s\u00A0]+""")
 
 // Languages whose plural rules have "many" (CLDR): its value is the "other" text, byte for byte (check 10, D304 (8)).
 private val LANGUAGES_WITH_MANY = setOf("es", "pt", FRENCH)
@@ -57,8 +61,9 @@ private val REQUIRED_QUANTITIES = setOf("one", "many", "other")
  * 7. no soft hyphen or zero-width character, and a number keeps its unit on its line (a no-break space);
  * 8. no U+202F, U+2011, U+2010, U+2009 or U+2007 in any value of any language, English included: the brand fonts lack
  *    them;
- * 9. French only: a no-break space, never a plain one, before "?", "!", ":", ";", "»" and "%" and after "«", and the
- *    apostrophe ’ (U+2019), never the ASCII one;
+ * 9. French only: a no-break space right before "?", "!", ":", ";", "»" and "%" and right after "«" (a plain space
+ *    and a missing space both fail; times like "20:00" and URLs are not punctuation), and the apostrophe ’ (U+2019),
+ *    never the ASCII one;
  * 10. Spanish, Portuguese and French plurals have "one", "many" and "other", and "many" is "other" byte for byte.
  *
  * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
@@ -198,10 +203,14 @@ class LocalizationCompletenessTest {
                 translation.translated.texts().flatMap { (key, value) ->
                     // A placeholder is not punctuation; a literal "%%" is a percent sign.
                     val text = value.replace(PLACEHOLDER) { if (it.value == "%%") "%" else "X" }
+                        .replace(FRENCH_NOT_PUNCTUATION, "X")
                     val label = "${translation.label}: $key"
+                    val missing = FRENCH_MISSING_NO_BREAK_SPACE.findAll(text)
+                        .map { it.value }
+                        .toSet()
                     listOfNotNull(
-                        "$label has a plain space at French punctuation (U+00A0)"
-                            .takeIf { FRENCH_PLAIN_SPACE.containsMatchIn(text) },
+                        "$label has no no-break space (U+00A0) at French punctuation $missing: $text"
+                            .takeIf { missing.isNotEmpty() },
                         "$label has an ASCII apostrophe (’ U+2019)".takeIf { '\'' in value }
                     )
                 }
