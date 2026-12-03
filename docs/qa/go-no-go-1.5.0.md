@@ -11,8 +11,9 @@
   `docs/release/whats-new.md` **stays**.
 - No new defect was found and no issue was filed. QA retested #318 (S2) on this SHA and closed it with the evidence.
   **No S1 or S2 is open**: `gh issue list --state open` at 15:46 shows 31 open issues, none labelled S1 or S2.
-- The verdict covers the SHA. **No upload-signed AAB of 1.5.0 existed during the run.** The AAB rows (S-7, S-8)
-  must pass before the upload.
+- The verdict covers the SHA. No upload-signed AAB of 1.5.0 existed during the run. **S-6, S-7 and S-8 were closed
+  on 2026-12-03 after the tag: all pass** on `Migrely-1.5.0-18.aab`, sha256
+  `5cce5b3163485fdfdd9c1c84fba33baf533698ca3f988cda104a798cca425e08`.
 
 ## Scope: what the diff reaches (v1.4.1 2acfe7fb → 779f84d2)
 
@@ -47,9 +48,9 @@ Evidence: `migrely-work/qa-150/` (`apk/`, `logs/`, `shots/` (png and dump per ca
 | S-3 Untranslated strings (`bin/static_scan.py`) | 800 English keys in 12 modules. Missing: **0** in es, pt, fr and de. Values equal to English: es 6, pt 4, fr 17, de 11, all legitimate (Aura, Alcohol, Stress, Premium, Migrely Premium, fr "Migraine", "Notes", "Version", "Triptan", "%d migraines"). **Control:** English against itself flags 767 of 800 |
 | S-4 Gate (carried, checked) | The engineer's gate on 779f84d2 (`--no-build-cache`; log header `HEAD 779f84d2…`, `gate exit=0`; release worktree clean). QA summed the JUnit XML that run wrote after 14:49: **644 files, 4199 tests, 0 failures, 0 errors, 0 skipped**. 86 unit-test tasks executed. The only 2 that were up to date (`:architecture:instrumentation-test:test`, `:features:review:ui:test`) have no unit tests |
 | S-5 Open S1/S2 | 0, after #318 was retested and closed (see D-6) |
-| S-6 After the tag | `git diff 779f84d2 v1.5.0` must be empty. QA checks this when the tag exists |
-| S-7 AAB permissions (**open**) | When the AAB exists, run `bundletool dump manifest` on it: 6 permissions, equal to 1.4.1, INTERNET 0 |
-| S-8 AAB tree (**open**) | The AAB must be built from 779f84d2, or from a SHA whose tree equals it |
+| S-6 After the tag (**closed, PASS**) | Tag `v1.5.0` (object 55b114fa) points to merge commit 39b570b5 (PR #321). `git diff --quiet 779f84d2 v1.5.0`: exit 0, **empty** |
+| S-7 AAB permissions (**closed, PASS**) | `bundletool dump manifest` on `migrely-work/release/150/aab/Migrely-1.5.0-18.aab` (QA's sha256 matches the one above): exit 0, versionCode 18, versionName 1.5.0. **6 uses-permission, sorted list equal to the 1.4.1 AAB** (`diff` exit 0) and equal to QA's R8 APK. **INTERNET 0**. Evidence: `migrely-work/qa-150/aab/` |
+| S-8 AAB tree (**closed, PASS**) | `built-sha.txt` next to the AAB reads `779f84d2435a05c6e8808c277f822184044091aa`, the SHA this GO covers. With S-6, the AAB tree equals the tag's tree |
 
 ## Device rows: emulator-5580 (Migrely_QA_API_36, 1080x2400, 420 dpi), host load 3 to 25
 
@@ -91,7 +92,9 @@ Evidence: `migrely-work/qa-150/` (`apk/`, `logs/`, `shots/` (png and dump per ca
 ## What these checks do not prove
 
 - **Not the upload-signed AAB or a Play install.** The R8 APK was built locally from the same SHA and signed with the
-  debug key. Play re-signs and splits. S-7 and S-8 are open until the AAB exists.
+  debug key. Play re-signs and splits. S-7 checked the AAB's manifest only. QA did not install the AAB or
+  bundletool-built APKs from it on a device. S-8 rests on the engineer's `built-sha.txt` and was not rebuilt to
+  compare bytes.
 - **Text checks are as strong as their detectors.** Detector A finds English that the app's own English strings
   contain; detector B finds 57 English-only words. English that matches neither would pass, for example a
   single English noun hard-coded in code that is not an English resource. The screens covered are home, attack mode,
