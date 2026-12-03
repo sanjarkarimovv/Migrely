@@ -181,12 +181,19 @@ archive.
 - [x] 6.2 Walk each screen in its longest language at 200% portrait and landscape and the 130% thresholds; the safety
   paths, attack mode, the paywall and Delete all data in all three; English comparison for every failure; device
   settings restored. French rows include the Insights month bar ("Décembre 2026", label and TalkBack; review of PR 1). Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
-  Done 2026-12-03: 44 rows (W1-W44: fr 24, es 8, pt 6, en controls 3, mixed 3), font scale and orientation logged
-  per capture. No S1/S2. Two S4, both filed in the S3/S4 batch issue: F1 attack-mode end button half below the edge
-  at landscape 200% (English too), F2 paywall trial button wraps left-aligned in fr/es at portrait 200% (English
-  fits). Month bar: label and TalkBack label PASS. Not walked: es/pt landscape 200% for History, Insights, Your data,
-  Reminders, Log medication and onboarding (fr only, the longest); TalkBack not heard (labels read from the
-  accessibility tree); real Play sheet; notifications on screen; API 26. Device and app data restored to baseline.
+  Done 2026-12-03: 58 rows (W1-W58: fr 28, es 11, pt 9, de 2, en controls 5, mixed 3), font scale and orientation
+  logged per capture. They include the "Still going?" card in fr/es/pt portrait and landscape, with its fr answers,
+  the overuse indicator in es/pt, and the German head-injury item. No S1/S2. Four findings in the S3/S4 batch issue,
+  all the same in English:
+  - F1 (S4): the attack-mode end button is half below the edge at landscape 200%.
+  - F2 (S4): the paywall trial button wraps left-aligned in fr/es.
+  - F4 (S4): the time picker's OK is below the edge at landscape 200%.
+  - F5 (S3 candidate, safety path, open for the lead): the 72-hour card is below the rain card in portrait at 200%.
+  Not walked:
+  - es/pt landscape 200% for History, Insights, Your data, Reminders, Log medication and onboarding (fr only).
+  - TalkBack was not heard; labels were read from the accessibility tree.
+  - The real Play sheet, notifications on screen, and API 26.
+  Device and app data restored to baseline.
 - [x] 6.3 Spot checks: es-MX decimal point and dates, pt-PT Brazilian text with Portugal's dates, fr-CA dates, `[ca-ES,
   es-ES]`, `[ru-RU, en-US, fr-FR]` English, `[tr-TR, es-ES]` shortcut label recorded, update from 1.4.1 on a pt-BR
   emulator with a planned reminder, the CSV separator on es-MX and es-ES systems, French "1 234" drawn without a box.
