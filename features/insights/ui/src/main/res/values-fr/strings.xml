@@ -98,9 +98,9 @@
     <string name="insights_cycle_window">Les jours autour de vos règles vont de 2 jours avant leur début jusqu’à leur troisième jour.</string>
     <string name="insights_medications_title">Comment vous avez évalué vos médicaments</string>
     <plurals name="insights_helped">
-        <item quantity="one">« Beaucoup » ou « Complètement » : %1$d sur %2$d réponse (%3$s)</item>
-        <item quantity="many">« Beaucoup » ou « Complètement » : %1$d sur %2$d réponses (%3$s)</item>
-        <item quantity="other">« Beaucoup » ou « Complètement » : %1$d sur %2$d réponses (%3$s)</item>
+        <item quantity="one">« Beaucoup » ou « Totalement » : %1$d sur %2$d réponse (%3$s)</item>
+        <item quantity="many">« Beaucoup » ou « Totalement » : %1$d sur %2$d réponses (%3$s)</item>
+        <item quantity="other">« Beaucoup » ou « Totalement » : %1$d sur %2$d réponses (%3$s)</item>
     </plurals>
     <string name="insights_needs_answers">3 réponses nécessaires (%1$d pour l’instant)</string>
     <string name="insights_no_medications">Aucun traitement de crise n’a été noté pendant cette période.</string>

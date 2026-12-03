@@ -142,11 +142,11 @@
     <string name="medication_effect_not_at_all">Pas du tout</string>
     <string name="medication_effect_a_little">Un peu</string>
     <string name="medication_effect_a_lot">Beaucoup</string>
-    <string name="medication_effect_completely">Complètement</string>
+    <string name="medication_effect_completely">Totalement</string>
     <string name="medication_helped_not_at_all">N’a pas aidé</string>
     <string name="medication_helped_a_little">A un peu aidé</string>
     <string name="medication_helped_a_lot">A beaucoup aidé</string>
-    <string name="medication_helped_completely">A complètement aidé</string>
+    <string name="medication_helped_completely">A totalement aidé</string>
     <string name="message_intake_removed">Médicament retiré</string>
     <string name="snackbar_undo_intake_description">Annuler le retrait du médicament</string>
 </resources>

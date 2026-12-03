@@ -66,7 +66,7 @@
     <string name="effect_not_at_all">Pas du tout</string>
     <string name="effect_a_little">Un peu</string>
     <string name="effect_a_lot">Beaucoup</string>
-    <string name="effect_completely">Complètement</string>
+    <string name="effect_completely">Totalement</string>
     <plurals name="overuse_title_simple">
         <item quantity="one">Antalgiques simples pris %1$d jour sur les 30 derniers</item>
         <item quantity="many">Antalgiques simples pris %1$d jours sur les 30 derniers</item>
