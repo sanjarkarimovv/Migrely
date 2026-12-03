@@ -174,15 +174,34 @@ archive.
 
 ## 6. Walk (`android-engineer`, emulator-5570; design D7)
 
-- [ ] 6.1 Longest-language ranking per screen (script in `migrely-work/l10n-150/`), and `ux-designer`'s 13-to-16-letter
+- [x] 6.1 Longest-language ranking per screen (script in `migrely-work/l10n-150/`), and `ux-designer`'s 13-to-16-letter
   scan per language. Verify: ranking table and scan in `migrely-work/l10n-150/walk-plan.md`.
-- [ ] 6.2 Walk each screen in its longest language at 200% portrait and landscape and the 130% thresholds; the safety
+  Done 2026-12-03: French is the longest by sum on all 12 modules; per-screen extra languages, the 130% threshold
+  (es effect chips) and the 13+ letter word scan are in `walk-plan.md`.
+- [x] 6.2 Walk each screen in its longest language at 200% portrait and landscape and the 130% thresholds; the safety
   paths, attack mode, the paywall and Delete all data in all three; English comparison for every failure; device
   settings restored. French rows include the Insights month bar ("Décembre 2026", label and TalkBack; review of PR 1). Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
-- [ ] 6.3 Spot checks: es-MX decimal point and dates, pt-PT Brazilian text with Portugal's dates, fr-CA dates, `[ca-ES,
+  Done 2026-12-03: 58 rows (W1-W58: fr 28, es 11, pt 9, de 2, en controls 5, mixed 3), font scale and orientation
+  logged per capture. They include the "Still going?" card in fr/es/pt portrait and landscape, with its fr answers,
+  the overuse indicator in es/pt, and the German head-injury item. No S1/S2. Four findings in the S3/S4 batch issue,
+  all the same in English:
+  - F1 (S4): the attack-mode end button is half below the edge at landscape 200%.
+  - F2 (S4): the paywall trial button wraps left-aligned in fr/es.
+  - F4 (S4): the time picker's OK is below the edge at landscape 200%.
+  - F5 (S3 candidate, safety path, open for the lead): the 72-hour card is below the rain card in portrait at 200%.
+  Not walked:
+  - es/pt landscape 200% for History, Insights, Your data, Reminders, Log medication and onboarding (fr only).
+  - TalkBack was not heard; labels were read from the accessibility tree.
+  - The real Play sheet, notifications on screen, and API 26.
+  Device and app data restored to baseline.
+- [x] 6.3 Spot checks: es-MX decimal point and dates, pt-PT Brazilian text with Portugal's dates, fr-CA dates, `[ca-ES,
   es-ES]`, `[ru-RU, en-US, fr-FR]` English, `[tr-TR, es-ES]` shortcut label recorded, update from 1.4.1 on a pt-BR
   emulator with a planned reminder, the CSV separator on es-MX and es-ES systems, French "1 234" drawn without a box.
   Verify: rows in `walk.md`.
+  Done 2026-12-03: 10 rows (S1-S10). Update from 1.4.1 on pt-BR PASS: the planned 20:00 reminder survived and
+  rescheduled to the next day. es-MX "$4.99" with a comma CSV, es-ES "4,99 €" with a semicolon CSV, pt-PT and
+  fr-CA dates, both locale lists PASS; `[tr-TR, es-ES]` shortcut label is English (recorded limit); French "1 234" is
+  not reachable in the app (no grouped number is drawn).
 
 ## 7. Release checks
 
