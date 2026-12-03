@@ -104,7 +104,9 @@ archive.
   reference. App data backed up and restored (diff empty); `wm size 1080x1140`, font 2.0, app language en-US put back.
   Not checked: 200% font and landscape on the paywall line, TalkBack on the device (Robolectric order test only), a
   real `[ru-RU, en-US]` system list on the device (unit tests only). Evidence `migrely-work/l10n-150/pr1/walk/`.
-- [ ] 2.6 `code-reviewer` on PR 1; fix the real findings; merge into `develop`.
+- [x] 2.6 `code-reviewer` on PR 1; fix the real findings; merge into `develop`.
+  Done 2026-12-02: MERGE with 4 Minor findings, all fixed (one `PdfLanguageNoteShownResolver`, the Insights month
+  test red then green, check 8 reads `translatable="false"` values, "made explicit" wording); PR #311 merged, b35a563e.
 
 ## 3. Spanish, PR 2 (`feature/add-es-strings`)
 
@@ -167,7 +169,7 @@ archive.
   check (check 9) now also fails a missing no-break space, not only a plain one (06f01881; red on planted
   "Pourquoi?" and "«texte»", green on the files with no exception). Safety, all three languages: medical changed the
   warning-sign item "head injury" to name a knock too (fr "Un choc ou une blessure…", es "Un golpe o una lesión…",
-  pt "Um golpe ou uma lesão…", e8dae8b4), because the old words could read as a visible wound only; re-pass PASS.
+  pt "Um golpe ou uma lesão…"; fr bd19e9c4, es and pt e8dae8b4), because the old words could read as a visible wound only; re-pass PASS.
   Known S4, not fixed here: U+202F before AM/PM in runtime 12-hour times on fr and de phones (#314). Not walked:
   History, Statistiques, onboarding, Vos données, Rappels, landscape, TalkBack (task 6.2). Not checked by a
   clinician or native reader (T31).
@@ -183,12 +185,13 @@ archive.
   settings restored. French rows include the Insights month bar ("Décembre 2026", label and TalkBack; review of PR 1). Verify: `migrely-work/l10n-150/walk.md` with one row per state, font scale confirmed per capture.
   Done 2026-12-03: 58 rows (W1-W58: fr 28, es 11, pt 9, de 2, en controls 5, mixed 3), font scale and orientation
   logged per capture. They include the "Still going?" card in fr/es/pt portrait and landscape, with its fr answers,
-  the overuse indicator in es/pt, and the German head-injury item. No S1/S2. Four findings in the S3/S4 batch issue,
-  all the same in English:
+  the overuse indicator in es/pt, and the German head-injury item. No S1. Four findings, all the same in English, so
+  none is a localization defect:
   - F1 (S4): the attack-mode end button is half below the edge at landscape 200%.
   - F2 (S4): the paywall trial button wraps left-aligned in fr/es.
   - F4 (S4): the time picker's OK is below the edge at landscape 200%.
-  - F5 (S3 candidate, safety path, open for the lead): the 72-hour card is below the rain card in portrait at 200%.
+  - F5 (S2, safety path, pre-existing since the #274 layout): the 72-hour card is below the rain card in portrait at
+    200%. Filed as #318; fixed before `release/1.5.0` by PR #319 (fd1e2ff6), BRD D305. F1, F2 and F4 are S4 in #316.
   Not walked:
   - es/pt landscape 200% for History, Insights, Your data, Reminders, Log medication and onboarding (fr only).
   - TalkBack was not heard; labels were read from the accessibility tree.
@@ -213,17 +216,28 @@ archive.
 
 ## 8. Outside the app (not engineering)
 
-- [ ] 8.0 A human searches the official trademark registers (EUIPO/TMview, OEPM, INPI BR, INPI FR; classes 9, 42, 44,
+- [x] 8.0 A human searches the official trademark registers (EUIPO/TMview, OEPM, INPI BR, INPI FR; classes 9, 42, 44,
   10) for the three names and the brand before any es, pt or fr listing is published; automated access was blocked on
   2026-12-02. The owner decides who (through `team-lead`). Verify: dated screenshots and a result line in the private
   legal folder, named in the packet; no listing publish before it.
-- [ ] 8.1 `aso-seo-specialist`: `docs/release/listing-es.md`, `listing-pt-BR.md`, `listing-fr.md` (draft names from
+  Done 2026-12-03: register search on 2026-12-03, no blocking hit; legal: met. This is not a clearance. Evidence in
+  the private legal folder.
+- [x] 8.1 `aso-seo-specialist`: `docs/release/listing-es.md`, `listing-pt-BR.md`, `listing-fr.md` (draft names from
   design D10, "Diario", "Diário" or "Suivi" never first after the colon, PDF said to be English, no competitor named;
   Play product benefit 1 names the English PDF and the full description says the PDF, CSV and privacy policy are
   English; `medical-reviewer`'s store wording); `medical-reviewer` and `legal-finance-analyst` read each. Verify: each
   file states its reviews with dates.
-- [ ] 8.2 `aso-seo-specialist`: at least 4 screenshots and a feature graphic per shipped language with the de-DE method,
+  Done 2026-12-03 (PR #320, d69f7f46): each of the three files states "medical-reviewer PASS 2026-12-03;
+  legal-finance-analyst PASS 2026-12-03" (es after 2 legal CHANGEs, applied). Nothing is entered in Play Console (8.3).
+- [x] 8.2 `aso-seo-specialist`: at least 4 screenshots and a feature graphic per shipped language with the de-DE method,
   captured from the 1.5.0 build on emulator-5590. Verify: files listed with sizes; no English screenshot in the set.
+  Done 2026-12-03 (PR #320): per language 7 screenshots 1080x1920 (01, 02, 04 to 08; the doctor-report screen 03 is
+  left out by lead decision) and a 1024x500 feature graphic in `docs/release/store/{es,pt-BR,fr}/`, de-DE method,
+  emulator-5590, demo data, debug build of develop 9dc6cac4 (before #319; #319 changes attack mode only when the
+  72-hour check is due, which no shot shows: 01 is a 30-minute attack). An OCR pass found no English function word.
+  Sizes in bytes, 01/02/04/05/06/07/08/feature graphic: es 219427, 274026, 296662, 244306, 576786, 324700, 341378,
+  45637; pt-BR 206498, 281862, 294789, 197789, 594579, 332377, 352468, 47786; fr 222057, 287080, 292455, 251125,
+  575204, 333754, 350843, 45763.
 - [ ] 8.3 Owner (through `team-lead`): upload 1.5.0 and enter the listings (es-419, es-ES, es-US, pt-BR, fr-FR, fr-CA),
   never while another Play review is open. Verify: public store pages with `hl=es`, `hl=pt-BR`, `hl=fr` show the new
   name.
@@ -234,8 +248,68 @@ archive.
 
 ## 9. Docs and archive
 
-- [ ] 9.1 BRD D304: add an "as built" item with commits, the shipped languages, the PASS dates and the limits. Verify:
+- [x] 9.1 BRD D304: add an "as built" item with commits, the shipped languages, the PASS dates and the limits. Verify:
   `git diff develop -- docs/BRD.md`.
-- [ ] 9.2 Verification record in this file: counts, results, what was not checked and why.
+  Done 2026-12-03 on `release/1.5.0`, in the commit that ticks this task: D304 (18) names the merges (#310, #311, #312, #313, #315, #317), the
+  languages in 1.5.0 (es, pt-BR text, fr), the review dates per language, the head-injury safety change in es, pt, fr
+  and de, the gate and walk counts, the known limits (T31, no "medically reviewed", PDF/CSV/privacy policy in English,
+  pt-PT and fr-CA read the one variant, #314, shortcut on `[tr-TR, es-ES]`) and what was not proven. The row also gets
+  its missing "Kim" and "Sana" cells. D305 and EC-ATK-25 record the #318 order rule found by this walk (fixed by PR #319). `git diff
+  develop -- docs/BRD.md`: the D304 line changed, the D305 and EC-ATK-25 lines added.
+- [x] 9.2 Verification record in this file: counts, results, what was not checked and why.
+  Record 2026-12-03. The walk PR #317 merged at 9dc6cac4 (2026-12-03, code-reviewer MERGE after a FIX FIRST that added
+  the "Still going?" rows W45-W58). Its code equals 690c4091; 0187f59d changes only this file.
+  **Gate** on 690c4091: `set -o pipefail; nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt
+  lint :app:checkReleasePermissions` exit 0. The 643 `TEST-*.xml` result files sum to 4182 tests, 0 failures, 0
+  errors, 0 skipped. The merged release manifest has 6 permissions (ACCESS_NETWORK_STATE, POST_NOTIFICATIONS,
+  RECEIVE_BOOT_COMPLETED, WAKE_LOCK, BILLING, the dynamic-receiver permission) and no INTERNET. With #319 the gate on b6bdb336 ran 4199 tests,
+  0 failures. The release SHA gets its own gate in 7.2.
+  **Strings:** es, pt and fr each have 750 entries in the 12 modules (708 strings, 40 plurals with one, many and
+  other, 2 arrays). "many" equals "other" in all 40 sets per language. `APP_LANGUAGES` and `locales_config.xml` =
+  en, de, es, pt, fr. Gate controls of design D6: 14 of 14 went red, then were reverted, and the clean tree was green
+  (2.4). Check 9 also fails a missing French no-break space (06f01881, red on 3 planted texts). The lock-screen visit
+  test per language is red on a mutated text and green on the shipped one (3.3, 4.3, 5.3).
+  **Reviews** (AI roles; no clinician, no native reader):
+  | Lang | ux-designer | medical-reviewer (246 keys) | legal-finance-analyst (110 keys) | code-reviewer |
+  |---|---|---|---|---|
+  | es | 2026-12-02: 825 of 840 rows PASS, 13 keys CHANGE, applied | 2026-12-02: 245 PASS + 1 CHANGE; re-pass 10/10 rows at 6437cac4 | 2026-12-02: 104 PASS + 6 CHANGE; re-pass at 6437cac4 PASS | MERGE 2026-12-02 (#312) |
+  | pt | 2026-12-03: 836 PASS + 4 CHANGE, applied in e353b2bb | 2026-12-03: 246/246 PASS; re-pass 1/1 | 2026-12-03: 110/110 PASS; re-pass 3/3 | MERGE 2026-12-03 (#313) |
+  | fr | 2026-12-03: 839 PASS + 1 CHANGE, applied in bd19e9c4 | 2026-12-03: 245 PASS + 1 CHANGE; re-pass at e8dae8b4 PASS | 2026-12-03: 107 PASS + 3 CHANGE; re-pass at e8dae8b4 PASS | MERGE 2026-12-03 (#315) |
+  Shared code: legal PASS on the paywall PDF line 2026-12-02, code-reviewer MERGE 2026-12-02 (#311). The banned-word
+  scan over the 840 values per language found 0 hits, and each run had a planted-text control that did hit.
+  Head-injury item [8] in es, pt, fr and de: medical PASS 2026-12-03. Walk PR #317: code-reviewer MERGE 2026-12-03.
+  **Walk** (emulator-5570, API 36, 2026-12-03, `walk.md`):
+  - 6.2: W1-W58 (fr 28, es 11, pt 9, de 2, English controls 5, mixed 3) at 200% portrait and landscape, plus the es
+    130% threshold. The font scale and rotation are logged for each capture. The rows include the "Still going?"
+    card in fr, es and pt with the fr answers, the overuse indicator in es and pt, and the German item [8] (whole at
+    200% in both orientations).
+  - 6.3: S1-S10, each PASS or recorded. The update from 1.4.1 on pt-BR kept the planned reminder (same work id and
+    due time). The CSV uses a comma on es-MX and a semicolon on es-ES. pt-PT and fr-CA dates are right.
+    `[ca-ES, es-ES]` gives Spanish and `[ru-RU, en-US, fr-FR]` gives English. On `[tr-TR, es-ES]` the shortcut stays
+    English (known limit). The app draws French "1 234" nowhere.
+  - Device settings and app data were restored.
+  **Findings:** no S1. All four findings are the same in English, so none is a localization defect.
+  - F5 (S2, safety path, pre-existing): at 200% portrait the "Still going?" card with the 72-hour line is below the
+    rain card on first view. It is #318, fixed before release by PR #319 (fd1e2ff6) under D305; at 200% landscape the
+    card fills the left column and the rest needs one scroll (lead accepted: the safety line comes first). Its acceptance
+    (title and 72-hour line visible with no swipe in en, de, es, pt and fr) is checked in 7.2.
+  - F1 (S4): in attack mode at landscape 200%, the end button is half below the edge on first view.
+  - F2 (S4): on the paywall at portrait 200%, the trial button wraps to two left-aligned lines in fr and es; English
+    and pt fit.
+  - F4 (S4): in the date-time picker's time step at landscape 200%, OK and Cancel are below the edge.
+  F1, F2 and F4 are in #316 for the monthly batch. F3 was withdrawn (it was a scrolled capture). #314 (S4): U+202F
+  appears before AM/PM on 12-hour fr and de phones; it goes in the monthly batch.
+  **Not checked, and why:**
+  - No native speaker or clinician has read any string, because T31 is open.
+  - es and pt were not walked at landscape 200% for History, Insights, Your data, Reminders, Log medication,
+    onboarding and the safety card, because French is the longest language on every module (6.1). es and pt
+    onboarding were not walked either.
+  - 130% was checked only at the one threshold that 6.1 named.
+  - TalkBack speech was not heard: the labels were read from the accessibility tree.
+  - The real Play purchase sheet was not used, because 5570 has the Play stub.
+  - Notifications were not shown on screen.
+  - API 26 and small windows were not walked, because they run on the QA emulators only.
+  These checks go to the 7.2 Go/No-Go. The test count comes from result files on disk after a mostly up-to-date run,
+  so it proves the state of the suite at 690c4091, not a fresh run of every test.
 - [ ] 9.3 `openspec archive add-es-pt-fr-localization --yes`, then `openspec validate --specs --strict`. Verify: all
   specs valid.
