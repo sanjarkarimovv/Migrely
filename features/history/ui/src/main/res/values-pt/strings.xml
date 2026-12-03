@@ -6,7 +6,7 @@
     <string name="history_navigate_back">Voltar</string>
     <string name="previous_month">Mês anterior</string>
     <string name="next_month">Próximo mês</string>
-    <string name="month_card_open">%1$s. Abre Histórico.</string>
+    <string name="month_card_open">%1$s. Abre o Histórico.</string>
     <string name="legend_mild">Leve</string>
     <string name="legend_moderate">Moderada</string>
     <string name="legend_severe">Forte</string>

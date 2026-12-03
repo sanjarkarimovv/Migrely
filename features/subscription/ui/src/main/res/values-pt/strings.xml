@@ -4,7 +4,7 @@
 <resources>
     <string name="subscription_close">Fechar</string>
     <string name="subscription_headline_onboarding">Aproveite mais o seu diário</string>
-    <string name="subscription_lead_onboarding">O Premium transforma o que você anota em respostas que você pode usar.</string>
+    <string name="subscription_lead_onboarding">O Premium transforma o que você anota em respostas úteis.</string>
     <string name="subscription_headline_patterns">Veja seus padrões</string>
     <string name="subscription_lead_patterns">Seu diário já tem registros suficientes para mostrar padrões. O Premium mostra o que suas enxaquecas têm em comum.</string>
     <string name="subscription_headline_report">Um relatório para o seu médico</string>
@@ -12,7 +12,7 @@
     <string name="subscription_headline_insights">Veja o que suas enxaquecas têm em comum</string>
     <string name="subscription_lead_insights">O Premium mostra os gatilhos anotados muitas vezes com suas enxaquecas, quando aparecem e como você avaliou seus medicamentos.</string>
     <string name="subscription_headline_settings">Migrely Premium</string>
-    <string name="subscription_lead_settings">O Premium adiciona o relatório para o seu médico e Estatísticas.</string>
+    <string name="subscription_lead_settings">O Premium adiciona o relatório para o seu médico e as Estatísticas.</string>
     <string name="subscription_pdf_language_note">O relatório em PDF para o seu médico está em inglês.</string>
     <string name="subscription_benefits_title">O que o Premium adiciona</string>
     <string name="subscription_benefit_report">Um relatório em PDF para o seu médico</string>
@@ -59,7 +59,7 @@
     <string name="subscription_try_again">Tentar de novo</string>
     <string name="subscription_success_title">Você tem o Premium</string>
     <string name="subscription_success_trial_title">Seu teste grátis começou</string>
-    <string name="subscription_success_text">Obrigado. O relatório para o seu médico e Estatísticas estão liberados para você.</string>
+    <string name="subscription_success_text">Obrigado. O relatório para o seu médico e as Estatísticas estão liberados para você.</string>
     <string name="subscription_success_trial_text">Termina em %1$s. Cancele antes disso no Google Play e nada será cobrado.</string>
     <string name="subscription_success_lifetime_text">Obrigado. O Premium fica com você.</string>
     <string name="subscription_cancel_subscription">Sua assinatura continua sendo renovada. O Migrely não pode cancelá-la por você: cancele no Google Play para que nada seja cobrado de novo.</string>
