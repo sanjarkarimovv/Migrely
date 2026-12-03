@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -540,10 +541,14 @@ private fun LongAttackCheckSlot(
     }
 }
 
-/** The times the 72-hour card came or went while this layout showed: 0 as it opens, so opening it moves nothing. */
+/**
+ * The times the 72-hour card came or went since this layout last showed: 0 as it opens, so opening it moves nothing.
+ * Whether the card showed is saved with the page's scroll, so a page restored scrolled after the check became due
+ * (process death, or back from Details) counts the change too, and goes back to its top (#318 review).
+ */
 @Composable
 private fun rememberLongCheckMoves(due: Boolean): Int {
-    val shown = remember { ShownLongCheck(due) }
+    val shown = rememberSaveable(saver = ShownLongCheck.Saver) { ShownLongCheck(due) }
     val moves = remember(due) { if (due == shown.due) shown.moves else shown.moves + 1 }
     SideEffect {
         shown.due = due
@@ -552,7 +557,15 @@ private fun rememberLongCheckMoves(due: Boolean): Int {
     return moves
 }
 
-private class ShownLongCheck(var due: Boolean, var moves: Int = 0)
+private class ShownLongCheck(var due: Boolean, var moves: Int = 0) {
+    companion object {
+        // Only whether the card showed: the count starts again with each composition.
+        val Saver = Saver<ShownLongCheck, Boolean>(
+            save = { it.due },
+            restore = { ShownLongCheck(it) }
+        )
+    }
+}
 
 /** After the card comes or goes, the page starts again at its top, so the card or the rain card under it is whole. */
 @Composable

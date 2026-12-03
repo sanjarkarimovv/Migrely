@@ -1,6 +1,7 @@
 package com.migrely.app.home.ui.view
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -53,6 +55,12 @@ private const val LANDSCAPE = "w914dp-h353dp-land"
 // The 360 x 640 dp phone of #274 less its bars: at 200 percent the whole page scrolls as one there.
 private const val SMALL_PORTRAIT = "w360dp-h582dp-port"
 
+// Short enough that the rain card alone overflows the guidance area at 200 percent, tall enough to keep the split.
+private const val SHORT_SPLIT_PORTRAIT = "w411dp-h700dp-port"
+
+// Further than any of these pages scroll: the scroll stops at its end.
+private const val PAGE_SCROLL_PX = 5_000f
+
 /**
  * The 72-hour "Still going?" card comes first whenever it is due (#318, ux F5): at 200 percent in portrait its title
  * and the urgent-advice line show with no swipe, the order is the same in every layout (BRD D305), and when the card
@@ -70,35 +78,54 @@ class AttackModeLongCheckOrderTest {
     private var stillGoingTaps = 0
     private var detailsTaps = 0
 
+    // Read only when the screen is composed, not as state: it changes while the screen is away (#318 review).
+    private var dueWhenComposed = false
+
     private fun show(fontScale: Float, reduceMotion: Boolean = true) {
-        rule.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                MigrelyTheme {
-                    AttackModeContents(
-                        attack = AttackInProgressUiModel(
-                            id = "a",
-                            startEpochMillis = 0L,
-                            startZoneId = "Europe/Berlin",
-                            currentLevel = IntensityLevelUiModel.Moderate,
-                            longAttackCheckDue = due
-                        ),
-                        nowMillis = CHECK_DUE_NOW,
-                        reduceMotion = reduceMotion,
-                        messageBottom = { 0.dp },
-                        timeUiFormatter = previewFormatter,
-                        actions = previewActions.copy(
-                            onStillGoing = {
-                                stillGoingTaps++
-                                due = false
-                            },
-                            onAttackDetails = { detailsTaps++ }
-                        )
+        rule.setContent { Screen(fontScale, reduceMotion, due) }
+    }
+
+    @Composable
+    private fun Screen(fontScale: Float, reduceMotion: Boolean, checkDue: Boolean) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            MigrelyTheme {
+                AttackModeContents(
+                    attack = AttackInProgressUiModel(
+                        id = "a",
+                        startEpochMillis = 0L,
+                        startZoneId = "Europe/Berlin",
+                        currentLevel = IntensityLevelUiModel.Moderate,
+                        longAttackCheckDue = checkDue
+                    ),
+                    nowMillis = CHECK_DUE_NOW,
+                    reduceMotion = reduceMotion,
+                    messageBottom = { 0.dp },
+                    timeUiFormatter = previewFormatter,
+                    actions = previewActions.copy(
+                        onStillGoing = {
+                            stillGoingTaps++
+                            due = false
+                        },
+                        onAttackDetails = { detailsTaps++ }
                     )
-                }
+                )
             }
         }
     }
+
+    /** Scrolls the first scroll area of the screen, the guidance's or the whole page's, down by [px] or to its end. */
+    private fun scrollPageBy(px: Float) {
+        rule.onAllNodes(hasScrollAction())[0].performSemanticsAction(SemanticsActions.ScrollBy) {
+            it(0f, px)
+        }
+        rule.waitForIdle()
+    }
+
+    private fun scrollingAncestor(id: Int): Boolean = generateSequence(node(id).parent) {
+        it.parent
+    }
+        .any { SemanticsActions.ScrollBy in it.config }
 
     private fun words(id: Int) = rule.activity.getString(id)
 
@@ -303,5 +330,41 @@ class AttackModeLongCheckOrderTest {
     fun `Motion, the rain card eases into place as the card leaves`() {
         val (moment, settled) = restLineMoments(reduceMotion = false)
         assertTrue("a moment after: $moment px, settled: $settled px", moment > settled + 1f)
+    }
+
+    // Scrolled while not due, then the screen goes away (process death, or Details opened) and comes back once the
+    // check is due: the saved scroll must not leave the card above the view.
+    @Test
+    @Config(qualifiers = "en-rUS-$SMALL_PORTRAIT")
+    fun `Restored scrolled once the check became due, the card shows on first view`() {
+        val restoration = StateRestorationTester(rule)
+        dueWhenComposed = false
+        restoration.setContent {
+            Screen(LARGEST_FONT, reduceMotion = true, checkDue = dueWhenComposed)
+        }
+        scrollPageBy(PAGE_SCROLL_PX)
+        assertTrue("the control: the page did scroll", top(R.string.attack_rest) < 0f)
+
+        dueWhenComposed = true
+        restoration.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+
+        assertDueCardLeads()
+    }
+
+    // A split layout whose guidance scrolls without the card: a shorter phone at 200 percent.
+    @Test
+    @Config(qualifiers = "en-rUS-$SHORT_SPLIT_PORTRAIT")
+    fun `Scrolled when the check becomes due, the split layout shows the card on first view`() {
+        due = false
+        show(LARGEST_FONT)
+        assertTrue("the controls stay out of the scroll", !scrollingAncestor(R.string.end_attack))
+        scrollPageBy(PAGE_SCROLL_PX)
+        assertTrue("the control: the guidance did scroll", top(R.string.attack_rest) < 0f)
+
+        due = true
+        rule.waitForIdle()
+
+        assertDueCardLeads()
     }
 }
