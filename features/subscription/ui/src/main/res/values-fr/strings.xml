@@ -61,8 +61,8 @@
     <string name="subscription_success_trial_title">Votre essai gratuit a commencé</string>
     <string name="subscription_success_text">Merci. Le rapport pour votre médecin et les Statistiques sont maintenant accessibles.</string>
     <string name="subscription_success_trial_text">Il se termine le %1$s. Résiliez avant cette date dans Google Play et rien ne vous sera facturé.</string>
-    <string name="subscription_success_lifetime_text">Merci. Premium vous reste acquis.</string>
-    <string name="subscription_cancel_subscription">Votre abonnement se renouvelle toujours. Migrely ne peut pas le résilier pour vous : résiliez-le dans Google Play pour éviter un nouveau prélèvement.</string>
+    <string name="subscription_success_lifetime_text">Merci. Vous gardez Premium.</string>
+    <string name="subscription_cancel_subscription">Votre abonnement continue de se renouveler. Migrely ne peut pas le résilier pour vous : résiliez-le dans Google Play pour éviter un nouveau prélèvement.</string>
     <string name="subscription_manage">Gérer l’abonnement</string>
     <string name="subscription_continue">Continuer</string>
     <string name="subscription_message_nothing_to_restore">Aucun achat n’a été trouvé pour ce compte Google.</string>
@@ -84,7 +84,7 @@
     <string name="subscription_status_change_plan">Changer de formule</string>
     <string name="subscription_status_trial_ends">L’essai se termine le %1$s</string>
     <string name="subscription_status_lifetime_summary">Vous le gardez</string>
-    <string name="subscription_status_still_renews">Votre abonnement se renouvelle toujours. Résiliez-le dans Google Play.</string>
+    <string name="subscription_status_still_renews">Votre abonnement continue de se renouveler. Résiliez-le dans Google Play.</string>
     <string name="subscription_restore_summary">Vérifie dans Google Play ce que ce compte a acheté</string>
     <string name="subscription_checking">Vérification avec Google Play</string>
     <string name="subscription_manage_summary">Le modifier ou le résilier dans Google Play</string>

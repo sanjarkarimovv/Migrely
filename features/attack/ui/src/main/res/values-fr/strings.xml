@@ -51,7 +51,7 @@
     <string name="safety_title">Douleur soudaine et extrêmement forte ?</string>
     <string name="safety_body">Appelez maintenant le numéro d’urgence s’il s’agit d’une douleur extrêmement forte, apparue soudainement.</string>
     <string name="safety_dismiss">Compris</string>
-    <string name="section_location">Où avez-vous mal</string>
+    <string name="section_location">Où avez-vous mal ?</string>
     <string name="section_symptoms">Symptômes</string>
     <string name="section_triggers">Déclencheurs possibles</string>
     <string name="section_impact">Impact sur votre journée</string>

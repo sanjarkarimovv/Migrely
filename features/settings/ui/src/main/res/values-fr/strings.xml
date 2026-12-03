@@ -59,7 +59,7 @@
         <item>Des convulsions</item>
         <item>Une très forte fièvre et des signes de méningite, comme une raideur de la nuque</item>
         <item>Des taches sur la peau qui ne s’effacent pas sous un verre appuyé dessus (cela peut être plus difficile à voir sur une peau brune ou noire)</item>
-        <item>Une blessure à la tête au cours des 3 derniers mois</item>
+        <item>Un choc ou une blessure à la tête au cours des 3 derniers mois</item>
     </string-array>
     <string name="settings_warning_signs_no_drive">Ne prenez pas le volant pour aller à l’hôpital. Appelez le numéro d’urgence.</string>
     <string name="settings_warning_signs_urgent">Consultez un médecin en urgence si vous avez une crise de migraine et :</string>
