@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_back">Retour</string>
+    <string name="reminders_daily_title">Rappel quotidien</string>
+    <string name="reminders_daily_summary">« Comment s’est passée la journée ? » une fois par jour, pour pouvoir marquer un jour sans douleur</string>
+    <string name="reminders_daily_time">Heure</string>
+    <string name="reminders_daily_time_description">Heure du rappel, %1$s. Modifier.</string>
+    <string name="reminders_effect_title">Demander si un médicament a aidé</string>
+    <string name="reminders_effect_summary">Deux heures après avoir noté un médicament pour une crise</string>
+    <string name="reminders_notifications_off">Les notifications de Migrely sont désactivées : les rappels ne peuvent pas arriver.</string>
+    <string name="reminders_open_settings">Ouvrir les paramètres</string>
+    <string name="reminders_unavailable">Impossible d’afficher les rappels pour le moment.</string>
+    <string name="reminders_picker_title">Heure du rappel</string>
+    <string name="reminders_picker_ok">OK</string>
+    <string name="reminders_picker_cancel">Annuler</string>
+    <string name="reminders_message_saved">Enregistré.</string>
+    <string name="reminders_message_storage_full">Impossible d’enregistrer. La mémoire du téléphone est pleine.</string>
+    <string name="reminders_message_something_went_wrong">Un problème est survenu. Réessayez.</string>
+    <string name="reminders_message_dismiss">Fermer</string>
+    <string name="reminders_offer_turn_on">Activer à %1$s</string>
+    <string name="reminders_offer_not_now">Pas maintenant</string>
+    <string name="reminders_visit_title">Rendez-vous médical</string>
+    <string name="reminders_visit_summary">Un rappel deux jours avant, afin de préparer le rapport pour votre médecin</string>
+    <string name="reminders_visit_next">Prochain rendez-vous</string>
+    <string name="reminders_visit_not_set">Aucune date</string>
+    <string name="reminders_visit_description">Prochain rendez-vous, %1$s. Modifier.</string>
+    <string name="reminders_visit_description_not_set">Prochain rendez-vous, aucune date. Choisir une date.</string>
+    <string name="reminders_visit_remove">Retirer</string>
+    <string name="reminders_visit_remove_description">Retirer le prochain rendez-vous</string>
+    <string name="reminders_visit_home_only">Ce rappel ne peut s’afficher que sur l’Accueil.</string>
+    <string name="reminders_visit_channel_off">Les notifications « Rendez-vous médical » sont désactivées : ce rappel ne peut s’afficher que sur l’Accueil.</string>
+    <string name="reminders_open_settings_description">Ouvrir les paramètres des notifications</string>
+    <string name="reminders_message_visit_removed">Rendez-vous retiré</string>
+    <string name="reminders_snackbar_undo">Annuler</string>
+    <string name="reminders_snackbar_undo_visit_description">Annuler le retrait du rendez-vous</string>
+    <string name="reminders_message_undone">Annulé.</string>
+    <string name="reminders_visit_picker_title">Prochain rendez-vous</string>
+    <string name="reminders_visit_picker_none">Choisissez un jour</string>
+    <string name="reminders_visit_picker_done">Terminé</string>
+    <string name="reminders_visit_picker_cancel">Annuler</string>
+    <string name="reminders_visit_card_text">Votre rendez-vous médical est le %1$s.</string>
+    <string name="reminders_visit_card_report">Préparer un rapport</string>
+    <string name="reminders_visit_card_close_description">Fermer le rappel du rendez-vous</string>
+</resources>

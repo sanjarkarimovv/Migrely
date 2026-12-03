@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France), one text for every fr-* region (BRD D304; fr-CA is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="medication_navigate_back">Retour</string>
+    <string name="log_title">Médicament pris</string>
+    <string name="log_taken_at">Heure de prise</string>
+    <string name="log_manage">Gérer les médicaments</string>
+    <string name="log_logged">Prise notée : %1$s à %2$s</string>
+    <string name="log_undo">Annuler</string>
+    <string name="log_done">Terminé</string>
+    <string name="log_medication_description">Noter %1$s</string>
+    <string name="log_first_title">Ajoutez le médicament que vous avez pris</string>
+    <string name="log_first_body">Vous pourrez ajouter sa dose et d’autres médicaments plus tard dans Mes médicaments.</string>
+    <string name="log_add_and_log">Ajouter et noter</string>
+    <string name="picker_title">Quand l’avez-vous pris ?</string>
+    <string name="picker_out_of_range">Choisissez une heure qui n’est pas dans le futur.</string>
+    <string name="medication_picker_next">Suivant</string>
+    <string name="medication_picker_cancel">Annuler</string>
+    <string name="medication_picker_confirm">OK</string>
+    <string name="list_title">Mes médicaments</string>
+    <string name="list_add">Ajouter un médicament</string>
+    <string name="list_empty">Aucun médicament pour l’instant. Ajoutez ceux que vous prenez pour vos migraines : vous pourrez ensuite les noter en deux gestes.</string>
+    <string name="list_remove">Retirer %1$s</string>
+    <string name="list_item_description">%1$s. Ouvre le médicament pour le modifier.</string>
+    <string name="edit_title_add">Ajouter un médicament</string>
+    <string name="edit_title_edit">Modifier le médicament</string>
+    <string name="edit_name">Nom</string>
+    <string name="edit_dose">Dose habituelle (facultative)</string>
+    <string name="edit_dose_hint">Par exemple, 400 mg</string>
+    <string name="edit_counter">%1$d/%2$d</string>
+    <string name="edit_kind">Usage</string>
+    <string name="kind_acute">Pour une crise</string>
+    <string name="kind_preventive">Préventif</string>
+    <string name="edit_category">Catégorie</string>
+    <string name="edit_save">Enregistrer</string>
+    <string name="edit_not_found">Ce médicament n’existe plus.</string>
+    <string name="category_simple">Antalgique simple</string>
+    <string name="category_simple_examples">Ibuprofène, paracétamol, aspirine</string>
+    <string name="category_triptan">Triptan</string>
+    <string name="category_triptan_examples">Sumatriptan, rizatriptan, zolmitriptan</string>
+    <string name="category_combination">Combiné ou autre</string>
+    <string name="category_combination_examples">Comprimés combinés, autres médicaments sur ordonnance</string>
+    <string name="category_not_sure">Je ne sais pas</string>
+    <string name="problem_duplicate">Vous avez déjà %1$s.</string>
+    <string name="problem_archived_name">%1$s fait partie des médicaments que vous avez retirés. Pour retrouver ce médicament, ajoutez-en un nouveau sous ce nom.</string>
+    <string name="problem_invalid_name">Saisissez un nom.</string>
+    <string name="problem_invalid_dose">La dose ne peut pas dépasser 20 caractères.</string>
+    <string name="message_archived">Médicament retiré</string>
+    <string name="message_undo_archive_description">Annuler le retrait du médicament</string>
+    <string name="medication_message_undone">Annulé.</string>
+    <string name="message_intake_undone">Annulé. Rien n’a été noté.</string>
+    <string name="message_in_future">Choisissez une heure qui n’est pas dans le futur.</string>
+    <string name="message_limit_reached">Vous pouvez garder jusqu’à 50 médicaments. Retirez-en un que vous ne prenez plus.</string>
+    <string name="medication_message_storage_full">Impossible d’enregistrer. La mémoire du téléphone est pleine.</string>
+    <string name="medication_message_generic">Un problème est survenu. Veuillez réessayer.</string>
+    <string name="medication_message_intake_kept_storage_full">La prise reste notée. La mémoire du téléphone est pleine.</string>
+    <string name="medication_message_intake_kept_generic">La prise reste notée. Un problème est survenu. Veuillez réessayer.</string>
+    <string name="medication_snackbar_undo">Annuler</string>
+    <string name="medication_snackbar_dismiss">Fermer</string>
+    <string name="prompt_effect_title">%1$s : cela a-t-il aidé ?</string>
+    <string name="prompt_effect_taken">Prise à %1$s</string>
+    <string name="prompt_effect_taken_dose">Prise à %1$s · %2$s</string>
+    <string name="prompt_effect_taken_dose_spoken">Prise à %1$s, %2$s</string>
+    <string name="prompt_effect_skip">Ne pas demander pour cette prise</string>
+    <string name="effect_not_at_all">Pas du tout</string>
+    <string name="effect_a_little">Un peu</string>
+    <string name="effect_a_lot">Beaucoup</string>
+    <string name="effect_completely">Complètement</string>
+    <plurals name="overuse_title_simple">
+        <item quantity="one">Antalgiques simples pris %1$d jour sur les 30 derniers</item>
+        <item quantity="many">Antalgiques simples pris %1$d jours sur les 30 derniers</item>
+        <item quantity="other">Antalgiques simples pris %1$d jours sur les 30 derniers</item>
+    </plurals>
+    <plurals name="overuse_title_triptan">
+        <item quantity="one">Triptans pris %1$d jour sur les 30 derniers</item>
+        <item quantity="many">Triptans pris %1$d jours sur les 30 derniers</item>
+        <item quantity="other">Triptans pris %1$d jours sur les 30 derniers</item>
+    </plurals>
+    <plurals name="overuse_title_other">
+        <item quantity="one">Associations ou autres médicaments pris %1$d jour sur les 30 derniers</item>
+        <item quantity="many">Associations ou autres médicaments pris %1$d jours sur les 30 derniers</item>
+        <item quantity="other">Associations ou autres médicaments pris %1$d jours sur les 30 derniers</item>
+    </plurals>
+    <plurals name="overuse_title_multiple">
+        <item quantity="one">Traitements de crise pris %1$d jour sur les 30 derniers</item>
+        <item quantity="many">Traitements de crise pris %1$d jours sur les 30 derniers</item>
+        <item quantity="other">Traitements de crise pris %1$d jours sur les 30 derniers</item>
+    </plurals>
+    <string name="overuse_body_soft">En prendre souvent peut entraîner plus de maux de tête. Mieux vaut y prêter attention.</string>
+    <string name="overuse_body_doctor">En prendre aussi souvent peut rendre les maux de tête plus fréquents. Il est utile d’en parler à votre médecin.</string>
+    <string name="overuse_got_it">Compris</string>
+    <string name="indicator_title">30 derniers jours</string>
+    <plurals name="indicator_row_simple">
+        <item quantity="one">Antalgiques simples : %1$d jour</item>
+        <item quantity="many">Antalgiques simples : %1$d jours</item>
+        <item quantity="other">Antalgiques simples : %1$d jours</item>
+    </plurals>
+    <plurals name="indicator_row_triptan">
+        <item quantity="one">Triptans : %1$d jour</item>
+        <item quantity="many">Triptans : %1$d jours</item>
+        <item quantity="other">Triptans : %1$d jours</item>
+    </plurals>
+    <plurals name="indicator_row_other">
+        <item quantity="one">Combiné ou autre : %1$d jour</item>
+        <item quantity="many">Combiné ou autre : %1$d jours</item>
+        <item quantity="other">Combiné ou autre : %1$d jours</item>
+    </plurals>
+    <plurals name="indicator_row_multiple">
+        <item quantity="one">Tous les traitements de crise : %1$d jour</item>
+        <item quantity="many">Tous les traitements de crise : %1$d jours</item>
+        <item quantity="other">Tous les traitements de crise : %1$d jours</item>
+    </plurals>
+    <string name="indicator_row_reached">%1$s. Les médecins sont attentifs à %2$d jours ou plus par mois.</string>
+    <string name="indicator_reached">Prendre des médicaments aussi souvent, mois après mois, peut rendre les maux de tête plus fréquents. Il est utile d’en parler à votre médecin.</string>
+</resources>
