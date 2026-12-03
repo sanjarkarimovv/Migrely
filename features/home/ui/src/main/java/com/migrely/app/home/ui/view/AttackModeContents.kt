@@ -1,6 +1,9 @@
 package com.migrely.app.home.ui.view
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +34,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -81,6 +86,7 @@ private const val MINUTES_PER_DAY = 24 * 60L
 private const val MILLIS_PER_MINUTE = 60_000L
 private const val STACKED_FONT_SCALE = 1.3f
 private const val GUIDANCE_MOVE_GUARD_MILLIS = 500L
+private const val LONG_CHECK_MOVE_MILLIS = 200
 private val MOVE_START_OPTIONS = listOf(
     15 to R.string.move_start_15,
     30 to R.string.move_start_30,
@@ -118,17 +124,26 @@ fun AttackModeContents(
     // In a short window (landscape) the controls alone fill the height and hide the guidance,
     // so the two sit side by side.
     if (isCompactHeight()) {
-        SideBySideAttackLayout(startedAt, attack, nowMillis, messageBottom, actions, screenModifier)
+        SideBySideAttackLayout(
+            startedAt,
+            attack,
+            nowMillis,
+            reduceMotion,
+            messageBottom,
+            actions,
+            screenModifier
+        )
     } else {
         StackedAttackLayout(startedAt, attack, nowMillis, reduceMotion, actions, screenModifier)
     }
 }
 
 /**
- * The guidance (the calming line, the start time, Details and the 72-hour card) above the controls. At the largest
- * fonts on a short phone the controls alone can fill the height and leave the guidance no room at all (#274), so when
- * less than [GUIDANCE_MIN_LINES] title lines would be left for it, the whole page scrolls as one instead: guidance,
- * then the start options, then the controls. Type never shrinks, and the order stays the same (BRD D171).
+ * The guidance (the 72-hour card when it is due, then the calming line, the start time and Details) above the
+ * controls. At the largest fonts on a short phone the controls alone can fill the height and leave the guidance no room
+ * at all (#274), so when less than [GUIDANCE_MIN_LINES] title lines would be left for it, the whole page scrolls as one
+ * instead: guidance, then the start options, then the controls. Type never shrinks, and the order is the same in
+ * every layout (BRD D305).
  */
 @Suppress("LongParameterList")
 @Composable
@@ -146,14 +161,12 @@ private fun StackedAttackLayout(
     val guidanceMinHeight = with(density) {
         MaterialTheme.typography.titleLarge.lineHeight.toDp() * GUIDANCE_MIN_LINES
     }
+    val longCheckMoves = rememberLongCheckMoves(attack.longAttackCheckDue)
     val guidance: @Composable () -> Unit = {
         Spacer(Modifier.height(16.dp))
+        LongAttackCheckSlot(attack, nowMillis, reduceMotion, actions)
         RainCard(startedAt = startedAt, reduceMotion = reduceMotion) {
             actions.onAttackDetails(attack.id)
-        }
-        if (attack.longAttackCheckDue) {
-            Spacer(Modifier.height(16.dp))
-            LongAttackCheckCard(attack = attack, nowMillis = nowMillis, actions = actions)
         }
     }
     val controls: @Composable () -> Unit = {
@@ -169,23 +182,29 @@ private fun StackedAttackLayout(
     BoxWithConstraints(modifier = modifier) {
         if (maxHeight - controlsHeightDp.dp >= guidanceMinHeight) {
             Column(Modifier.fillMaxSize()) {
-                PageScroll {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .pageScroll(rememberScrollState())
-                    ) { guidance() }
+                Box(Modifier.weight(1f)) {
+                    val scrollState = rememberScrollState()
+                    TopAfterLongCheckMove(longCheckMoves, scrollState)
+                    PageScroll {
+                        Column(Modifier.fillMaxSize().pageScroll(scrollState)) { guidance() }
+                    }
+                    LongCheckMoveGuard(longCheckMoves, Modifier.matchParentSize())
                 }
                 controls()
             }
         } else {
-            PageScroll {
-                Column(Modifier.fillMaxSize().pageScroll(rememberScrollState())) {
-                    guidance()
-                    // The same gap as between the two cards, so the start options read as their own group.
-                    Spacer(Modifier.height(16.dp))
-                    controls()
+            Box(Modifier.fillMaxSize()) {
+                val scrollState = rememberScrollState()
+                TopAfterLongCheckMove(longCheckMoves, scrollState)
+                PageScroll {
+                    Column(Modifier.fillMaxSize().pageScroll(scrollState)) {
+                        guidance()
+                        // The same gap as between the two cards, so the start options read as their own group.
+                        Spacer(Modifier.height(16.dp))
+                        controls()
+                    }
                 }
+                LongCheckMoveGuard(longCheckMoves, Modifier.matchParentSize())
             }
         }
     }
@@ -193,19 +212,24 @@ private fun StackedAttackLayout(
 
 // Two columns of equal weight: HomeContents keeps messages to the start half because the controls column begins just
 // past it (design D4 of fix-today-zone-and-landscape-message). Change the split and the message area together.
+@Suppress("LongParameterList")
 @Composable
 private fun SideBySideAttackLayout(
     startedAt: String,
     attack: AttackInProgressUiModel,
     nowMillis: Long,
+    reduceMotion: Boolean,
     messageBottom: () -> Dp,
     actions: HomeActions,
     modifier: Modifier
 ) {
     // Whole dp, so it changes only while the message moves (BRD D52).
     val messageMove by remember { derivedStateOf { messageBottom().value.roundToInt() } }
+    val longCheckMoves = rememberLongCheckMoves(attack.longAttackCheckDue)
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = modifier) {
         Box(modifier = Modifier.weight(1f)) {
+            val scrollState = rememberScrollState()
+            TopAfterLongCheckMove(longCheckMoves, scrollState)
             // While a message shows over this column, the column's visible part starts below it, so no line is
             // covered, scrolled or not (BRD D52). The column's own top space then separates its first line from the
             // message.
@@ -213,28 +237,21 @@ private fun SideBySideAttackLayout(
                 Column(
                     modifier = Modifier
                         .clearOfMessage(messageBottom)
-                        .pageScroll(rememberScrollState())
+                        .pageScroll(scrollState)
                 ) {
                     Spacer(Modifier.height(16.dp))
+                    LongAttackCheckSlot(attack, nowMillis, reduceMotion, actions)
                     AttackGuidance(startedAt = startedAt, textAlign = TextAlign.Start) {
                         actions.onAttackDetails(attack.id)
-                    }
-                    if (attack.longAttackCheckDue) {
-                        Spacer(Modifier.height(16.dp))
-                        LongAttackCheckCard(
-                            attack = attack,
-                            nowMillis = nowMillis,
-                            actions = actions
-                        )
                     }
                     Spacer(Modifier.height(16.dp))
                     MoveStartOptions(onMoveStartEarlier = actions.onMoveStartEarlier)
                 }
             }
             // The column's controls move with it, so a tap while it moves could land on a different one: a quick
-            // second "2 h earlier" after a rejected move, say (review of D52).
+            // second "2 h earlier" after a rejected move, say (review of D52), or a second "Still going" (#318).
             TapGuard(
-                key = messageMove,
+                key = messageMove to longCheckMoves,
                 durationMillis = GUIDANCE_MOVE_GUARD_MILLIS,
                 modifier = Modifier.matchParentSize()
             )
@@ -496,6 +513,64 @@ private fun IntensityLevelUiModel.label(): Int = when (this) {
     IntensityLevelUiModel.Mild -> R.string.intensity_mild
     IntensityLevelUiModel.Moderate -> R.string.intensity_moderate
     IntensityLevelUiModel.Severe -> R.string.intensity_severe
+}
+
+/**
+ * Where the 72-hour card goes: first, above the guidance, in every layout, so its urgent advice is on screen when the
+ * page opens, even at 200% in portrait (#318, BRD D305). Its 16 dp gap comes with it, so without the card the page is
+ * as it was. The guidance below eases up or down as the card comes or goes, at once with reduced motion.
+ */
+@Composable
+private fun LongAttackCheckSlot(
+    attack: AttackInProgressUiModel,
+    nowMillis: Long,
+    reduceMotion: Boolean,
+    actions: HomeActions
+) {
+    val move = if (reduceMotion) {
+        Modifier
+    } else {
+        Modifier.animateContentSize(tween(LONG_CHECK_MOVE_MILLIS))
+    }
+    Column(move) {
+        if (attack.longAttackCheckDue) {
+            LongAttackCheckCard(attack = attack, nowMillis = nowMillis, actions = actions)
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** The times the 72-hour card came or went while this layout showed: 0 as it opens, so opening it moves nothing. */
+@Composable
+private fun rememberLongCheckMoves(due: Boolean): Int {
+    val shown = remember { ShownLongCheck(due) }
+    val moves = remember(due) { if (due == shown.due) shown.moves else shown.moves + 1 }
+    SideEffect {
+        shown.due = due
+        shown.moves = moves
+    }
+    return moves
+}
+
+private class ShownLongCheck(var due: Boolean, var moves: Int = 0)
+
+/** After the card comes or goes, the page starts again at its top, so the card or the rain card under it is whole. */
+@Composable
+private fun TopAfterLongCheckMove(moves: Int, scrollState: ScrollState) {
+    LaunchedEffect(moves) {
+        if (moves > 0) scrollState.scrollTo(0)
+    }
+}
+
+/**
+ * Over the page while it moves after the card came or went, so a quick second tap on an answer cannot land on Details
+ * as it moves up (#318). Nothing as the page opens.
+ */
+@Composable
+private fun LongCheckMoveGuard(moves: Int, modifier: Modifier) {
+    if (moves > 0) {
+        TapGuard(key = moves, durationMillis = GUIDANCE_MOVE_GUARD_MILLIS, modifier = modifier)
+    }
 }
 
 /** "Still going?" after 72 hours (BRD EC-ATK-02, SAF-F3), inline so the dark room stays calm. */
