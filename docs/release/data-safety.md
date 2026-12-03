@@ -30,7 +30,7 @@ whenever a permission, a library or the billing changes.
   ACTION_VIEW hand-offs to other apps: no permission, no SDK, no network call by the app, no entries and no attachment
   in the text, no way for the app to learn whom the person chose. Nothing is rewarded, counted or stored. Once the
   person is in Google Play, Play's own handling applies. The form answer stays "No data collected, no data shared".
-- **App language (1.4.0, English and German):** not stored by the app; Android keeps the per-app language (Android 13
+- **App language (goes live only with 1.5.0, in the same Console send as the new listings; 1.5.0, English, German, Spanish, Portuguese (Brazil) and French):** not stored by the app; Android keeps the per-app language (Android 13
   and later) or the phone follows its system language. The privacy policy page stays English (the app's link says
   "(auf Englisch)" in German).
 - **Android's own backup** is an operating-system service that the user controls, not the app. From Android 9 the app

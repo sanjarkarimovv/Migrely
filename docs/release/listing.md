@@ -54,8 +54,9 @@ Private by Design
 • Your entries stay on your phone. If Android's own backup is on, it may also copy them to your Google account
 • Export a backup or a spreadsheet, or delete everything, whenever you like. A file you export goes where you send it
 
-In English and German
-• Migrely is available in English and German. It follows your phone's language or, on Android 13 and later, the app language you pick for it
+In five languages
+<!-- Goes live only with 1.5.0, in the same Console send as the es, pt-BR and fr listings; until then the live text says English and German. -->
+• Migrely is available in English, German, Spanish, Portuguese (Brazil) and French. It follows your phone's language or, on Android 13 and later, the app language you pick for it
 • The PDF report and the spreadsheet export stay in English
 
 Gentle on Your Eyes

@@ -4,7 +4,7 @@ DRAFT for review, written 2026-12-03 by `aso-seo-specialist` (T87, OpenSpec chan
 entered yet:** a listing review is open, so the owner enters this in one Console send later (handbook section 5), and only after (a) the Play listing review that is open now has closed and
 (b) 1.5.0 with this language is live. Task 8.0 (human trademark register search, 2026-12-03, `reports/2026-12-03-tm-search-150.md`, private) found no blocking hit for the names below. Built on develop 9dc6cac4.
 
-**Reviews: PENDING.** `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native Spanish
+**Reviews:** medical-reviewer PASS 2026-12-03; legal-finance-analyst PASS 2026-12-03 (after 2 CHANGEs, applied). `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native Spanish
 speaker and no clinician have read any line (T31, D304 (7)). Nothing in this file says "medically reviewed" or "approved". Until both reviews have a date on this line the file is a draft.
 
 The English listing is [`listing.md`](listing.md), the German one [`listing-de.md`](listing-de.md), the other new ones [`listing-es.md`](listing-es.md), [`listing-pt-BR.md`](listing-pt-BR.md) and [`listing-fr.md`](listing-fr.md).
@@ -21,9 +21,9 @@ The PDF report, the CSV and the privacy policy stay in English (D195 (4), (5)), 
 | Play locale | es-419 |
 | App name (≤ 30) | Migrely: Registro de migrañas (29) |
 | Short description (≤ 80) | Diario privado de migraña y cefalea. Anota desencadenantes y analgésicos. (73) |
-| Full description (≤ 4000) | 3965 characters, below |
+| Full description (≤ 4000) | 3968 characters, below |
 | Voice | "tú", as the app (design D1, `ux-designer` 2026-12-02) |
-| Name choice | Draft name of design D10 (lead decision 2026-12-02), from the keyword research. "Diario" is never the first word after the colon, because a similarly named competitor's titles start that way. The register search of 2026-12-03 (task 8.0) found no blocking hit for this exact name; the brand question against that similarly named app stays with a lawyer. Alternative with the best search evidence and the highest name collision: "Migrely: Diario de migraña" (26); only `legal-finance-analyst` can release it. |
+| Name choice | Draft name of design D10 (lead decision 2026-12-02), from the keyword research. "Diario" is never the first word after the colon, because a similarly named competitor's titles start that way. The register search of 2026-12-03 (task 8.0) found no blocking hit for this exact name; it is not a clearance, and the brand question against that similarly named app stays with a lawyer. Alternative with the best search evidence and the highest name collision: "Migrely: Diario de migraña" (26); only `legal-finance-analyst` can release it. |
 | Contact email, website, privacy policy URL | as in `listing.md`. The policy page is English only, which the app also says |
 | Locale entry | Play lists es-419, es-ES and es-US as separate codes. Enter this text under es-419 first, then paste the same text under es-ES and es-US (the research could not find whether Play falls back from es-419; the owner checks in Console, and if it does not, pasting is minutes of work, no new translation). The screenshots and the feature graphic are the same for all three. |
 | Graphics | `store/es/` (see Graphics) |
@@ -57,7 +57,7 @@ Estadísticas (Premium)
 • Desencadenantes anotados a menudo con tus migrañas, cuándo llegan, cómo valoraste tus medicamentos, los días cercanos a tu menstruación y los últimos 12 meses de un vistazo
 
 Migrely Premium
-• Premium añade el informe para tu médico y Estadísticas, todo a través de Google Play: anual (7 días de prueba gratis para suscriptores nuevos, luego de pago), mensual o compra única. Las suscripciones se renuevan automáticamente y puedes cancelarlas en Google Play cuando quieras
+• Premium añade el informe para tu médico y Estadísticas, todo a través de Google Play: anual (7 días de prueba gratis para suscriptores nuevos; después se cobra), mensual o compra única. Las suscripciones se renuevan automáticamente y puedes cancelarlas en Google Play cuando quieras
 • Anotar, historial, medicamentos, recordatorios, copia de seguridad, exportación y cada aviso de seguridad siguen siendo gratis.
 
 Privado y comprobable
@@ -75,7 +75,7 @@ La seguridad primero
 Migrely es un diario. No es un dispositivo médico (producto sanitario) y no diagnostica, trata, cura ni previene ninguna enfermedad. Habla con un médico u otro profesional de la salud sobre tus dolores de cabeza, y antes de empezar, dejar o cambiar un medicamento. Si un dolor de cabeza viene con alguno de los signos de emergencia de la página “Señales de alarma”, llama al número local de emergencias.
 ```
 
-The text is 3965 characters (counted 2026-12-03 with Python `len()` on the NFC string; the text is all in the Basic Multilingual Plane, so Play's count is the same). Paste it as it is: each paragraph is one line,
+The text is 3968 characters (counted 2026-12-03 with Python `len()` on the NFC string; the text is all in the Basic Multilingual Plane, so Play's count is the same). Paste it as it is: each paragraph is one line,
 because Play keeps line breaks.
 
 ## Character counts
@@ -84,7 +84,7 @@ because Play keeps line breaks.
 |---|---|---|
 | Name | 29 | 30 |
 | Short description | 73 | 80 |
-| Full description | 3965 | 4000 |
+| Full description | 3968 | 4000 |
 | Premium benefits 1 to 4 | 35, 37, 40, 34 | 40 each |
 | Lifetime product name, description | 29, 56 | no limit found (as German) |
 | Feature graphic text | 38 (tagline) | no rule beyond "no price, no claim" |

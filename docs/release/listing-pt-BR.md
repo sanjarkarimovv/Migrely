@@ -4,7 +4,7 @@ DRAFT for review, written 2026-12-03 by `aso-seo-specialist` (T87, OpenSpec chan
 entered yet:** a listing review is open, so the owner enters this in one Console send later (handbook section 5), and only after (a) the Play listing review that is open now has closed and
 (b) 1.5.0 with this language is live. Task 8.0 (human trademark register search, 2026-12-03, `reports/2026-12-03-tm-search-150.md`, private) found no blocking hit for the names below. Built on develop 9dc6cac4.
 
-**Reviews: PENDING.** `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native Brazilian Portuguese
+**Reviews:** medical-reviewer PASS 2026-12-03; legal-finance-analyst PASS 2026-12-03. `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native Brazilian Portuguese
 speaker and no clinician have read any line (T31, D304 (7)). Nothing in this file says "medically reviewed" or "approved". Until both reviews have a date on this line the file is a draft.
 
 The English listing is [`listing.md`](listing.md), the German one [`listing-de.md`](listing-de.md), the other new ones [`listing-es.md`](listing-es.md), [`listing-pt-BR.md`](listing-pt-BR.md) and [`listing-fr.md`](listing-fr.md).
