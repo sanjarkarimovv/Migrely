@@ -1,8 +1,8 @@
 # Play store listing, Portuguese, Brazil (pt-BR)
 
 DRAFT for review, written 2026-12-03 by `aso-seo-specialist` (T87, OpenSpec change `add-es-pt-fr-localization`, task 8.1; graphics 8.2). **Not in Play Console, and nothing here is
-entered yet:** a listing review is open, so the owner enters this in one Console send later (handbook section 5), and only after (a) the Play listing review that is open now has closed,
-(b) 1.5.0 with this language is live, and (c) task 8.0, the human trademark register search for the name, is done. Built on develop 9dc6cac4.
+entered yet:** a listing review is open, so the owner enters this in one Console send later (handbook section 5), and only after (a) the Play listing review that is open now has closed and
+(b) 1.5.0 with this language is live. Task 8.0 (human trademark register search, 2026-12-03, `reports/2026-12-03-tm-search-150.md`, private) found no blocking hit for the names below. Built on develop 9dc6cac4.
 
 **Reviews: PENDING.** `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native Brazilian Portuguese
 speaker and no clinician have read any line (T31, D304 (7)). Nothing in this file says "medically reviewed" or "approved". Until both reviews have a date on this line the file is a draft.
@@ -23,7 +23,7 @@ The PDF report, the CSV and the privacy policy stay in English (D195 (4), (5)), 
 | Short description (≤ 80) | Diário privado de enxaqueca e dor de cabeça. Anote gatilhos e analgésicos. (74) |
 | Full description (≤ 4000) | 3883 characters, below |
 | Voice | "você", as the app (design D1, `ux-designer` 2026-12-02) |
-| Name choice | Draft name of design D10 (lead decision 2026-12-02), from the keyword research. "Diário" is never the first word after the colon, because a similarly named competitor's titles start that way. **No name is trademark-cleared** (task 8.0 is open); the brand question against that similarly named app stays with a lawyer. Fallback if a reader dislikes "Registro": "Migrely: Enxaqueca e cefaleia" (28). |
+| Name choice | Draft name of design D10 (lead decision 2026-12-02), from the keyword research. "Diário" is never the first word after the colon, because a similarly named competitor's titles start that way. The register search of 2026-12-03 (task 8.0) found no blocking hit for this exact name; the brand question against that similarly named app stays with a lawyer. Fallback if a reader dislikes "Registro": "Migrely: Enxaqueca e cefaleia" (28). |
 | Contact email, website, privacy policy URL | as in `listing.md`. The policy page is English only, which the app also says |
 | Locale entry | Play code pt-BR only. A Portuguese (Portugal) phone gets the English listing unless the owner pastes this text under pt-PT later; the app itself reaches every `pt-*` phone (design D1), so pt-PT is a known limit of the listing, not of the app. |
 | Graphics | `store/pt-BR/` (see Graphics) |
@@ -126,17 +126,15 @@ The one-time words are the app's own (`subscription_plan_lifetime`, `subscriptio
 
 ## Graphics (task 8.2)
 
-Eight phone screenshots 1080×1920 and one feature graphic 1024×500, in `store/pt-BR/`, made with the de-DE method: raw captures of a debug build of develop 9dc6cac4 on the marketing emulator
+Seven phone screenshots 1080×1920 (file numbers 01, 02, 04 to 08: the number 03, the doctor-report screen, is left out on purpose, see below) and one feature graphic 1024×500, in `store/pt-BR/`, made with the de-DE method: raw captures of a debug build of develop 9dc6cac4 on the marketing emulator
 (`Migrely_GTM_API_36`, phone language pt-BR through Android's per-app language, demo data only, device date 2026-10-25 as the English and German sets), composed by `store-art/compose.py` (unchanged, imported) with the captions below.
-Upload in file-name order; the first three show in search (01 logging, 02 the month as a sky, 03 the doctor report). Tablet slots take the same eight files, as in the English set. No price, no trial, no rating and no "free" in any image.
-The demo data is a made-up diary (medication names from the glossary, one sample note in Brazilian Portuguese, no real person). Slide 03 is cut at the end of the "include notes" block, because the screen below it quotes the report's
-English credit line ("Made with Migrely ..."), the app's own string; the caption says the PDF is English. Slide 04 shows the trigger row the app calls weather ("Clima"); it is a count of what was logged, as in the approved German set, and the listing text never says weather.
+Upload in file-name order; the first three show in search (01 logging, 02 the month as a sky, 04 what is logged together). Tablet slots take the same seven files, as in the English set. No price, no trial, no rating and no "free" in any image.
+The demo data is a made-up diary (medication names from the glossary, one sample note in Brazilian Portuguese, no real person). The doctor-report screen (03) is not in the set (lead decision 2026-12-03): it quotes the report's English credit line ("Made with Migrely ..."), the app's own string, and the rule is no English text in any screenshot. The report is named in the description and the product benefits. Slide 04 shows the trigger row the app calls weather ("Clima"); it is a count of what was logged, as in the approved German set, and the listing text never says weather.
 
 | File | Headline (chars) | Subline (chars) |
 |---|---|---|
 | 01-log | Anote uma enxaqueca em segundos (31) | Até num quarto escuro. O Migrely conta o tempo até você anotar o fim. (69) |
 | 02-sky | Cada mês como um céu noturno (28) | Cada dia mostra o que você anotou. (34) |
-| 03-report | Um relatório claro para o seu médico (36) | Resumo, calendário e todos os medicamentos, em PDF (em inglês). (63) |
 | 04-insights | Veja o que você anota com as enxaquecas (39) | Gatilhos, horários e a sua avaliação dos medicamentos, a partir dos seus próprios registros. (92) |
 | 05-helped | Avalie os seus medicamentos (27) | Depois, diga em um instante se ajudaram. (40) |
 | 06-private | Privado por design (18) | Sem permissão de acesso à internet, sem conta, sem anúncios. Exporte ou exclua seus dados quando quiser. (104) |
@@ -144,7 +142,7 @@ English credit line ("Made with Migrely ..."), the app's own string; the caption
 | 08-eyes | Agradável para os olhos (23) | Escuro por padrão, claro se você quiser, e sempre escuro durante uma enxaqueca. (79) |
 
 Feature graphic `feature-graphic-1024x500.png`: the icon glyph, "Migrely" and the tagline "Diário privado de enxaqueca para Android" (40 characters; no price, no claim, no "free"), the English layout with a two-line tagline.
-`medical-reviewer` and `legal-finance-analyst` read every caption and the in-frame text before anything is uploaded. Frame text is the app's own Brazilian Portuguese strings; an OCR pass (tesseract `eng` on all eight) found no English function word, and the same pass on the English set finds them (negative control).
+`medical-reviewer` and `legal-finance-analyst` read every caption and the in-frame text before anything is uploaded. Frame text is the app's own Brazilian Portuguese strings; an OCR pass (tesseract `eng` on all seven) found no English function word, and the same pass on the English set finds them (negative control).
 
 ## Release notes
 
