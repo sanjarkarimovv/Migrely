@@ -6,7 +6,7 @@ which 13b `publish-to-play` fills in.
 | File | For |
 |---|---|
 | `listing.md` | the store listing: name, descriptions, category, contact |
-| `listing-de.md`, `listing-es.md`, `listing-pt-BR.md`, `listing-fr.md` | the German, Spanish, Brazilian Portuguese and French listings (es and fr also for their other region codes); es, pt-BR and fr are drafts waiting for the reviews named in each file |
+| `listing-de.md`, `listing-es.md`, `listing-pt-BR.md`, `listing-fr.md` | the German, Spanish, Brazilian Portuguese and French listings (es and fr also for their other region codes); es, pt-BR and fr have both reviews dated 2026-12-03 and wait for the Console send |
 | `play-links.md` | every Play link used outside the listing, with its UTM tags; custom store listings for later |
 | `play-products.md` | Monetize with Play → Products: Migrely Premium's subscription, base plans, trial offer and lifetime |
 | `privacy-policy.md` | the privacy policy; `make_policy_html.py` turns it into `privacy-policy.html` for hosting |

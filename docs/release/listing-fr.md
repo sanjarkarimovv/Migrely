@@ -4,8 +4,8 @@ DRAFT for review, written 2026-12-03 by `aso-seo-specialist` (T87, OpenSpec chan
 entered yet:** a listing review is open, so the owner enters this in one Console send later (handbook section 5), and only after (a) the Play listing review that is open now has closed and
 (b) 1.5.0 with this language is live. Task 8.0 (human trademark register search, 2026-12-03, `reports/2026-12-03-tm-search-150.md`, private) found no blocking hit for the names below. Built on develop 9dc6cac4.
 
-**Reviews:** medical-reviewer PASS 2026-12-03; legal-finance-analyst PASS 2026-12-03. `medical-reviewer`: not yet read (date and verdict to be added here). `legal-finance-analyst`: not yet read (date and verdict to be added here). No native French
-speaker and no clinician have read any line (T31, D304 (7)). Nothing in this file says "medically reviewed" or "approved". Until both reviews have a date on this line the file is a draft.
+**Reviews:** medical-reviewer PASS 2026-12-03; legal-finance-analyst PASS 2026-12-03. No native French
+speaker and no clinician have read any line (T31, D304 (7)). Nothing in this file says "medically reviewed" or "approved".
 
 The English listing is [`listing.md`](listing.md), the German one [`listing-de.md`](listing-de.md), the other new ones [`listing-es.md`](listing-es.md), [`listing-pt-BR.md`](listing-pt-BR.md) and [`listing-fr.md`](listing-fr.md).
 
@@ -150,7 +150,7 @@ Not part of this file. The 1.5.0 block for this language belongs in `whats-new.m
 
 ## Checks before it goes in
 
-- Every sentence of the description, the products and the captions has a verdict from `medical-reviewer` (health words) and `legal-finance-analyst` (permission, backup, subscription, one-time and name lines). Status: **PENDING**.
+- Every sentence of the description, the products and the captions has a verdict from `medical-reviewer` (health words) and `legal-finance-analyst` (permission, backup, subscription, one-time and name lines). Status: PASS by both on 2026-12-03 (see the Reviews line).
 - No emoji, no ALL CAPS beyond PDF, CSV and the brand "Premium"/"TalkBack", none of "free", "best", "#1", "top", "new" (the French equivalents are scanned in `migrely-work/l10n-150/listings/build_md.py`; the only hits are the trial and "what stays free" facts and "new subscribers", listed above), no competitor, no testimonial.
 - The disclaimer is in the last paragraph of the description: not a medical device, does not diagnose, treat, cure or prevent; see a healthcare professional; the emergency line.
 - A native French speaker and a clinician have not read it (the same open limits as the app: T31 and no native linguist).
