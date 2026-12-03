@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), one text for every pt-* region (BRD D304; pt-PT is a known limit): glossary and voice
+     in openspec change add-es-pt-fr-localization, design D1 and D5. -->
+<resources>
+    <string name="your_data_title">Seus dados</string>
+    <string name="your_data_back">Voltar</string>
+    <string name="your_data_export_backup">Exportar um backup (JSON)</string>
+    <string name="your_data_export_backup_summary">Tudo o que você anotou, para restaurar neste telefone ou em um novo</string>
+    <string name="your_data_export_csv">Exportar para Excel (CSV)</string>
+    <string name="your_data_export_csv_summary">Uma linha por enxaqueca, para ler ou compartilhar</string>
+    <string name="your_data_import">Importar um backup</string>
+    <string name="your_data_import_summary">De um arquivo de backup do Migrely</string>
+    <string name="your_data_restore_copy">Restaurar a cópia de %1$s</string>
+    <string name="your_data_restore_copy_summary">Salva neste telefone antes da última vez que seus registros foram substituídos</string>
+    <string name="your_data_restore_title">Restaurar a cópia de %1$s?</string>
+    <string name="your_data_restore_replaces">Substitui o que está neste telefone agora. Antes, uma cópia do que está aqui é salva, para que você possa voltar atrás.</string>
+    <string name="your_data_restore">Restaurar</string>
+    <plurals name="your_data_restored">
+        <item quantity="one">Cópia restaurada: %d enxaqueca.</item>
+        <item quantity="many">Cópia restaurada: %d enxaquecas.</item>
+        <item quantity="other">Cópia restaurada: %d enxaquecas.</item>
+    </plurals>
+    <string name="your_data_note">O Migrely não tem permissão de acesso à internet. Seus registros ficam neste telefone, no backup do próprio Android, se estiver ativado, em uma transferência para um telefone novo e em qualquer arquivo que você exportar.</string>
+    <string name="your_data_working">Processando o seu arquivo</string>
+    <string name="your_data_confirm_title">Importar este backup?</string>
+    <string name="your_data_confirm_holds">Contém %1$s, %2$s e %3$s.</string>
+    <plurals name="your_data_migraines">
+        <item quantity="one">%d enxaqueca</item>
+        <item quantity="many">%d enxaquecas</item>
+        <item quantity="other">%d enxaquecas</item>
+    </plurals>
+    <plurals name="your_data_medications">
+        <item quantity="one">%d medicamento</item>
+        <item quantity="many">%d medicamentos</item>
+        <item quantity="other">%d medicamentos</item>
+    </plurals>
+    <plurals name="your_data_marked_days">
+        <item quantity="one">%d dia marcado</item>
+        <item quantity="many">%d dias marcados</item>
+        <item quantity="other">%d dias marcados</item>
+    </plurals>
+    <string name="your_data_confirm_choice">Este telefone já tem registros.\n\n“Adicionar” mantém os registros e adiciona o que é novo.\n\n“Substituir” troca os registros pelo backup. Antes, uma cópia do que está aqui é salva.</string>
+    <string name="your_data_add">Adicionar</string>
+    <string name="your_data_replace">Substituir</string>
+    <string name="your_data_import_confirm">Importar</string>
+    <string name="your_data_cancel">Cancelar</string>
+    <string name="your_data_backup_saved">Backup salvo.</string>
+    <string name="your_data_csv_saved">Salvo para Excel.</string>
+    <plurals name="your_data_replaced">
+        <item quantity="one">Backup importado: %d enxaqueca.</item>
+        <item quantity="many">Backup importado: %d enxaquecas.</item>
+        <item quantity="other">Backup importado: %d enxaquecas.</item>
+    </plurals>
+    <plurals name="your_data_added">
+        <item quantity="one">%d enxaqueca adicionada.</item>
+        <item quantity="many">%d enxaquecas adicionadas.</item>
+        <item quantity="other">%d enxaquecas adicionadas.</item>
+    </plurals>
+    <plurals name="your_data_already_here">
+        <item quantity="one">%d já estava aqui.</item>
+        <item quantity="many">%d já estavam aqui.</item>
+        <item quantity="other">%d já estavam aqui.</item>
+    </plurals>
+    <string name="your_data_added_others">Os outros registros foram adicionados. Todas as enxaquecas do arquivo já estavam aqui.</string>
+    <string name="your_data_added_new_entries">Os registros novos foram adicionados.</string>
+    <string name="your_data_nothing_new">Nada de novo: tudo o que há no arquivo já está aqui.</string>
+    <string name="your_data_not_a_backup">Este arquivo não é um backup do Migrely. Nada foi alterado.</string>
+    <string name="your_data_newer">Atualize o Migrely para abrir este arquivo.</string>
+    <string name="your_data_storage_full">Seu telefone está cheio. Libere espaço e tente de novo.</string>
+    <string name="your_data_something_went_wrong">Algo deu errado. Nada foi alterado.</string>
+    <string name="your_data_no_file_picker">Este telefone não tem nenhum app para escolher um arquivo.</string>
+    <string name="your_data_message_dismiss">Fechar</string>
+</resources>

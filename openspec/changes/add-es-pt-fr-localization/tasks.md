@@ -145,8 +145,16 @@ archive.
 
 ## 4. Portuguese (Brazil), PR 3 (`feature/add-pt-strings`)
 
-- [ ] 4.1 to 4.3 as 3.1 to 3.3 with `values-pt` and `l10n/pt/` ("Análises" or "Estatísticas", "o Migrely"). Extra verify: a pt-PT `FormattingLocaleResolverTest`
+- [x] 4.1 to 4.3 as 3.1 to 3.3 with `values-pt` and `l10n/pt/` ("Análises" or "Estatísticas", "o Migrely"). Extra verify: a pt-PT `FormattingLocaleResolverTest`
   row and a "0" plural read on pt-BR and pt-PT by `ux-designer`.
+  Note 2026-12-03: "Estatísticas". 4.1 and 4.3 by android-engineer (lock-screen test red 4/4 before pt was registered,
+  1/4 on a mutated visit text, then green). 4.2: medical 246/246 PASS, legal 110/110 PASS, ux 836/840 PASS with 4
+  CHANGEs (articles "o"/"as" and one redundant "você") applied in e353b2bb, then re-pass medical 1/1 and legal 3/3
+  PASS. The Spanish review lessons were applied before review. `code-reviewer`: MERGE. The pt-PT resolver row is in
+  `FormattingLocaleResolverTest` (pt-PT dates with the Brazilian text, D2). ux read every "one" form at 0 on pt-BR;
+  on pt-PT 0 takes "other" ("0 dias"), as EC-L10N-33 accepts. Not walked on a device: History, Estatísticas,
+  onboarding, Your data, Reminders, landscape, TalkBack (task 6.2). Not checked by a clinician or native reader
+  (T31).
 
 ## 5. French, PR 4 (`feature/add-fr-strings`)
 

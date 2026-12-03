@@ -12,9 +12,10 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
 /**
- * The first supported language of the phone's list decides; German keeps its own locale, anything else gets English
- * with the phone's region (BRD D117, D195, design D1's table). These rows run on the shipped [APP_LANGUAGES] and stay
- * as they were before Spanish, Portuguese and French (BRD D304).
+ * The first supported language of the phone's list decides; a supported language keeps its own locale, anything
+ * else gets English with the phone's region (BRD D117, D195, D304, design D1's table). These rows run on the shipped
+ * [APP_LANGUAGES]. Portuguese shipped in BRD D304: pt-BR and pt-PT keep their locale (Brazilian text, Portugal's
+ * dates), and the German-after-an-unsupported-language row uses Japanese, Sunday-first as pt-BR was.
  */
 @RunWith(Parameterized::class)
 class FormattingLocaleResolverTest(
@@ -32,7 +33,11 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("ru-RU", "en-RU", DayOfWeek.MONDAY),
             arrayOf<Any?>("uz-UZ", "en-UZ", DayOfWeek.MONDAY),
             arrayOf<Any?>("uz-Latn-UZ", "en-UZ", DayOfWeek.MONDAY),
-            arrayOf<Any?>("pt-BR", "en-BR", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("ja-JP", "en-JP", DayOfWeek.SUNDAY),
+            // Portuguese (BRD D304): Brazilian text everywhere, each region's own dates and first day.
+            arrayOf<Any?>("pt-BR", "pt-BR", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("pt-PT", "pt-PT", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("pt-BR,de-DE", "pt-BR", DayOfWeek.SUNDAY),
             arrayOf<Any?>("ar-EG", "en-EG", DayOfWeek.SATURDAY),
             // A first day chosen in Android's regional preferences stays.
             arrayOf<Any?>("ru-RU-u-fw-sun", "en-RU-u-fw-sun", DayOfWeek.SUNDAY),
@@ -43,7 +48,7 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("de-CH", "de-CH", DayOfWeek.MONDAY),
             // German after an unsupported language: German, with the first language's first day.
             arrayOf<Any?>("ru-RU,de-DE", "de-DE", DayOfWeek.MONDAY),
-            arrayOf<Any?>("pt-BR,de-DE", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("ja-JP,de-DE", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
             // English ahead of German: today's rule on the first language, unchanged.
             arrayOf<Any?>("ru-RU,en-US,de-DE", "en-RU", DayOfWeek.MONDAY),
             // Russian, then English: English (en-RU), so no PDF-language line on the paywall or the report screen.
