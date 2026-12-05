@@ -380,4 +380,25 @@ class ChangeAllDayUseCaseTest {
 
         assertEquals(ChangeAllDayResultDomainModel.Failed, change(AllDayChangeDomainModel.TurnOn))
     }
+
+    @Test
+    fun `Given an attack ending seconds into the day when turning on then named, not snapped`() {
+        // Snapping would store 00:00:30 to 23:59, which is not all day (change 69 review finding 2).
+        givenAttack(timed())
+        val other = attackDetails("b", WHOLE_20_START.minusSeconds(3_600), WHOLE_20_START.plusSeconds(30))
+        given(
+            findOverlappingAttacksRepository.overlappingAttacks("a", WHOLE_20_START, WHOLE_20_END)
+        ).willReturn(OverlapLookupResultDomainModel.Found(listOf(other)))
+
+        val actual = change(AllDayChangeDomainModel.TurnOn)
+
+        assertEquals(
+            ChangeAllDayResultDomainModel.Overlaps(
+                requested = AttackRangeDomainModel(WHOLE_20_START, WHOLE_20_END),
+                attacks = listOf(other.range)
+            ),
+            actual
+        )
+        verifyNothingWritten()
+    }
 }

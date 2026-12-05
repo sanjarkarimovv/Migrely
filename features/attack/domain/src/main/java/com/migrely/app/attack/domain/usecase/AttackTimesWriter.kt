@@ -22,12 +22,13 @@ internal class AttackTimesWriter(
 ) {
     private val placer = AttackTimesPlacer(findOverlappingAttacksRepository)
 
-    /** [end] is null only for an attack in progress. */
+    /** [end] is null only for an attack in progress; [snaps] is false for a whole day ([AttackTimesPlacer]). */
     fun write(
         attack: AttackDetailsDomainModel,
         start: Instant,
         end: Instant?,
-        now: Instant
+        now: Instant,
+        snaps: Boolean = true
     ): Outcome {
         val latestAllowed = now.plus(CLOCK_TOLERANCE)
         when {
@@ -39,7 +40,7 @@ internal class AttackTimesWriter(
             end != null && !end.isAfter(start) -> return Outcome.EndBeforeStart
         }
         val times = when (
-            val placement = placer.place(attack.id, AttackRangeDomainModel(start, end), now)
+            val placement = placer.place(attack.id, AttackRangeDomainModel(start, end), now, snaps)
         ) {
             is Placement.Free -> placement.times
             is Placement.Overlapping ->

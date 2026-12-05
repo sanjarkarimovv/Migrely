@@ -21,6 +21,7 @@ import com.migrely.app.attack.domain.repository.StorePastAttackRepository
 import com.migrely.app.attack.domain.repository.UpdateAttackNoteRepository
 import com.migrely.app.attack.domain.repository.UpdateAttackTimesRepository
 import com.migrely.app.attack.domain.usecase.AttackTimesPlacer.Placement
+import com.migrely.app.attackdays.domain.AllDay
 import com.migrely.app.coroutine.CoroutineContextProvider
 import java.time.Instant
 import java.time.ZoneId
@@ -96,8 +97,10 @@ class MergeAttacksUseCase(
                 return MergeAttacksResultDomainModel.EndBeforeStart
         }
         val requested = AttackRangeDomainModel(request.start, end)
+        // A whole day never snaps to a neighbour's seconds, or it would no longer be all day (BRD D308).
+        val wholeDay = AllDay.isAllDay(request.start, end, edited?.startZone ?: now.zone)
         val (times, firstOverlaps) = when (
-            val placement = placer.place(edited?.id, requested, now.instant)
+            val placement = placer.place(edited?.id, requested, now.instant, snaps = !wholeDay)
         ) {
             is Placement.Free -> placement.times to emptyList()
             is Placement.Overlapping -> placement.times to placement.attacks

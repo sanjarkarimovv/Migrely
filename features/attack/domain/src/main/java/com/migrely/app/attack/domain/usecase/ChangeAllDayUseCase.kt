@@ -74,7 +74,14 @@ class ChangeAllDayUseCase(
         }
         val times = timesFor(allDayDate, startDate, zone, now)
             ?: return ChangeAllDayResultDomainModel.NotYet
-        return when (val outcome = writer.write(attack, times.start, times.endInclusive, now)) {
+        val outcome = writer.write(
+            attack,
+            times.start,
+            times.endInclusive,
+            now,
+            snaps = allDayDate == null
+        )
+        return when (outcome) {
             is Outcome.Written -> ChangeAllDayResultDomainModel.Changed(
                 previousStart = attack.start,
                 previousEnd = attack.end,

@@ -55,7 +55,8 @@ class CreatePastAttackUseCase(
             !requestedEnd.isAfter(start) ->
                 return CreatePastAttackResultDomainModel.EndBeforeStart
         }
-        val placed = when (val placement = placer.place(null, requested, now.instant)) {
+        val snaps = request is CreatePastAttackRequestDomainModel.Timed
+        val placed = when (val placement = placer.place(null, requested, now.instant, snaps)) {
             is Placement.Free -> placement.times
             is Placement.Overlapping -> return overlaps(times, placement.attacks)
             Placement.EndNotAfterStart -> return CreatePastAttackResultDomainModel.EndBeforeStart

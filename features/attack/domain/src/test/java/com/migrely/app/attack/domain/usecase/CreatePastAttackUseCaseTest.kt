@@ -291,4 +291,21 @@ class CreatePastAttackUseCaseTest {
         )
         verify(storePastAttackRepository, never()).storePastAttack(any(), any(), any())
     }
+
+    @Test
+    fun `Given an attack ending seconds into the day when creating all day then named, not snapped`() {
+        // An attack ended with "End" at 00:00:30 keeps its seconds; snapping would store 00:00:30 to 23:59, which is
+        // not all day (change 69 review finding 2).
+        val start = Instant.parse("2026-10-21T19:00:00Z")
+        val end = Instant.parse("2026-10-22T18:59:00Z")
+        val other = attackDetails("b", start.minusSeconds(3_600), start.plusSeconds(30))
+        given(findOverlappingAttacksRepository.overlappingAttacks(null, start, end))
+            .willReturn(found(other))
+
+        assertEquals(
+            CreatePastAttackResultDomainModel.Overlaps(start, end, listOf(other.range)),
+            createAllDay("2026-10-22")
+        )
+        verify(storePastAttackRepository, never()).storePastAttack(any(), any(), any())
+    }
 }
