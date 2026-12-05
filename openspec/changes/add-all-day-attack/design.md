@@ -38,9 +38,15 @@
 - The switch sits in the times section. It is hidden while the attack is in progress. For an attack that started
   today it is off and disabled, with the reason under it.
 - On: the attack becomes its start date's whole day, and the Date row replaces Started and Ended.
-- Off: the attack goes to the D30 times for its date. These are not the old times.
-- While it is on, the Date row is tappable. A picked date stores that day's whole day through the existing overlap and
-  merge path. Picking the same date again is a no-op.
+- Off: the attack goes to the D30 times for its date. These are not the old times. The times stay inside the date: if
+  the D30 end would pass 23:59, both times move back so the 2 h are kept. Nothing else lies on an all-day date, so
+  "off" can never overlap and never reaches the merge path.
+- While it is on, the Date row is tappable. A free date stores that day's whole day. Picking the same date again is a
+  no-op.
+- A date that overlaps another attack is refused, offering only "Change the date" (lead decision (a), 2026-12-05,
+  after a code-reviewer finding). The reason: `MergeAttacksUseCase` covers the edited attack's old stored range on
+  purpose ("never shrinks", tested since 1.0.0). A moved all-day attack would therefore stretch across every day in
+  between, and a merge has no Undo. The plain time-edit merge is unchanged.
 - Both directions, and a date change, overwrite the real times, which is a data-loss risk. So each one shows a message
   with Undo, built on the existing `UndoTimesChangeUseCase`, which restores the previous start, end and removed pain
   entries:

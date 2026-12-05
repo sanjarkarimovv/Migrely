@@ -2,9 +2,9 @@
 
 ### Requirement: All day in details
 An ended attack from the start of a date to one minute before the next, in its zone, SHALL show an "All day" switch on
-and a Date row in place of times. On SHALL set the start date's whole day; off SHALL set that date's D30 times; a new
-date SHALL set its whole day through the overlap path. Each SHALL show a message whose Undo restores the old times and
-removed pain entries. No switch while in progress; disabled with the reason if it started today (BRD D308).
+and a Date row in place of times. On SHALL set the start date's whole day; off, that date's D30 times kept inside it;
+a free new date, its whole day. Each change SHALL show a message whose Undo restores the old times and removed pain
+entries. No switch while in progress; disabled with the reason if it started today (BRD D308).
 
 #### Scenario: Turning it on
 - **WHEN** the user turns "All day" on for an attack of 20 October 14:00 to 18:00
@@ -21,6 +21,11 @@ removed pain entries. No switch while in progress; disabled with the reason if i
 - **THEN** the attack becomes 20 October 15:20 to 17:20, Started and Ended show, and a message with "Undo" shows;
   "Undo" makes it all day again (EC-ATK-29, EC-ATK-35)
 
+#### Scenario: Turning it off late at night
+- **WHEN** at 01:10 on 24 October the user turns "All day" off for 23 October
+- **THEN** the attack becomes 23 October 21:59 to 23:59, inside the date, so it overlaps nothing and no merge is
+  offered (EC-ATK-29)
+
 #### Scenario: Undo that cannot be saved
 - **WHEN** storage is full when the user taps "Undo"
 - **THEN** the existing storage-full message shows and the change stays (EC-ATK-35)
@@ -31,9 +36,9 @@ removed pain entries. No switch while in progress; disabled with the reason if i
   interruptions" defines; restored after it ran out, no message shows and the change stays (EC-ATK-36)
 
 #### Scenario: A new date while all day
-- **WHEN** the user taps the Date row of an all-day attack and picks another day before today
-- **THEN** that day's whole day is stored through the overlap and merge path, an overlap shows under the Date row with
-  "Merge them", and a message with "Undo" shows; days from today on cannot be picked (EC-ATK-37)
+- **WHEN** the user taps the Date row of an all-day attack and picks another free day before today
+- **THEN** that day's whole day is stored and a message with "Undo" shows; days from today on cannot be picked
+  (EC-ATK-37)
 
 #### Scenario: The same date picked again
 - **WHEN** the user picks the date the attack already has
@@ -61,3 +66,13 @@ removed pain entries. No switch while in progress; disabled with the reason if i
 - **WHEN** TalkBack focuses the disabled switch, or the Date row
 - **THEN** it reads "All day", the reason, "switch, off, disabled"; and "Date, <date>. Change the date, now <date>"
   (EC-ATK-34)
+
+### Requirement: An all-day date move never merges
+While "All day" is on, a picked date that overlaps another attack SHALL store nothing, SHALL name the overlap under the
+Date row and SHALL offer only "Change the date", never "Merge them": a merge also covers the attack's old date and would
+make every day between them a migraine day, with no Undo (BRD D308 (9), EC-ATK-37).
+
+#### Scenario: A new date that overlaps
+- **WHEN** the all-day attack is on 20 November and the user picks 23 November, which already has migraines
+- **THEN** nothing is stored, the overlap is named under the Date row with only "Change the date", and no "Merge them"
+  is offered, because a merge would also cover 20 November and make 21 and 22 November migraine days (EC-ATK-37)
