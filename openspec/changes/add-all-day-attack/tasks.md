@@ -106,6 +106,9 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   - `PastAttackDraftUiModel.withAllDayOn` (finding 3): accepted in the UI model. The draft is the screen's saved
     state and the rule is one `minOf` on the date the domain already gave (`latestAllDayDate`); moving it would add a
     use-case round trip on every switch tap for no new rule.
+  - Gate on 39ea417f: exit 0, 4372 JVM tests, 0 failed, checkReleasePermissions in the gate (no INTERNET). Device
+    re-walk rows 27-28 in walk.md: a date move onto Nov 23 shows the overlap with no "Merge them" and stores nothing;
+    the control (switch on over the same day) still shows "Merge them". Restored EQUAL.
   - EC-ATK-33 (finding 4): `AddIntensityPointUseCaseTest` 10/10 inside an all-day migraine is the first maximum;
     walk.md reworded to say the card itself was not re-shown on the device.
 - [ ] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
