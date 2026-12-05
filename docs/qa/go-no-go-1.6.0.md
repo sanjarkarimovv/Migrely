@@ -12,8 +12,9 @@
 - **No new defect was found and no issue was filed.** `gh issue list --state open` at 00:48 shows 32 open issues: 10
   S3, 21 S4, 1 with no severity label. **None is S1 or S2.** #326 (the feature request) is still open. It is not
   QA's issue, so QA did not close it.
-- **The verdict covers the SHA only.** No upload-signed AAB of 1.6.0 existed during the run. **S-6, S-7 and S-8 stay
-  open** until the AAB and the tag exist.
+- The verdict covers the SHA. No upload-signed AAB of 1.6.0 existed during the run. **S-6, S-7 and S-8 were closed
+  on 2026-12-06 after the tag: all pass** on `Migrely-1.6.0-19.aab`, sha256
+  `f603c5ce8b9b9f080948e1cf1ec00f39217e8b9c1c7e692614bdae6817223f65`.
 - **Emulator collision:** another project's AVD `Pixel_6` was running on port 5580. QA did not touch it and used
   port 5582 for both QA images, one at a time.
 
@@ -53,9 +54,9 @@ Evidence: `migrely-work/qa-160/`. It holds `apk/`, `logs/`, `shots/` (png, dump 
 | S-3 New strings | `attack_all_day_row`, `attack_all_day_description`, `insights_all_day_note`, `time_all_day` and `message_time_changed` are present in values, de, es, pt and fr. **Control:** the same lookup prints `MISSING` for an absent key |
 | S-4 Gate (carried, spot-checked) | The engineer's gate on e9daea3b (`--no-build-cache`) reports BUILD SUCCESSFUL, GATE_EXIT=0. The JUnit XML of that run has **659 files, 4372 tests, 0 failures, 0 errors**. The D306 suites are ShouldRequestReviewUseCaseTest (49), ReviewRepositoryTest (28), PlayReviewDataSourceImplTest (12), RequestReviewUseCaseTest (9), ReviewPromptViewModelTest (8), HomeReviewWiringTest (3) and HomeReviewGateRestoreTest (3). The D308 suites are ChangeAllDayUseCaseTest (21), AllDayTest (13), AttacksCsvMapperTest (7), UndoTimesChangeUseCaseTest (3), InsightsAllDayTest (3), AllDayOverlapMergeTest (2), HistoryAllDayRowTest (2) and AddPastAllDayRestoreTest (1). Every one of these suites has 0 failures |
 | S-5 Open S1/S2 | 0 |
-| S-6 After the tag | **OPEN** until `v1.6.0` exists. It needs `git diff --quiet e9daea3b v1.6.0` to be empty |
-| S-7 AAB permissions | **OPEN** until the AAB exists. It needs `bundletool dump manifest`: 6 permissions equal to the 1.5.0 AAB, INTERNET 0, versionCode 19 |
-| S-8 AAB tree | **OPEN** until the AAB exists. It needs `built-sha.txt` to read e9daea3b |
+| S-6 After the tag (**closed, PASS**) | Tag `v1.6.0` (object c89b8b1c) points to 7d28761e. `git diff --quiet e9daea3b v1.6.0`: exit 0, **empty**. **Control:** the same command against `v1.5.0` gives exit 1 |
+| S-7 AAB permissions (**closed, PASS**) | `bundletool dump manifest` on `migrely-work/release/160/aab/Migrely-1.6.0-19.aab` (QA's sha256 is the one above): exit 0, versionCode 19, versionName 1.6.0, no `debuggable="true"`. **6 uses-permission, the sorted list equals the 1.5.0 AAB** (`diff` exit 0) and QA's R8 APK (`diff` exit 0). **INTERNET 0.** **Control:** the same list with INTERNET added differs from the 1.5.0 list (exit 1). Evidence: `migrely-work/qa-160/aab/` |
+| S-8 AAB tree (**closed, PASS**) | `built-sha.txt` next to the AAB reads `e9daea3bf2ee23a154b502b5bd4b5614fcaca419`, the SHA this GO covers. With S-6, the AAB tree equals the tag's tree |
 
 ## Update rows: emulator-5582 (Migrely_QA_API_36, 1080x2400, 420 dpi, pixel_6 emulation with a cutout)
 
@@ -152,7 +153,9 @@ sample-checked r27, r28 and r46.
 ## What these checks do not prove
 
 - **Not the upload-signed AAB or a Play install.** The R8 APK was built locally from the same SHA and signed with the
-  debug key. Play re-signs and splits. S-6, S-7 and S-8 are open.
+  debug key. Play re-signs and splits. S-7 checked the AAB's manifest only. QA did not install the AAB or
+  bundletool-built APKs from it on a device. S-8 rests on the engineer's `built-sha.txt` and was not rebuilt to
+  compare bytes.
 - **Play's in-app review sheet was not shown.** Only the request count on FakeReviewManager was seen. Whether Play
   shows a sheet, and its quota, cannot be tested without Play. R-1 to R-3 cover the night, attack mode and a twin that
   asks. The 24-hour rule, the gaps after the paywall, safety card and chronic notice, the saves-on-3-days trigger and
