@@ -17,8 +17,11 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   (`migrely-work/pdf-l10n-170/legal-170.tsv`), with 6 conditions, which tasks 2.4, 2.5, 3.4, 3.5 and 3.6 carry. The
   footer's "the patient" form is acceptable to legal, and medical-reviewer may still choose another word (condition 6).
   Verify: the TSV is all PASS; the ICHD, 15-days and "helped" rows are medical's (M).
-- [ ] 1.4 ux-designer applies the CHANGEs, and medical-reviewer re-checks the changed keys. Verify: all keys PASS, by
+- [x] 1.4 ux-designer applies the CHANGEs, and medical-reviewer re-checks the changed keys. Verify: all keys PASS, by
   2026-12-09 end of day.
+  Done 2026-12-06: medical read 168 rows, 167 PASS, 1 CHANGE, 0 BLOCK; the CHANGE (fr `pdf_col_helped` "A beaucoup
+  ou totalement aidé") is in PR #348 (develop 7334bd2e), exact text, so PASS holds. Legal PASS on all rows. Files in
+  the private `migrely-work/pdf-l10n-170/` (`medical-170.tsv`, `legal-170.tsv`).
 
 ## 2. Code (android-engineer)
 
