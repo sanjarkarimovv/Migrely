@@ -8,40 +8,40 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
 
 ## 1. Domain and data
 
-- [ ] 1.1 `AppLanguageStore` with its two backends (D1), plus the migration on start (D2). Verify: unit tests for API 33
+- [x] 1.1 `AppLanguageStore` with its two backends (D1), plus the migration on start (D2). Verify: unit tests for API 33
   (fake `LocaleManager`) and API 26 to 32 (settings file):
   - set, read and clear;
   - a failed write;
   - the migration with an empty system value and with a set one.
-- [ ] 1.2 `PhoneLanguages` puts the stored pick first on API 26 to 32. Verify: `FormattingLocaleResolverTest` and
+- [x] 1.2 `PhoneLanguages` puts the stored pick first on API 26 to 32. Verify: `FormattingLocaleResolverTest` and
   `PhoneLanguagesTest` rows for a French pick on an English phone, and on a Russian phone.
-- [ ] 1.3 `LocalizedContextProvider` (D3), used by notifications, workers, the channel-name refresh and report strings.
+- [x] 1.3 `LocalizedContextProvider` (D3), used by notifications, workers, the channel-name refresh and report strings.
   Verify: Robolectric tests at SDK 30 showing German reminder text after a German pick.
 
 ## 2. Presentation and UI
 
-- [ ] 2.1 Settings ViewModel: the current value read on every resume, the pick, double-tap protection, and "Couldn't
+- [x] 2.1 Settings ViewModel: the current value read on every resume, the pick, double-tap protection, and "Couldn't
   save". Verify: tests.
-- [ ] 2.2 The Language row and the list per ux:
+- [x] 2.2 The Language row and the list per ux:
   - endonyms with `LocaleSpan`;
   - "System default" in the app language;
   - TalkBack "selected";
   - 200% font, landscape and the keyboard.
   Verify: Compose tests, including the `LocaleSpan` locale per item.
-- [ ] 2.3 Delete all data resets the language (D6). Verify: a test on both backends.
+- [x] 2.3 Delete all data resets the language (D6). Verify: a test on both backends.
 
 ## 3. Build
 
-- [ ] 3.1 The bundle language split off, and `localeFilters` (D4). Verify: `bundletool get-size total` for v1.6.0 and
+- [x] 3.1 The bundle language split off, and `localeFilters` (D4). Verify: `bundletool get-size total` for v1.6.0 and
   for the branch, with the difference recorded in `migrely-work/lang-picker-170/size.txt`; `:app:checkReleasePermissions`
   exits 0.
-- [ ] 3.2 Install test: `bundletool build-apks` from the release AAB, then `install-apks` on an English-only emulator.
+- [x] 3.2 Install test: `bundletool build-apks` from the release AAB, then `install-apks` on an English-only emulator.
   Pick Português and check 5 screens. Verify: screenshots and logcat with no missing-resource lines (EC-L10N-51).
 
 ## 4. Verify
 
-- [ ] 4.1 Gate. Verify: exit 0 with the test count.
-- [ ] 4.2 Device walk on API 36 and API 26:
+- [x] 4.1 Gate. Verify: exit 0 with the test count.
+- [x] 4.2 Device walk on API 36 and API 26:
   - every EC from EC-L10N-47 to EC-L10N-60;
   - a pick during attack mode;
   - process death through `adb shell am kill`;
@@ -56,3 +56,16 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   Verify: the verdicts.
 - [ ] 4.4 Archive and validate `--specs --strict`. Update the Purpose of `app-language` and `app-settings` to name D310.
   Verify: all valid.
+
+## Results (android-engineer, 2026-12-06)
+
+- 4.1 Gate on dc701791: `assembleDebug test ktlintCheck detekt lint :app:checkReleasePermissions` exit 0; 4477 tests,
+  0 failures, 0 errors, 0 skipped (all test-results XML).
+- 3.1 `get-size total`: v1.6.0 2,904,091–2,959,596 bytes; branch 2,976,636–3,008,439 (+72,545 / +48,843). Languages
+  in the bundle: de, es, fr, pt and the default (1.6.0 had 86). No INTERNET.
+- 3.2 Release APK set on an English emulator, Português: 5 screens, no missing-resource line.
+- 4.2 Walk on API 36 and API 26 in `migrely-work/lang-picker-170/walk.md`. Not met by this change: the static shortcut
+  label follows the system (allowed limit), and TalkBack 16 reads the names in the app's voice, not their own. Also
+  not done: a real `bmgr` set on Android 8, blocked by the pre-existing #349, which is fixed in its own bugfix next;
+  the restore was simulated on API 36; "Couldn't save" was checked by unit tests only.
+
