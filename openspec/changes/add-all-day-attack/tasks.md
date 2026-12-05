@@ -30,9 +30,8 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   guards red (`mutation-doubletap.log`).
 - [x] 2.2 Details presenter (amended 2026-12-05):
   - "on" sets the day's range;
-  - "off" sets the D30 times;
-  - a picked date while all day sets that day's range through the overlap and merge path, and the same date is a
-    no-op;
+  - a free date sets that day's range; an overlapping date offers only Change the date (no merge); off keeps the D30
+    times inside the date; the same date is a no-op (amended after review, PR #334);
   - each of the three emits a message with Undo, via `UndoTimesChangeUseCase`, restoring the old start, end and
     removed pain entries; if entries were removed, the existing points-removed message is used;
   - the switch is hidden while in progress, and disabled with the reason for an attack that started today.
@@ -96,6 +95,19 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   Verify: `walk.md` with one row per EC-ATK-26 to EC-ATK-37.
   Done: `migrely-work/all-day-326/walk.md`, 26 rows, all pass; one product finding on row 14 (merge after a date
   move keeps the old date). Data and settings restored EQUAL.
+- Review fixes (code-reviewer, FIX THEN MERGE, 4 findings; lead decisions 2026-12-05):
+  - Date move merge (finding 1, option (a)): `ChangeAllDayResultDomainModel.Overlaps.mergeable` is false for MoveTo,
+    carried to `TimeErrorReasonUiModel.Overlaps.mergeable`; `TimeErrorLines` shows no "Merge them" then. "Off" keeps
+    the D30 times on the date, moving both back when the end would pass 23:59. Red first: `ChangeAllDayUseCaseTest` 2,
+    `AllDayOverlapMergeTest` 1 (its "on" twin is the negative control), log `red-review-fixes*.log`.
+  - Snap under a minute (finding 2): the simpler rule, a whole day never snaps (`AttackTimesPlacer.place(snaps)`);
+    an overlap of seconds is named like any overlap (the card on add, the line on the switch) and a merge merges.
+    Red first: `CreatePastAttackUseCaseTest`, `ChangeAllDayUseCaseTest`, `MergeAttacksUseCaseTest` 1 each, `red-snap.log`.
+  - `PastAttackDraftUiModel.withAllDayOn` (finding 3): accepted in the UI model. The draft is the screen's saved
+    state and the rule is one `minOf` on the date the domain already gave (`latestAllDayDate`); moving it would add a
+    use-case round trip on every switch tap for no new rule.
+  - EC-ATK-33 (finding 4): `AddIntensityPointUseCaseTest` 10/10 inside an all-day migraine is the first maximum;
+    walk.md reworded to say the card itself was not re-shown on the device.
 - [ ] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
   and an upgrade from 1.5.0 with data. Verify: the QA verdict.
 - [ ] 6.4 Archive with `openspec archive add-all-day-attack --yes`, then update each touched spec's Purpose to name D308
