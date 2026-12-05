@@ -88,8 +88,11 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   1.7.0 is live. If the owner picks a staged rollout instead, this waits for 100%. If this change misses the 12-10 18:00
   cut, none of it goes out (legal condition 4). Before the send:
   - aso-seo-specialist sends the five listing sentences to legal-finance-analyst and gets a PASS (condition 5);
-  - the main session asks migrely-53, who drives Play Console, whether Play can publish listing text before the release
-    is available. If it can, managed publishing is used so both go live together (condition 4, owner's Console step).
+  - managed publishing (migrely-53's answer, 2026-12-06, `migrely-work/release/160/console-1206/00-send-log.md`). Console
+    publishes each change as soon as it is approved when managed publishing is off, so the build and the listing could
+    go live apart. The 12-12 send therefore uses managed publishing. The owner turns it on only after 1.6.0 is live,
+    then clicks "Publish changes" once, after both the build and the text are approved. That one click meets condition
+    4; store caches may still show the text before every device has the update (owner's Console step).
   The items:
   - the listings and the Play benefits (play-products.md);
   - the es 03 screenshot and a check of the en and de captions;

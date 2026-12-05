@@ -20,6 +20,8 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_system">Comme le téléphone</string>
     <string name="settings_theme_note">Pendant une migraine, Migrely reste sombre.</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Comme le téléphone</string>
     <string name="settings_warning_signs">Signes d’alerte</string>
     <string name="settings_warning_signs_summary">Quand appeler le numéro d’urgence et quand consulter un médecin en urgence</string>
     <string name="settings_about">À propos de Migrely</string>

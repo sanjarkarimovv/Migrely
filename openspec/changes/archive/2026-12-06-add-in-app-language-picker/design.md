@@ -13,13 +13,20 @@ develop 060afb0d.
 ## Decisions
 
 ### D1. One store, two backends
-`AppLanguageStore` exposes `current(): LanguageTag?` and `set(tag?)`.
+`AppLanguageDataSource` (named `AppLanguageStore` in this plan's first version and in tasks 1.1, 1.3 and the proposal; the
+code name wins at archive) exposes the current tag and sets it.
 - **API 33+:** it uses `LocaleManager.applicationLocales` and `setApplicationLocales`, where an empty list means
   "Match the phone". It holds no copy of its own, so the system page and Settings can never disagree. Settings reads it on
   every resume.
 - **API 26 to 32:** it uses one key in the existing settings file. `PhoneLanguages` puts the stored locale ahead of the
   configuration's list, so `FormattingLocaleResolver` applies it unchanged.
 - After `set`, the activity recreates through the existing path.
+
+### D1a. Region (code review M1)
+- An in-app pick is a bare language tag. The language rule adds the phone's region for formatting, so a bare English
+  pick on ru-RU gives en-RU, as "Match the phone" does, and Deutsch gives de-RU (D309's PDF rule).
+- A regional tag from the system page (en-GB, es-ES, pt-PT) is read and kept as it is. Tapping the checked language is
+  a no-op, so it never overwrites that tag with a bare one (finding I1).
 
 ### D2. Migration
 On app start on API 33+: if the settings file holds a tag and `applicationLocales` is empty, write the tag to the system
@@ -31,7 +38,7 @@ once and delete the key. If the system already has a value, the system wins and 
 - On API 33+ the platform localizes the application context.
 - Below that, the notification datasource, the reminder workers, the channel-name refresh and the report strings build
   their text from `createConfigurationContext` with the resolved locale.
-- One `LocalizedContextProvider` in `app` provides it.
+- `FormattingLocales.localizedContext` in `app` provides it (planned as `LocalizedContextProvider`).
 
 ### D4. Bundle
 `bundle { language { enableSplit = false } }` and `androidResources { localeFilters += listOf("en", "de", "es", "pt",

@@ -4,10 +4,14 @@ import com.migrely.app.datasource.appinfo.datasource.AppInfoDataSource
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.exception.DatabaseDataException
 import com.migrely.app.datasource.exception.FileDataException
+import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.model.ThemeDataModel
+import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
+import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
 import com.migrely.app.settings.data.mapper.ThemeDomainMapper
+import com.migrely.app.settings.domain.model.AppLanguageDomainModel
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
 import com.migrely.app.settings.domain.model.ThemeDomainModel
@@ -17,9 +21,11 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.given
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -27,12 +33,16 @@ class SettingsRepositoryTest {
     private val preferencesDataSource: PreferencesDataSource = mock()
     private val appInfoDataSource: AppInfoDataSource = mock()
     private val attackDataSource: AttackDataSource = mock()
+    private val appLanguageDataSource: AppLanguageDataSource = mock()
     private val classUnderTest = SettingsRepository(
         preferencesDataSource,
         appInfoDataSource,
         attackDataSource,
+        appLanguageDataSource,
         ThemeDomainMapper(),
-        ThemeDataMapper()
+        ThemeDataMapper(),
+        AppLanguageDomainMapper(),
+        AppLanguageDataMapper()
     )
 
     @Test
@@ -40,11 +50,13 @@ class SettingsRepositoryTest {
         given(preferencesDataSource.periodTracking()).willReturn(false)
         given(preferencesDataSource.theme()).willReturn(ThemeDataModel.System)
         given(appInfoDataSource.versionName()).willReturn("1.2.0")
+        given(appLanguageDataSource.appLanguage()).willReturn("es")
 
         assertEquals(
             SettingsDomainModel(
                 periodTracking = false,
                 theme = ThemeDomainModel.System,
+                language = AppLanguageDomainModel.Spanish,
                 version = "1.2.0",
                 attackInProgress = false
             ),
@@ -84,6 +96,75 @@ class SettingsRepositoryTest {
             SettingsWriteResultDomainModel.Failed,
             classUnderTest.setTheme(ThemeDomainModel.Dark)
         )
+    }
+
+    @Test
+    fun `When picking a language then it is kept, or failed when it is not`() {
+        assertEquals(
+            SettingsWriteResultDomainModel.Done,
+            classUnderTest.setAppLanguage(AppLanguageDomainModel.German)
+        )
+        verify(appLanguageDataSource).setAppLanguage("de")
+
+        whenever(appLanguageDataSource.setAppLanguage("fr")).doThrow(FileDataException())
+        assertEquals(
+            SettingsWriteResultDomainModel.Failed,
+            classUnderTest.setAppLanguage(AppLanguageDomainModel.French)
+        )
+    }
+
+    @Test
+    fun `When matching the phone again then the pick is cleared`() {
+        given(appLanguageDataSource.appLanguage()).willReturn("ru")
+
+        classUnderTest.setAppLanguage(AppLanguageDomainModel.MatchPhone)
+
+        verify(appLanguageDataSource).setAppLanguage(null)
+    }
+
+    @Test
+    fun `Given the language is already the one picked then nothing is written (EC-L10N-60)`() {
+        given(appLanguageDataSource.appLanguage()).willReturn("de")
+
+        assertEquals(
+            SettingsWriteResultDomainModel.Done,
+            classUnderTest.setAppLanguage(AppLanguageDomainModel.German)
+        )
+        given(appLanguageDataSource.appLanguage()).willReturn(null)
+        assertEquals(
+            SettingsWriteResultDomainModel.Done,
+            classUnderTest.setAppLanguage(AppLanguageDomainModel.MatchPhone)
+        )
+
+        verify(appLanguageDataSource, never()).setAppLanguage(anyOrNull())
+    }
+
+    /** Android's App language page stores a region; picking that language again keeps it (D304, ux 170). */
+    @Test
+    fun `Given the system holds the language with a region then picking it again writes nothing`() {
+        listOf(
+            "es-ES" to AppLanguageDomainModel.Spanish,
+            "en-GB" to AppLanguageDomainModel.English,
+            "pt-PT" to AppLanguageDomainModel.Portuguese
+        ).forEach { (current, language) ->
+            given(appLanguageDataSource.appLanguage()).willReturn(current)
+
+            assertEquals(
+                SettingsWriteResultDomainModel.Done,
+                classUnderTest.setAppLanguage(language)
+            )
+        }
+
+        verify(appLanguageDataSource, never()).setAppLanguage(anyOrNull())
+    }
+
+    @Test
+    fun `Given the system holds a regional tag then another language is written`() {
+        given(appLanguageDataSource.appLanguage()).willReturn("es-ES")
+
+        classUnderTest.setAppLanguage(AppLanguageDomainModel.German)
+
+        verify(appLanguageDataSource).setAppLanguage("de")
     }
 
     @Test

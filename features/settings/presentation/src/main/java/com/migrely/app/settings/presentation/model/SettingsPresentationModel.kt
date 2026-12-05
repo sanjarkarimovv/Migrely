@@ -4,6 +4,7 @@ package com.migrely.app.settings.presentation.model
 data class SettingsPresentationModel(
     val periodTracking: Boolean,
     val theme: ThemePresentationModel,
+    val language: AppLanguagePresentationModel,
     val version: String,
     val showShareAndRate: Boolean
 )

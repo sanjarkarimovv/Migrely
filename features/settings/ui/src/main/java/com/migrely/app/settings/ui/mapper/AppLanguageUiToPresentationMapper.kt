@@ -1,0 +1,15 @@
+package com.migrely.app.settings.ui.mapper
+
+import com.migrely.app.settings.presentation.model.AppLanguagePresentationModel
+import com.migrely.app.settings.ui.model.AppLanguageUiModel
+
+class AppLanguageUiToPresentationMapper {
+    fun toPresentation(language: AppLanguageUiModel) = when (language) {
+        AppLanguageUiModel.MatchPhone -> AppLanguagePresentationModel.MatchPhone
+        AppLanguageUiModel.English -> AppLanguagePresentationModel.English
+        AppLanguageUiModel.German -> AppLanguagePresentationModel.German
+        AppLanguageUiModel.Spanish -> AppLanguagePresentationModel.Spanish
+        AppLanguageUiModel.Portuguese -> AppLanguagePresentationModel.Portuguese
+        AppLanguageUiModel.French -> AppLanguagePresentationModel.French
+    }
+}

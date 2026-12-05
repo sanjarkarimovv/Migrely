@@ -3,10 +3,14 @@ package com.migrely.app.settings.presentation.mapper
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationModel
 
-class SettingsPresentationMapper(private val themePresentationMapper: ThemePresentationMapper) {
+class SettingsPresentationMapper(
+    private val themePresentationMapper: ThemePresentationMapper,
+    private val appLanguagePresentationMapper: AppLanguagePresentationMapper
+) {
     fun toPresentation(settings: SettingsDomainModel) = SettingsPresentationModel(
         periodTracking = settings.periodTracking,
         theme = themePresentationMapper.toPresentation(settings.theme),
+        language = appLanguagePresentationMapper.toPresentation(settings.language),
         version = settings.version,
         showShareAndRate = settings.attackInProgress == false
     )

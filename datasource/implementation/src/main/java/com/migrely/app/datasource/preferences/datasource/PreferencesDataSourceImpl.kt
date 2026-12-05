@@ -41,6 +41,7 @@ private const val REVIEW_LAST_REQUESTED = "review_last_requested"
 private const val TRIAL_BANNER_DISMISSED = "trial_banner_dismissed"
 private const val SAFETY_CARD_LAST_SHOWN = "safety_card_last_shown"
 private const val REPORT_CREDIT_SHOWN = "report_credit_shown"
+private const val APP_LANGUAGE = "app_language"
 
 /**
  * Over the app's `migrely_preferences` file ([FILE]). Writes use `commit()`, which is safe here
@@ -189,6 +190,12 @@ class PreferencesDataSourceImpl(
 
     override fun setReportCreditShown(on: Boolean) = write { putBoolean(REPORT_CREDIT_SHOWN, on) }
 
+    override fun appLanguage(): String? = preferences.getString(APP_LANGUAGE, null)
+
+    override fun setAppLanguage(tag: String?) = write {
+        if (tag == null) remove(APP_LANGUAGE) else putString(APP_LANGUAGE, tag)
+    }
+
     /** The entitlement first, so whatever stops this leaves no Premium behind (BRD D112). */
     override fun clear() {
         entitlementPreferences.write { clear() }
@@ -245,8 +252,8 @@ class PreferencesDataSourceImpl(
 
     companion object {
         /**
-         * The settings, paywall, review and safety-card marks, the report credit switch and the trial banner: backed up
-         * with the diary (BRD D74, D131, D186, D188).
+         * The settings, paywall, review and safety-card marks, the report credit switch, the trial banner and the language
+         * picked on Android 8 to 12: backed up with the diary (BRD D74, D131, D186, D188, D310).
          */
         const val FILE = "migrely_preferences"
 
