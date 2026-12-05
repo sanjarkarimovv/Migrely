@@ -173,11 +173,11 @@ ORGANIZATION['founder'] = {'@id': FOUNDER['@id']}
 BY_MIGRELY = {'@id': ORGANIZATION['@id']}
 # The app's languages, checked against locales_config.xml at build time (BRD D198). The store listing's language is
 # not the app's and is not stated here.
-APP_LANGUAGES = {'en': 'English', 'de': 'German'}
+APP_LANGUAGES = {'en': 'English', 'de': 'German', 'es': 'Spanish', 'pt': 'Portuguese', 'fr': 'French'}
 # The app's own language, not the store listing's. The PDF report and the spreadsheet export stay English (BRD D195).
-LANGUAGES_FACT = ('The app is in English and German. It follows the phone\'s language or, on Android 13 and later, the '
+LANGUAGES_FACT = ('The app is in English, German, Spanish, Portuguese (Brazil) and French. It follows the phone\'s language or, on Android 13 and later, the '
                   'app language in Android\'s settings. The PDF report stays in English.')
-LANGUAGES_LIMIT = 'the app is in English and German, and its PDF report is in English'
+LANGUAGES_LIMIT = 'the app is in English, German, Spanish, Portuguese (Brazil) and French, and its PDF report is in English'
 LOCALES = ROOT / 'app' / 'src' / 'main' / 'res' / 'xml' / 'locales_config.xml'
 # In a page's JSON-LD until the build knows its sitemap date: dateModified always equals lastmod (BRD D136, D199).
 MODIFIED = '@@LASTMOD@@'
@@ -1856,7 +1856,7 @@ COMPARE_QA = [
      'others have a free part and a paid part, and what is paid differs: the doctor PDF is Premium in Migrely, Nagi, '
      'Quiet Log and Relief, but free in Ember and Migraine Insight. Prices are on each card.'),
     ('What does Migrely leave out?',
-     'Migrely is Android only, new and without reviews yet. The app is in English and German, and its PDF report is '
+     'Migrely is Android only, new and without reviews yet. The app is in English, German, Spanish, Portuguese (Brazil) and French, and its PDF report is '
      'in English and Premium. It has no weather, sleep or wearable data, and no cloud sync: a new phone needs '
      'Android\'s own transfer or a backup file. Its whole history and spreadsheet export are free.'),
 ]
