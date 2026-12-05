@@ -88,27 +88,40 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
   - 100% and 200% font;
   - one pass on an API 26 image (QA's, through qa-engineer).
   Fix each overlap on its screen. Verify: `walk.md` with one row per state; an English control for any failure.
-- [ ] 3.4 `:app` R8 guard (D5): a task that fails the release build in these cases:
+- [x] 3.4 `:app` R8 guard (D5): a task that fails the release build in these cases:
   - `-dontoptimize`, `-dontshrink` or `-dontobfuscate` in the R8 configuration;
   - `android.enableR8.fullMode=false`;
   - a missing configuration file.
   Verify: 4 negative controls, each red with its named message and then reverted: a planted rule in
   `proguard-rules.pro`, the `gradle.properties` line, a deleted file, and a consumer rule from a test library. The clean
   tree is green, logged.
-- [ ] 3.5 An R8 fix that Play's detail asks for (if any): one commit. Verify: release APK smoke (task 5.2) green, or that
+  - Done (75d7f96c): `:app:checkReleaseR8Configuration` reads AGP's own `outputs/mapping/release/configuration.txt`
+    (80 sections, every consumer rule), runs after `minifyReleaseWithR8` and before `assembleRelease`/`bundleRelease`.
+    Controls, each exit 1 with its message, then reverted: NC1 `-dontoptimize` in `proguard-rules.pro`, NC2
+    `android.enableR8.fullMode=false`, NC3 configuration deleted (`-x minifyReleaseWithR8`), NC4 `-dontobfuscate` as a
+    consumer rule of `:designsystem`. Clean tree exit 0, 0 files changed. Log: `r8-controls-*.log`.
+- [x] 3.5 An R8 fix that Play's detail asks for (if any): one commit. Verify: release APK smoke (task 5.2) green, or that
   commit reverted under D307 (5).
+  - Done (8771f6c4, one commit): `android.r8.optimizedResourceShrinking=true` (AGP 8.13 marks it experimental).
+    Release APK 4,919,337 -> 4,415,324 bytes; package and permissions EQUAL (aapt2 badging). Of our strings only
+    `sky_rain` and `subscription_plans_title` went, both unused in code. Release smoke green (5.2), so it stays.
+    "Upgrade AGP to 9" needs AGP 9: proposed as its own later change (D307).
 
 ## 4. Docs
 
-- [ ] 4.1 `docs/release/whats-new.md` 1.6.0 draft: one line on fixes, if 3.x changed anything visible. Do not mention
+- [x] 4.1 `docs/release/whats-new.md` 1.6.0 draft: one line on fixes, if 3.x changed anything visible. Do not mention
   the review ask (D129: nothing points at it). `medical-reviewer` is not needed unless a health word appears. Verify: the
   counts per language.
+  - Closed, no line: nothing in 3.x is visible (no edge-to-edge code changed; R8 changes are invisible), and D129 keeps
+    the review ask out of the notes.
 
 ## 5. Verify
 
-- [ ] 5.1 Gate and permissions. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0 with
+- [x] 5.1 Gate and permissions. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0 with
   INTERNET 0.
-- [ ] 5.2 Release APK smoke on emulator-5570 (R8 build), covering the D102 flows:
+  - Done on 24f9d7ff: gate exit 0, 4269 unit tests, 0 failed (1.5.0: 4199). Release permissions: the same 6 as 1.5.0,
+    INTERNET 0. Instrumented: datasource `AttackDaoTest` + `EntrySaveDaoTest` 25/25 on emulator-5570.
+- [x] 5.2 Release APK smoke on emulator-5570 (R8 build), covering the D102 flows:
   - start;
   - attack start and end;
   - History;
@@ -122,6 +135,25 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
   - Delete all data.
   Then the review flow: with the debug clock, a qualifying state launches `FakeReviewManager` or the Play sheet.
   Verify: `smoke.md` and no crash in logcat.
+  - Done: release APK of 24f9d7ff (sha256 1aff2ab0…, R8 + optimized resource shrinking) over S0 on emulator-5570.
+    Passed: start, attack start, pain level, the medication sheet, details, end, History, Insights and Doctor
+    report (paywall), Settings, Reminders, Warning signs, About, licences, JSON backup (SAF, 2573 B), CSV (516 B),
+    JSON import (Add, "Nothing new"), Delete all data (back to onboarding). Crash buffer 0; no FATAL or
+    NotFoundException in logcat. Not reachable on 5570 (no Play Store): the purchase sheet, the PDF (Premium) and
+    Play's review sheet. Log: `walk/smoke.log`.
+  - Review rules, debug build (FakeReviewManager stores a request), emulator-5570, log `walk/review-walk-*.log`:
+    | Row | State | Expected | Stored requests |
+    |---|---|---|---|
+    | R0 | 5 migraines, fifth-migraine paywall shows itself at launch | no ask (D130) | 0 |
+    | R1 | 1 ended 8 days ago, 20:15, new session | ask | 1 |
+    | R2a | same, zone moved to 23:17 | no ask (night) | 0 |
+    | R2b | Period toggled on Home, zone back to 20:17, Home settles again | no ask (session save) | 0 |
+    | R2c | rotation in the same session | no ask (flag kept) | 0 |
+    | R2d | to the background and back (ON_START) | ask | 1 |
+    | R3 | save at night, process killed (`kill -9`), relaunch at 20:18 | ask (flag clear) | 1 |
+    | R4 | attack in progress | no ask | 0 |
+    | R5 | latest migraine ended 2 h ago | no ask (24 h) | 0 |
+    | R6 | control for R2b: night launch, no save, daytime, Home settles again | ask | 1 |
 - [ ] 5.3 `code-reviewer` on the PR; fix the real findings.
 - [ ] 5.4 `qa-engineer` Go/No-Go within the 2-hour box:
   - review rules: a JVM test run plus one device check that nothing shows in attack mode or after 22:00;
