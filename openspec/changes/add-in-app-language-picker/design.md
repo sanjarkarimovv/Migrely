@@ -15,7 +15,7 @@ develop 060afb0d.
 ### D1. One store, two backends
 `AppLanguageStore` exposes `current(): LanguageTag?` and `set(tag?)`.
 - **API 33+:** it uses `LocaleManager.applicationLocales` and `setApplicationLocales`, where an empty list means
-  "System default". It holds no copy of its own, so the system page and Settings can never disagree. Settings reads it on
+  "Match the phone". It holds no copy of its own, so the system page and Settings can never disagree. Settings reads it on
   every resume.
 - **API 26 to 32:** it uses one key in the existing settings file. `PhoneLanguages` puts the stored locale ahead of the
   configuration's list, so `FormattingLocaleResolver` applies it unchanged.

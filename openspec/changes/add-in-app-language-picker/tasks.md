@@ -24,7 +24,7 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   save". Verify: tests.
 - [ ] 2.2 The Language row and the list per ux:
   - endonyms with `LocaleSpan`;
-  - "System default" in the app language;
+  - "Match the phone" in the app language;
   - TalkBack "selected";
   - 200% font, landscape and the keyboard.
   Verify: Compose tests, including the `LocaleSpan` locale per item.

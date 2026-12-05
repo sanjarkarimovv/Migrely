@@ -1,14 +1,14 @@
 ## ADDED Requirements
 
-### Requirement: Report language
-The report screen SHALL offer "Report language": English, Deutsch, Español, Português (Brasil) and Français, each in its
+### Requirement: PDF language
+The report screen SHALL offer "PDF language": English, Deutsch, Español, Português (Brasil) and Français, each in its
 own language. Until the user picks one, the PDF SHALL be in the app's language; a pick SHALL persist across app language
 changes until changed. The pick SHALL travel with Android's backup, stay out of the JSON export and be removed by "Delete
 all data". Premium rules SHALL NOT change (BRD D309 (1), EC-REP-15, EC-REP-21).
 
 #### Scenario: Default
 - **WHEN** a Premium user with the app in Spanish opens the report screen for the first time
-- **THEN** "Report language" shows Español, and the PDF is in Spanish
+- **THEN** "PDF language" shows Español, and the PDF is in Spanish
 
 #### Scenario: A doctor in another language
 - **WHEN** that user picks English and makes the PDF
@@ -18,6 +18,15 @@ all data". Premium rules SHALL NOT change (BRD D309 (1), EC-REP-15, EC-REP-21).
 - **WHEN** a PDF was made in German and the app is then switched to French
 - **THEN** the saved PDF is unchanged; with a pick of German the next PDF is German, without a pick it is French
   (EC-REP-15)
+
+#### Scenario: A different language than the app
+- **WHEN** the app is Spanish and "PDF language" is English
+- **THEN** a helper line under the row says, in Spanish, that what the person typed stays as written; with the same
+  language as the app the line does not show
+
+#### Scenario: The credit switch names the line in the PDF's language
+- **WHEN** "PDF language" is French
+- **THEN** the credit switch's summary quotes the French credit line exactly as the PDF prints it
 
 #### Scenario: Free user
 - **WHEN** a Free user taps "Doctor report"
@@ -91,6 +100,6 @@ French. Otherwise the release SHALL keep the English PDF and every statement tha
 ## REMOVED Requirements
 
 ### Requirement: The report screen names the PDF's language
-**Reason**: The PDF is now made in the report language, and "Report language" shows that language on the screen
+**Reason**: The PDF is now made in the report language, and "PDF language" shows that language on the screen
 (BRD D309 (8)).
-**Migration**: The `report_pdf_language_note` line is removed in every language; "Report language" takes its place.
+**Migration**: The `report_pdf_language_note` line is removed in every language; "PDF language" takes its place.

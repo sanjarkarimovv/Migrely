@@ -9,7 +9,7 @@ wants growth from the languages we already ship.
 
 ## What Changes
 
-- **D310:** Settings › Look › Language offers "System default" plus English, Deutsch, Español, Português (Brasil) and
+- **D310:** Settings › Look › Language offers "Match the phone" plus English, Deutsch, Español, Português (Brasil) and
   Français, each name in its own language. ux-designer gives the final form in `docs/ux/170-language.md`.
 - On Android 13 and newer the choice goes through the platform's `LocaleManager`, so the system page and Settings always
   agree. On Android 8 to 12 the choice is stored by the app and read by the existing language rule.
