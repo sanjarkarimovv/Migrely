@@ -7,7 +7,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -18,8 +24,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import com.migrely.app.designsystem.theme.MigrelyTheme
 import com.migrely.app.report.ui.model.ReportLanguageUiModel
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
@@ -68,7 +76,10 @@ class ReportLanguageRowTest {
         setContent()
     }
 
+    private var inputMode: InputModeManager? = null
+
     private fun setContent() = rule.setContent {
+        inputMode = LocalInputModeManager.current
         MigrelyTheme {
             ReportContents(
                 viewState = viewState,
@@ -136,6 +147,18 @@ class ReportLanguageRowTest {
             substring = true,
             useUnmergedTree = true
         ).performScrollTo()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun `Given keyboard focus on the row when Enter then the dialog opens with the language`() {
+        show(ReportViewStateUiModel.Ready(options(ReportLanguageUiModel.French)))
+        rule.runOnIdle { inputMode!!.requestInputMode(InputMode.Keyboard) }
+
+        row().performScrollTo().performSemanticsAction(SemanticsActions.RequestFocus)
+        row().assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+
+        assertEquals(listOf(ReportLanguageUiModel.French), opened)
     }
 
     @Test

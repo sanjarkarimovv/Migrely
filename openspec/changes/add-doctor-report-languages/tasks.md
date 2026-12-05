@@ -51,7 +51,7 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   found de "Auswirkung", "Keine Einschränkung" and es "Desencadenantes" cut inside; columns now widen to their widest
   word (no hyphen is drawn, so the PDF's text stays the strings). Red controls: the es credit lengthened by 40
   characters (2 lines on A4 and Letter), U+E000 in de `pdf_col_impact` (glyph test).
-- [ ] 2.5 UI:
+- [x] 2.5 UI:
   - the "PDF language" control per ux;
   - remove `report_pdf_language_note`, `subscription_pdf_language_note` and `PdfLanguageNoteShownResolver`;
   - the new `report_credit_switch_summary`, with a test that its quoted line equals the PDF's credit line in each of
@@ -59,6 +59,13 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   - the CSV line on "Your data".
   Verify: Compose tests for the control (TalkBack names through `LocaleSpan`, 200% font, keyboard), the paywall with no
   line, and a grep showing no "is in English" string left in the app resources.
+  Done 2026-12-06: `ReportLanguageRowTest` 8 (TalkBack "PDF language Español" with a `LocaleSpan` es, keyboard Enter
+  opens the dialog, typed-text line only when the PDF language differs, row kept and disabled while working, dialog
+  of 5 own names), the touch-target audit and TalkBack walk over the new screen at 100% portrait and 200% landscape,
+  `ReportPdfLanguagesTest` (summary equals `pdf_credit` in 5 languages), `PaywallNoPdfLanguageLineTest` (de, fr),
+  `YourDataCsvLanguageTest` 4 (en and an unsupported ru unchanged, de and fr say the CSV stays English). Red controls:
+  the typed-text line always on, the row enabled while working, the English CSV flag on. The grep leaves only the
+  CSV line and the privacy-policy link, both true.
 
 ## 3. Verify
 

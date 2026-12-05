@@ -7,6 +7,7 @@
     <string name="your_data_export_backup_summary">Alles, was du notiert hast, zum Wiederherstellen auf diesem oder einem neuen Handy</string>
     <string name="your_data_export_csv">Für Excel exportieren (CSV)</string>
     <string name="your_data_export_csv_summary">Eine Zeile pro Migräne, zum Lesen oder Teilen</string>
+    <string name="your_data_export_csv_summary_in_english">Eine Zeile pro Migräne, zum Lesen oder Teilen. Die Datei ist auf Englisch, außer dem, was du selbst eingegeben hast.</string>
     <string name="your_data_import">Sicherung importieren</string>
     <string name="your_data_import_summary">Aus einer Migrely-Sicherungsdatei</string>
     <string name="your_data_restore_copy">Kopie vom %1$s zurückholen</string>

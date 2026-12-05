@@ -8,6 +8,7 @@
     <string name="your_data_export_backup_summary">Tudo o que você anotou, para restaurar neste telefone ou em um novo</string>
     <string name="your_data_export_csv">Exportar para Excel (CSV)</string>
     <string name="your_data_export_csv_summary">Uma linha por enxaqueca, para ler ou compartilhar</string>
+    <string name="your_data_export_csv_summary_in_english">Uma linha por enxaqueca, para ler ou compartilhar. O arquivo fica em inglês, exceto o que você digitou.</string>
     <string name="your_data_import">Importar um backup</string>
     <string name="your_data_import_summary">De um arquivo de backup do Migrely</string>
     <string name="your_data_restore_copy">Restaurar a cópia de %1$s</string>
