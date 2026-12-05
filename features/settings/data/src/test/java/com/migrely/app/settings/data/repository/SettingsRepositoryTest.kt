@@ -139,6 +139,34 @@ class SettingsRepositoryTest {
         verify(appLanguageDataSource, never()).setAppLanguage(anyOrNull())
     }
 
+    /** Android's App language page stores a region; picking that language again keeps it (D304, ux 170). */
+    @Test
+    fun `Given the system holds the language with a region then picking it again writes nothing`() {
+        listOf(
+            "es-ES" to AppLanguageDomainModel.Spanish,
+            "en-GB" to AppLanguageDomainModel.English,
+            "pt-PT" to AppLanguageDomainModel.Portuguese
+        ).forEach { (current, language) ->
+            given(appLanguageDataSource.appLanguage()).willReturn(current)
+
+            assertEquals(
+                SettingsWriteResultDomainModel.Done,
+                classUnderTest.setAppLanguage(language)
+            )
+        }
+
+        verify(appLanguageDataSource, never()).setAppLanguage(anyOrNull())
+    }
+
+    @Test
+    fun `Given the system holds a regional tag then another language is written`() {
+        given(appLanguageDataSource.appLanguage()).willReturn("es-ES")
+
+        classUnderTest.setAppLanguage(AppLanguageDomainModel.German)
+
+        verify(appLanguageDataSource).setAppLanguage("de")
+    }
+
     @Test
     fun `When following the theme then each saved one`() = runTest {
         given(preferencesDataSource.themeChanges())
