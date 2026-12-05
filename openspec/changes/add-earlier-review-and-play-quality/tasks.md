@@ -27,7 +27,7 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
 
 ## 2. Review ask (domain → data → wiring)
 
-- [ ] 2.1 `:features:review:domain`: change `ShouldRequestReviewUseCase`:
+- [x] 2.1 `:features:review:domain`: change `ShouldRequestReviewUseCase`:
   - trigger A (at least 1 ended migraine) or B (3 local save-days);
   - the 24-hour rule after the latest end;
   - the 07:00 to 22:00 window;
@@ -42,26 +42,44 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
   - deleted entries.
   Verify: `./gradlew :features:review:domain:test` green. Show each new rule red by mutating its constant or condition,
   logged.
-- [ ] 2.2 Data: read the latest attack end, and count the distinct local save-days across attacks, intakes and day
+  - Done (f18e1a3d): the calm rules live in `ReviewCalmRules`, shared with the pre-launch recheck. Domain 59 tests
+    green. Mutations M1-M12 and M14 each red, log in `migrely-work/review-quality-160/mutation/`: 24 h gap,
+    07:00, 22:00, 3 dates, session flag, trigger A, an unreadable end, the zone, the recheck's window and its 24 h,
+    per save instead of per date, UTC dates, the deleted filter.
+- [x] 2.2 Data: read the latest attack end, and count the distinct local save-days across attacks, intakes and day
   marks (stop at 3, the deleted ones left out). Verify: datasource tests on an in-memory Room with fixtures (3 marks in
   one sitting = 1 day; deleted attack not counted) green.
-- [ ] 2.3 Session flag: one shared observer. Every successful diary write, a backup restore and a JSON import set it;
+  - Done: `AttackDao.latestEnd`, `EntrySaveDao.latestSaveBefore` (intakes of a deleted attack left out too); the
+    repository walks back at most 3 dates. emulator-5570: `AttackDaoTest` + `EntrySaveDaoTest` 25 tests, 0 failed.
+    `ReviewRepositoryTest` 28 green (one sitting = 1 day, DST day, zone change, stop at 3 reads).
+- [x] 2.3 Session flag: one shared observer. Every successful diary write, a backup restore and a JSON import set it;
   ProcessLifecycle ON_START clears it. Verify: tests for set, clear and rotation (stays set), and a grep listing every
   write use case that reports.
-- [ ] 2.4 Pre-launch recheck: before `launchReviewFlow`, check the night window again, together with the attack and the
+  - Done: `SessionSavesDataSource` (in memory, one per process) fed by `SessionReporting*DataSource` decorators over
+    the attack, medication, day mark and backup datasources; `SessionStartObserver` on `ProcessLifecycleOwner`.
+    The start-up purge, the medication list, the overuse mark and Delete all do not report.
+    `SessionReportingDataSourcesTest` places every method of the four interfaces, so a new one fails until placed.
+    Call sites: `migrely-work/review-quality-160/session-writes.txt`. Rotation on the device walk (5.2).
+- [x] 2.4 Pre-launch recheck: before `launchReviewFlow`, check the night window again, together with the attack and the
   paywall (D130). Verify: a test where it turns 22:00 while Google Play prepares the flow; the flow is not launched and
   nothing counts.
-- [ ] 2.5 `:features:history:ui`: the "15 or more days" notice writes the D188 safety mark when it shows. Verify: a UI
+  - Done: `RequestReviewUseCase` runs `ReviewCalmRules.stillCalm()`, which adds the 24 h rule too. Tests for 22:00
+    and for a past migraine added while Play prepared; M9 and M10 red.
+- [x] 2.5 `:features:history:ui`: the "15 or more days" notice writes the D188 safety mark when it shows. Verify: a UI
   test showing the notice writes the mark; the use-case test then gives no ask for 3 days.
+  - Done (30a8c976): `ChronicNoticeMarkTest` 4 green, M15 (no effect) 3 red. The mark is the one
+    `ShouldRequestReviewUseCaseTest` reads (EC-REV-21 test).
 
 ## 3. Play quality
 
-- [ ] 3.1 Deprecated edge-to-edge calls that are ours (from 1.2): replace each one. If `SOFT_INPUT_ADJUST_RESIZE` is
+- [x] 3.1 Deprecated edge-to-edge calls that are ours (from 1.2): replace each one. If `SOFT_INPUT_ADJUST_RESIZE` is
   listed, the date pickers use IME insets instead. The keyboard rows EC-UX-61 and D192 must still pass. Verify: the
   pickers' keyboard tests and `DatePickerScreenTest` green; `git grep -n 'SOFT_INPUT_ADJUST_RESIZE\|setStatusBarColor\|
   setNavigationBarColor' -- '*/src/main/*'` gives 0 lines.
-- [ ] 3.2 Calls that are a library's: update only that library, and only if a stable release removes the call. Otherwise
+  - Closed: Play lists no call of ours (1.2). `SOFT_INPUT_ADJUST_RESIZE` stays: Play does not name it.
+- [x] 3.2 Calls that are a library's: update only that library, and only if a stable release removes the call. Otherwise
   record it as library-owned. Verify: `./gradlew :app:dependencies` diff shows only that library, or the record names it.
+  - Closed, library-owned: `androidx.activity` 1.13.0 still makes the same calls (`call-sites.md`). No update.
 - [ ] 3.3 Edge-to-edge walk (`android-engineer`, emulator-5570, API 36), on every top-level screen, dialog, attack mode,
   the safety card and Warning signs:
   - gesture and 3-button navigation;
