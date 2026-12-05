@@ -93,7 +93,8 @@ class AttackNotificationUiMapper(
         is TimeRejectionPresentationModel.Overlaps -> TimeErrorReasonUiModel.Overlaps(
             attacks = reason.attacks.map(attackRangeUiMapper::toUi),
             requestedStartEpochMillis = reason.requestedStart.toEpochMilli(),
-            requestedEndEpochMillis = reason.requestedEnd?.toEpochMilli()
+            requestedEndEpochMillis = reason.requestedEnd?.toEpochMilli(),
+            mergeable = reason.mergeable
         )
     }
 

@@ -314,7 +314,10 @@ internal fun TimeRow(
     }
 }
 
-/** An inline error under a row, announced; an overlap offers "Merge them" when [onMerge] is given (BRD EC-ATK-05). */
+/**
+ * An inline error under a row, announced; an overlap offers "Merge them" when [onMerge] is given and the overlap is
+ * mergeable (BRD EC-ATK-05; a new all-day date never merges, EC-ATK-37).
+ */
 @Composable
 internal fun TimeErrorLines(
     error: TimeErrorUiModel,
@@ -330,7 +333,7 @@ internal fun TimeErrorLines(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
         val reason = error.reason
-        if (onMerge != null && reason is TimeErrorReasonUiModel.Overlaps) {
+        if (onMerge != null && reason is TimeErrorReasonUiModel.Overlaps && reason.mergeable) {
             TextButton(
                 onClick = { onMerge(reason) },
                 modifier = Modifier.heightIn(min = 48.dp)

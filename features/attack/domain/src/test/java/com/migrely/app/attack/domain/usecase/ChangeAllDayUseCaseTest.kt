@@ -147,6 +147,28 @@ class ChangeAllDayUseCaseTest {
     }
 
     @Test
+    fun `Given usual times that would pass midnight when turning off then both move back`() {
+        // 01:10 on 24 October: the usual start of 20 October is 23:10, whose 2 h would end on 21 October. Both move
+        // back so the end is 23:59 of 20 October and the 2 h stay (product-manager, change 69 review).
+        given(getCurrentTimeRepository.currentTime())
+            .willReturn(CurrentTimeDomainModel(local("2026-10-24T01:10:00"), FIXTURE_ZONE))
+        givenAttack(allDay20())
+
+        val actual = change(AllDayChangeDomainModel.TurnOff)
+
+        assertEquals(
+            ChangeAllDayResultDomainModel.Changed(WHOLE_20_START, WHOLE_20_END, emptyList()),
+            actual
+        )
+        verify(updateAttackTimesRepository).updateAttackTimes(
+            "a",
+            local("2026-10-20T21:59"),
+            local("2026-10-20T23:59"),
+            emptyList()
+        )
+    }
+
+    @Test
     fun `Given entries outside the usual times when turning off then they are removed for undo`() {
         val removed = IntensityPointDomainModel(local("2026-10-20T09:00"), 8)
         givenAttack(allDay20(listOf(removed)))
@@ -249,7 +271,7 @@ class ChangeAllDayUseCaseTest {
     }
 
     @Test
-    fun `Given another attack that day when moving there then both are named for merging`() {
+    fun `Given another attack that day when moving there then it is named, with no merge`() {
         givenAttack(allDay20())
         val other = attackDetails("b", local("2026-10-18T10:00"), local("2026-10-18T12:00"))
         given(
@@ -268,11 +290,33 @@ class ChangeAllDayUseCaseTest {
                     local("2026-10-18T00:00"),
                     local("2026-10-18T23:59")
                 ),
-                attacks = listOf(other.range)
+                attacks = listOf(other.range),
+                // A merge would keep the old date and every day in between (change 69 review, option (a)).
+                mergeable = false
             ),
             actual
         )
         verifyNothingWritten()
+    }
+
+    @Test
+    fun `Given another attack that day when turning on then it is named for merging`() {
+        givenAttack(timed())
+        val other = attackDetails("b", local("2026-10-20T08:00"), local("2026-10-20T09:00"))
+        given(
+            findOverlappingAttacksRepository.overlappingAttacks("a", WHOLE_20_START, WHOLE_20_END)
+        ).willReturn(OverlapLookupResultDomainModel.Found(listOf(other)))
+
+        val actual = change(AllDayChangeDomainModel.TurnOn)
+
+        assertEquals(
+            ChangeAllDayResultDomainModel.Overlaps(
+                requested = AttackRangeDomainModel(WHOLE_20_START, WHOLE_20_END),
+                attacks = listOf(other.range),
+                mergeable = true
+            ),
+            actual
+        )
     }
 
     @Test

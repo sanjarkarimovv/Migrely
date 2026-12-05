@@ -1153,14 +1153,15 @@ class AttackDetailsViewModelTest :
     }
 
     @Test
-    fun `Given another attack that date when picking it then names it for merging`() = runTest {
+    fun `Given another attack that date when picking it then names it, with no merge`() = runTest {
         val date = LocalDate.parse("2026-10-20")
         val other = AttackRangeDomainModel(START.minusSeconds(86_400), null)
         givenAllDay(
             AllDayChangeDomainModel.MoveTo(date),
             ChangeAllDayResultDomainModel.Overlaps(
                 AttackRangeDomainModel(wholeDayStart, wholeDayEnd),
-                listOf(other)
+                listOf(other),
+                mergeable = false
             )
         )
 
@@ -1171,7 +1172,8 @@ class AttackDetailsViewModelTest :
                     TimeRejectionPresentationModel.Overlaps(
                         listOf(AttackRangePresentationModel(other.start, null)),
                         requestedStart = wholeDayStart,
-                        requestedEnd = wholeDayEnd
+                        requestedEnd = wholeDayEnd,
+                        mergeable = false
                     )
                 )
             ),

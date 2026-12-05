@@ -13,6 +13,7 @@ import com.migrely.app.attack.domain.repository.UpdateAttackTimesRepository
 import com.migrely.app.attack.domain.usecase.AttackTimesWriter.Outcome
 import com.migrely.app.attackdays.domain.AllDay
 import com.migrely.app.coroutine.CoroutineContextProvider
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -83,7 +84,9 @@ class ChangeAllDayUseCase(
             is Outcome.InFuture -> ChangeAllDayResultDomainModel.NotYet
             is Outcome.Overlaps -> ChangeAllDayResultDomainModel.Overlaps(
                 requested = AttackRangeDomainModel(times.start, times.endInclusive),
-                attacks = outcome.attacks
+                attacks = outcome.attacks,
+                // A merge covers the attack's old date too, so a new date is only changed again.
+                mergeable = request.change !is AllDayChangeDomainModel.MoveTo
             )
 
             Outcome.StorageFull -> ChangeAllDayResultDomainModel.StorageFull
@@ -95,7 +98,8 @@ class ChangeAllDayUseCase(
 
     /**
      * The whole of [allDayDate], or the usual times of [startDate] when it is null; null when [allDayDate] is not over
-     * yet in the attack's zone (D308 (3)).
+     * yet in the attack's zone (D308 (3)). The usual times stay on [startDate]: when their end would pass its last
+     * minute, both move back and keep their length, so turning "All day" off never reaches another date.
      */
     private fun timesFor(
         allDayDate: LocalDate?,
@@ -103,8 +107,19 @@ class ChangeAllDayUseCase(
         zone: ZoneId,
         now: Instant
     ): ClosedRange<Instant>? {
-        if (allDayDate == null) return UsualPastTimes.of(startDate, now, zone)
+        if (allDayDate == null) return withinDate(UsualPastTimes.of(startDate, now, zone), startDate, zone)
         val today = now.atZone(zone).toLocalDate()
         return if (allDayDate.isBefore(today)) AllDay.range(allDayDate, zone) else null
+    }
+
+    private fun withinDate(
+        times: ClosedRange<Instant>,
+        date: LocalDate,
+        zone: ZoneId
+    ): ClosedRange<Instant> {
+        val lastMinute = AllDay.range(date, zone).endInclusive
+        if (!times.endInclusive.isAfter(lastMinute)) return times
+        val overrun = Duration.between(lastMinute, times.endInclusive)
+        return times.start.minus(overrun)..lastMinute
     }
 }

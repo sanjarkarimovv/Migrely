@@ -424,7 +424,8 @@ class AttackDetailsViewModel(
                                     attackRangePresentationMapper::toPresentation
                                 ),
                                 requestedStart = result.requested.start,
-                                requestedEnd = result.requested.end
+                                requestedEnd = result.requested.end,
+                                mergeable = result.mergeable
                             )
                         )
                     )
