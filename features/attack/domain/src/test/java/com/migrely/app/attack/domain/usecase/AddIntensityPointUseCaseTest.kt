@@ -114,7 +114,7 @@ class AddIntensityPointUseCaseTest {
     }
 
     @Test
-    fun `Given an all-day attack and no 10 yet when adding 10 inside its day then first maximum`() {
+    fun `Given an all-day attack and no 10 yet when adding 10 in its day then first maximum`() {
         // 22 October in Tashkent, 00:00 to 23:59 (BRD D308, EC-ATK-33).
         given(getAttackDetailsRepository.attackDetails("a")).willReturn(
             AttackDetailsLookupResultDomainModel.Found(
@@ -130,7 +130,9 @@ class AddIntensityPointUseCaseTest {
         val noon = Instant.parse("2026-10-22T07:00:00Z")
 
         assertEquals(AddIntensityPointResultDomainModel.Added(firstMaximum = true), add(noon, 10))
-        verify(addIntensityPointRepository).addIntensityPoint("a", IntensityPointDomainModel(noon, 10))
+        verify(
+            addIntensityPointRepository
+        ).addIntensityPoint("a", IntensityPointDomainModel(noon, 10))
     }
 
     @Test

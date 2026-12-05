@@ -114,7 +114,9 @@ class ChangeAllDayUseCase(
         zone: ZoneId,
         now: Instant
     ): ClosedRange<Instant>? {
-        if (allDayDate == null) return withinDate(UsualPastTimes.of(startDate, now, zone), startDate, zone)
+        if (allDayDate == null) {
+            return withinDate(UsualPastTimes.of(startDate, now, zone), startDate, zone)
+        }
         val today = now.atZone(zone).toLocalDate()
         return if (allDayDate.isBefore(today)) AllDay.range(allDayDate, zone) else null
     }

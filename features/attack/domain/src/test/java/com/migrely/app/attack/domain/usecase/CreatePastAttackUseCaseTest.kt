@@ -293,7 +293,7 @@ class CreatePastAttackUseCaseTest {
     }
 
     @Test
-    fun `Given an attack ending seconds into the day when creating all day then named, not snapped`() {
+    fun `Given an attack ending seconds into the day when adding all day then named`() {
         // An attack ended with "End" at 00:00:30 keeps its seconds; snapping would store 00:00:30 to 23:59, which is
         // not all day (change 69 review finding 2).
         val start = Instant.parse("2026-10-21T19:00:00Z")

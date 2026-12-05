@@ -35,10 +35,10 @@ class AllDayOverlapMergeTest {
 
     private fun showOverlap(mergeable: Boolean) {
         val navController = NavController(ApplicationProvider.getApplicationContext())
+        val offDetails = previewDetails().copy(allDay = AllDaySwitchUiModel.Off)
         rule.setContent {
             MigrelyTheme {
-                attackDetailsTestDependencies(events, previewDetails().copy(allDay = AllDaySwitchUiModel.Off))
-                    .AttackDetails(
+                attackDetailsTestDependencies(events, offDetails).AttackDetails(
                     attackId = "a",
                     announceMerge = false,
                     navController = navController
