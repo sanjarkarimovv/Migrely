@@ -7,7 +7,7 @@ newer (the app's own stored pick on Android 8 to 12), then the phone's languages
 phone's country. Defines how every install carries all five languages, how the pick survives process death, backup and
 "Delete all data", and how screens, notifications, TalkBack and the translation gate keep every translation complete,
 fitting and as true as the English, while the PDF report and CSV stay English (BRD D195, D304, D310, EC-L10N-01,
-EC-L10N-04 to EC-L10N-61).
+EC-L10N-04 to EC-L10N-62).
 
 ## Requirements
 
@@ -53,10 +53,11 @@ typed. No other language and no right-to-left layout SHALL be added (BRD EC-L10N
 - **THEN** the app is English, dates follow D117 and the layout stays left to right, as before
 
 ### Requirement: One rule picks the app's language
-The app's language SHALL be the first language in the phone's language list that the app supports: English, German,
-Spanish, Portuguese or French. When it is not English, the formatting locale SHALL be that locale, its region kept;
-otherwise D117 SHALL apply unchanged. Screens, notifications, channel names and the default locale SHALL follow this one
-rule (BRD EC-L10N-04, EC-L10N-31, D117, D195, D304).
+The app's language SHALL be the first language in the phone's list that the app supports (en, de, es, pt, fr). When
+it is not English, the formatting locale SHALL be that locale, its region kept; a language with no region SHALL take the
+country and first day of the week from the next language in the list that has one; otherwise D117 applies. Screens,
+notifications, channel names and the default locale SHALL follow this rule (BRD EC-L10N-04, EC-L10N-31, EC-L10N-62,
+D117, D195, D304, D310).
 
 #### Scenario: German first
 - **WHEN** the phone's list is German (Germany), German (Austria) or German (Switzerland) alone
@@ -89,6 +90,10 @@ rule (BRD EC-L10N-04, EC-L10N-31, D117, D195, D304).
 #### Scenario: An unsupported language first
 - **WHEN** the phone's list is Catalan (Spain), then Spanish (Spain)
 - **THEN** the app is Spanish with dates of Spain, because Catalan is not supported
+
+#### Scenario: A first language with no region
+- **WHEN** the phone's list is French with no region, then English (United States), and "Match the phone" is chosen
+- **THEN** the app is French with the formats of fr-US, and the week starts on Sunday (EC-L10N-62)
 
 ### Requirement: The system's app language on Android 13 and newer
 On Android 13 and newer the app SHALL offer English, Deutsch, Español, Português and Français in the system's "App
