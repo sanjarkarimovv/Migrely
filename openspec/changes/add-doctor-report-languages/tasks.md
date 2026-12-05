@@ -53,12 +53,23 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   Verify: the 10 PDFs are saved in `migrely-work/pdf-l10n-170/` and read by ux-designer for fit; a medical spot check
   covers 1 PDF per language.
 - [ ] 3.3 `code-reviewer` on the PR; qa-engineer in the 1.7.0 QA pass (D311: no 2-hour cap). Verify: the verdicts.
-- [ ] 3.4 Outside the app, at 100% rollout, owned by aso-seo-specialist with a legal read:
+- [ ] 3.4 Privacy text, inside the 1.7.0 code PR rather than at rollout, because the policy must never say less than
+  the app stores (legal, 2026-12-06):
+  - `docs/release/privacy-policy.md` and `.html` ("what Migrely keeps", with a new effective date);
+  - `docs/release/data-safety.md` lines 33 and 35;
+  - both name the report language and, on Android 8–12, the app language as preferences kept on the phone, never sent.
+  legal-finance-analyst drafts the text and reads it before merge. One PR covers both change 70 and change 71: whichever
+  merges first carries it, and the other one adds its part.
+  Verify: legal PASS with the date; `git grep -n -i 'language' docs/release/privacy-policy.md docs/release/data-safety.md`
+  shows the new lines.
+- [ ] 3.5 qa-engineer: a Free user cannot reach "Report language". Doctor report opens the paywall, and no other entry
+  leads to the report screen. Verify: one row in the QA verdict (legal condition, D309 (8)).
+- [ ] 3.6 Outside the app, at 100% rollout, owned by aso-seo-specialist with a legal read:
   - the listings and the Play benefits (play-products.md);
   - the es 03 screenshot and a check of the en and de captions;
-  - data-safety.md lines 33 and 35, and privacy-policy.md;
   - the site's LANGUAGES_LIMIT, /compare/ and llms.txt;
+  - the privacy claims on the site and listing, matched to 3.4;
   - the 1.7.0 release notes.
   Verify: legal PASS, and a list of the changed files.
-- [ ] 3.5 Archive and validate `--specs --strict`. Update the Purpose of `doctor-report` and `app-language` to name D309.
+- [ ] 3.7 Archive and validate `--specs --strict`. Update the Purpose of `doctor-report` and `app-language` to name D309.
   Verify: all valid.
