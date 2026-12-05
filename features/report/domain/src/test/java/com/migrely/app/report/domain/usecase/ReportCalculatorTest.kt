@@ -111,6 +111,19 @@ class ReportCalculatorTest {
     }
 
     @Test
+    fun `Given an all-day migraine beside a timed one then 2 migraines on 2 days`() {
+        // 20 October 00:00 to 23:59 (BRD D308, EC-ATK-31): one migraine, one day, never the next.
+        val allDay = attack("2026-10-20T00:00").copy(end = at("2026-10-20T23:59"))
+        val summary = classUnderTest.summary(
+            records(listOf(allDay, attack("2026-10-22T09:00", hours = 3)))
+        )
+
+        assertTrue(allDay.isAllDay)
+        assertEquals(2, summary.attacksStarted)
+        assertEquals(2, summary.migraineDays)
+    }
+
+    @Test
     fun `Given an attack in progress then it touches every day up to now`() {
         val summary = classUnderTest.summary(
             records(listOf(attack("2026-10-23T09:00", hours = null)))
