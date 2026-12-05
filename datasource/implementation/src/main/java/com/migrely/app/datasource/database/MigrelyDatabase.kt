@@ -12,6 +12,7 @@ import com.migrely.app.datasource.daymark.dao.DayMarkDao
 import com.migrely.app.datasource.daymark.model.DayMarkLocalModel
 import com.migrely.app.datasource.doctorvisit.dao.DoctorVisitDao
 import com.migrely.app.datasource.doctorvisit.model.DoctorVisitLocalModel
+import com.migrely.app.datasource.entry.dao.EntrySaveDao
 import com.migrely.app.datasource.medication.dao.MedicationDao
 import com.migrely.app.datasource.medication.model.MedicationIntakeLocalModel
 import com.migrely.app.datasource.medication.model.MedicationLocalModel
@@ -70,6 +71,8 @@ abstract class MigrelyDatabase : RoomDatabase() {
     abstract fun doctorVisitDao(): DoctorVisitDao
 
     abstract fun backupDao(): BackupDao
+
+    abstract fun entrySaveDao(): EntrySaveDao
 
     /**
      * Deletes every row of every table, including tables added later, and resets the AUTOINCREMENT counters, which

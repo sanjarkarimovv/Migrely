@@ -72,7 +72,8 @@ class InsightsUiMappersTest {
                             InsightsPercentPresentationModel.AboveNinetyNine
                         ),
                         InsightsMedicationPresentationModel.NeedsAnswers("Sumatriptan", 2)
-                    )
+                    ),
+                    allDayMigraines = 3
                 ),
                 trends = emptyList()
             )
@@ -118,7 +119,8 @@ class InsightsUiMappersTest {
                                 InsightsPercentUiModel.AboveNinetyNine
                             ),
                             InsightsMedicationUiModel.NeedsAnswers("Sumatriptan", 2)
-                        )
+                        ),
+                        allDayMigraines = 3
                     ),
                     trends = emptyList()
                 )

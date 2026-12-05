@@ -16,12 +16,14 @@ sealed interface TimeErrorReasonUiModel : Parcelable {
     data object EndBeforeStart : TimeErrorReasonUiModel
 
     /**
-     * The times overlap [attacks], oldest first (BRD EC-ATK-15). The refused times go back with "Merge them".
+     * The times overlap [attacks], oldest first (BRD EC-ATK-15). The refused times go back with "Merge them", offered
+     * only when [mergeable] (not for a new all-day date).
      */
     @Parcelize
     data class Overlaps(
         val attacks: List<AttackRangeUiModel>,
         val requestedStartEpochMillis: Long,
-        val requestedEndEpochMillis: Long?
+        val requestedEndEpochMillis: Long?,
+        val mergeable: Boolean = true
     ) : TimeErrorReasonUiModel
 }

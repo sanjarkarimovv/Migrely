@@ -10,6 +10,7 @@ import com.migrely.app.attack.presentation.viewmodel.AttackDetailsViewModel
 import com.migrely.app.attack.ui.di.AddPastAttackDependencies
 import com.migrely.app.attack.ui.di.AttackDetailsDependencies
 import com.migrely.app.attack.ui.mapper.AddPastAttackNotificationUiMapper
+import com.migrely.app.attack.ui.mapper.AllDaySwitchUiMapper
 import com.migrely.app.attack.ui.mapper.AttackDetailsViewStateUiMapper
 import com.migrely.app.attack.ui.mapper.AttackIntakeUiMapper
 import com.migrely.app.attack.ui.mapper.AttackIntakeUiToPresentationMapper
@@ -98,7 +99,8 @@ internal object AttackUiModule {
                 BuiltInTriggerUiMapper(),
                 CustomTagUiMapper(tagKindUiMapper),
                 FunctionalImpactUiMapper(),
-                attackIntakeUiMapper
+                attackIntakeUiMapper,
+                AllDaySwitchUiMapper()
             ),
             attackTimeUiFormatter = attackTimeUiFormatter,
             attackDetailsEventPresenter = eventPresenter,

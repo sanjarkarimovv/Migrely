@@ -250,6 +250,31 @@ class AttacksCsvMapperTest {
         assertTrue(lines(csv)[1].startsWith("2026-10-20 04:00,2026-10-20 04:01,1,Mars/Olympus,"))
     }
 
+    /**
+     * An all-day migraine is an ordinary attack (BRD D308 (7)): its CSV row is unchanged in form, 00:00 to 23:59 of its
+     * date and 1439 minutes, and no column is added.
+     */
+    @Test
+    fun `Given an all-day migraine then its row is 00_00 to 23_59 and 1439 minutes`() {
+        val csv = classUnderTest.toCsv(
+            records(
+                listOf(
+                    attack(
+                        "all-day",
+                        Instant.parse("2026-10-22T19:00:00Z"),
+                        Instant.parse("2026-10-23T18:59:00Z")
+                    )
+                )
+            ),
+            ','
+        )
+
+        assertEquals(
+            "2026-10-23 00:00,2026-10-23 23:59,1439,Asia/Tashkent,,,,,,,,",
+            lines(csv)[1]
+        )
+    }
+
     @Test
     fun `Given no attacks then only the header`() {
         assertEquals(1, lines(classUnderTest.toCsv(records(emptyList()), ',')).size)

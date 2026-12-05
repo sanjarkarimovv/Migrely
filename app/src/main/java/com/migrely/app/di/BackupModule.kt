@@ -29,6 +29,7 @@ import com.migrely.app.coroutine.CoroutineContextProvider
 import com.migrely.app.datasource.attack.mapper.AttackTagLocalMapper
 import com.migrely.app.datasource.backup.datasource.BackupDataSource
 import com.migrely.app.datasource.backup.datasource.BackupDataSourceImpl
+import com.migrely.app.datasource.backup.datasource.SessionReportingBackupDataSource
 import com.migrely.app.datasource.backup.mapper.BackupLocalMapper
 import com.migrely.app.datasource.backupfile.datasource.BackupFileDataSource
 import com.migrely.app.datasource.backupfile.datasource.BackupFileDataSourceImpl
@@ -42,6 +43,7 @@ import com.migrely.app.datasource.document.datasource.DocumentDataSource
 import com.migrely.app.datasource.document.datasource.DocumentDataSourceImpl
 import com.migrely.app.datasource.medication.mapper.MedicationLocalMapper
 import com.migrely.app.datasource.schedule.datasource.ReminderScheduleDataSource
+import com.migrely.app.datasource.session.datasource.SessionSavesDataSource
 import com.migrely.app.datasource.tag.mapper.CustomTagLocalMapper
 import com.migrely.app.locale.SystemLocale
 import com.migrely.app.navigation.mapper.YourDataNavigationEventDestinationMapper
@@ -60,7 +62,10 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal object BackupModule {
     @Provides
-    fun providesBackupDataSource(database: MigrelyDatabase): BackupDataSource =
+    fun providesBackupDataSource(
+        database: MigrelyDatabase,
+        sessionSavesDataSource: SessionSavesDataSource
+    ): BackupDataSource = SessionReportingBackupDataSource(
         BackupDataSourceImpl(
             database.backupDao(),
             BackupLocalMapper(
@@ -71,7 +76,9 @@ internal object BackupModule {
                 DoctorVisitLocalMapper()
             ),
             deleteEverything = database::deleteEverything
-        )
+        ),
+        sessionSavesDataSource
+    )
 
     @Provides
     fun providesBackupFileDataSource(@ApplicationContext context: Context): BackupFileDataSource =

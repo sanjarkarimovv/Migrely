@@ -20,5 +20,6 @@ data class AttackDetailsUiModel(
     val selectedTriggers: Set<TriggerUiModel>,
     val functionalImpact: FunctionalImpactUiModel?,
     val note: String,
-    val intakes: List<AttackIntakeUiModel> = emptyList()
+    val intakes: List<AttackIntakeUiModel> = emptyList(),
+    val allDay: AllDaySwitchUiModel = AllDaySwitchUiModel.NotOffered
 ) : Parcelable

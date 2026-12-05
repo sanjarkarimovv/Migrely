@@ -7,5 +7,6 @@ class TimeFieldUiToPresentationMapper {
     fun toPresentation(timeField: TimeFieldUiModel): TimeFieldPresentationModel = when (timeField) {
         TimeFieldUiModel.Start -> TimeFieldPresentationModel.Start
         TimeFieldUiModel.End -> TimeFieldPresentationModel.End
+        TimeFieldUiModel.AllDay -> TimeFieldPresentationModel.AllDay
     }
 }

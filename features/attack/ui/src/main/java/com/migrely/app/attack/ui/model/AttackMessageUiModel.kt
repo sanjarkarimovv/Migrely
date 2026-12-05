@@ -8,6 +8,10 @@ sealed interface AttackMessageUiModel : Parcelable {
     @Parcelize
     data class PointsRemovedByTimeChange(val undo: TimesUndoUiModel) : AttackMessageUiModel
 
+    /** "All day" overwrote the times and removed no pain entry; "Undo" brings them back (BRD D308 (9)). */
+    @Parcelize
+    data class TimesChanged(val undo: TimesUndoUiModel) : AttackMessageUiModel
+
     @Parcelize
     data class PointRemoved(val attackId: String, val point: IntensityPointUiModel) :
         AttackMessageUiModel

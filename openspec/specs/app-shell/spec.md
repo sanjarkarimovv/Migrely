@@ -3,7 +3,8 @@
 ## Purpose
 Defines how Migrely starts and presents itself before any migraine feature exists: its identity, the screen it opens on,
 its default theme, what it must never do on launch (ask for permissions or send data off the device), and the storage
-housekeeping every process start does so that an app update never empties the diary (BRD D170).
+housekeeping every process start does so that an app update never empties the diary (BRD D170), and how it draws
+edge to edge on every Android version, clear of the system bars and the display cutout (BRD D307).
 
 ## Requirements
 
@@ -79,10 +80,11 @@ screen, its scroll position and any message on screen SHALL be kept (BRD EC-TIM-
   on the same month
 
 ### Requirement: Dates and times in the app's language
-Every name a date or time shows, months, weekdays and AM or PM, SHALL be in the app's language. In German, dates SHALL be
-formatted in the chosen German locale; in English, in the phone's locale when its language is English, otherwise in
-English with the phone's country, or plain English with none. The first day of the week and the 12- or 24-hour setting
-SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08, EC-TIM-05, D117, D195).
+Every name a date or time shows, months, weekdays and AM or PM, SHALL be in the app's language. In German, Spanish,
+Portuguese or French, dates SHALL use the chosen locale, its region kept; in English, the phone's locale when its
+language is English, otherwise English with the phone's country, or plain English with none.
+The first day of the week and the 12- or 24-hour setting SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08,
+EC-L10N-31, EC-TIM-05, D117, D195, D304).
 
 #### Scenario: A phone in Russian
 - **WHEN** the phone's locale is Russian (Russia) with the 24-hour setting
@@ -99,8 +101,8 @@ SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08, EC-TIM-05, D117, D195).
   decimal reads like "2,5"
 
 #### Scenario: German with the 12-hour setting
-- **WHEN** the phone's locale is German (Germany) and the system is set to the 12-hour clock
-- **THEN** times follow the 12-hour setting, and the month and weekday names stay German
+- **WHEN** the phone's locale is German (Germany) or Spanish (United States) and the system is set to the 12-hour clock
+- **THEN** times follow the 12-hour setting, and the month and weekday names stay in the app's language
 
 #### Scenario: A phone in German (Austria)
 - **WHEN** the phone's locale is German (Austria)
@@ -111,16 +113,31 @@ SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08, EC-TIM-05, D117, D195).
 - **THEN** on returning to Migrely its dates are still English, and its weeks start on Monday
 
 #### Scenario: Changing to German while the app runs
-- **WHEN** the phone's language is changed from English to German while Migrely is open
-- **THEN** on returning to Migrely its words and dates are German
+- **WHEN** the phone's language is changed from English to German or to French while Migrely is open
+- **THEN** on returning to Migrely its words and dates are in the new language
 
 #### Scenario: A first day chosen in the phone's settings
-- **WHEN** a phone in Russian or German has Sunday chosen as the first day of the week in its regional preferences
-- **THEN** Migrely's weeks start on Sunday
+- **WHEN** a phone in Russian, German or Portuguese (Brazil) has Monday or Sunday chosen as the first day of the week in
+  its regional preferences, against its locale's default
+- **THEN** Migrely's weeks start on the chosen day
 
 #### Scenario: The CSV on a phone in Russian
 - **WHEN** a phone in Russian exports the CSV
 - **THEN** its columns are still separated by semicolons, by the phone's own language (D72)
+
+#### Scenario: A phone in Spanish (Mexico)
+- **WHEN** the phone's locale is Spanish (Mexico)
+- **THEN** home's date reads like "Miércoles, 2 de diciembre", History's weeks start where Mexico's do, and a decimal
+  reads like "2.5"
+
+#### Scenario: A phone in Portuguese (Brazil)
+- **WHEN** the phone's locale is Portuguese (Brazil)
+- **THEN** home's date reads like "Quarta-feira, 2 de dezembro", History's weeks start on Sunday, and a decimal reads like
+  "2,5"
+
+#### Scenario: A phone in French (Canada)
+- **WHEN** the phone's locale is French (Canada)
+- **THEN** month and weekday names are French, the order and the time format are Canada's, and a decimal reads like "2,5"
 
 ### Requirement: Only the current screen navigates
 A navigation event SHALL navigate only while the screen observing it is the current back-stack entry, compared by entry
@@ -2123,3 +2140,52 @@ EC-L10N-29, D181, D195 (19)).
 - **WHEN** production code outside the design system's dialog folder uses the scrolling dialog area directly
 - **THEN** the gate's architecture check fails, so the new dialog uses the scrolling alert dialog and cannot be
   announced as "Dialog"
+
+### Requirement: A date that starts a line starts with a capital
+A formatted date or month that starts a line, a title, a heading or a button SHALL start with a capital letter, by the
+rule of the app's language. A date inside a sentence SHALL keep the case its language gives it. English and German SHALL
+read as before (BRD EC-L10N-34, D304 (5)).
+
+#### Scenario: Home's date in Spanish
+- **WHEN** the app is Spanish and home shows today's date at the top
+- **THEN** it reads "Miércoles, 2 de diciembre", not "miércoles, 2 de diciembre"
+
+#### Scenario: A month title in French
+- **WHEN** the app is French and Insights or History shows a month as a title
+- **THEN** it reads like "Décembre 2026", with the accent kept on the capital
+
+#### Scenario: A date inside a sentence
+- **WHEN** a Portuguese sentence holds a date in its middle
+- **THEN** the date keeps its lower-case month and weekday
+
+#### Scenario: English and German unchanged
+- **WHEN** the app is English or German
+- **THEN** every date reads exactly as in 1.4.1
+
+#### Scenario: TalkBack reads the date
+- **WHEN** TalkBack focuses home's date in French
+- **THEN** it reads the same words as shown, once
+
+### Requirement: Edge-to-edge on every Android version
+The app SHALL draw edge to edge on every supported Android version, by `enableEdgeToEdge` below Android 15 and by the
+platform from 15. No text, control or message SHALL sit under a system bar or the display cutout, in gesture or
+three-button navigation, portrait or landscape, at 100% and 200% font. The app SHALL not opt out of edge-to-edge and
+SHALL call no system-bar API that Android 15 deprecates (BRD D307, EC-UX-91).
+
+#### Scenario: Three-button navigation, landscape, cutout
+- **WHEN** a screen or dialog is shown on Android 16 with three-button navigation, in landscape, on a device with a
+  display cutout
+- **THEN** every text and control is clear of the bars and the cutout, and the background reaches the screen edges
+
+#### Scenario: Android 8
+- **WHEN** the same screens are shown on Android 8.0
+- **THEN** they draw behind transparent bars and stay clear of them, as on Android 16
+
+#### Scenario: Attack mode and the safety paths
+- **WHEN** attack mode, the safety card or Warning signs is shown in any of those settings
+- **THEN** nothing of it is under a bar or the cutout; an overlap there is an S2 defect (EC-UX-91)
+
+#### Scenario: No deprecated bar call of our own
+- **WHEN** the app's own code is searched for the system-bar calls Android 15 deprecates, and the themes for an
+  edge-to-edge opt-out
+- **THEN** none is found; one left inside a library is recorded with its library and version (EC-REL-08)

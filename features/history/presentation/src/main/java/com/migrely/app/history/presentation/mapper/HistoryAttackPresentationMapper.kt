@@ -9,6 +9,7 @@ class HistoryAttackPresentationMapper {
         start = attack.start,
         startZone = attack.startZone,
         end = attack.end,
-        peakIntensity = attack.peakIntensity
+        peakIntensity = attack.peakIntensity,
+        allDay = attack.isAllDay
     )
 }

@@ -5,6 +5,8 @@ import com.migrely.app.attack.domain.model.AddCustomTagRequestDomainModel
 import com.migrely.app.attack.domain.model.AddCustomTagResultDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointRequestDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointResultDomainModel
+import com.migrely.app.attack.domain.model.AllDayChangeDomainModel
+import com.migrely.app.attack.domain.model.AllDaySwitchDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsResultDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsScreenDomainModel
@@ -12,6 +14,8 @@ import com.migrely.app.attack.domain.model.AttackIntakeDomainModel
 import com.migrely.app.attack.domain.model.AttackIntakeEffectDomainModel
 import com.migrely.app.attack.domain.model.AttackRangeDomainModel
 import com.migrely.app.attack.domain.model.AttackTagDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayRequestDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayResultDomainModel
 import com.migrely.app.attack.domain.model.CustomTagDomainModel
 import com.migrely.app.attack.domain.model.HeadLocationDomainModel
 import com.migrely.app.attack.domain.model.IntensityPointDomainModel
@@ -34,6 +38,7 @@ import com.migrely.app.attack.domain.model.WriteResultDomainModel
 import com.migrely.app.attack.domain.usecase.AddCustomTagUseCase
 import com.migrely.app.attack.domain.usecase.AddIntensityPointUseCase
 import com.migrely.app.attack.domain.usecase.ArchiveCustomTagUseCase
+import com.migrely.app.attack.domain.usecase.ChangeAllDayUseCase
 import com.migrely.app.attack.domain.usecase.DeleteAttackUseCase
 import com.migrely.app.attack.domain.usecase.GetAttackDetailsUseCase
 import com.migrely.app.attack.domain.usecase.MarkSafetyCardShownUseCase
@@ -47,6 +52,7 @@ import com.migrely.app.attack.domain.usecase.SetIntakeEffectUseCase
 import com.migrely.app.attack.domain.usecase.UndoTimesChangeUseCase
 import com.migrely.app.attack.domain.usecase.UpdateAttackNoteUseCase
 import com.migrely.app.attack.domain.usecase.UpdateAttackTimesUseCase
+import com.migrely.app.attack.presentation.mapper.AllDaySwitchPresentationMapper
 import com.migrely.app.attack.presentation.mapper.AttackDetailsPresentationMapper
 import com.migrely.app.attack.presentation.mapper.AttackIntakeDomainMapper
 import com.migrely.app.attack.presentation.mapper.AttackIntakePresentationMapper
@@ -67,6 +73,7 @@ import com.migrely.app.attack.presentation.mapper.IntensityPointPresentationMapp
 import com.migrely.app.attack.presentation.mapper.TagKindDomainMapper
 import com.migrely.app.attack.presentation.mapper.TagKindPresentationMapper
 import com.migrely.app.attack.presentation.mapper.TimeFieldPresentationMapper
+import com.migrely.app.attack.presentation.model.AllDaySwitchPresentationModel
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification
 import com.migrely.app.attack.presentation.model.AttackDetailsViewState
 import com.migrely.app.attack.presentation.model.AttackIntakeEffectPresentationModel
@@ -82,6 +89,7 @@ import com.migrely.app.attack.presentation.model.TimeRejectionPresentationModel
 import com.migrely.app.attack.presentation.model.TimesUndoPresentationModel
 import com.migrely.app.attack.presentation.navigation.AttackDetailsPresentationNavigationEvent
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
 import kotlinx.coroutines.async
@@ -118,7 +126,13 @@ private val DETAILS = AttackDetailsDomainModel(
     functionalImpact = null,
     note = ""
 )
-private val SCREEN = AttackDetailsScreenDomainModel(DETAILS, emptyList(), emptyList(), END)
+private val SCREEN = AttackDetailsScreenDomainModel(
+    DETAILS,
+    emptyList(),
+    emptyList(),
+    END,
+    AllDaySwitchDomainModel.NotYet
+)
 
 @RunWith(MockitoJUnitRunner::class)
 class AttackDetailsViewModelTest :
@@ -159,6 +173,8 @@ class AttackDetailsViewModelTest :
 
     @Mock private lateinit var markSafetyCardShownUseCase: MarkSafetyCardShownUseCase
 
+    @Mock private lateinit var changeAllDayUseCase: ChangeAllDayUseCase
+
     private val presentationMapper = AttackDetailsPresentationMapper(
         HeadLocationPresentationMapper(),
         BuiltInSymptomPresentationMapper(),
@@ -166,7 +182,8 @@ class AttackDetailsViewModelTest :
         CustomTagPresentationMapper(TagKindPresentationMapper()),
         FunctionalImpactPresentationMapper(),
         IntensityPointPresentationMapper(),
-        AttackIntakePresentationMapper()
+        AttackIntakePresentationMapper(),
+        AllDaySwitchPresentationMapper()
     )
     private val ready = AttackDetailsViewState.Ready(presentationMapper.toPresentation(SCREEN))
 
@@ -203,6 +220,7 @@ class AttackDetailsViewModelTest :
             AttackIntakeDomainMapper(),
             setIntakeEffectUseCase,
             markSafetyCardShownUseCase,
+            changeAllDayUseCase,
             useCaseExecutor
         )
     }
@@ -1020,6 +1038,255 @@ class AttackDetailsViewModelTest :
             messagesOf {
                 classUnderTest.onResume("a")
             }
+        )
+    }
+
+    private fun givenAllDay(
+        change: AllDayChangeDomainModel,
+        result: ChangeAllDayResultDomainModel
+    ) {
+        changeAllDayUseCase.givenSuccessfulExecution(
+            ChangeAllDayRequestDomainModel("a", change),
+            result
+        )
+    }
+
+    private val wholeDayStart = Instant.parse("2026-10-22T19:00:00Z")
+    private val wholeDayEnd = Instant.parse("2026-10-23T18:59:00Z")
+
+    @Test
+    fun `Given no entry removed when turning all day on then says the time changed, with undo`() =
+        runTest {
+            givenAllDay(
+                AllDayChangeDomainModel.TurnOn,
+                ChangeAllDayResultDomainModel.Changed(START, END, emptyList())
+            )
+            givenDetails()
+
+            assertEquals(
+                listOf(
+                    AttackDetailsPresentationNotification.TimesChanged(
+                        TimesUndoPresentationModel("a", START, END, emptyList())
+                    )
+                ),
+                messagesOf { classUnderTest.onAllDayAction("a", on = true) }
+            )
+        }
+
+    @Test
+    fun `Given an entry removed when turning all day on then entries removed, with undo`() =
+        runTest {
+            val removed = IntensityPointDomainModel(END.minusSeconds(60), 7)
+            givenAllDay(
+                AllDayChangeDomainModel.TurnOn,
+                ChangeAllDayResultDomainModel.Changed(START, END, listOf(removed))
+            )
+            givenDetails()
+
+            assertEquals(
+                listOf(
+                    AttackDetailsPresentationNotification.PointsRemovedByTimeChange(
+                        TimesUndoPresentationModel(
+                            "a",
+                            START,
+                            END,
+                            listOf(IntensityPointPresentationModel(removed.at, 7))
+                        )
+                    )
+                ),
+                messagesOf { classUnderTest.onAllDayAction("a", on = true) }
+            )
+        }
+
+    @Test
+    fun `When turning all day off then the old times to undo, and the details reload`() = runTest {
+        givenAllDay(
+            AllDayChangeDomainModel.TurnOff,
+            ChangeAllDayResultDomainModel.Changed(wholeDayStart, wholeDayEnd, emptyList())
+        )
+        givenDetails()
+        val state = nextViewState()
+
+        assertEquals(
+            listOf(
+                AttackDetailsPresentationNotification.TimesChanged(
+                    TimesUndoPresentationModel("a", wholeDayStart, wholeDayEnd, emptyList())
+                )
+            ),
+            messagesOf { classUnderTest.onAllDayAction("a", on = false) }
+        )
+        assertEquals(ready, state.await())
+    }
+
+    @Test
+    fun `When picking another date while all day then says the time changed, with undo`() =
+        runTest {
+            val date = LocalDate.parse("2026-10-20")
+            givenAllDay(
+                AllDayChangeDomainModel.MoveTo(date),
+                ChangeAllDayResultDomainModel.Changed(wholeDayStart, wholeDayEnd, emptyList())
+            )
+            givenDetails()
+
+            assertEquals(
+                listOf(
+                    AttackDetailsPresentationNotification.TimesChanged(
+                        TimesUndoPresentationModel("a", wholeDayStart, wholeDayEnd, emptyList())
+                    )
+                ),
+                messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+            )
+        }
+
+    @Test
+    fun `When picking the same date again then no message and the details reload`() = runTest {
+        val date = LocalDate.parse("2026-10-22")
+        givenAllDay(AllDayChangeDomainModel.MoveTo(date), ChangeAllDayResultDomainModel.Unchanged)
+        givenDetails()
+        val state = nextViewState()
+
+        assertEquals(
+            emptyList<AttackDetailsPresentationNotification>(),
+            messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+        )
+        assertEquals(ready, state.await())
+    }
+
+    @Test
+    fun `Given another attack that date when picking it then names it, with no merge`() = runTest {
+        val date = LocalDate.parse("2026-10-20")
+        val other = AttackRangeDomainModel(START.minusSeconds(86_400), null)
+        givenAllDay(
+            AllDayChangeDomainModel.MoveTo(date),
+            ChangeAllDayResultDomainModel.Overlaps(
+                AttackRangeDomainModel(wholeDayStart, wholeDayEnd),
+                listOf(other),
+                mergeable = false
+            )
+        )
+
+        assertEquals(
+            listOf(
+                AttackDetailsPresentationNotification.TimeRejected(
+                    TimeFieldPresentationModel.AllDay,
+                    TimeRejectionPresentationModel.Overlaps(
+                        listOf(AttackRangePresentationModel(other.start, null)),
+                        requestedStart = wholeDayStart,
+                        requestedEnd = wholeDayEnd,
+                        mergeable = false
+                    )
+                )
+            ),
+            messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+        )
+    }
+
+    @Test
+    fun `Given the date is not over when turning all day on then rejects it as in the future`() =
+        runTest {
+            givenAllDay(AllDayChangeDomainModel.TurnOn, ChangeAllDayResultDomainModel.NotYet)
+
+            assertEquals(
+                listOf(
+                    AttackDetailsPresentationNotification.TimeRejected(
+                        TimeFieldPresentationModel.AllDay,
+                        TimeRejectionPresentationModel.InFuture
+                    )
+                ),
+                messagesOf { classUnderTest.onAllDayAction("a", on = true) }
+            )
+        }
+
+    @Test
+    fun `Given storage is full when turning all day on then says so and nothing else`() = runTest {
+        givenAllDay(AllDayChangeDomainModel.TurnOn, ChangeAllDayResultDomainModel.StorageFull)
+
+        assertEquals(
+            listOf(AttackDetailsPresentationNotification.StorageFull),
+            messagesOf { classUnderTest.onAllDayAction("a", on = true) }
+        )
+    }
+
+    @Test
+    fun `Given the write fails when turning all day off then says something went wrong`() =
+        runTest {
+            givenAllDay(AllDayChangeDomainModel.TurnOff, ChangeAllDayResultDomainModel.Failed)
+
+            assertEquals(
+                listOf(AttackDetailsPresentationNotification.SomethingWentWrong),
+                messagesOf { classUnderTest.onAllDayAction("a", on = false) }
+            )
+        }
+
+    @Test
+    fun `Given the attack is gone when turning all day on then not found`() = runTest {
+        givenAllDay(AllDayChangeDomainModel.TurnOn, ChangeAllDayResultDomainModel.NotFound)
+        val state = nextViewState()
+
+        classUnderTest.onAllDayAction("a", on = true)
+
+        assertEquals(AttackDetailsViewState.NotFound, state.await())
+    }
+
+    @Test
+    fun `Given storage is full when undoing an all-day change then says so and the change stays`() =
+        runTest {
+            undoTimesChangeUseCase.givenSuccessfulExecution(
+                UndoTimesChangeRequestDomainModel("a", START, END, emptyList()),
+                UndoTimesChangeResultDomainModel.StorageFull
+            )
+
+            assertEquals(
+                listOf(AttackDetailsPresentationNotification.StorageFull),
+                messagesOf {
+                    classUnderTest.onUndoTimesChangeAction(
+                        TimesUndoPresentationModel("a", START, END, emptyList())
+                    )
+                }
+            )
+        }
+
+    @Test
+    fun `When undoing an all-day change with a removed entry then times and entry back`() =
+        runTest {
+            val removed = IntensityPointDomainModel(END.minusSeconds(60), 7)
+            undoTimesChangeUseCase.givenSuccessfulExecution(
+                UndoTimesChangeRequestDomainModel("a", START, END, listOf(removed)),
+                UndoTimesChangeResultDomainModel.Restored
+            )
+            givenDetails()
+
+            assertEquals(
+                listOf(AttackDetailsPresentationNotification.Undone),
+                messagesOf {
+                    classUnderTest.onUndoTimesChangeAction(
+                        TimesUndoPresentationModel(
+                            "a",
+                            START,
+                            END,
+                            listOf(IntensityPointPresentationModel(removed.at, 7))
+                        )
+                    )
+                }
+            )
+        }
+
+    @Test
+    fun `Given an all-day attack when loading then the switch is on with its date`() = runTest {
+        val date = LocalDate.parse("2026-10-23")
+        val latest = LocalDate.parse("2026-10-24")
+        givenDetails(
+            AttackDetailsResultDomainModel.Loaded(
+                SCREEN.copy(allDay = AllDaySwitchDomainModel.On(date, latest))
+            )
+        )
+        val state = nextViewState()
+
+        classUnderTest.onResume("a")
+
+        assertEquals(
+            AllDaySwitchPresentationModel.On(date, latest),
+            (state.await() as AttackDetailsViewState.Ready).details.allDay
         )
     }
 }

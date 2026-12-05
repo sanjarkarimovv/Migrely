@@ -28,7 +28,10 @@ sealed interface InsightsPatternsPresentationModel {
     data class NotEnough(val missingMigraines: Int, val missingDays: Int) :
         InsightsPatternsPresentationModel
 
-    /** Every count is out of the [migraines] that started in the period. */
+    /**
+     * Every count is out of the [migraines] that started in the period, except the times of day: [allDayMigraines] of
+     * them have no hour and are left out there (BRD D308 (5)).
+     */
     data class Enough(
         val migraines: Int,
         val triggers: List<InsightsTriggerCountPresentationModel>,
@@ -37,7 +40,8 @@ sealed interface InsightsPatternsPresentationModel {
         val timesOfDay: List<InsightsTimeOfDayCountPresentationModel>,
         val busiestTimeOfDay: InsightsTimeOfDayPresentationModel?,
         val cycle: InsightsCyclePresentationModel?,
-        val medications: List<InsightsMedicationPresentationModel>
+        val medications: List<InsightsMedicationPresentationModel>,
+        val allDayMigraines: Int = 0
     ) : InsightsPatternsPresentationModel
 }
 

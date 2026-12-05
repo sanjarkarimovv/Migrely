@@ -543,4 +543,25 @@ class MergeAttacksUseCaseTest {
             }
         }
     }
+
+    @Test
+    fun `Given a whole day touching an attack by seconds when merging then merged, not snapped`() {
+        // 22 October in London (BST): 23:00 to 22:59 UTC. The other attack ends 30 s into the day; snapping would store
+        // a timed 00:00:30 to 23:59 on its own instead of merging (change 69 review finding 2).
+        givenStored(
+            attackDetails(
+                "a",
+                Instant.parse("2026-10-21T22:00:00Z"),
+                Instant.parse("2026-10-21T23:00:30Z")
+            )
+        )
+
+        val actual = merge(
+            null,
+            Instant.parse("2026-10-21T23:00:00Z"),
+            Instant.parse("2026-10-22T22:59:00Z")
+        )
+
+        assertEquals(MergeAttacksResultDomainModel.Merged("a"), actual)
+    }
 }

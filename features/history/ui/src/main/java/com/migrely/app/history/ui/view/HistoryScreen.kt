@@ -141,6 +141,7 @@ fun HistoryDependencies.History(
             onBack = historyViewModel::onLeaveAction,
             onReport = historyViewModel::onReportAction,
             onInsights = historyViewModel::onInsightsAction,
+            onChronicNoticeShown = historyViewModel::onChronicNoticeShown,
             onPreviousMonth = { shown?.let { showMonth(it.yearMonth().minusMonths(1)) } },
             onNextMonth = { shown?.let { showMonth(it.yearMonth().plusMonths(1)) } },
             onDay = { epochDay ->
@@ -194,7 +195,8 @@ data class HistoryActions(
     val onPeriod: (epochDay: Long, marked: Boolean) -> Unit = { _, _ -> },
     val onPainFree: (epochDay: Long, marked: Boolean) -> Unit = { _, _ -> },
     val onReport: () -> Unit = {},
-    val onInsights: () -> Unit = {}
+    val onInsights: () -> Unit = {},
+    val onChronicNoticeShown: () -> Unit = {}
 )
 
 private val HistoryViewStateUiModel.month: HistoryMonthUiModel?
@@ -314,6 +316,7 @@ private fun MonthContents(
                 month = month,
                 timeUiFormatter = mappers.historyTimeUiFormatter,
                 overuseIndicator = overuseIndicator,
+                onChronicNoticeShown = actions.onChronicNoticeShown,
                 modifier = Modifier.padding(top = 16.dp)
             )
         }
@@ -627,17 +630,6 @@ private fun AttackRow(
     timeUiFormatter: HistoryTimeUiFormatter,
     onClick: () -> Unit
 ) {
-    val (start, end) = timeUiFormatter.formatRange(
-        attack.startEpochMillis,
-        attack.endEpochMillis,
-        attack.startZoneId
-    )
-    val spokenStart = timeUiFormatter.formatRange(
-        attack.startEpochMillis,
-        attack.endEpochMillis,
-        attack.startZoneId,
-        spoken = true
-    ).start
     val peak = attack.peakIntensity
     val peakText = if (peak == null) {
         stringResource(R.string.attack_peak_not_recorded)
@@ -649,14 +641,21 @@ private fun AttackRow(
     } else {
         stringResource(R.string.attack_peak_spoken, peak)
     }
+    val (shown, description) = if (attack.allDay) {
+        // The date and "All day" in place of times; TalkBack hears "<date>, all day" (BRD D308 (6), (11)).
+        stringResource(
+            R.string.attack_all_day_row,
+            timeUiFormatter.formatDate(attack.startEpochMillis, attack.startZoneId)
+        ) to stringResource(
+            R.string.attack_all_day_description,
+            timeUiFormatter.formatDate(attack.startEpochMillis, attack.startZoneId, spoken = true),
+            spokenPeak
+        )
+    } else {
+        timedTexts(attack, timeUiFormatter, spokenPeak)
+    }
     // The start's weekday opens the row and what TalkBack says of it (design D3).
-    val description = capitalizedStart(
-        if (end == null) {
-            stringResource(R.string.attack_in_progress_description, spokenStart, spokenPeak)
-        } else {
-            stringResource(R.string.attack_description, spokenStart, end, spokenPeak)
-        }
-    )
+    val spoken = capitalizedStart(description)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -666,7 +665,7 @@ private fun AttackRow(
             .heightIn(min = 56.dp)
             // Merged into the clickable, so the row stays focusable for keyboards and switch access (BRD EC-UX-19).
             .semantics {
-                contentDescription = description
+                contentDescription = spoken
                 role = Role.Button
             }
     ) {
@@ -677,13 +676,7 @@ private fun AttackRow(
                 .clearAndSetSemantics { }
         ) {
             Text(
-                text = capitalizedStart(
-                    stringResource(
-                        R.string.attack_range,
-                        start,
-                        end ?: stringResource(R.string.attack_in_progress)
-                    )
-                ),
+                text = capitalizedStart(shown),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -696,6 +689,37 @@ private fun AttackRow(
             )
         }
     }
+}
+
+/** A timed attack's row text and what TalkBack says of it: its start and end, or "in progress". */
+@Composable
+private fun timedTexts(
+    attack: HistoryAttackUiModel,
+    timeUiFormatter: HistoryTimeUiFormatter,
+    spokenPeak: String
+): Pair<String, String> {
+    val (start, end) = timeUiFormatter.formatRange(
+        attack.startEpochMillis,
+        attack.endEpochMillis,
+        attack.startZoneId
+    )
+    val spokenStart = timeUiFormatter.formatRange(
+        attack.startEpochMillis,
+        attack.endEpochMillis,
+        attack.startZoneId,
+        spoken = true
+    ).start
+    val shown = stringResource(
+        R.string.attack_range,
+        start,
+        end ?: stringResource(R.string.attack_in_progress)
+    )
+    val description = if (end == null) {
+        stringResource(R.string.attack_in_progress_description, spokenStart, spokenPeak)
+    } else {
+        stringResource(R.string.attack_description, spokenStart, end, spokenPeak)
+    }
+    return shown to description
 }
 
 internal val previewActions = HistoryActions({}, {}, {}, {}, {}, {}, {})

@@ -20,7 +20,10 @@ data class InsightsUiModel(
 sealed interface InsightsPatternsUiModel {
     data class NotEnough(val missingMigraines: Int, val missingDays: Int) : InsightsPatternsUiModel
 
-    /** Every count is out of the [migraines] that started in the period. */
+    /**
+     * Every count is out of the [migraines] that started in the period, except the times of day, which leave out the
+     * [allDayMigraines] (BRD D308 (5)).
+     */
     data class Enough(
         val migraines: Int,
         val triggers: List<InsightsTriggerCountUiModel>,
@@ -29,7 +32,8 @@ sealed interface InsightsPatternsUiModel {
         val timesOfDay: List<InsightsTimeOfDayBarUiModel>,
         val busiestTimeOfDay: InsightsTimeOfDayUiModel?,
         val cycle: InsightsCycleUiModel?,
-        val medications: List<InsightsMedicationUiModel>
+        val medications: List<InsightsMedicationUiModel>,
+        val allDayMigraines: Int = 0
     ) : InsightsPatternsUiModel
 }
 

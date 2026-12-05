@@ -1,5 +1,6 @@
 package com.migrely.app.insights.domain.usecase
 
+import com.migrely.app.attackdays.domain.AllDay
 import com.migrely.app.attackdays.domain.AttackDays
 import com.migrely.app.insights.domain.model.InsightsAttackDomainModel
 import com.migrely.app.insights.domain.model.InsightsBuiltInTriggerDomainModel
@@ -126,15 +127,22 @@ class InsightsCalculator(private val dates: InsightsDatesDomainModel, private va
         )
     }
 
-    /** The period's migraines by the hour they started: night, morning, afternoon, evening (BRD D90). */
+    /**
+     * The period's migraines by the hour they started: night, morning, afternoon, evening (BRD D90). An all-day
+     * migraine has no starting hour, so it is counted apart (BRD D308 (5), EC-ATK-30).
+     */
     fun timesOfDay(records: InsightsRecordsDomainModel): InsightsTimesOfDayDomainModel {
-        val counts = started(records).groupingBy {
+        val (allDay, timed) = started(records).partition {
+            AllDay.isAllDay(it.start, it.end, it.zone)
+        }
+        val counts = timed.groupingBy {
             InsightsTimeOfDayDomainModel.entries[startTime(it).hour / HOURS_PER_TIME_OF_DAY]
         }.eachCount()
         val times = InsightsTimeOfDayDomainModel.entries.associateWith { counts[it] ?: 0 }
         return InsightsTimesOfDayDomainModel(
             times.map { (time, migraines) -> InsightsTimeOfDayCountDomainModel(time, migraines) },
-            busiestOf(times)
+            busiestOf(times),
+            allDay = allDay.size
         )
     }
 

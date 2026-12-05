@@ -3,6 +3,55 @@
 Each release's text for Play Console › Create new release › Release notes. Play allows at most 500 characters per
 language. en-US is the default, and other languages fall back to it.
 
+## 1.6.0 (versionCode 19)
+
+The text covers `develop` f07d15f3 since `v1.5.0`: D308 (#326, change `add-all-day-attack`, PR #335): "All day" for a past
+migraine, on the add screen and in its details when it is on one date before today. The labels are the app's own
+(`time_all_day` in each language, `docs/ux/326-all-day.md`). The earlier draft's second sentence (History, Insights and
+the PDF report show it as all day) is cut: Insights does not show it as all day, it adds a note that such migraines are not
+counted by time of day, so the sentence said more than it should. Not announced: D306 (the review ask's timing, internal)
+and D307 (the release APK is about 10% smaller, 4,919,337 to 4,415,324 bytes, but that was measured on the universal APK,
+not on the split APKs Play delivers, so "smaller app" would not be a measured claim for Play downloads). No health claim,
+nothing about money or Premium (the switch is free). The es-419 block also goes into es-ES and es-US, and fr-FR into
+fr-CA. French keeps U+00A0 before ":" and inside « » as in 1.5.0; none of U+202F, U+2011, U+2010, U+2009, U+2007 is used.
+Characters, counted 2026-12-05 with Python `len()`: en-US 88, de-DE 114, es-419 96, pt-BR 102, fr-FR 126 of 500.
+`medical-reviewer` PASS 2026-12-05 (not a clinician review, T31). Legal not needed: no money or legal words.
+
+```
+<en-US>
+New:
+• “All day”: log a past migraine for a whole day when you don’t remember the times.
+</en-US>
+```
+
+```
+<de-DE>
+Neu:
+• „Ganzer Tag“: Trage eine vergangene Migräne für den ganzen Tag ein, wenn du die Uhrzeiten nicht mehr weißt.
+</de-DE>
+```
+
+```
+<es-419>
+Novedades:
+• “Todo el día”: anota una migraña pasada para todo el día si no recuerdas las horas.
+</es-419>
+```
+
+```
+<pt-BR>
+Novidades:
+• “O dia todo”: anote uma enxaqueca passada para o dia todo quando não lembrar os horários.
+</pt-BR>
+```
+
+```
+<fr-FR>
+Nouveautés :
+• « Toute la journée » : notez une migraine passée sur toute la journée si vous ne vous rappelez plus les heures.
+</fr-FR>
+```
+
 ## 1.5.0 (versionCode 18)
 
 The text covers `develop` fd1e2ff6 since `v1.4.1`: D304 (Spanish, Portuguese (Brazil) and French, change

@@ -78,6 +78,7 @@ import com.migrely.app.designsystem.snackbar.MessageLayout
 import com.migrely.app.designsystem.snackbar.clearOfMessage
 import com.migrely.app.designsystem.theme.MigrelyTheme
 import java.time.Instant
+import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -107,7 +108,9 @@ data class AttackDetailsActions(
     val onAddMedication: () -> Unit = {},
     val onRemoveIntake: (intake: AttackIntakeUiModel) -> Unit = {},
     val onIntakeEffect: (intake: AttackIntakeUiModel, effect: AttackIntakeEffectUiModel) -> Unit =
-        { _, _ -> }
+        { _, _ -> },
+    val onAllDay: (on: Boolean) -> Unit = {},
+    val onAllDayDatePicked: (date: LocalDate) -> Unit = {}
 )
 
 /**
@@ -247,6 +250,14 @@ fun AttackDetailsDependencies.AttackDetails(
                 Instant.ofEpochMilli(details?.startEpochMillis ?: end),
                 Instant.ofEpochMilli(end)
             )
+        },
+        onAllDay = { on ->
+            timeError = null
+            viewModel.onAllDayAction(attackId, on)
+        },
+        onAllDayDatePicked = { date ->
+            timeError = null
+            viewModel.onAllDayDateAction(attackId, date)
         },
         onMerge = { start, end ->
             timeError = null
@@ -594,6 +605,7 @@ internal val previewTimeFormatter = AttackTimeUiFormatter(
     bestDateTimePattern = { _, skeleton ->
         when (skeleton) {
             "EEEdMMM" -> "EEE d MMM"
+            "EEEdMMMM" -> "EEE d MMMM"
             "EEEEdMMMM" -> "EEEE, d MMMM"
             else -> "HH:mm"
         }

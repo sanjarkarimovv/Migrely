@@ -28,16 +28,16 @@ in English (D195 (4), (5)), so this listing never says the PDF is German and say
 Note (2026-12-03): the last sentence of the "Für deine Arztpraxis" section (five app languages) goes live only with 1.5.0, in the same Console send as the es, pt-BR and fr listings.
 
 ```text
-Migrely ist ein privates Migräne-Tagebuch für Android. Notiere eine Attacke mit drei Fingertipps, auch im dunklen Zimmer, sieh jeden Monat als Nachthimmel und nimm einen klaren Bericht mit zur Arztpraxis.
+Migrely ist ein privates Migräne-Tagebuch für Android. Notiere eine Attacke mit drei Tipps, auch im Dunkeln, sieh jeden Monat als Nachthimmel und nimm einen klaren Bericht mit zur Arztpraxis.
 
 Migräne in Sekunden notieren
-• „Migräne beginnt“ mit einem Tipp, in der App oder durch langes Drücken des App-Symbols
+• „Migräne beginnt“ mit einem Tipp, in der App oder durch langes Drücken des Symbols
 • Schmerzstärke, wo es wehtut, Symptome wie Aura, Übelkeit oder Lichtempfindlichkeit, mögliche Auslöser und Notizen, alles freiwillig
 • Der Attackenmodus bleibt dunkel und einfach und merkt sich die Zeit, bis du das Ende notierst
-• Trage eine frühere Migräne nach, bearbeite jeden Eintrag und mach ein Löschen rückgängig
+• Trage eine frühere Migräne nach, bearbeite Einträge und mach ein Löschen rückgängig
 
 Deine Monate im Blick
-• Ein Kalender, in dem jeder Tag ein kleiner Himmel ist, gezeichnet nur aus dem, was du notiert hast
+• Ein Kalender, in dem jeder Tag ein kleiner Himmel ist, nur aus deinen Einträgen gezeichnet
 • Migränetage, Attacken, Tage mit Akutmedikation und schmerzfreie Tage für jeden Monat
 • Markiere Perioden- und schmerzfreie Tage, damit dein Kopfschmerzkalender das ganze Bild zeigt
 
@@ -63,7 +63,7 @@ Privat, nachprüfbar
 • Exportiere eine Sicherung oder eine Tabelle, oder lösche alles, wann du willst. Eine exportierte Datei geht dorthin, wohin du sie schickst
 
 Angenehm für die Augen
-• Standardmäßig dunkel, mit hellem Design, und während einer Migräne immer dunkel
+• Standardmäßig dunkel, mit hellem Design, und bei Migräne immer dunkel
 • Unterstützt große Schrift, TalkBack und Tastaturen
 
 Sicherheit zuerst
@@ -72,7 +72,7 @@ Sicherheit zuerst
 Migrely ist ein Tagebuch. Es ist kein Medizinprodukt, stellt keine Diagnose, behandelt und heilt nicht und beugt keiner Erkrankung vor. Sprich mit einer Ärztin oder einem Arzt über deine Kopfschmerzen, und bevor du ein Medikament beginnst, absetzt oder änderst. Wenn Kopfschmerzen mit einem der Notfallzeichen auf der Seite „Warnzeichen“ auftreten, wähle den Notruf.
 ```
 
-The text is 3,995 characters (counted 2026-11-27, after the verdicts and the name and permission decisions). Paste it as it is: each paragraph is one line.
+The text is 3,993 characters counting every line break as one character (3,952 without line breaks), counted 2026-12-05 with Python `len()` on the text between the code fences. Play's limit is 4000, and this count assumes line breaks count. 1.5.0 added the five-language sentence (it goes live only after the en-US listing test ends, 2026-12-12, in the same Console send as the en-US line) and six neutral wordings were shortened to stay under the limit: "drei Fingertipps" to "drei Tipps", "auch im dunklen Zimmer" to "auch im Dunkeln", "des App-Symbols" to "des Symbols", "jeden Eintrag" to "Einträge", "gezeichnet nur aus dem, was du notiert hast" to "nur aus deinen Einträgen gezeichnet", "während einer Migräne immer dunkel" to "bei Migräne immer dunkel". No health, safety, privacy or price sentence changed. Paste it as it is: each paragraph is one line.
 
 ## Keywords
 

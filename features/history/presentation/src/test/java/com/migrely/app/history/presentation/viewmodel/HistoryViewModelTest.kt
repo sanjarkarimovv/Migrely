@@ -11,6 +11,7 @@ import com.migrely.app.history.domain.model.SetDayMarkResultDomainModel
 import com.migrely.app.history.domain.model.UndoResultDomainModel
 import com.migrely.app.history.domain.usecase.GetHistoryMonthUseCase
 import com.migrely.app.history.domain.usecase.HasPremiumUseCase
+import com.migrely.app.history.domain.usecase.MarkSafetyCardShownUseCase
 import com.migrely.app.history.domain.usecase.RestoreDeletedAttackUseCase
 import com.migrely.app.history.domain.usecase.SetDayMarkUseCase
 import com.migrely.app.history.presentation.mapper.HistoryAttackPresentationMapper
@@ -39,6 +40,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.junit.MockitoJUnitRunner
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 
 private val SEPTEMBER: YearMonth = YearMonth.of(2026, 9)
 private val TODAY: LocalDate = LocalDate.parse("2026-10-23")
@@ -77,6 +82,8 @@ class HistoryViewModelTest :
 
     @Mock private lateinit var hasPremiumUseCase: HasPremiumUseCase
 
+    @Mock private lateinit var markSafetyCardShownUseCase: MarkSafetyCardShownUseCase
+
     private val historyMonthPresentationMapper = HistoryMonthPresentationMapper(
         HistoryAttackPresentationMapper(),
         IntensityLevelPresentationMapper(PainLevelPresentationMapper()),
@@ -90,6 +97,7 @@ class HistoryViewModelTest :
             restoreDeletedAttackUseCase,
             setDayMarkUseCase,
             hasPremiumUseCase,
+            markSafetyCardShownUseCase,
             historyMonthPresentationMapper,
             useCaseExecutor
         )
@@ -284,6 +292,30 @@ class HistoryViewModelTest :
         classUnderTest.onUndoDeleteAction("gone", SEPTEMBER)
 
         assertEquals(HistoryPresentationNotification.SomethingWentWrong, notification.await())
+    }
+
+    @Test
+    fun `When the 15-day notice shows then its moment is kept (D188, D306)`() {
+        classUnderTest.onChronicNoticeShown()
+
+        verify(useCaseExecutor).execute(
+            useCase = eq(markSafetyCardShownUseCase),
+            onResult = any(),
+            onException = any()
+        )
+    }
+
+    @Test
+    fun `When the month loads then no safety mark is kept without the notice showing`() = runTest {
+        givenMonth(HistoryMonthResultDomainModel.Failed)
+
+        classUnderTest.onMonthAction(SEPTEMBER)
+
+        verify(useCaseExecutor, never()).execute(
+            useCase = eq(markSafetyCardShownUseCase),
+            onResult = any(),
+            onException = any()
+        )
     }
 
     @Test

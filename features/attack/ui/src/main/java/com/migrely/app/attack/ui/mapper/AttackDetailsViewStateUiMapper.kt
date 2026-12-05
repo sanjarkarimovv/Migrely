@@ -17,7 +17,8 @@ class AttackDetailsViewStateUiMapper(
     private val builtInTriggerUiMapper: BuiltInTriggerUiMapper,
     private val customTagUiMapper: CustomTagUiMapper,
     private val functionalImpactUiMapper: FunctionalImpactUiMapper,
-    private val attackIntakeUiMapper: AttackIntakeUiMapper
+    private val attackIntakeUiMapper: AttackIntakeUiMapper,
+    private val allDaySwitchUiMapper: AllDaySwitchUiMapper
 ) {
     fun toUi(viewState: AttackDetailsViewState): AttackDetailsViewStateUiModel = when (viewState) {
         AttackDetailsViewState.Loading -> AttackDetailsViewStateUiModel.Loading
@@ -43,7 +44,8 @@ class AttackDetailsViewStateUiMapper(
         selectedTriggers = details.selectedTriggers.map(::toUi).toSet(),
         functionalImpact = details.functionalImpact?.let(functionalImpactUiMapper::toUi),
         note = details.note,
-        intakes = details.intakes.map(attackIntakeUiMapper::toUi)
+        intakes = details.intakes.map(attackIntakeUiMapper::toUi),
+        allDay = allDaySwitchUiMapper.toUi(details.allDay)
     )
 
     private fun toUi(symptom: SymptomPresentationModel): SymptomUiModel = when (symptom) {

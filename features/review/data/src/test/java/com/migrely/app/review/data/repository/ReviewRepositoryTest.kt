@@ -4,6 +4,7 @@ import com.migrely.app.datasource.appinfo.datasource.AppInfoDataSource
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.attack.model.AttackDataModel
 import com.migrely.app.datasource.clock.datasource.ClockDataSource
+import com.migrely.app.datasource.entry.datasource.EntrySavesDataSource
 import com.migrely.app.datasource.exception.DatabaseDataException
 import com.migrely.app.datasource.exception.FileDataException
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
@@ -11,32 +12,57 @@ import com.migrely.app.datasource.preferences.model.PaywallTriggerDataModel
 import com.migrely.app.datasource.preferences.model.ReviewRequestsDataModel
 import com.migrely.app.datasource.review.datasource.ReviewDataSource
 import com.migrely.app.datasource.review.model.ReviewFlowDataModel
+import com.migrely.app.datasource.session.datasource.SessionSavesDataSource
 import com.migrely.app.review.data.mapper.ReviewFlowDomainMapper
 import com.migrely.app.review.domain.model.LastSafetyCardDomainModel
+import com.migrely.app.review.domain.model.LatestMigraineEndDomainModel
 import com.migrely.app.review.domain.model.ReviewFlowResultDomainModel
 import com.migrely.app.review.domain.model.ReviewMarksDomainModel
 import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.given
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
 private val NOW: Instant = Instant.parse("2026-11-20T18:00:00Z")
+private val BERLIN: ZoneId = ZoneId.of("Europe/Berlin")
+
+private fun local(text: String, zone: ZoneId): Instant =
+    LocalDateTime.parse(text).atZone(zone).toInstant()
+
+/** Save times as the database keeps them; answers like the query, and counts its reads. */
+private class FakeEntrySavesDataSource(vararg saves: Instant) : EntrySavesDataSource {
+    private val saves = saves.toList()
+    var reads = 0
+
+    override fun latestSaveBefore(before: Instant?): Instant? {
+        reads++
+        return saves.filter { before == null || it < before }.maxOrNull()
+    }
+}
 
 class ReviewRepositoryTest {
     private val attackDataSource: AttackDataSource = mock()
+    private var entrySavesDataSource: EntrySavesDataSource = FakeEntrySavesDataSource()
+    private val sessionSavesDataSource: SessionSavesDataSource = mock()
     private val preferencesDataSource: PreferencesDataSource = mock()
     private val unsavedMarksDataSource = FakeUnsavedMarksDataSource()
     private val appInfoDataSource: AppInfoDataSource = mock()
     private val clockDataSource: ClockDataSource = mock { on { now() } doReturn NOW }
     private val reviewDataSource: ReviewDataSource = mock()
-    private val classUnderTest = ReviewRepository(
+    private val classUnderTest get() = ReviewRepository(
         attackDataSource,
+        entrySavesDataSource,
+        sessionSavesDataSource,
         preferencesDataSource,
         unsavedMarksDataSource,
         appInfoDataSource,
@@ -46,21 +72,115 @@ class ReviewRepositoryTest {
     )
 
     @Test
-    fun `When counting migraines then every attack not deleted up to now`() {
-        val attacks = List(3) { mock<AttackDataModel>() }
-        given(attackDataSource.overlapping(null, Instant.EPOCH, NOW)).willReturn(attacks)
+    fun `Given a migraine ended then its end, and none when none ended`() {
+        given(attackDataSource.latestEnd()).willReturn(NOW)
+        assertEquals(LatestMigraineEndDomainModel.EndedAt(NOW), classUnderTest.latestMigraineEnd())
 
-        assertEquals(3, classUnderTest.migraineCount())
+        given(attackDataSource.latestEnd()).willReturn(null)
+        assertEquals(LatestMigraineEndDomainModel.None, classUnderTest.latestMigraineEnd())
     }
 
     @Test
-    fun `Given storage fails then the count and the attack in progress are unknown`() {
-        given(attackDataSource.overlapping(null, Instant.EPOCH, NOW))
-            .willThrow(DatabaseDataException())
+    fun `Given storage fails then the latest end and the attack in progress are unknown`() {
+        given(attackDataSource.latestEnd()).willThrow(DatabaseDataException())
         given(attackDataSource.inProgress()).willThrow(DatabaseDataException())
 
-        assertNull(classUnderTest.migraineCount())
+        assertEquals(LatestMigraineEndDomainModel.Unknown, classUnderTest.latestMigraineEnd())
         assertNull(classUnderTest.attackInProgress())
+    }
+
+    @Test
+    fun `Given saves on 3 dates then 3 days`() {
+        entrySavesDataSource = FakeEntrySavesDataSource(
+            local("2026-11-18T09:00", ZoneOffset.UTC),
+            local("2026-11-19T23:59", ZoneOffset.UTC),
+            local("2026-11-20T00:00", ZoneOffset.UTC)
+        )
+
+        assertEquals(3, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+    }
+
+    @Test
+    fun `Given 3 marks saved in one sitting then 1 day (EC-REV-18)`() {
+        entrySavesDataSource = FakeEntrySavesDataSource(
+            local("2026-11-20T10:00:00", ZoneOffset.UTC),
+            local("2026-11-20T10:00:05", ZoneOffset.UTC),
+            local("2026-11-20T10:00:09", ZoneOffset.UTC)
+        )
+
+        assertEquals(1, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+    }
+
+    @Test
+    fun `Given saves on many dates then it stops at 3, after 3 reads`() {
+        val fake = FakeEntrySavesDataSource(
+            *Array(40) { NOW.minusSeconds(86_400L * it) }
+        )
+        entrySavesDataSource = fake
+
+        assertEquals(3, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+        assertEquals(3, fake.reads)
+    }
+
+    @Test
+    fun `Given no save then 0 days`() {
+        assertEquals(0, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+    }
+
+    @Test
+    fun `The dates are the current zone's, so a zone change can join or split them`() {
+        // 23:30 and 00:30 UTC are one Berlin date: 00:30 and 01:30 on the 20th.
+        entrySavesDataSource = FakeEntrySavesDataSource(
+            local("2026-11-19T23:30", ZoneOffset.UTC),
+            local("2026-11-20T00:30", ZoneOffset.UTC)
+        )
+
+        assertEquals(2, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+        assertEquals(1, classUnderTest.entryDays(BERLIN, 3))
+    }
+
+    @Test
+    fun `Given the day the clocks went forward then its saves are one date`() {
+        // Berlin's 29 March 2026 is 23 hours long.
+        entrySavesDataSource = FakeEntrySavesDataSource(
+            local("2026-03-29T00:30", BERLIN),
+            local("2026-03-29T23:30", BERLIN),
+            local("2026-03-28T23:30", BERLIN)
+        )
+
+        assertEquals(2, classUnderTest.entryDays(BERLIN, 3))
+    }
+
+    @Test
+    fun `Given a save dated after now, as when the clock moved back, then its date still counts`() {
+        entrySavesDataSource = FakeEntrySavesDataSource(NOW.plusSeconds(86_400L * 3), NOW)
+
+        assertEquals(2, classUnderTest.entryDays(ZoneOffset.UTC, 3))
+    }
+
+    @Test
+    fun `Given the saves cannot be read then the days are unknown`() {
+        entrySavesDataSource = mock {
+            on { latestSaveBefore(null) } doThrow DatabaseDataException()
+        }
+
+        assertNull(classUnderTest.entryDays(ZoneOffset.UTC, 3))
+    }
+
+    @Test
+    fun `When asking about this session's saves then the session datasource answers`() {
+        assertFalse(classUnderTest.savedThisSession())
+
+        given(sessionSavesDataSource.savedThisSession()).willReturn(true)
+
+        assertTrue(classUnderTest.savedThisSession())
+    }
+
+    @Test
+    fun `When asking the zone then the clock's`() {
+        given(clockDataSource.zone()).willReturn(BERLIN)
+
+        assertEquals(BERLIN, classUnderTest.zone())
     }
 
     @Test
@@ -185,6 +305,8 @@ class ReviewRepositoryTest {
 
         val restarted = ReviewRepository(
             attackDataSource,
+            entrySavesDataSource,
+            sessionSavesDataSource,
             preferencesDataSource,
             FakeUnsavedMarksDataSource(),
             appInfoDataSource,

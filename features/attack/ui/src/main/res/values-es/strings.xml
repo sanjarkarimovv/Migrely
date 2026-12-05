@@ -11,6 +11,12 @@
     <string name="time_duration">Duración: %1$s</string>
     <string name="time_duration_so_far">Hasta ahora: %1$s</string>
     <string name="time_change_start">Cambiar el inicio, ahora %1$s</string>
+    <!-- "All day": one past date, when the times are not known (BRD D308). -->
+    <string name="time_all_day">Todo el día</string>
+    <string name="time_all_day_summary">Para cuando no sabes las horas.</string>
+    <string name="time_all_day_not_today">Hoy todavía está en curso. Podrás elegir “Todo el día” a partir de mañana.</string>
+    <string name="time_date">Fecha</string>
+    <string name="time_change_date">Cambiar la fecha, ahora %1$s</string>
     <string name="time_change_end">Cambiar el final, ahora %1$s</string>
     <string name="time_error_in_future">Esta hora está en el futuro.</string>
     <string name="time_error_end_before_start">El final debe ser posterior al inicio.</string>
@@ -26,6 +32,8 @@
     <string name="overlap_separator">"; "</string>
     <string name="time_merge">Unirlas</string>
     <string name="picker_start_title">¿Cuándo empezó?</string>
+    <string name="picker_date_title">¿Qué día fue?</string>
+    <string name="picker_date_none">Elige un día</string>
     <string name="picker_end_title">¿Cuándo terminó?</string>
     <string name="picker_point_title">¿Cuándo fue así de fuerte?</string>
     <string name="picker_start_out_of_range">Elige una hora anterior al final.</string>
@@ -75,6 +83,7 @@
     <string name="past_add">Añadir migraña</string>
     <string name="past_merge_explanation">Al unirlas se convierten en una sola migraña que abarca todas las horas, intensidades y detalles.</string>
     <string name="past_change_times">Cambiar las horas</string>
+    <string name="past_change_date">Cambiar la fecha</string>
     <string name="picker_past_start_out_of_range">Elige una hora anterior a ahora.</string>
     <string name="not_found_title">Esta migraña ya no existe</string>
     <string name="not_found_back">Volver</string>
@@ -126,6 +135,8 @@
     <string name="impact_had_to_stop">Tuve que parar</string>
     <string name="impact_bed_rest">Reposo en cama</string>
     <string name="message_attacks_merged">Migrañas unidas.</string>
+    <!-- After "All day" changed the times and removed no pain entry; Undo follows (BRD D308 (9)). -->
+    <string name="message_time_changed">Horas cambiadas.</string>
     <plurals name="message_points_removed">
         <item quantity="one">Se quitó %1$d intensidad fuera de la nueva hora</item>
         <item quantity="many">Se quitaron %1$d intensidades fuera de la nueva hora</item>

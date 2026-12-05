@@ -110,6 +110,29 @@ class AttackDaoTest {
     }
 
     @Test
+    fun givenAttacks_whenAskingForTheLatestEnd_thenTheLatestOfThoseNotDeleted() {
+        // Given: one going on, one deleted with a later end, and one dated in the future.
+        classUnderTest.insertAttack(attack(id = "first", start = 1_000L, end = 2_000L))
+        classUnderTest.insertAttack(attack(id = "future", start = 3_000L, end = 9_000L))
+        classUnderTest.insertAttack(attack(id = "deleted", start = 3_000L, end = 12_000L))
+        classUnderTest.softDelete("deleted", 13_000L)
+        classUnderTest.insertAttack(attack(id = "current", start = 10_000L, end = null))
+
+        // When
+        val actual = classUnderTest.latestEnd()
+
+        // Then
+        assertEquals(9_000L, actual)
+    }
+
+    @Test
+    fun givenOnlyAnAttackGoingOn_whenAskingForTheLatestEnd_thenNone() {
+        classUnderTest.insertAttack(attack(id = "current", start = 10_000L, end = null))
+
+        assertEquals(null, classUnderTest.latestEnd())
+    }
+
+    @Test
     fun givenEarlierAttacks_whenAskingForThePreviousEnd_thenReturnsTheLatestEndBeforeTheStart() {
         // Given
         classUnderTest.insertAttack(attack(id = "first", start = 1_000L, end = 2_000L))

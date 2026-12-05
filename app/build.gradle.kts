@@ -59,8 +59,8 @@ android {
         applicationId = "com.migrely.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 18
-        versionName = "1.5.0"
+        versionCode = 19
+        versionName = "1.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PLAY_LICENSE_KEY", "\"$playLicenseKey\"")
@@ -127,6 +127,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.room.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
@@ -309,6 +310,58 @@ abstract class CheckDebugComponentsTask : DefaultTask() {
     }
 }
 
+/** R8 options that would switch off, wholly, what the release build relies on (BRD D307, design D5). */
+val forbiddenR8Options = listOf("-dontoptimize", "-dontshrink", "-dontobfuscate")
+
+/**
+ * Fails the release build when R8's merged configuration, our rules and every library's consumer rules, carries a
+ * global option in [forbidden], when `android.enableR8.fullMode` is false, or when the configuration is missing, so a
+ * dependency update can never quietly turn shrinking, optimization or obfuscation off (BRD D307).
+ */
+abstract class CheckR8ConfigurationTask : DefaultTask() {
+    /** A collection, so a missing file reaches [check] and fails with its own message. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val configuration: ConfigurableFileCollection
+
+    @get:Input
+    abstract val forbidden: ListProperty<String>
+
+    @get:Input
+    abstract val fullMode: Property<String>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        if (fullMode.get().trim().equals("false", ignoreCase = true)) {
+            throw GradleException(
+                "android.enableR8.fullMode=false switches R8's full mode off. Remove the line (BRD D307)."
+            )
+        }
+        val file = configuration.files.single()
+        if (!file.isFile) {
+            throw GradleException(
+                "R8's configuration ${file.path} is missing, so the release cannot be checked (BRD D307)."
+            )
+        }
+        val options = Regex("""(?<!\S)(-[A-Za-z]+)""")
+        val found = file.readLines()
+            .map { it.substringBefore('#') }
+            .flatMap { line -> options.findAll(line).map { it.groupValues[1] }.toList() }
+            .filter { it in forbidden.get() }
+            .distinct()
+        if (found.isNotEmpty()) {
+            throw GradleException(
+                "R8's configuration turns off $found for the whole app. Find the rule in " +
+                    "${file.path} (each section names its file) and remove it (BRD D307)."
+            )
+        }
+        report.get().asFile.writeText("R8 configuration checked: none of ${forbidden.get()}\n")
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
@@ -328,9 +381,22 @@ androidComponents {
         } else {
             null
         }
+        val r8Check = if (variant.buildType == "release") {
+            tasks.register<CheckR8ConfigurationTask>("check${name}R8Configuration") {
+                configuration.from(
+                    layout.buildDirectory.file("outputs/mapping/${variant.name}/configuration.txt")
+                )
+                dependsOn("minify${name}WithR8")
+                forbidden.set(forbiddenR8Options)
+                fullMode.set(providers.gradleProperty("android.enableR8.fullMode").orElse("true"))
+                report.set(layout.buildDirectory.file("reports/r8/${variant.name}.txt"))
+            }
+        } else {
+            null
+        }
         // The bundle that goes to Play does not depend on assemble, so it gets the check too (BRD D44).
         tasks.matching { it.name == "assemble$name" || it.name == "bundle$name" }
-            .configureEach { dependsOn(listOfNotNull(check, componentCheck)) }
+            .configureEach { dependsOn(listOfNotNull(check, componentCheck, r8Check)) }
     }
 }
 

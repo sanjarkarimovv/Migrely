@@ -5,6 +5,7 @@ import com.migrely.app.attack.presentation.viewmodel.AttackDetailsViewModel
 import com.migrely.app.attack.ui.di.AttackDetailsDependencies
 import com.migrely.app.attack.ui.mapper.AttackDetailsViewStateUiMapper
 import com.migrely.app.attack.ui.mapper.AttackMessageBehaviourUiMapper
+import com.migrely.app.attack.ui.model.AttackDetailsUiModel
 import com.migrely.app.attack.ui.model.AttackDetailsViewStateUiModel
 import com.migrely.app.attack.ui.notification.AttackDetailsEventPresenter
 import kotlinx.coroutines.flow.emptyFlow
@@ -14,11 +15,12 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
 /**
- * The whole details screen on the preview attack, with a ViewModel that does nothing: tests drive it through [events],
+ * The whole details screen on [details], the preview attack by default, with a ViewModel that does nothing: tests drive it through [events],
  * as the ViewModel's notifications do.
  */
 internal fun attackDetailsTestDependencies(
-    events: AttackDetailsEventPresenter
+    events: AttackDetailsEventPresenter,
+    details: AttackDetailsUiModel = previewDetails()
 ): AttackDetailsDependencies {
     val viewModel: AttackDetailsViewModel = mock {
         on { viewState } doReturn flowOf(AttackDetailsViewState.Loading)
@@ -26,7 +28,7 @@ internal fun attackDetailsTestDependencies(
         on { navigationEvent } doReturn emptyFlow()
     }
     val viewStateMapper: AttackDetailsViewStateUiMapper = mock {
-        on { toUi(any()) } doReturn AttackDetailsViewStateUiModel.Ready(previewDetails())
+        on { toUi(any()) } doReturn AttackDetailsViewStateUiModel.Ready(details)
     }
     return AttackDetailsDependencies(
         attackDetailsViewModel = viewModel,

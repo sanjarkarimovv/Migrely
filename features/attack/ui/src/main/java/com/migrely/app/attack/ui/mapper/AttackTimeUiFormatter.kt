@@ -3,6 +3,7 @@ package com.migrely.app.attack.ui.mapper
 import com.migrely.app.designsystem.format.capitalizeStart
 import java.time.DateTimeException
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -53,6 +54,9 @@ class AttackTimeUiFormatter(
             )
         }
     }
+
+    /** "Wed 2 December", the date of an all-day migraine (BRD D308). */
+    fun formatDate(date: LocalDate): String = pattern("EEEdMMMM").format(date)
 
     /** "Friday, 23 October" for the day the attack started, under the title, capitalised (D3). */
     fun formatDay(epochMillis: Long, zoneId: String): String = capitalizeStart(

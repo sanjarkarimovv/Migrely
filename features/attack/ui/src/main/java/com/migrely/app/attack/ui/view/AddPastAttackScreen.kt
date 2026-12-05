@@ -1,5 +1,6 @@
 package com.migrely.app.attack.ui.view
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,14 +84,16 @@ data class AddPastAttackActions(
     val onEndPicked: (epochMillis: Long) -> Unit,
     val onAdd: () -> Unit,
     val onMerge: () -> Unit,
-    val onChangeTimes: () -> Unit
+    val onChangeTimes: () -> Unit,
+    val onAllDay: (on: Boolean) -> Unit = {},
+    val onDatePicked: (date: LocalDate) -> Unit = {}
 )
 
 /**
  * "Add a past migraine" (BRD ATK-F3, D26). The picked times, the problem shown and the message on screen are saveable,
  * so rotation and process death keep them (EC-ATK-10). Nothing is stored until "Add migraine" or "Merge them", and both
  * wait for their result before they can be tapped again (EC-ATK-17). [day] is the day chosen in History, or null for
- * the usual defaults (BRD D30).
+ * the usual defaults (BRD D30). "All day" and its date are part of the saved draft (BRD D308, EC-ATK-34).
  */
 @Composable
 fun AddPastAttackDependencies.AddPastAttack(
@@ -115,12 +118,23 @@ fun AddPastAttackDependencies.AddPastAttack(
 
     LaunchedEffect(addPastAttackEventPresenter) {
         addPastAttackEventPresenter.events.collect { event ->
-            saving = false
             when (event) {
-                is AddPastAttackEventUiModel.Problem -> problem = event.problem
-                is AddPastAttackEventUiModel.Message ->
+                is AddPastAttackEventUiModel.Problem -> {
+                    saving = false
+                    problem = event.problem
+                }
+
+                is AddPastAttackEventUiModel.Message -> {
+                    saving = false
                     shownMessage =
                         ShownAttackMessageUiModel(event.message, messageClock.wallMillis())
+                }
+
+                // "All day" went off: its date's usual times take over; the switch keeps what it shows now.
+                is AddPastAttackEventUiModel.UsualTimes -> draft = draft?.copy(
+                    startEpochMillis = event.startEpochMillis,
+                    endEpochMillis = event.endEpochMillis
+                )
             }
         }
     }
@@ -133,15 +147,13 @@ fun AddPastAttackDependencies.AddPastAttack(
     }
 
     val viewModel = addPastAttackViewModel
-    fun send(clearProblem: Boolean, action: (start: Instant, end: Instant) -> Unit) {
-        val times = draft ?: return
-        if (saving) return
+
+    // One write at a time: a second tap waits for the first one's answer (EC-ATK-17, EC-ATK-34).
+    fun send(clearProblem: Boolean, write: () -> Unit) {
+        if (draft == null || saving) return
         saving = true
         if (clearProblem) problem = null
-        action(
-            Instant.ofEpochMilli(times.startEpochMillis),
-            Instant.ofEpochMilli(times.endEpochMillis)
-        )
+        write()
     }
     val actions = AddPastAttackActions(
         onBack = viewModel::onLeaveAction,
@@ -153,10 +165,48 @@ fun AddPastAttackDependencies.AddPastAttack(
             problem = null
             draft = draft?.copy(endEpochMillis = end)
         },
-        onAdd = { send(clearProblem = true, viewModel::onAddAction) },
+        onAdd = {
+            send(clearProblem = true) {
+                val times = draft ?: return@send
+                val allDayDate = times.allDayDate
+                if (allDayDate == null) {
+                    viewModel.onAddAction(
+                        Instant.ofEpochMilli(times.startEpochMillis),
+                        Instant.ofEpochMilli(times.endEpochMillis)
+                    )
+                } else {
+                    viewModel.onAddAllDayAction(allDayDate)
+                }
+            }
+        },
         // The card stays, with its buttons waiting, until the merge answers; a failure leaves it there to try again.
-        onMerge = { send(clearProblem = false, viewModel::onMergeAction) },
-        onChangeTimes = { problem = null }
+        // It merges the times it refused, which for "All day" are the whole date.
+        onMerge = {
+            val overlaps = problem as? PastAttackProblemUiModel.Overlaps
+            if (overlaps != null) {
+                send(clearProblem = false) {
+                    viewModel.onMergeAction(
+                        Instant.ofEpochMilli(overlaps.requestedStartEpochMillis),
+                        Instant.ofEpochMilli(overlaps.requestedEndEpochMillis)
+                    )
+                }
+            }
+        },
+        onChangeTimes = { problem = null },
+        onAllDay = { on ->
+            problem = null
+            val current = draft
+            if (on) {
+                draft = current?.withAllDayOn()
+            } else {
+                draft = current?.copy(allDayDate = null)
+                current?.allDayDate?.let(viewModel::onAllDayOffAction)
+            }
+        },
+        onDatePicked = { date ->
+            problem = null
+            draft = draft?.copy(allDayDate = date)
+        }
     )
 
     AddPastAttackContents(
@@ -243,11 +293,14 @@ private fun DraftContents(
     actions: AddPastAttackActions
 ) {
     var picking by rememberSaveable { mutableStateOf<TimeFieldUiModel?>(null) }
+    val reduceMotion = rememberReduceMotion()
     // Read when a picker opens, so a screen left open for a while still allows the current time.
     val now = remember(picking) { System.currentTimeMillis() }
     val timeError = (problem as? PastAttackProblemUiModel.Time)?.error
-    // "Change the times" leaves with its card: keyboard focus goes to Started, the first time to change, once the card
-    // has gone (BRD D181 (6), EC-UX-51). A clickable takes no focus in touch mode, so a touch user's screen stays.
+    val allDayDate = draft.allDayDate
+    // "Change the times" leaves with its card: keyboard focus goes to Started, the first time to change, or to the Date
+    // row while "All day" is on, once the card has gone (BRD D181 (6), EC-UX-51, D308 (2)). A clickable takes no focus
+    // in touch mode, so a touch user's screen stays.
     val startedFocus = remember { FocusRequester() }
     var focusStarted by remember { mutableStateOf(false) }
     LaunchedEffect(focusStarted) {
@@ -275,21 +328,45 @@ private fun DraftContents(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
-                Column {
-                    DraftTimeRows(draft, timeError, timeUiFormatter, startedFocus) { field ->
-                        picking = field
-                    }
-                    Text(
-                        text = stringResource(
-                            R.string.time_duration,
-                            durationText(draft.endEpochMillis - draft.startEpochMillis)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                // The rows under the switch change with a gentle ease, at once with reduced motion (ux 326).
+                Column(modifier = if (reduceMotion) Modifier else Modifier.animateContentSize()) {
+                    AllDaySwitchRow(
+                        checked = allDayDate != null,
+                        enabled = true,
+                        error = null,
+                        zoneId = draft.zoneId,
+                        timeUiFormatter = timeUiFormatter,
+                        onCheckedChange = actions.onAllDay
                     )
+                    if (allDayDate == null) {
+                        DraftTimeRows(draft, timeError, timeUiFormatter, startedFocus) { field ->
+                            picking = field
+                        }
+                        Text(
+                            text = stringResource(
+                                R.string.time_duration,
+                                durationText(draft.endEpochMillis - draft.startEpochMillis)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                        )
+                    } else {
+                        val dateText = timeUiFormatter.formatDate(allDayDate)
+                        // Every error of an all-day migraine is about its date.
+                        TimeRow(
+                            label = stringResource(R.string.time_date),
+                            value = dateText,
+                            description = stringResource(R.string.time_change_date, dateText),
+                            error = timeError,
+                            zoneId = draft.zoneId,
+                            timeUiFormatter = timeUiFormatter,
+                            onClick = { picking = TimeFieldUiModel.AllDay },
+                            rowModifier = Modifier.focusRequester(startedFocus)
+                        )
+                    }
                 }
                 if (problem is PastAttackProblemUiModel.Overlaps) {
                     // The card's two choices replace "Add migraine", which would only show the card again.
@@ -298,7 +375,8 @@ private fun DraftContents(
                         draft.zoneId,
                         timeUiFormatter,
                         saving,
-                        actions.copy(
+                        allDay = allDayDate != null,
+                        actions = actions.copy(
                             onChangeTimes = {
                                 focusStarted = true
                                 actions.onChangeTimes()
@@ -399,17 +477,40 @@ private fun DraftPicker(
             onDismiss = onClose
         )
 
+        TimeFieldUiModel.AllDay -> {
+            val date = draft.allDayDate
+            if (date == null) {
+                // "All day" went off while the picker was to open.
+                LaunchedEffect(Unit) { onClose() }
+            } else {
+                AllDayDatePicker(
+                    date = date,
+                    lastDate = draft.latestAllDayDate,
+                    onConfirm = { picked ->
+                        onClose()
+                        actions.onDatePicked(picked)
+                    },
+                    onDismiss = onClose
+                )
+            }
+        }
+
         null -> Unit
     }
 }
 
-/** Names the overlapping migraines and offers both ways out (BRD EC-ATK-05); announced when it appears. */
+/**
+ * Names the overlapping migraines and offers both ways out (BRD EC-ATK-05); announced when it appears. With [allDay]
+ * on, the way back is "Change the date" (BRD D308 (2)).
+ */
+@Suppress("LongParameterList")
 @Composable
 private fun OverlapCard(
     attacks: List<AttackRangeUiModel>,
     zoneId: String,
     timeUiFormatter: AttackTimeUiFormatter,
     saving: Boolean,
+    allDay: Boolean,
     actions: AddPastAttackActions
 ) {
     Surface(
@@ -451,7 +552,9 @@ private fun OverlapCard(
                     .heightIn(min = 48.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.past_change_times),
+                    text = stringResource(
+                        if (allDay) R.string.past_change_date else R.string.past_change_times
+                    ),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -469,7 +572,8 @@ private const val PREVIEW_NOW = 1_792_756_800_000L
 private val previewDraft = PastAttackDraftUiModel(
     startEpochMillis = PREVIEW_NOW - 7_200_000L,
     endEpochMillis = PREVIEW_NOW,
-    zoneId = "Asia/Tashkent"
+    zoneId = "Asia/Tashkent",
+    latestAllDayDate = LocalDate.of(2026, 10, 22)
 )
 
 private val previewAddActions = AddPastAttackActions({}, {}, {}, {}, {}, {})
@@ -478,7 +582,9 @@ private val previewOverlaps = PastAttackProblemUiModel.Overlaps(
     listOf(
         AttackRangeUiModel(PREVIEW_NOW - 10_800_000L, PREVIEW_NOW - 9_000_000L),
         AttackRangeUiModel(PREVIEW_NOW - 1_800_000L, null)
-    )
+    ),
+    PREVIEW_NOW - 7_200_000L,
+    PREVIEW_NOW
 )
 
 @Preview(name = "Add a past migraine")
@@ -525,6 +631,34 @@ private fun AddPastAttackLargeFontPreview() {
     MigrelyTheme {
         AddPastAttackContents(
             previewDraft,
+            previewOverlaps,
+            false,
+            previewTimeFormatter,
+            previewAddActions
+        )
+    }
+}
+
+@Preview(name = "All day", heightDp = 900)
+@Composable
+private fun AddPastAttackAllDayPreview() {
+    MigrelyTheme {
+        AddPastAttackContents(
+            previewDraft.withAllDayOn(),
+            null,
+            false,
+            previewTimeFormatter,
+            previewAddActions
+        )
+    }
+}
+
+@Preview(name = "All day at 200%", heightDp = 1600, fontScale = 2f)
+@Composable
+private fun AddPastAttackAllDayLargeFontPreview() {
+    MigrelyTheme {
+        AddPastAttackContents(
+            previewDraft.withAllDayOn(),
             previewOverlaps,
             false,
             previewTimeFormatter,

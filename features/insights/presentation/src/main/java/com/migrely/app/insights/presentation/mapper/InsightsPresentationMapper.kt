@@ -64,7 +64,8 @@ class InsightsPresentationMapper(
             },
             busiestTimeOfDay = patterns.timesOfDay.busiest?.let(::timeOf),
             cycle = patterns.cycle?.let { cycleOf(it, patterns.migraines) },
-            medications = patterns.medications.map(::medicationOf)
+            medications = patterns.medications.map(::medicationOf),
+            allDayMigraines = patterns.timesOfDay.allDay
         )
 
     private fun timeOf(time: InsightsTimeOfDayDomainModel) = when (time) {

@@ -77,6 +77,8 @@
     <string name="insights_morning">Matin, 06–12</string>
     <string name="insights_afternoon">Après-midi, 12–18</string>
     <string name="insights_evening">Soir, 18–24</string>
+    <!-- Under "By time of day" when the period holds an all-day migraine (BRD D308 (5)). -->
+    <string name="insights_all_day_note">Les migraines notées « Toute la journée » ne sont pas comptées par moment de la journée.</string>
     <string name="insights_zone_note">Chaque migraine compte dans le fuseau horaire où elle a été notée.</string>
     <string name="insights_cycle_title">Autour de vos règles</string>
     <plurals name="insights_cycle_share">

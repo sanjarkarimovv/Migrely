@@ -10,6 +10,12 @@
     <string name="time_duration">Dauer %1$s</string>
     <string name="time_duration_so_far">Bisher %1$s</string>
     <string name="time_change_start">Beginn ändern, jetzt %1$s</string>
+    <!-- "All day": one past date, when the times are not known (BRD D308). -->
+    <string name="time_all_day">Ganzer Tag</string>
+    <string name="time_all_day_summary">Wenn du die Uhrzeiten nicht weißt.</string>
+    <string name="time_all_day_not_today">Heute ist noch nicht vorbei. Ab morgen kannst du „Ganzer Tag“ wählen.</string>
+    <string name="time_date">Datum</string>
+    <string name="time_change_date">Datum ändern, jetzt %1$s</string>
     <string name="time_change_end">Ende ändern, jetzt %1$s</string>
     <string name="time_error_in_future">Diese Zeit liegt in der Zukunft.</string>
     <string name="time_error_end_before_start">Das Ende muss nach dem Beginn liegen.</string>
@@ -24,6 +30,8 @@
     <string name="overlap_separator">"; "</string>
     <string name="time_merge">Zusammenführen</string>
     <string name="picker_start_title">Wann hat sie begonnen?</string>
+    <string name="picker_date_title">Welcher Tag war es?</string>
+    <string name="picker_date_none">Tag auswählen</string>
     <string name="picker_end_title">Wann war sie vorbei?</string>
     <string name="picker_point_title">Wann war sie so stark?</string>
     <string name="picker_start_out_of_range">Wähle eine Zeit vor dem Ende.</string>
@@ -74,6 +82,7 @@
     <string name="past_add">Migräne hinzufügen</string>
     <string name="past_merge_explanation">Beim Zusammenführen wird daraus eine Migräne mit allen Zeiten, Schmerzstärken und Details.</string>
     <string name="past_change_times">Zeiten ändern</string>
+    <string name="past_change_date">Datum ändern</string>
     <string name="picker_past_start_out_of_range">Wähle eine Zeit in der Vergangenheit.</string>
     <string name="not_found_title">Diese Migräne gibt es nicht mehr</string>
     <string name="not_found_back">Zurück</string>
@@ -125,6 +134,8 @@
     <string name="impact_had_to_stop">Musste aufhören</string>
     <string name="impact_bed_rest">Bettruhe</string>
     <string name="message_attacks_merged">Migräneattacken zusammengeführt.</string>
+    <!-- After "All day" changed the times and removed no pain entry; Undo follows (BRD D308 (9)). -->
+    <string name="message_time_changed">Zeit geändert.</string>
     <plurals name="message_points_removed">
         <item quantity="one">%1$d Schmerzstärke außerhalb der neuen Zeit wurde entfernt</item>
         <item quantity="other">%1$d Schmerzstärken außerhalb der neuen Zeit wurden entfernt</item>

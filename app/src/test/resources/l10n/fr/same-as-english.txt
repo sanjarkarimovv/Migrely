@@ -14,3 +14,4 @@ Stress	French word, same spelling (trigger)
 Notes	French word, same spelling (attack notes section)
 Version	French word, same spelling
 OK	Android's own French dialog button
+Date	French word, same spelling (the all-day "Date" row, docs/ux/326-all-day.md)

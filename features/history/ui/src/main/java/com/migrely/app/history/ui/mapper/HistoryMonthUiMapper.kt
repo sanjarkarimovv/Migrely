@@ -104,6 +104,7 @@ class HistoryMonthUiMapper {
         startEpochMillis = start.toEpochMilli(),
         startZoneId = startZone.id,
         endEpochMillis = end?.toEpochMilli(),
-        peakIntensity = peakIntensity
+        peakIntensity = peakIntensity,
+        allDay = allDay
     )
 }
