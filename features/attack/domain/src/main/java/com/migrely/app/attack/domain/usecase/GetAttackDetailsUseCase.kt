@@ -49,12 +49,18 @@ class GetAttackDetailsUseCase(
     }
 
     /** What "All day" can do, by the attack's own zone (BRD D308 (2), (3), (10)). */
-    private fun allDaySwitch(details: AttackDetailsDomainModel, now: Instant): AllDaySwitchDomainModel {
+    private fun allDaySwitch(
+        details: AttackDetailsDomainModel,
+        now: Instant
+    ): AllDaySwitchDomainModel {
         val today = now.atZone(details.startZone).toLocalDate()
         val startDate = details.start.atZone(details.startZone).toLocalDate()
         return when {
             details.isInProgress -> AllDaySwitchDomainModel.NotOffered
-            details.isAllDay -> AllDaySwitchDomainModel.On(startDate, latestDate = today.minusDays(1))
+            details.isAllDay -> AllDaySwitchDomainModel.On(
+                startDate,
+                latestDate = today.minusDays(1)
+            )
             startDate.isBefore(today) -> AllDaySwitchDomainModel.Off
             else -> AllDaySwitchDomainModel.NotYet
         }

@@ -274,7 +274,7 @@ class CreatePastAttackUseCaseTest {
     }
 
     @Test
-    fun `Given an attack that day when creating all day then the whole day is offered for merging`() {
+    fun `Given an attack that day when creating all day then the whole day to merge`() {
         val start = Instant.parse("2026-10-21T19:00:00Z")
         val end = Instant.parse("2026-10-22T18:59:00Z")
         val other = attackDetails("b", start.plusSeconds(36_000), start.plusSeconds(43_200))

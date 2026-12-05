@@ -29,7 +29,7 @@ class AllDayTest {
     }
 
     @Test
-    fun `Given a day of 23 hours when reading its range then it ends one minute before the next day`() {
+    fun `Given a day of 23 hours when reading its range then it ends a minute before the next`() {
         // Berlin moved to summer time on 29 March 2026: 23 hours long.
         val range = AllDay.range(date("2026-03-29"), BERLIN)
 
@@ -38,7 +38,7 @@ class AllDayTest {
     }
 
     @Test
-    fun `Given a day of 25 hours when reading its range then it ends one minute before the next day`() {
+    fun `Given a day of 25 hours when reading its range then it ends a minute before the next`() {
         // Berlin moved back to winter time on 25 October 2026: 25 hours long.
         val range = AllDay.range(date("2026-10-25"), BERLIN)
 
@@ -47,7 +47,7 @@ class AllDayTest {
     }
 
     @Test
-    fun `Given a zone whose clocks move at midnight when reading the range then the first minute of the day`() {
+    fun `Given clocks that move at midnight when reading the range then the day's first minute`() {
         // On 6 September 2026 Santiago skips from 00:00 to 01:00, so the date starts at 01:00 (UTC-3).
         val range = AllDay.range(date("2026-09-06"), SANTIAGO)
 

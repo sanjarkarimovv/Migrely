@@ -23,7 +23,12 @@ internal class AttackTimesWriter(
     private val placer = AttackTimesPlacer(findOverlappingAttacksRepository)
 
     /** [end] is null only for an attack in progress. */
-    fun write(attack: AttackDetailsDomainModel, start: Instant, end: Instant?, now: Instant): Outcome {
+    fun write(
+        attack: AttackDetailsDomainModel,
+        start: Instant,
+        end: Instant?,
+        now: Instant
+    ): Outcome {
         val latestAllowed = now.plus(CLOCK_TOLERANCE)
         when {
             // The tolerance is for ends only: an attack cannot have started later than now (QA #89).

@@ -6,11 +6,11 @@ import com.migrely.app.attack.domain.model.PastAttackDraftDomainModel
 import com.migrely.app.attack.presentation.model.AllDaySwitchPresentationModel
 import com.migrely.app.attack.presentation.model.AttackRangePresentationModel
 import com.migrely.app.attack.presentation.model.PastAttackDraftPresentationModel
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 private val START: Instant = Instant.parse("2026-10-23T09:00:00Z")
 private val END: Instant = Instant.parse("2026-10-23T11:00:00Z")

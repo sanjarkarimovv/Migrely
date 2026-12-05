@@ -82,7 +82,11 @@ internal fun AllDaySwitchRow(
                     )
                     Text(
                         text = stringResource(
-                            if (enabled) R.string.time_all_day_summary else R.string.time_all_day_not_today
+                            if (enabled) {
+                                R.string.time_all_day_summary
+                            } else {
+                                R.string.time_all_day_not_today
+                            }
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

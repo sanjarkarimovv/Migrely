@@ -1,8 +1,6 @@
 package com.migrely.app.attack.presentation.mapper
 
 import com.migrely.app.attack.domain.model.AllDaySwitchDomainModel
-import com.migrely.app.attack.presentation.model.AllDaySwitchPresentationModel
-
 import com.migrely.app.attack.domain.model.AttackDetailsDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsScreenDomainModel
 import com.migrely.app.attack.domain.model.BuiltInSymptomDomainModel
@@ -12,6 +10,7 @@ import com.migrely.app.attack.domain.model.HeadLocationDomainModel
 import com.migrely.app.attack.domain.model.IntensityPointDomainModel
 import com.migrely.app.attack.domain.model.SymptomDomainModel
 import com.migrely.app.attack.domain.model.TagKindDomainModel
+import com.migrely.app.attack.presentation.model.AllDaySwitchPresentationModel
 import com.migrely.app.attack.presentation.model.BuiltInSymptomPresentationModel
 import com.migrely.app.attack.presentation.model.BuiltInTriggerPresentationModel
 import com.migrely.app.attack.presentation.model.CustomTagPresentationModel

@@ -97,7 +97,7 @@ class AttackTimeUiFormatterTest {
     }
 
     @Test
-    fun `When formatting the date of an all-day migraine then weekday, day and month, with no city`() {
+    fun `When formatting an all-day date then weekday, day and month, with no city`() {
         // The date is the attack's own; a phone in Berlin shows the same words.
         assertEquals(
             "Wed 2 December",

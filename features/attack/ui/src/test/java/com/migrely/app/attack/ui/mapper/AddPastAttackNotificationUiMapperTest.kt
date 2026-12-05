@@ -60,7 +60,10 @@ class AddPastAttackNotificationUiMapperTest(
                 ),
                 AddPastAttackEventUiModel.Problem(
                     PastAttackProblemUiModel.Overlaps(
-                        listOf(AttackRangeUiModel(1_000L, 2_000L), AttackRangeUiModel(3_000L, null)),
+                        listOf(
+                            AttackRangeUiModel(1_000L, 2_000L),
+                            AttackRangeUiModel(3_000L, null)
+                        ),
                         requestedStartEpochMillis = 500L,
                         requestedEndEpochMillis = 2_500L
                     )

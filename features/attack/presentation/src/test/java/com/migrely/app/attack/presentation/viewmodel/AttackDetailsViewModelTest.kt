@@ -1,14 +1,12 @@
 package com.migrely.app.attack.presentation.viewmodel
 
 import com.migrely.app.architecture.presentation.viewmodel.BaseViewModelTest
-import com.migrely.app.attack.domain.model.AllDayChangeDomainModel
-import com.migrely.app.attack.domain.model.AllDaySwitchDomainModel
-import com.migrely.app.attack.domain.model.ChangeAllDayRequestDomainModel
-import com.migrely.app.attack.domain.model.ChangeAllDayResultDomainModel
 import com.migrely.app.attack.domain.model.AddCustomTagRequestDomainModel
 import com.migrely.app.attack.domain.model.AddCustomTagResultDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointRequestDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointResultDomainModel
+import com.migrely.app.attack.domain.model.AllDayChangeDomainModel
+import com.migrely.app.attack.domain.model.AllDaySwitchDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsResultDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsScreenDomainModel
@@ -16,6 +14,8 @@ import com.migrely.app.attack.domain.model.AttackIntakeDomainModel
 import com.migrely.app.attack.domain.model.AttackIntakeEffectDomainModel
 import com.migrely.app.attack.domain.model.AttackRangeDomainModel
 import com.migrely.app.attack.domain.model.AttackTagDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayRequestDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayResultDomainModel
 import com.migrely.app.attack.domain.model.CustomTagDomainModel
 import com.migrely.app.attack.domain.model.HeadLocationDomainModel
 import com.migrely.app.attack.domain.model.IntensityPointDomainModel
@@ -1041,7 +1041,10 @@ class AttackDetailsViewModelTest :
         )
     }
 
-    private fun givenAllDay(change: AllDayChangeDomainModel, result: ChangeAllDayResultDomainModel) {
+    private fun givenAllDay(
+        change: AllDayChangeDomainModel,
+        result: ChangeAllDayResultDomainModel
+    ) {
         changeAllDayUseCase.givenSuccessfulExecution(
             ChangeAllDayRequestDomainModel("a", change),
             result
@@ -1071,7 +1074,7 @@ class AttackDetailsViewModelTest :
         }
 
     @Test
-    fun `Given an entry removed when turning all day on then says entries were removed, with undo`() =
+    fun `Given an entry removed when turning all day on then entries removed, with undo`() =
         runTest {
             val removed = IntensityPointDomainModel(END.minusSeconds(60), 7)
             givenAllDay(
@@ -1096,34 +1099,13 @@ class AttackDetailsViewModelTest :
         }
 
     @Test
-    fun `When turning all day off then the whole day comes back with undo, and the details reload`() =
-        runTest {
-            givenAllDay(
-                AllDayChangeDomainModel.TurnOff,
-                ChangeAllDayResultDomainModel.Changed(wholeDayStart, wholeDayEnd, emptyList())
-            )
-            givenDetails()
-            val state = nextViewState()
-
-            assertEquals(
-                listOf(
-                    AttackDetailsPresentationNotification.TimesChanged(
-                        TimesUndoPresentationModel("a", wholeDayStart, wholeDayEnd, emptyList())
-                    )
-                ),
-                messagesOf { classUnderTest.onAllDayAction("a", on = false) }
-            )
-            assertEquals(ready, state.await())
-        }
-
-    @Test
-    fun `When picking another date while all day then says the time changed, with undo`() = runTest {
-        val date = LocalDate.parse("2026-10-20")
+    fun `When turning all day off then the old times to undo, and the details reload`() = runTest {
         givenAllDay(
-            AllDayChangeDomainModel.MoveTo(date),
+            AllDayChangeDomainModel.TurnOff,
             ChangeAllDayResultDomainModel.Changed(wholeDayStart, wholeDayEnd, emptyList())
         )
         givenDetails()
+        val state = nextViewState()
 
         assertEquals(
             listOf(
@@ -1131,9 +1113,30 @@ class AttackDetailsViewModelTest :
                     TimesUndoPresentationModel("a", wholeDayStart, wholeDayEnd, emptyList())
                 )
             ),
-            messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+            messagesOf { classUnderTest.onAllDayAction("a", on = false) }
         )
+        assertEquals(ready, state.await())
     }
+
+    @Test
+    fun `When picking another date while all day then says the time changed, with undo`() =
+        runTest {
+            val date = LocalDate.parse("2026-10-20")
+            givenAllDay(
+                AllDayChangeDomainModel.MoveTo(date),
+                ChangeAllDayResultDomainModel.Changed(wholeDayStart, wholeDayEnd, emptyList())
+            )
+            givenDetails()
+
+            assertEquals(
+                listOf(
+                    AttackDetailsPresentationNotification.TimesChanged(
+                        TimesUndoPresentationModel("a", wholeDayStart, wholeDayEnd, emptyList())
+                    )
+                ),
+                messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+            )
+        }
 
     @Test
     fun `When picking the same date again then no message and the details reload`() = runTest {
@@ -1150,32 +1153,31 @@ class AttackDetailsViewModelTest :
     }
 
     @Test
-    fun `Given another attack that date when picking it then names it under the date for merging`() =
-        runTest {
-            val date = LocalDate.parse("2026-10-20")
-            val other = AttackRangeDomainModel(START.minusSeconds(86_400), null)
-            givenAllDay(
-                AllDayChangeDomainModel.MoveTo(date),
-                ChangeAllDayResultDomainModel.Overlaps(
-                    AttackRangeDomainModel(wholeDayStart, wholeDayEnd),
-                    listOf(other)
-                )
+    fun `Given another attack that date when picking it then names it for merging`() = runTest {
+        val date = LocalDate.parse("2026-10-20")
+        val other = AttackRangeDomainModel(START.minusSeconds(86_400), null)
+        givenAllDay(
+            AllDayChangeDomainModel.MoveTo(date),
+            ChangeAllDayResultDomainModel.Overlaps(
+                AttackRangeDomainModel(wholeDayStart, wholeDayEnd),
+                listOf(other)
             )
+        )
 
-            assertEquals(
-                listOf(
-                    AttackDetailsPresentationNotification.TimeRejected(
-                        TimeFieldPresentationModel.AllDay,
-                        TimeRejectionPresentationModel.Overlaps(
-                            listOf(AttackRangePresentationModel(other.start, null)),
-                            requestedStart = wholeDayStart,
-                            requestedEnd = wholeDayEnd
-                        )
+        assertEquals(
+            listOf(
+                AttackDetailsPresentationNotification.TimeRejected(
+                    TimeFieldPresentationModel.AllDay,
+                    TimeRejectionPresentationModel.Overlaps(
+                        listOf(AttackRangePresentationModel(other.start, null)),
+                        requestedStart = wholeDayStart,
+                        requestedEnd = wholeDayEnd
                     )
-                ),
-                messagesOf { classUnderTest.onAllDayDateAction("a", date) }
-            )
-        }
+                )
+            ),
+            messagesOf { classUnderTest.onAllDayDateAction("a", date) }
+        )
+    }
 
     @Test
     fun `Given the date is not over when turning all day on then rejects it as in the future`() =
@@ -1243,7 +1245,7 @@ class AttackDetailsViewModelTest :
         }
 
     @Test
-    fun `When undoing an all-day change with a removed entry then restores the times and the entry`() =
+    fun `When undoing an all-day change with a removed entry then times and entry back`() =
         runTest {
             val removed = IntensityPointDomainModel(END.minusSeconds(60), 7)
             undoTimesChangeUseCase.givenSuccessfulExecution(

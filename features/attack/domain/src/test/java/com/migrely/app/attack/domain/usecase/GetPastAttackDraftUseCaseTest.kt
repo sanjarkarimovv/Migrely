@@ -101,7 +101,7 @@ class GetPastAttackDraftUseCaseTest {
     }
 
     @Test
-    fun `Given just after midnight when drafting then all day reaches yesterday in the device zone`() {
+    fun `Given just after midnight when drafting then all day reaches yesterday, device zone`() {
         // 00:05 on 24 October in Tashkent is still 23 October in UTC.
         givenNow("2026-10-24T00:05")
 

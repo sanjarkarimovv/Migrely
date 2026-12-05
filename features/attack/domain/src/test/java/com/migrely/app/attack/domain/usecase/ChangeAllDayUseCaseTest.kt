@@ -79,11 +79,13 @@ class ChangeAllDayUseCaseTest {
     private fun change(change: AllDayChangeDomainModel) =
         classUnderTest.executeInBackground(ChangeAllDayRequestDomainModel("a", change))
 
-    private fun verifyNothingWritten() =
-        verify(updateAttackTimesRepository, never()).updateAttackTimes(any(), any(), anyOrNull(), any())
+    private fun verifyNothingWritten() = verify(
+        updateAttackTimesRepository,
+        never()
+    ).updateAttackTimes(any(), any(), anyOrNull(), any())
 
     @Test
-    fun `Given a timed attack when turning on then its whole start date, with the old times to undo`() {
+    fun `Given a timed attack when turning on then its whole start date, old times to undo`() {
         val kept = IntensityPointDomainModel(local("2026-10-20T17:30"), 6)
         givenAttack(timed(listOf(kept)))
 
@@ -196,7 +198,10 @@ class ChangeAllDayUseCaseTest {
     fun `Given an all-day attack when turning on again then nothing changes`() {
         givenAttack(allDay20())
 
-        assertEquals(ChangeAllDayResultDomainModel.Unchanged, change(AllDayChangeDomainModel.TurnOn))
+        assertEquals(
+            ChangeAllDayResultDomainModel.Unchanged,
+            change(AllDayChangeDomainModel.TurnOn)
+        )
         verifyNothingWritten()
     }
 
@@ -215,13 +220,18 @@ class ChangeAllDayUseCaseTest {
     fun `Given an attack in progress when turning on then nothing changes`() {
         givenAttack(attackDetails(start = TIMED_START, end = null))
 
-        assertEquals(ChangeAllDayResultDomainModel.Unchanged, change(AllDayChangeDomainModel.TurnOn))
+        assertEquals(
+            ChangeAllDayResultDomainModel.Unchanged,
+            change(AllDayChangeDomainModel.TurnOn)
+        )
         verifyNothingWritten()
     }
 
     @Test
     fun `Given an attack that started today when turning on then not yet and nothing is written`() {
-        givenAttack(attackDetails(start = local("2026-10-23T14:00"), end = local("2026-10-23T16:00")))
+        givenAttack(
+            attackDetails(start = local("2026-10-23T14:00"), end = local("2026-10-23T16:00"))
+        )
 
         assertEquals(ChangeAllDayResultDomainModel.NotYet, change(AllDayChangeDomainModel.TurnOn))
         verifyNothingWritten()
@@ -266,7 +276,7 @@ class ChangeAllDayUseCaseTest {
     }
 
     @Test
-    fun `Given an attack logged in Tashkent and a phone in Berlin when turning on then Tashkent's day`() {
+    fun `Given Tashkent's attack and a phone in Berlin when turning on then Tashkent's day`() {
         given(getCurrentTimeRepository.currentTime())
             .willReturn(CurrentTimeDomainModel(FIXTURE_NOW, ZoneId.of("Europe/Berlin")))
         givenAttack(timed())

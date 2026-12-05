@@ -382,7 +382,10 @@ class InsightsCalculatorTest {
         )
 
         assertEquals(3, times.allDay)
-        assertEquals(listOf(0, 0, 0, 0), times.times.map(InsightsTimeOfDayCountDomainModel::migraines))
+        assertEquals(
+            listOf(0, 0, 0, 0),
+            times.times.map(InsightsTimeOfDayCountDomainModel::migraines)
+        )
         assertNull(times.busiest)
     }
 

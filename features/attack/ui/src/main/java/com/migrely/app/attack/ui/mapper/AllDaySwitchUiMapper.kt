@@ -8,6 +8,9 @@ class AllDaySwitchUiMapper {
         AllDaySwitchPresentationModel.NotOffered -> AllDaySwitchUiModel.NotOffered
         AllDaySwitchPresentationModel.NotYet -> AllDaySwitchUiModel.NotYet
         AllDaySwitchPresentationModel.Off -> AllDaySwitchUiModel.Off
-        is AllDaySwitchPresentationModel.On -> AllDaySwitchUiModel.On(allDay.date, allDay.latestDate)
+        is AllDaySwitchPresentationModel.On -> AllDaySwitchUiModel.On(
+            allDay.date,
+            allDay.latestDate
+        )
     }
 }

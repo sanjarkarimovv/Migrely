@@ -95,7 +95,9 @@ class AddPastAttackViewModelTest :
         assertEquals(
             listOf(
                 AddPastAttackViewState.Loading,
-                AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE, LATEST))
+                AddPastAttackViewState.Ready(
+                    PastAttackDraftPresentationModel(START, END, ZONE, LATEST)
+                )
             ),
             states.await()
         )
@@ -113,7 +115,9 @@ class AddPastAttackViewModelTest :
         classUnderTest.onEnter(day)
 
         assertEquals(
-            AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE, LATEST)),
+            AddPastAttackViewState.Ready(
+                PastAttackDraftPresentationModel(START, END, ZONE, LATEST)
+            ),
             states.await().last()
         )
     }
@@ -310,7 +314,7 @@ class AddPastAttackViewModelTest :
         }
 
     @Test
-    fun `Given an attack that date when adding all day then names it with the whole day to merge`() =
+    fun `Given an attack that date when adding all day then names it, whole day to merge`() =
         runTest {
             val dayStart = Instant.parse("2026-10-21T19:00:00Z")
             val dayEnd = Instant.parse("2026-10-22T18:59:00Z")

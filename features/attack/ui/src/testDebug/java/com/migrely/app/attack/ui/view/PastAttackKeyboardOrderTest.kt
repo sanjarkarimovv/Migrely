@@ -59,8 +59,15 @@ class PastAttackKeyboardOrderTest {
     private val started = "Change when it started, now " + dateTime(DRAFT.startEpochMillis)
     private val ended = "Change when it ended, now " + dateTime(DRAFT.endEpochMillis)
     private val draftOrder get() = listOf(ALL_DAY, started, ended, "Add migraine")
-    private val overlapOrder get() = listOf(ALL_DAY, started, ended, "Merge them", "Change the times")
-    private val date = "Change the date, now " + previewTimeFormatter.formatDate(DRAFT.latestAllDayDate)
+    private val overlapOrder get() = listOf(
+        ALL_DAY,
+        started,
+        ended,
+        "Merge them",
+        "Change the times"
+    )
+    private val date =
+        "Change the date, now " + previewTimeFormatter.formatDate(DRAFT.latestAllDayDate)
     private val allDayOrder get() = listOf(ALL_DAY, date, "Add migraine")
     private val allDayOverlapOrder get() = listOf(ALL_DAY, date, "Merge them", "Change the date")
 
@@ -184,7 +191,7 @@ class PastAttackKeyboardOrderTest {
     }
 
     @Test
-    fun `With an overlap while all day it offers Change the date, which puts focus on the Date row`() {
+    fun `With an overlap while all day, Change the date puts focus on the Date row`() {
         draft = DRAFT.withAllDayOn()
         problem = OVERLAPS
         show()

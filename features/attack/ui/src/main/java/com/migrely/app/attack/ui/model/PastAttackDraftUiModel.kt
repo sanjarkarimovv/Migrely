@@ -34,7 +34,9 @@ data class PastAttackDraftUiModel(
 
     /** "All day" on: the start's date, or yesterday when the start is today (BRD D308 (2), EC-ATK-26). */
     fun withAllDayOn(): PastAttackDraftUiModel {
-        val startDate = Instant.ofEpochMilli(startEpochMillis).atZone(ZoneId.of(zoneId)).toLocalDate()
+        val startDate = Instant.ofEpochMilli(
+            startEpochMillis
+        ).atZone(ZoneId.of(zoneId)).toLocalDate()
         return copy(allDayDate = minOf(startDate, latestAllDayDate))
     }
 }

@@ -40,11 +40,13 @@ class ChangeAllDayUseCase(
     override fun executeInBackground(
         request: ChangeAllDayRequestDomainModel
     ): ChangeAllDayResultDomainModel {
-        val attack = when (val lookup = getAttackDetailsRepository.attackDetails(request.attackId)) {
+        val lookup = getAttackDetailsRepository.attackDetails(request.attackId)
+        val attack = when (lookup) {
             is AttackDetailsLookupResultDomainModel.Found -> lookup.details
             AttackDetailsLookupResultDomainModel.NotFound ->
                 return ChangeAllDayResultDomainModel.NotFound
-            AttackDetailsLookupResultDomainModel.Failed -> return ChangeAllDayResultDomainModel.Failed
+            AttackDetailsLookupResultDomainModel.Failed ->
+                return ChangeAllDayResultDomainModel.Failed
         }
         if (attack.isInProgress) return ChangeAllDayResultDomainModel.Unchanged
         val now = getCurrentTimeRepository.currentTime().instant

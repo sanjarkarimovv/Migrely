@@ -132,7 +132,9 @@ class InsightsCalculator(private val dates: InsightsDatesDomainModel, private va
      * migraine has no starting hour, so it is counted apart (BRD D308 (5), EC-ATK-30).
      */
     fun timesOfDay(records: InsightsRecordsDomainModel): InsightsTimesOfDayDomainModel {
-        val (allDay, timed) = started(records).partition { AllDay.isAllDay(it.start, it.end, it.zone) }
+        val (allDay, timed) = started(records).partition {
+            AllDay.isAllDay(it.start, it.end, it.zone)
+        }
         val counts = timed.groupingBy {
             InsightsTimeOfDayDomainModel.entries[startTime(it).hour / HOURS_PER_TIME_OF_DAY]
         }.eachCount()

@@ -99,7 +99,9 @@ class GetAttackDetailsUseCaseTest {
             .willReturn(CustomTagsResultDomainModel.Loaded(emptyList()))
         given(getActiveCustomTagsRepository.activeCustomTags(TagKindDomainModel.Trigger))
             .willReturn(CustomTagsResultDomainModel.Loaded(emptyList()))
-        val loaded = classUnderTest.executeInBackground("a") as AttackDetailsResultDomainModel.Loaded
+        val loaded = classUnderTest.executeInBackground(
+            "a"
+        ) as AttackDetailsResultDomainModel.Loaded
         return loaded.screen.allDay
     }
 
@@ -156,7 +158,10 @@ class GetAttackDetailsUseCaseTest {
         )
 
         assertEquals(
-            AllDaySwitchDomainModel.On(LocalDate.parse("2026-10-20"), LocalDate.parse("2026-10-22")),
+            AllDaySwitchDomainModel.On(
+                LocalDate.parse("2026-10-20"),
+                LocalDate.parse("2026-10-22")
+            ),
             allDaySwitchOf(attack)
         )
     }

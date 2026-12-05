@@ -68,6 +68,7 @@ internal fun AttackMessages(
     ) { visible ->
         val behaviour = behaviourMapper.toUi(visible.message)
         val message = visible.message
+
         // Undo acts once, and only while its message is on screen.
         fun undoTimes(undo: TimesUndoUiModel) {
             if (currentIsShown(visible)) {

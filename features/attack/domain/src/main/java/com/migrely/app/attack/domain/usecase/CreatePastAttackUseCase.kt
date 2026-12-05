@@ -96,10 +96,10 @@ class CreatePastAttackUseCase(
         times: AttackRangeDomainModel,
         now: Instant
     ) = when (val lookup = placer.lookUp(null, times, now)) {
-            is OverlapLookupResultDomainModel.Found -> overlaps(requested, lookup.attacks)
-            OverlapLookupResultDomainModel.None,
-            OverlapLookupResultDomainModel.Failed -> CreatePastAttackResultDomainModel.Failed
-        }
+        is OverlapLookupResultDomainModel.Found -> overlaps(requested, lookup.attacks)
+        OverlapLookupResultDomainModel.None,
+        OverlapLookupResultDomainModel.Failed -> CreatePastAttackResultDomainModel.Failed
+    }
 
     private fun overlaps(requested: ClosedRange<Instant>, attacks: List<AttackDetailsDomainModel>) =
         CreatePastAttackResultDomainModel.Overlaps(
