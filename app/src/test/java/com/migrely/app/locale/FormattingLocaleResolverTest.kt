@@ -68,7 +68,14 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("de-DE,en-US", "de-DE", DayOfWeek.MONDAY),
             // A regional Sunday in German.
             arrayOf<Any?>("de-DE-u-fw-sun", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
-            arrayOf<Any?>("ru-RU-u-fw-sun,de-AT", "de-AT-u-fw-sun", DayOfWeek.SUNDAY)
+            arrayOf<Any?>("ru-RU-u-fw-sun,de-AT", "de-AT-u-fw-sun", DayOfWeek.SUNDAY),
+            // A language picked in Settings comes first, by Android 13's LocaleManager or, below it, by PhoneLanguages
+            // (D310): the same tag, the same rule. French on an English and on a Russian phone, English on a German one.
+            // The rule takes the first day from the first language, here the picked tag, which has no region.
+            arrayOf<Any?>("fr,en-US", "fr", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("fr,ru-RU", "fr", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("en,de-DE", "en", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("pt,en-US", "pt", DayOfWeek.SUNDAY)
         )
     }
 
