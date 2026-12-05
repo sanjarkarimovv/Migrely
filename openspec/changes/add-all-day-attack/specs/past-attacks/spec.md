@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: An all-day migraine
-"Add a past migraine" SHALL offer an "All day" switch. On, it SHALL hide the times and keep the date, which defaults
-to the chosen past day, else yesterday, and goes no later than yesterday. "Add migraine" SHALL store one attack from the
+"Add a past migraine" SHALL offer an "All day" switch. On, one Date row SHALL replace Started and Ended; the date
+defaults to the chosen past day, else yesterday, and goes no later than yesterday. "Add migraine" SHALL store one attack from the
 start of that date to one minute before the next date starts, in the current zone. Every other rule of this capability
 SHALL apply (BRD D308, EC-ATK-26, EC-ATK-27).
 
@@ -25,8 +25,8 @@ SHALL apply (BRD D308, EC-ATK-26, EC-ATK-27).
 
 #### Scenario: Overlap with an attack that day
 - **WHEN** the date already holds an attack, timed or all day
-- **THEN** the overlap is named and merging is offered as for any overlap; a merged attack that stays inside the date
-  remains all day (EC-ATK-28)
+- **THEN** the overlap is named and merging is offered as for any overlap, the card's "Change the times" reads "Change
+  the date" and moves focus to the Date row; a merged attack that stays inside the date remains all day (EC-ATK-28)
 
 #### Scenario: Switch kept through interruptions
 - **WHEN** the screen rotates or the process is restored with "All day" on and a date picked

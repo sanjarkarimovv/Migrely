@@ -16,6 +16,8 @@ know the times, and has to make them up.
 - An all-day migraine counts everywhere as one migraine and one migraine day. Insights counts it by weekday but not by
   time of day, and a line says so.
 - CSV and the JSON backup are unchanged: the CSV still lists 00:00, 23:59 and 1439 minutes.
+- In details, turning the switch on or off, or changing the date while it is on, overwrites the times. So each shows
+  a message with Undo that restores the old times and the removed pain entries.
 - Every overlap, merge, pain, safety-card and 72-hour rule works as it does today.
 
 ## Out of scope
@@ -49,4 +51,4 @@ know the times, and has to make them up.
 - **Data:** none. The Room schema stays at 7, the backup and CSV formats are unchanged, and no permission is added.
 - **Release:** aimed at 1.6.0, after T89 and T90. It does not hold the 1.6.0 cut: if it is not merged and walked by the
   cut, it ships in the next growth release (D308 (12)).
-- **BRD:** D308, EC-ATK-26 to EC-ATK-34, section 13 row 69.
+- **BRD:** D308, EC-ATK-26 to EC-ATK-37, section 13 row 69. UX: `docs/ux/326-all-day.md`.
