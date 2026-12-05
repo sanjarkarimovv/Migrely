@@ -354,8 +354,8 @@ abstract class CheckR8ConfigurationTask : DefaultTask() {
             .distinct()
         if (found.isNotEmpty()) {
             throw GradleException(
-                "R8's configuration turns off $found for the whole app. Find the rule in ${file.path} " +
-                    "(each section names its file) and remove it (BRD D307)."
+                "R8's configuration turns off $found for the whole app. Find the rule in " +
+                    "${file.path} (each section names its file) and remove it (BRD D307)."
             )
         }
         report.get().asFile.writeText("R8 configuration checked: none of ${forbidden.get()}\n")
