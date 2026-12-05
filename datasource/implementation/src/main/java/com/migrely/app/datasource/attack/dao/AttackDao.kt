@@ -36,11 +36,11 @@ abstract class AttackDao {
     )
     abstract fun inProgressChanges(): Flow<Boolean>
 
-    @Transaction
     /** The latest end of an attack that is not deleted, even one dated after now (BRD D306). */
     @Query("SELECT MAX(end_epoch_millis) FROM attack WHERE deleted_epoch_millis IS NULL")
     abstract fun latestEnd(): Long?
 
+    @Transaction
     @Query("SELECT * FROM attack WHERE id = :attackId AND deleted_epoch_millis IS NULL")
     abstract fun byId(attackId: String): AttackWithPointsLocalModel?
 
