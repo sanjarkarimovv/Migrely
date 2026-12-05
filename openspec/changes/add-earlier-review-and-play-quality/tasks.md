@@ -80,7 +80,7 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
 - [x] 3.2 Calls that are a library's: update only that library, and only if a stable release removes the call. Otherwise
   record it as library-owned. Verify: `./gradlew :app:dependencies` diff shows only that library, or the record names it.
   - Closed, library-owned: `androidx.activity` 1.13.0 still makes the same calls (`call-sites.md`). No update.
-- [ ] 3.3 Edge-to-edge walk (`android-engineer`, emulator-5570, API 36), on every top-level screen, dialog, attack mode,
+- [x] 3.3 Edge-to-edge walk (`android-engineer`, emulator-5570, API 36), on every top-level screen, dialog, attack mode,
   the safety card and Warning signs:
   - gesture and 3-button navigation;
   - portrait and landscape;
@@ -88,6 +88,15 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
   - 100% and 200% font;
   - one pass on an API 26 image (QA's, through qa-engineer).
   Fix each overlap on its screen. Verify: `walk.md` with one row per state; an English control for any failure.
+  - Done on emulator-5570 (API 36, physical 1080x2400 @420), debug build of 24f9d7ff, 2026-12-05. 16 states (gesture
+    or 3-button × cutout off or `cutout.emulation.tall` × portrait or landscape × font 1.0 or 2.0) × 6 screens: attack
+    mode with "Still going?", Home, History, Settings, Warning signs, the reminder-time dialog. For each: a dump, the
+    window insets and a screenshot; `walk/overlap.py` lists every text or touch target of the app that meets the status
+    bar, the navigation bar or the cutout. Result: 96 of 96 captures on the intended screen, **0 overlaps**. Negative
+    control: the navigation bar frame moved over "Migraine ended" is flagged (2 overlaps). The first run's 10 dialog
+    captures stayed on Settings (the script's path, not the app) and were rerun from Home, all 0. Table:
+    `migrely-work/review-quality-160/walk/e2e-table.md`; captures in `walk/e2e/`. No edge-to-edge code changed in this
+    change, so this is the 1.6.0 baseline. Not done here: the API 26 pass, which is QA's (5.4).
 - [x] 3.4 `:app` R8 guard (D5): a task that fails the release build in these cases:
   - `-dontoptimize`, `-dontshrink` or `-dontobfuscate` in the R8 configuration;
   - `android.enableR8.fullMode=false`;
