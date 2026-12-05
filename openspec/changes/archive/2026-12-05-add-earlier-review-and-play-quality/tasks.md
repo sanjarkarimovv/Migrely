@@ -130,6 +130,8 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
   INTERNET 0.
   - Done on 24f9d7ff: gate exit 0, 4269 unit tests, 0 failed (1.5.0: 4199). Release permissions: the same 6 as 1.5.0,
     INTERNET 0. Instrumented: datasource `AttackDaoTest` + `EntrySaveDaoTest` 25/25 on emulator-5570.
+  - Final gate on a5935800 (after the review fix, develop merged in, archive): exit 0, 4269 unit tests, 0 failed;
+    INTERNET 0. DAO instrumented after the fix: 41/41.
 - [x] 5.2 Release APK smoke on emulator-5570 (R8 build), covering the D102 flows:
   - start;
   - attack start and end;
