@@ -41,6 +41,7 @@ shipped text, unchanged (medical rule: translate as is).
 | `pdf_migraine_days` | Migraine days | Migränetage | Días con migraña | Dias com enxaqueca | Jours de migraine | `stat_migraine_days` | M |
 | `pdf_migraine_days_month` | Migraine days a month, on average | Migränetage pro Monat im Schnitt | Días con migraña al mes, en promedio | Dias com enxaqueca por mês, em média | Jours de migraine par mois, en moyenne | | M |
 | `pdf_days_in_all` (plural) | one: %d day in all · other: %d days in all | one: %d Tag insgesamt · other: %d Tage insgesamt | one: %d día en total · other: %d días en total | one: %d dia no total · other: %d dias no total | one: %d jour au total · other: %d jours au total | | |
+| `pdf_days_in_all_zero` (used when the total is 0) | 0 days in all | 0 Tage insgesamt | 0 días en total | 0 dias no total | 0 jour au total | | |
 | `pdf_average_with_total` | %1$s (%2$s) | %1$s (%2$s) | %1$s (%2$s) | %1$s (%2$s) | %1$s (%2$s) | `%2$s` is `pdf_days_in_all` | |
 | `pdf_migraines_started` | Migraines started | Begonnene Attacken | Migrañas que empezaron | Enxaquecas que começaram | Migraines commencées | `stat_migraines` | M |
 | `pdf_medication_days` | Days with attack medication | Tage mit Akutmedikation | Días con medicación para las crisis | Dias com medicamento para crise | Jours avec traitement de crise | `stat_attack_medication_days` | M |
@@ -60,6 +61,18 @@ shipped text, unchanged (medical rule: translate as is).
   table uses them only here.
 - `pdf_none` agrees with the row's noun: es "intervalo" (m), pt "período" (m), fr "période" (f), de plural.
 - The 15-days row has no "chronic" word in any language (rule 4).
+- **Zero.** Which counts can be 0 when printed:
+  - `pdf_days_in_all` can be 0. Migraine days and attack-medication days are often 0 in a quiet period, and the
+    summary always prints both rows (`averageOf` has no empty case).
+  - `pdf_days` (the period length) is never 0, because a period is at least one day.
+  - `pdf_answers` is never 0, because `Not asked` shows instead.
+- **How zero is written.** CLDR puts 0 in "one" for fr and pt, and Android has no "zero" form for these languages
+  (`quantity="zero"` is ignored). So the code takes `pdf_days_in_all_zero` when the total is 0, in every language:
+  - fr keeps "0 jour", which is standard French.
+  - pt-BR needs "0 dias", because Brazilian usage puts zero in the plural and "0 dia" reads as a typo to a Brazilian
+    doctor.
+  - The digit stays, not "nenhum dia", so the column of numbers reads alike row to row.
+  - The average next to it still prints in the PDF locale ("0,0 (0 dias no total)").
 
 ## 3. Calendar
 
@@ -123,7 +136,7 @@ letter.
 | `pdf_col_type` | Type | Typ | Tipo | Tipo | Catégorie | `edit_category` | |
 | `pdf_col_intakes` | Intakes | Einnahmen | Tomas | Tomadas | Prises | | M |
 | `pdf_col_days_used` | Days used | Tage mit Einnahme | Días de uso | Dias de uso | Jours de prise | | M |
-| `pdf_col_helped` | Helped a lot or completely | Deutlich oder vollständig geholfen | Ayudó mucho o por completo | Ajudou muito ou totalmente | «⍽Beaucoup⍽» ou «⍽Totalement⍽» | `insights_helped` | **M** |
+| `pdf_col_helped` | Helped a lot or completely | Deutlich oder vollständig geholfen | Ayudó mucho o por completo | Ajudou muito ou totalmente | A beaucoup ou totalement aidé | `insights_helped`; fr from `medication_helped_a_lot` / `_completely` | **M** |
 | `pdf_not_asked` | Not asked | Nicht gefragt | No se preguntó | Não perguntado | Non demandé | | |
 | `pdf_answers` (plural on `%2$d`) | one: %1$d of %2$d answer · other: %1$d of %2$d answers | one: %1$d von %2$d Antwort · other: %1$d von %2$d Antworten | one: %1$d de %2$d respuesta · other: %1$d de %2$d respuestas | one: %1$d de %2$d resposta · other: %1$d de %2$d respostas | one: %1$d sur %2$d réponse · other: %1$d sur %2$d réponses | `insights_helped` | |
 | `pdf_type_preventive` | Preventive | Vorbeugend | Preventivo | Preventivo | Préventif | `kind_preventive` | M |
@@ -132,9 +145,15 @@ letter.
 | `pdf_type_combination` | Combination or other | Kombipräparat oder anderes | Combinación u otro | Combinação ou outro | Combiné ou autre | `category_combination` | M |
 | `pdf_type_acute_not_sure` | For attacks, type not sure | Bei Attacken, Typ: nicht sicher | Para una crisis, tipo: no lo sé | Para uma crise, tipo: não sei | Pour une crise, catégorie⍽: je ne sais pas | `kind_acute` + `category_not_sure` | M |
 
-- `pdf_col_helped` is the app's own wording for the same count (rule 7): fr quotes the two answers, as Insights does.
-- The plural fixes "1 of 1 answers" in English too. fr and pt "one" also covers 0 (never reached: `Not asked` shows
-  instead).
+- `pdf_col_helped` is the app's own wording for the same count (rule 7). fr is medical's CHANGE of 2026-12-06,
+  exact text "A beaucoup ou totalement aidé": the quoted answers alone did not say what "Beaucoup" answers. Fit, measured
+  with Roboto Bold 8.5 pt (the header cell paint): 119.0 pt against 115.2 pt usable on A4 (1.6 of 6.8 weights of 515 pt,
+  less 6 pt padding) and 119.2 pt on Letter. On A4 it wraps at a word boundary into two lines ("A beaucoup ou totalement"
+  100.7 pt, then "aidé"); the longest word, "totalement", is 41.5 pt. Two-line headers are normal here: de (130.8 pt)
+  and es (112.3 pt, near the edge) wrap too, and the header row grows to its tallest cell. No layout change and no
+  word change.
+- The plural fixes "1 of 1 answers" in English too. fr and pt "one" also covers 0, but 0 never reaches it: with no
+  answers the cell says `Not asked`.
 
 ## 6. Notes
 
