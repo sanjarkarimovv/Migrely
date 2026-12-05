@@ -31,7 +31,8 @@ develop 060afb0d.
 - It is stored in the existing settings file as a language tag, or nothing.
 - It is read when the report screen opens, and kept in saved state.
 - A failed write keeps it in memory (the D197 style).
-- "Delete all data" clears the settings file, so the pick goes with it. Android's backup carries it, and the JSON export
+- "Delete all data" clears the settings file, so the pick goes with it. Android's backup (Auto Backup and device
+  transfer, through the existing `sharedpref` include, like `report_credit_shown`) carries it, and the JSON export
   leaves it out.
 
 ### D4. Fitting and glyphs

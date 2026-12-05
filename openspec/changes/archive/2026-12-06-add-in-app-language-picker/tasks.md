@@ -24,7 +24,7 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   save". Verify: tests.
 - [x] 2.2 The Language row and the list per ux:
   - endonyms with `LocaleSpan`;
-  - "System default" in the app language;
+  - "Match the phone" in the app language;
   - TalkBack "selected";
   - 200% font, landscape and the keyboard.
   Verify: Compose tests, including the `LocaleSpan` locale per item.
@@ -37,6 +37,14 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   exits 0.
 - [x] 3.2 Install test: `bundletool build-apks` from the release AAB, then `install-apks` on an English-only emulator.
   Pick Português and check 5 screens. Verify: screenshots and logcat with no missing-resource lines (EC-L10N-51).
+
+- [ ] 3.3 Privacy and backup, with change 70 task 3.4 and in the same 1.7.0 code PR (legal condition 1):
+  - `data-safety.md` line 33 names the Android 8–12 app-language choice in the app's settings file;
+  - Android's backup carries it through the existing `sharedpref` include; the JSON export does not;
+  - on Android 13+ it is the system's setting.
+  Verify: a unit test confirms the key's shared-preferences file is included in `data_extraction_rules.xml` and
+  `backup_rules.xml` and is not `migrely_entitlement.xml`. Legal reads the diff before merge.
+  (Open at archive: done in change 70's code PR, as planned. Android 8.0/8.1 backup needs #349, PR #350.)
 
 ## 4. Verify
 
@@ -54,7 +62,7 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   Verify: `migrely-work/lang-picker-170/walk.md` with one row per EC.
 - [x] 4.3 `code-reviewer`, then qa-engineer in the 1.7.0 QA pass. The QA pass is thorough by owner request (D311).
   Verify: the verdicts.
-- [ ] 4.4 Archive and validate `--specs --strict`. Update the Purpose of `app-language` and `app-settings` to name D310.
+- [x] 4.4 Archive and validate `--specs --strict`. Update the Purpose of `app-language` and `app-settings` to name D310.
   Verify: all valid.
 
 ## Results (android-engineer, 2026-12-06)
