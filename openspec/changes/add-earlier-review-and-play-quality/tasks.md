@@ -6,12 +6,24 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
 
 ## 1. Facts first (no code)
 
-- [ ] 1.1 Main session, read only: on Play Console › Production › release 18 (1.5.0), expand the 3 recommendations.
+- [x] 1.1 Main session, read only: on Play Console › Production › release 18 (1.5.0), expand the 3 recommendations.
   Save each one's text and its full list of classes, methods and parameters. Verify:
   `migrely-work/review-quality-160/play-recommendations.txt` exists, with the 3 headings and every listed call site.
-- [ ] 1.2 `android-engineer`: sort each listed call site as ours (with file:line) or a library's (with artifact and
+  - Note (android-engineer, 2026-12-05): de-obfuscated with the vc18 mapping inside `Migrely-1.5.0-18.aab`. All
+    three sites are in `androidx.activity:activity` 1.11.0's `enableEdgeToEdge` code; none is ours. Table and
+    bytecode scan: `migrely-work/review-quality-160/call-sites.md`.
+
+    | Play site | De-obfuscated | API | Owner |
+    |---|---|---|---|
+    | `c.r.b` | `androidx.activity.EdgeToEdgeApi26.setUp` | `setStatusBarColor`, `setNavigationBarColor` | androidx.activity 1.11.0 |
+    | `c.u.b` | `androidx.activity.EdgeToEdgeApi29.setUp` | `setStatusBarColor`, `setNavigationBarColor` | androidx.activity 1.11.0 |
+    | `c.s.s` | R8 API outline for `EdgeToEdgeApi28.adjustLayoutInDisplayCutoutMode` | `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` | androidx.activity 1.11.0 |
+- [x] 1.2 `android-engineer`: sort each listed call site as ours (with file:line) or a library's (with artifact and
   version). For each library one, check the latest stable release notes for a fix. Verify: a table in the same folder;
   tasks 3.x are closed or kept to match it.
+  - Done: `call-sites.md`. Ours: none (only `SOFT_INPUT_ADJUST_RESIZE` in the two date pickers, not listed by Play).
+    androidx.activity 1.13.0 (latest stable) still has the same calls (bytecode scan), so 3.1 has nothing to replace
+    and 3.2 closes as library-owned. R8: AGP 9 is out of scope (D307); optimized resource shrinking goes to 3.5.
 
 ## 2. Review ask (domain → data → wiring)
 
