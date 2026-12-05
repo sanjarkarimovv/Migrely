@@ -35,7 +35,8 @@ class BackupRulesTest {
         .documentElement
 
     /** The Android 8 file (xml/) and the Android 9 to 11 file (xml-v28/), as the manifest resolves them. */
-    private fun bothBackupRules() = listOf(ANDROID_8, ANDROID_9_TO_11).map { rules(BACKUP_RULES, it) }
+    private fun bothBackupRules() =
+        listOf(ANDROID_8, ANDROID_9_TO_11).map { folder -> rules(BACKUP_RULES, folder) }
 
     private fun Element.rows(tag: String) = children(tag)
         .map { it.getAttribute("domain") to it.getAttribute("path") }
@@ -88,7 +89,8 @@ class BackupRulesTest {
     fun `Given Android 9 to 11 then each include asks for encryption or a phone move`() {
         val content = rules(BACKUP_RULES, ANDROID_9_TO_11)
         val includes = content.children("include").map {
-            Triple(it.getAttribute("domain"), it.getAttribute("path"), it.getAttribute("requireFlags"))
+            val flags = it.getAttribute("requireFlags")
+            Triple(it.getAttribute("domain"), it.getAttribute("path"), flags)
         }
 
         assertEquals(
@@ -117,7 +119,8 @@ class BackupRulesTest {
     @Test
     fun `Given Android 11 and older then billing logs are left out beside each database include`() {
         bothBackupRules().forEach { content ->
-            val includes = content.children("include").count { it.getAttribute("domain") == DATABASE }
+            val includes = content.children("include")
+                .count { it.getAttribute("domain") == DATABASE }
 
             assertTrue(includes > 0)
             BILLING_LOGS.forEach { file ->
