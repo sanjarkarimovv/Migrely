@@ -140,9 +140,8 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
                 listOf(Item.Draw(text(block.text, headingPaint, GAP, keepWithNext = true)))
             is ReportBlockDataModel.Paragraph -> listOf(
                 Item.Draw(
-                    text(
-                        block.text,
-                        bodyPaint,
+                    piece(
+                        paragraphLayout(block.text),
                         GAP / 2
                     )
                 )
@@ -176,12 +175,12 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
         paint: TextPaint,
         after: Float,
         keepWithNext: Boolean = false
-    ): Piece {
-        val layout = layout(text, paint, contentWidth)
-        return Piece(layout.height + after, keepWithNext) { canvas, top ->
+    ): Piece = piece(layout(text, paint, contentWidth), after, keepWithNext)
+
+    private fun piece(layout: StaticLayout, after: Float, keepWithNext: Boolean = false) =
+        Piece(layout.height + after, keepWithNext) { canvas, top ->
             draw(canvas, layout, MARGIN, top)
         }
-    }
 
     /** A row of cells sharing the content width by [weights]; long text wraps within its cell. */
     private fun row(
@@ -190,15 +189,8 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
         paint: TextPaint,
         ruled: Boolean
     ): Piece {
-        val total = weights.sum()
-        val widths = weights.map { contentWidth * it / total }
-        val layouts = cells.mapIndexed { index, cell ->
-            layout(
-                cell,
-                paint,
-                widths[index] - 2 * CELL_PADDING
-            )
-        }
+        val widths = widthsOf(weights)
+        val layouts = cellLayouts(cells, widths, paint)
         val rowHeight = (layouts.maxOfOrNull { it.height } ?: 0) + 2 * CELL_PADDING
         return Piece(rowHeight) { canvas, top ->
             var x = MARGIN
@@ -309,6 +301,21 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
 
     /** The credit line across the content width, in the footer's type (design D2). */
     fun creditLayout(credit: String): StaticLayout = layout(credit, smallPaint, contentWidth)
+
+    /** A table row's cells as drawn: [header] in the header's bold type, otherwise in the cells' type. */
+    fun rowLayouts(cells: List<String>, weights: List<Float>, header: Boolean): List<StaticLayout> =
+        cellLayouts(cells, widthsOf(weights), if (header) headerCellPaint else cellPaint)
+
+    private fun widthsOf(weights: List<Float>): List<Float> = weights.map {
+        contentWidth * it /
+            weights.sum()
+    }
+
+    private fun cellLayouts(cells: List<String>, widths: List<Float>, paint: TextPaint) =
+        cells.mapIndexed { index, cell -> layout(cell, paint, widths[index] - 2 * CELL_PADDING) }
+
+    /** A paragraph across the content width in body type, as the first page's dates and "Made with Migrely" line. */
+    fun paragraphLayout(text: String): StaticLayout = layout(text, bodyPaint, contentWidth)
 
     private fun shade(level: ReportDayLevelDataModel) = when (level) {
         ReportDayLevelDataModel.Outside,

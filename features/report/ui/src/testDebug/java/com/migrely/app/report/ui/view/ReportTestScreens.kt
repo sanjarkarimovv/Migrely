@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.migrely.app.designsystem.theme.MigrelyTheme
+import com.migrely.app.report.ui.model.ReportLanguageUiModel
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
 import com.migrely.app.report.ui.model.ReportPeriodUiModel
 import com.migrely.app.report.ui.model.ReportViewStateUiModel
@@ -24,10 +25,29 @@ internal val reportScreens: Map<String, @Composable () -> Unit> = mapOf(
                 viewState = ReportViewStateUiModel.Ready(
                     ReportOptionsUiModel(20_660, 20_751, anythingLogged = true)
                 ),
-                pdfLanguageNoted = false,
                 period = ReportPeriodUiModel.Default,
                 includeNotes = false,
-                actions = ReportActions({}, {}, {}, {}, {}, {}),
+                actions = ReportActions({}, {}, {}, {}, {}, {}, { _, _ -> }),
+                messages = {}
+            )
+        }
+    },
+    // The PDF in another language than the app's adds the typed-text line under the row (ux 170-language section 2).
+    "Report, PDF in another language" to {
+        MigrelyTheme {
+            ReportContents(
+                viewState = ReportViewStateUiModel.Ready(
+                    ReportOptionsUiModel(
+                        20_660,
+                        20_751,
+                        anythingLogged = true,
+                        language = ReportLanguageUiModel.German,
+                        appLanguage = ReportLanguageUiModel.English
+                    )
+                ),
+                period = ReportPeriodUiModel.Default,
+                includeNotes = false,
+                actions = ReportActions({}, {}, {}, {}, {}, {}, { _, _ -> }),
                 messages = {}
             )
         }

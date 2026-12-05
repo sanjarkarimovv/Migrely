@@ -12,7 +12,6 @@
     <string name="subscription_lead_insights">Premium zeigt Auslöser, die oft zusammen mit deiner Migräne notiert wurden, wann sie auftritt und wie du deine Medikamente bewertet hast.</string>
     <string name="subscription_headline_settings">Migrely Premium</string>
     <string name="subscription_lead_settings">Premium fügt den Bericht für die Arztpraxis und die Auswertung hinzu.</string>
-    <string name="subscription_pdf_language_note">Der PDF-Bericht für deine Arztpraxis ist auf Englisch.</string>
     <string name="subscription_benefits_title">Was Premium hinzufügt</string>
     <string name="subscription_benefit_report">Ein PDF-Bericht für deine Arztpraxis</string>
     <string name="subscription_benefit_triggers">Auslöser, die oft zusammen mit deiner Migräne notiert wurden</string>

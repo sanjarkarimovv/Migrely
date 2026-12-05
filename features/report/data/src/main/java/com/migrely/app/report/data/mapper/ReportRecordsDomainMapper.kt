@@ -9,18 +9,20 @@ import com.migrely.app.datasource.medication.model.IntakeEffectDataModel
 import com.migrely.app.datasource.medication.model.MedicationCategoryDataModel
 import com.migrely.app.datasource.medication.model.MedicationKindDataModel
 import com.migrely.app.report.domain.model.ReportAttackDomainModel
+import com.migrely.app.report.domain.model.ReportBuiltInTagDomainModel
 import com.migrely.app.report.domain.model.ReportEffectDomainModel
 import com.migrely.app.report.domain.model.ReportIntakeDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationCategoryDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
+import com.migrely.app.report.domain.model.ReportTagDomainModel
 import java.time.DateTimeException
 import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * The records a report uses. Tags and medications become the English words the app shows, since the report only lists
- * them; the user's own names stay as typed.
+ * The records a report uses. Built-in tags stay typed, so the PDF names them in its language (BRD D309 (3)); the user's
+ * own tags and medications stay as typed.
  */
 class ReportRecordsDomainMapper {
     fun toDomain(records: BackupRecordsDataModel): ReportRecordsDomainModel {
@@ -38,7 +40,7 @@ class ReportRecordsDomainMapper {
                     functionalImpact = attack.functionalImpact,
                     note = attack.note,
                     locations = attack.tags.filterIsInstance<AttackTagDataModel.Location>().map {
-                        locationOf(it.location)
+                        ReportTagDomainModel.BuiltIn(locationOf(it.location))
                     },
                     symptoms = attack.tags.mapNotNull { symptomOf(it, tagNames) },
                     triggers = attack.tags.mapNotNull { triggerOf(it, tagNames) },
@@ -105,54 +107,57 @@ class ReportRecordsDomainMapper {
         false
     }
 
-    private fun symptomOf(tag: AttackTagDataModel, tagNames: Map<String, String>): String? =
-        when (tag) {
-            is AttackTagDataModel.BuiltInSymptom -> when (tag.symptom) {
-                BuiltInSymptomDataModel.Aura -> "Aura"
-                BuiltInSymptomDataModel.Nausea -> "Nausea"
-                BuiltInSymptomDataModel.Vomiting -> "Vomiting"
-                BuiltInSymptomDataModel.LightSensitivity -> "Sensitivity to light"
-                BuiltInSymptomDataModel.SoundSensitivity -> "Sensitivity to sound"
-                BuiltInSymptomDataModel.SmellSensitivity -> "Sensitivity to smell"
-                BuiltInSymptomDataModel.Dizziness -> "Dizziness"
-                BuiltInSymptomDataModel.NeckPain -> "Neck pain"
-            }
-            is AttackTagDataModel.CustomSymptom -> tagNames[tag.tagId]
-            is AttackTagDataModel.Location,
-            is AttackTagDataModel.BuiltInTrigger,
-            is AttackTagDataModel.CustomTrigger -> null
-        }
+    private fun symptomOf(tag: AttackTagDataModel, tagNames: Map<String, String>) = when (tag) {
+        is AttackTagDataModel.BuiltInSymptom -> ReportTagDomainModel.BuiltIn(symptomOf(tag.symptom))
+        is AttackTagDataModel.CustomSymptom -> tagNames[tag.tagId]?.let(ReportTagDomainModel::Typed)
+        is AttackTagDataModel.Location,
+        is AttackTagDataModel.BuiltInTrigger,
+        is AttackTagDataModel.CustomTrigger -> null
+    }
 
-    private fun triggerOf(tag: AttackTagDataModel, tagNames: Map<String, String>): String? =
-        when (tag) {
-            is AttackTagDataModel.BuiltInTrigger -> when (tag.trigger) {
-                BuiltInTriggerDataModel.Stress -> "Stress"
-                BuiltInTriggerDataModel.TooLittleSleep -> "Too little sleep"
-                BuiltInTriggerDataModel.TooMuchSleep -> "Too much sleep"
-                BuiltInTriggerDataModel.SkippedMeal -> "Skipped meal"
-                BuiltInTriggerDataModel.Dehydration -> "Dehydration"
-                BuiltInTriggerDataModel.Alcohol -> "Alcohol"
-                BuiltInTriggerDataModel.Caffeine -> "Caffeine"
-                BuiltInTriggerDataModel.Period -> "Period"
-                BuiltInTriggerDataModel.Weather -> "Weather"
-                BuiltInTriggerDataModel.BrightLightOrScreens -> "Bright light or screens"
-                BuiltInTriggerDataModel.Smell -> "Smell"
-                BuiltInTriggerDataModel.PhysicalEffort -> "Physical effort"
-                BuiltInTriggerDataModel.Travel -> "Travel"
-            }
-            is AttackTagDataModel.CustomTrigger -> tagNames[tag.tagId]
-            is AttackTagDataModel.Location,
-            is AttackTagDataModel.BuiltInSymptom,
-            is AttackTagDataModel.CustomSymptom -> null
-        }
+    private fun triggerOf(tag: AttackTagDataModel, tagNames: Map<String, String>) = when (tag) {
+        is AttackTagDataModel.BuiltInTrigger -> ReportTagDomainModel.BuiltIn(triggerOf(tag.trigger))
+        is AttackTagDataModel.CustomTrigger -> tagNames[tag.tagId]?.let(ReportTagDomainModel::Typed)
+        is AttackTagDataModel.Location,
+        is AttackTagDataModel.BuiltInSymptom,
+        is AttackTagDataModel.CustomSymptom -> null
+    }
+
+    private fun symptomOf(symptom: BuiltInSymptomDataModel) = when (symptom) {
+        BuiltInSymptomDataModel.Aura -> ReportBuiltInTagDomainModel.Aura
+        BuiltInSymptomDataModel.Nausea -> ReportBuiltInTagDomainModel.Nausea
+        BuiltInSymptomDataModel.Vomiting -> ReportBuiltInTagDomainModel.Vomiting
+        BuiltInSymptomDataModel.LightSensitivity -> ReportBuiltInTagDomainModel.LightSensitivity
+        BuiltInSymptomDataModel.SoundSensitivity -> ReportBuiltInTagDomainModel.SoundSensitivity
+        BuiltInSymptomDataModel.SmellSensitivity -> ReportBuiltInTagDomainModel.SmellSensitivity
+        BuiltInSymptomDataModel.Dizziness -> ReportBuiltInTagDomainModel.Dizziness
+        BuiltInSymptomDataModel.NeckPain -> ReportBuiltInTagDomainModel.NeckPain
+    }
+
+    private fun triggerOf(trigger: BuiltInTriggerDataModel) = when (trigger) {
+        BuiltInTriggerDataModel.Stress -> ReportBuiltInTagDomainModel.Stress
+        BuiltInTriggerDataModel.TooLittleSleep -> ReportBuiltInTagDomainModel.TooLittleSleep
+        BuiltInTriggerDataModel.TooMuchSleep -> ReportBuiltInTagDomainModel.TooMuchSleep
+        BuiltInTriggerDataModel.SkippedMeal -> ReportBuiltInTagDomainModel.SkippedMeal
+        BuiltInTriggerDataModel.Dehydration -> ReportBuiltInTagDomainModel.Dehydration
+        BuiltInTriggerDataModel.Alcohol -> ReportBuiltInTagDomainModel.Alcohol
+        BuiltInTriggerDataModel.Caffeine -> ReportBuiltInTagDomainModel.Caffeine
+        BuiltInTriggerDataModel.Period -> ReportBuiltInTagDomainModel.Period
+        BuiltInTriggerDataModel.Weather -> ReportBuiltInTagDomainModel.Weather
+        BuiltInTriggerDataModel.BrightLightOrScreens ->
+            ReportBuiltInTagDomainModel.BrightLightOrScreens
+        BuiltInTriggerDataModel.Smell -> ReportBuiltInTagDomainModel.Smell
+        BuiltInTriggerDataModel.PhysicalEffort -> ReportBuiltInTagDomainModel.PhysicalEffort
+        BuiltInTriggerDataModel.Travel -> ReportBuiltInTagDomainModel.Travel
+    }
 
     private fun locationOf(location: HeadLocationDataModel) = when (location) {
-        HeadLocationDataModel.Left -> "Left side"
-        HeadLocationDataModel.Right -> "Right side"
-        HeadLocationDataModel.BothSides -> "Both sides"
-        HeadLocationDataModel.Forehead -> "Forehead"
-        HeadLocationDataModel.BackOfHead -> "Back of the head"
-        HeadLocationDataModel.AroundEyes -> "Around the eyes"
-        HeadLocationDataModel.WholeHead -> "Whole head"
+        HeadLocationDataModel.Left -> ReportBuiltInTagDomainModel.LeftSide
+        HeadLocationDataModel.Right -> ReportBuiltInTagDomainModel.RightSide
+        HeadLocationDataModel.BothSides -> ReportBuiltInTagDomainModel.BothSides
+        HeadLocationDataModel.Forehead -> ReportBuiltInTagDomainModel.Forehead
+        HeadLocationDataModel.BackOfHead -> ReportBuiltInTagDomainModel.BackOfHead
+        HeadLocationDataModel.AroundEyes -> ReportBuiltInTagDomainModel.AroundEyes
+        HeadLocationDataModel.WholeHead -> ReportBuiltInTagDomainModel.WholeHead
     }
 }

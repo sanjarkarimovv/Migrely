@@ -89,6 +89,15 @@ interface PreferencesDataSource {
     fun setReportCreditShown(on: Boolean)
 
     /**
+     * The doctor report's language picked on its screen, a tag such as "de", or null until one is picked, while the
+     * report follows the app's language (BRD D309 (1)). Kept in this file, so Android's backup carries it, "Delete all
+     * data" clears it and the JSON export leaves it out.
+     */
+    fun reportLanguage(): String?
+
+    fun setReportLanguage(tag: String)
+
+    /**
      * The language picked in Settings on Android 8 to 12, as a language tag, or null when Migrely matches the phone
      * (BRD D310 (2)). Android 13 and newer keep the pick in the system instead, and this is only read there to move an
      * older pick across (design D2).

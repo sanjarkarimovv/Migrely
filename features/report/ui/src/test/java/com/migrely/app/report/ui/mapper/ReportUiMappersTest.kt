@@ -1,10 +1,12 @@
 package com.migrely.app.report.ui.mapper
 
+import com.migrely.app.report.presentation.model.ReportLanguagePresentationModel
 import com.migrely.app.report.presentation.model.ReportOptionsPresentationModel
 import com.migrely.app.report.presentation.model.ReportPeriodPresentationModel
 import com.migrely.app.report.presentation.model.ReportPresentationNotification
 import com.migrely.app.report.presentation.model.ReportViewState
 import com.migrely.app.report.ui.model.ReportEventUiModel
+import com.migrely.app.report.ui.model.ReportLanguageUiModel
 import com.migrely.app.report.ui.model.ReportMessageUiModel
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
 import com.migrely.app.report.ui.model.ReportPeriodUiModel
@@ -28,7 +30,9 @@ class ReportUiMappersTest {
                     anythingLogged = true,
                     period = ReportPeriodUiModel.SinceLastVisit(20_660),
                     lastVisitEpochDay = 20_660,
-                    creditShown = false
+                    creditShown = false,
+                    language = ReportLanguageUiModel.French,
+                    appLanguage = ReportLanguageUiModel.Spanish
                 )
             ),
             ReportViewStateUiMapper().toUi(
@@ -39,7 +43,9 @@ class ReportUiMappersTest {
                         true,
                         ReportPeriodPresentationModel.SinceLastVisit(LocalDate.ofEpochDay(20_660)),
                         LocalDate.ofEpochDay(20_660),
-                        creditShown = false
+                        creditShown = false,
+                        language = ReportLanguagePresentationModel.French,
+                        appLanguage = ReportLanguagePresentationModel.Spanish
                     )
                 )
             )
@@ -48,6 +54,23 @@ class ReportUiMappersTest {
             ReportViewStateUiModel.Working,
             ReportViewStateUiMapper().toUi(ReportViewState.Working)
         )
+    }
+
+    @Test
+    fun `When mapping the PDF language then the same language, and unavailable keeps it`() {
+        ReportLanguageUiModel.entries.forEach { language ->
+            val presentation = ReportLanguagePresentationMapper().toPresentation(language)
+            assertEquals(
+                ReportViewStateUiModel.Unavailable(false, language, ReportLanguageUiModel.English),
+                ReportViewStateUiMapper().toUi(
+                    ReportViewState.Unavailable(
+                        false,
+                        presentation,
+                        ReportLanguagePresentationModel.English
+                    )
+                )
+            )
+        }
     }
 
     @Test

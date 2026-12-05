@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.migrely.app.designsystem.theme.MigrelyTheme
+import com.migrely.app.report.ui.model.ReportLanguageUiModel
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
 import com.migrely.app.report.ui.model.ReportPeriodUiModel
 import com.migrely.app.report.ui.model.ReportViewStateUiModel
@@ -31,8 +32,8 @@ import org.robolectric.annotation.Config
 
 private const val TITLE = "Mention Migrely in the report"
 private const val SUMMARY =
-    "One small line on the last page: \"Made with Migrely, a personal migraine diary app. " +
-        "Not a medical device. migrely.health\""
+    "One small line on the last page: “Made with Migrely, a personal migraine diary app. " +
+        "Not a medical device. migrely.health”"
 
 /** The credit switch on the Doctor report (BRD REP-F5, D186, EC-REP-11–13). */
 @RunWith(RobolectricTestRunner::class)
@@ -53,7 +54,6 @@ class ReportCreditSwitchTest {
         MigrelyTheme {
             ReportContents(
                 viewState = viewState,
-                pdfLanguageNoted = false,
                 period = ReportPeriodUiModel.Default,
                 includeNotes = false,
                 actions = ReportActions(
@@ -62,7 +62,8 @@ class ReportCreditSwitchTest {
                     onCustom = {},
                     onNotes = {},
                     onCredit = { credits += it },
-                    onCreate = { created += it }
+                    onLanguage = {},
+                    onCreate = { credit, _ -> created += credit }
                 ),
                 messages = {}
             )
@@ -137,14 +138,22 @@ class ReportCreditSwitchTest {
         rule.waitForIdle()
 
         // Saved, then the options were read again and failed: the switch follows the stored value (review S4).
-        viewState = ReportViewStateUiModel.Unavailable(creditShown = false)
+        viewState = ReportViewStateUiModel.Unavailable(
+            creditShown = false,
+            language = ReportLanguageUiModel.English,
+            appLanguage = ReportLanguageUiModel.English
+        )
 
         switch().performScrollTo().assertIsEnabled().assertIsOff()
     }
 
     @Test
     fun `Given the options cannot be read from the start then the switch shows the stored value`() {
-        viewState = ReportViewStateUiModel.Unavailable(creditShown = false)
+        viewState = ReportViewStateUiModel.Unavailable(
+            creditShown = false,
+            language = ReportLanguageUiModel.English,
+            appLanguage = ReportLanguageUiModel.English
+        )
         show()
 
         switch().performScrollTo().assertIsOff()

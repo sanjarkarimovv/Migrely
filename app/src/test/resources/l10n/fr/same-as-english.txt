@@ -15,3 +15,6 @@ Notes	French word, same spelling (attack notes section)
 Version	French word, same spelling
 OK	Android's own French dialog button
 Date	French word, same spelling (the all-day "Date" row, docs/ux/326-all-day.md)
+Migraines	same word in French; the PDF heading of the migraines table (D309, ux 170-pdf-strings section 4)
+Impact	same word in French; the PDF column, as the app's section_impact (D309)
+Note	same word in French; the PDF notes column (D309)
