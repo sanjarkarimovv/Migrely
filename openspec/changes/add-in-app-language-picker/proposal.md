@@ -25,8 +25,8 @@ wants growth from the languages we already ship.
 - Languages beyond the five, and right-to-left.
 - A language choice in onboarding. That waits for data on whether people miss it.
 - Dynamic shortcuts: the static shortcut is only checked (EC-L10N-54).
-- The privacy-policy and data-safety text: updated with 1.7.0 under change 70 task 3.4 (legal CHANGE 3), because the app
-  now stores the pick on Android 8 to 12.
+- The privacy-policy and data-safety text: updated in the 1.7.0 code PR under change 70 task 3.4 (legal CHANGE 3), read by
+  legal before merge, because the app now stores the pick on Android 8 to 12.
 
 ## Capabilities
 
