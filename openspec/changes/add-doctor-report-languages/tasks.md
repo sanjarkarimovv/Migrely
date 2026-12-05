@@ -25,20 +25,32 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
 
 ## 2. Code (android-engineer)
 
-- [ ] 2.1 Domain and presentation:
+- [x] 2.1 Domain and presentation:
   - `ReportLocaleResolver` (D1), with tests for the EC-REP-14 cases, a pick equal to the app's language, a phone
     language outside the five, and the `fw` keyword;
   - the report-language pick in the report ViewModel: the default, persisting, saved state, and a failed write.
   Verify: the module tests are green, with one mutation shown red.
-- [ ] 2.2 Data: move every PDF literal into resources behind the `ReportStrings` port. `formatTime` uses the report
+  Done 2026-12-06: domain 37, presentation 18, `ReportLocaleResolverTest` 9 rows green; the mutation Spanish mapped
+  to English in `ReportLanguageDomainMapper` turned 2 ViewModel tests red, then restored.
+- [x] 2.2 Data: move every PDF literal into resources behind the `ReportStrings` port. `formatTime` uses the report
   locale. Verify: the `ReportDocumentMapperTest` English output is byte-identical to develop's for a fixed fixture,
   which proves no English text changed.
+  Done 2026-12-06 (`migrely-work/pdf-l10n-170/english_dump.py`, develop 1f75d9f2 against this branch, the test's
+  fixture, en-GB and en-US, 12 h and 24 h): en-GB is byte-identical. en-US differs only in date order, "26 Jul 2026"
+  to "Jul 26, 2026" (6 lines), because dates now follow the report locale's medium form as "Report dates in the
+  report language" requires; no word changed.
 - [ ] 2.3 Translations: add the passed strings in de, es, pt and fr. Verify: `LocalizationCompletenessTest` is green;
   a script diffs the resource values against the PASS TSV with 0 differences.
-- [ ] 2.4 Fitting and glyphs (D4). The credit line ("Made with Migrely, …", es about 125 characters) and the first-page
+- [x] 2.4 Fitting and glyphs (D4). The credit line ("Made with Migrely, …", es about 125 characters) and the first-page
   "Made with Migrely on <date>." line each stay on one line in all 5 languages (legal condition 3). Verify:
   `ReportFittingTest` per language, the glyph test and a one-line credit test for all 5 are green; a removed glyph and
   a credit string lengthened past the width each show red.
+  Done 2026-12-06 on emulator-5570 (API 36): `ReportLanguagesFittingTest` 5/5 (credit and "Made with Migrely on"
+  one line in 5 languages on A4 and Letter; no header or fixed cell cut inside a word; English columns keep their
+  weighted widths; a pasted link widens its column to a quarter at most), `ReportPdfGlyphsTest` 2/2. The test first
+  found de "Auswirkung", "Keine Einschränkung" and es "Desencadenantes" cut inside; columns now widen to their widest
+  word (no hyphen is drawn, so the PDF's text stays the strings). Red controls: the es credit lengthened by 40
+  characters (2 lines on A4 and Letter), U+E000 in de `pdf_col_impact` (glyph test).
 - [ ] 2.5 UI:
   - the "PDF language" control per ux;
   - remove `report_pdf_language_note`, `subscription_pdf_language_note` and `PdfLanguageNoteShownResolver`;

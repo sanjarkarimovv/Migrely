@@ -3,6 +3,8 @@ package com.migrely.app.datasource.report.layout
 import android.text.StaticLayout
 import android.text.format.DateFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.migrely.app.datasource.report.model.ReportBlockDataModel
+import com.migrely.app.datasource.report.model.ReportColumnDataModel
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
 import java.time.LocalDate
@@ -305,30 +307,72 @@ class ReportLanguagesFittingTest {
         val failures = LANGUAGES.flatMap { language ->
             ReportPaperDataModel.entries.flatMap { paper ->
                 language.tables.flatMap { columns ->
-                    val weights = columns.map { it.weight }
-                    val headers = layout(paper).rowLayouts(
-                        columns.map {
-                            it.title
-                        },
-                        weights,
-                        header = true
-                    )
-                    val cells = (0 until columns.maxOf { it.cells.size }).flatMap { row ->
-                        layout(paper).rowLayouts(
-                            columns.map {
-                                it.cells.getOrElse(row) { "" }
-                            },
-                            weights,
-                            header = false
-                        )
+                    val rows = (0 until columns.maxOf { it.cells.size }).map { row ->
+                        columns.map { it.cells.getOrElse(row) { "" } }
                     }
-                    (headers + cells).filter { it.breaksInsideAWord() }
+                    val table = ReportBlockDataModel.Table(
+                        columns = columns.map { ReportColumnDataModel(it.title, it.weight) },
+                        rows = rows
+                    )
+                    layout(paper).tableLayouts(table).flatten().filter { it.breaksInsideAWord() }
                         .map { "${language.tag} $paper: \"${it.text}\"" }
                 }
             }
         }
 
         assertEquals(emptyList<String>(), failures)
+    }
+
+    /** Every English word fits its share, so English columns keep their weights, as before 1.7.0. */
+    @Test
+    fun givenEnglish_thenEachColumnKeepsItsWeightedWidth() {
+        val english = LANGUAGES.first()
+        ReportPaperDataModel.entries.forEach { paper ->
+            english.tables.forEach { columns ->
+                val table = ReportBlockDataModel.Table(
+                    columns = columns.map { ReportColumnDataModel(it.title, it.weight) },
+                    rows = emptyList()
+                )
+                val total = columns.sumOf { it.weight.toDouble() }.toFloat()
+                val shares = columns.map { ((paper.width - 80) * it.weight / total - 6).toInt() }
+
+                assertEquals(
+                    "$paper",
+                    shares,
+                    layout(paper).tableLayouts(table).single().map {
+                        it.width
+                    }
+                )
+            }
+        }
+    }
+
+    /** A word wider than a quarter of the page, as a pasted link, is cut as before and takes no more. */
+    @Test
+    fun givenAPastedLinkInANote_thenItsColumnTakesAtMostAQuarter() {
+        val link = "https://example.org/" + "a".repeat(200)
+        val table = ReportBlockDataModel.Table(
+            columns = listOf(
+                ReportColumnDataModel("Date", 1f),
+                ReportColumnDataModel("Date", 1f),
+                ReportColumnDataModel("Date", 1f),
+                ReportColumnDataModel("Date", 1f),
+                ReportColumnDataModel("Note", 1f)
+            ),
+            rows = listOf(listOf("", "", "", "", link))
+        )
+        val paper = ReportPaperDataModel.A4
+
+        val widths = layout(paper).tableLayouts(table).first().map { it.width }
+
+        // The cap: a quarter of the content width, padding included; the others share the rest.
+        assertEquals(((paper.width - 80) * 0.25f).toInt(), widths.last())
+        assertEquals(
+            List(4) {
+                (((paper.width - 80) * 0.75f - 6) / 4 - 6).toInt()
+            },
+            widths.dropLast(1)
+        )
     }
 
     /** A line that starts after neither a space nor a hyphen, or text cut by an ellipsis. */
