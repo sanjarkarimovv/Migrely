@@ -112,6 +112,35 @@ class BackupRulesTest {
         }
     }
 
+    /**
+     * The PDF language (D309) and, on Android 8 to 12, the app language (D310) are kept in the settings file, so
+     * every backup rule set carries them like the other settings (privacy policy, data-safety, task 3.4).
+     */
+    @Test
+    fun `Given every rule set then the settings file with both languages is backed up and moved`() {
+        val settingsFile = PreferencesDataSourceImpl.FILE + ".xml"
+        val extraction = rules("data_extraction_rules.xml")
+        val ruleSets = bothBackupRules() +
+            listOf("cloud-backup", "device-transfer").map { extraction.children(it).single() }
+
+        ruleSets.forEach { rules ->
+            val included = rules.children("include").filter {
+                it.getAttribute("domain") ==
+                    SHARED_PREFERENCES
+            }
+                .map { it.getAttribute("path") }
+            val excluded = rules.children("exclude").filter {
+                it.getAttribute("domain") ==
+                    SHARED_PREFERENCES
+            }
+                .map { it.getAttribute("path") }
+
+            assertTrue("$included", included.any { it == "." || it == settingsFile })
+            assertTrue("$excluded", settingsFile !in excluded)
+        }
+        assertTrue(settingsFile != entitlementFile)
+    }
+
     private fun Element.excludedDatabases() = children("exclude")
         .filter { it.getAttribute("domain") == DATABASE }
         .map { it.getAttribute("path") }

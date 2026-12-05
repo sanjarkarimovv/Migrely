@@ -18,6 +18,13 @@ develop 060afb0d.
   - otherwise it gives `Locale(pick, phoneRegion)` with the phone's `fw` keyword.
 - The formatter and the strings take that locale. `formatTime` stops forcing English and uses the report locale with the
   12/24 h setting.
+- Where it lives: `app/.../locale/ReportLocaleResolver.kt`, beside `FormattingLocaleResolver`, sharing its `fw` helper
+  (`FirstDayOfWeek.kt`). It is plain `java.util.Locale` logic with no Android type, so it stays unit-tested on the JVM,
+  but its inputs, the app's formatting locale and the system's own locale, exist only in `:app`, which already owns
+  both resolvers (D117, D310). The report modules see only the port: `ReportStringsFactory.create(languageTag)` in
+  `features/report/data`, implemented in `:app` by `ResourceReportStringsFactory`, the adapter that calls the resolver
+  and reads the resources. Putting it in the report data module would make that module depend on `:app`'s locale
+  sources or duplicate them (lead decision 2026-12-06).
 
 ### D2. Strings as resources, read through a localized context
 - Every fixed PDF text becomes a string resource in `features/report/data` (or `datasource`, wherever it is drawn),

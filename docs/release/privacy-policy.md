@@ -1,6 +1,6 @@
 # Migrely privacy policy
 
-Effective date: 30 November 2026.
+Effective date: 12 December 2026.
 
 Migrely is a headache diary for Android, published on Google Play by Sulton UzDev ("we"). This policy explains what
 happens to the information you enter in the app, and, near the end, what happens on the website. In short: **Migrely has no internet permission, so the app cannot send your entries over the internet, and we never receive them.**
@@ -18,6 +18,11 @@ Migrely keeps what you enter on your phone:
 - how many times Google Play's rating window has run, and when it last did (see Rating Migrely below);
 - from version 1.4.0, whether the last page of your doctor report carries a line naming Migrely (see Files you choose
   to share below);
+- from version 1.7.0, the language you choose for your doctor report, if you choose one; until you do, the report
+  follows the app's language and nothing is kept. It is kept with your settings, so it is part of Android's backup,
+  Settings → Delete all data removes it, and it is not in the backup file you export;
+- from version 1.7.0, on Android 8 to 12, the app language you choose in Settings, kept the same way. On Android 13 and
+  later Android itself keeps that choice, not Migrely;
 - from version 1.4.0, when Migrely last showed one of its safety cards (the "Sudden, extremely bad pain?" and "Still
   going?" cards, and the card about your medication days in the last 30 days), so that it asks for no rating soon
   after one (see Rating Migrely below);
@@ -51,10 +56,17 @@ choose where it goes, for example by email or to a cloud drive. What happens to 
 choose.
 
 From version 1.4.0, the last page of the PDF report for your doctor carries one small line of plain text: "Made with
-Migrely, a personal migraine diary app. Not a medical device. migrely.health". It has no logo, link or code of its own
-and no tracking, and it adds nothing you entered. It is on by default, and you can turn it off with the switch in
-Doctor report. The first page of the report has always said "Made with Migrely" with the date it was made; that
+Migrely, a personal migraine diary app. Not a medical device. migrely.health". From version 1.7.0 you choose the
+language of the report (English, German, Spanish, Portuguese (Brazil) or French), and this line is printed in that
+language: the English wording here is one of five, and the other four say the same, including that Migrely is not a
+medical device. The line has no logo, link or code of its own and no tracking, and it adds nothing you entered. It is
+on by default, and you can turn it off with the switch in Doctor report. The first page of the report has always said
+"Made with Migrely" with the date it was made, and from version 1.7.0 it is printed in the report's language too; that
 stays when the switch is off.
+
+The words Migrely itself prints in the report, such as headings and labels, are in the language you choose. What you
+typed yourself, such as notes, your own symptoms and triggers and medication names, stays as you wrote it. The
+spreadsheet file (CSV) stays in English.
 
 ## Notifications
 
