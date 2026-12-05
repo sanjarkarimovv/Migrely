@@ -48,12 +48,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -63,6 +65,7 @@ import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.architecture.ui.view.ScreenLeaveObserver
 import com.migrely.app.designsystem.icon.MigrelyIcons
+import com.migrely.app.designsystem.language.OwnLanguageName
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
 import com.migrely.app.designsystem.layout.ownWords
@@ -79,6 +82,7 @@ import com.migrely.app.designsystem.theme.MigrelyTheme
 import com.migrely.app.settings.presentation.model.SettingsViewState
 import com.migrely.app.settings.ui.R
 import com.migrely.app.settings.ui.di.SettingsDependencies
+import com.migrely.app.settings.ui.model.AppLanguageUiModel
 import com.migrely.app.settings.ui.model.ExternalAppResultUiModel
 import com.migrely.app.settings.ui.model.SettingsEventUiModel
 import com.migrely.app.settings.ui.model.SettingsMessageUiModel
@@ -95,13 +99,14 @@ private const val READING_MILLIS = 8_000L
 /** "Share and rate" fades and folds in this time (ux section 1, design D5). */
 private const val SECTION_MOTION_MILLIS = 200
 
-/** Callbacks from the Settings screen. [onTheme] opens its dialog. */
+/** Callbacks from the Settings screen. [onTheme] and [onLanguage] open their dialogs. */
 data class SettingsActions(
     val onBack: () -> Unit,
     val onReminders: () -> Unit,
     val onPeriodTracking: (Boolean) -> Unit,
     val onYourData: () -> Unit,
     val onTheme: () -> Unit,
+    val onLanguage: () -> Unit,
     val onWarningSigns: () -> Unit,
     val onAboutMigrely: () -> Unit,
     val onPrivacy: () -> Unit,
@@ -147,6 +152,9 @@ fun SettingsDependencies.Settings(
     }
     // Kept across a rotation.
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    val languageFocus = remember { FocusRequester() }
+    val languagePickFocus = rememberLanguagePickFocus(ready = settings != null, row = languageFocus)
     val context = LocalContext.current
     val launcher = remember(context) { ExternalAppLauncher(context::startActivity) }
     val shareText = stringResource(R.string.settings_share_text, SHARE_LINK)
@@ -155,7 +163,11 @@ fun SettingsDependencies.Settings(
     LaunchedEffect(settingsEventPresenter, launcher) {
         settingsEventPresenter.events.collect { event ->
             when (event) {
-                SettingsEventUiModel.NotSaved -> show(SettingsMessageUiModel.NotSaved)
+                SettingsEventUiModel.NotSaved -> {
+                    // Nothing is recreated: the language stays (EC-L10N-60).
+                    languagePickFocus.onNotApplied()
+                    show(SettingsMessageUiModel.NotSaved)
+                }
                 SettingsEventUiModel.OpenShareSheet -> if (
                     launcher.share(shareText, shareSubject, shareChooser) ==
                     ExternalAppResultUiModel.NothingCouldOpen
@@ -188,6 +200,7 @@ fun SettingsDependencies.Settings(
             onPeriodTracking = settingsViewModel::onPeriodTrackingAction,
             onYourData = settingsViewModel::onYourDataAction,
             onTheme = { choosingTheme = true },
+            onLanguage = { choosingLanguage = true },
             onWarningSigns = settingsViewModel::onWarningSignsAction,
             onAboutMigrely = settingsViewModel::onAboutMigrelyAction,
             onPrivacy = settingsViewModel::onPrivacyAction,
@@ -214,8 +227,22 @@ fun SettingsDependencies.Settings(
             }
         },
         modifier = modifier,
-        premiumSection = premiumSection
+        premiumSection = premiumSection,
+        languageFocus = languageFocus
     )
+    if (choosingLanguage && settings != null) {
+        LanguageDialog(
+            current = settings.language,
+            onChoose = { language ->
+                choosingLanguage = false
+                if (language != settings.language) languagePickFocus.onPicked()
+                settingsViewModel.onLanguageAction(
+                    appLanguageUiToPresentationMapper.toPresentation(language)
+                )
+            },
+            onDismiss = { choosingLanguage = false }
+        )
+    }
     if (choosingTheme && settings != null) {
         ThemeDialog(
             current = settings.theme,
@@ -243,7 +270,8 @@ fun SettingsContents(
     messages: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     premiumSection: @Composable () -> Unit = {},
-    openingGuard: OpeningGuard = rememberOpeningGuard()
+    openingGuard: OpeningGuard = rememberOpeningGuard(),
+    languageFocus: FocusRequester = remember { FocusRequester() }
 ) {
     MessageLayout(
         message = messages,
@@ -278,6 +306,7 @@ fun SettingsContents(
         Column(Modifier.fillMaxSize()) {
             Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
                 PageScroll {
+                    val scroll = rememberScrollState()
                     Column(
                         modifier = Modifier
                             .widthIn(max = CONTENT_MAX_WIDTH)
@@ -287,11 +316,13 @@ fun SettingsContents(
                                     WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
                                 )
                             )
-                            .pageScroll(rememberScrollState())
+                            // After a recreate (a language pick, a rotation) the page starts from Loading, which is
+                            // shorter: scrolling only once the settings are read keeps the restored place (ux 170).
+                            .then(if (settings != null) Modifier.pageScroll(scroll) else Modifier)
                             .padding(bottom = 16.dp)
                     ) {
                         premiumSection()
-                        SettingsItems(settings, actions, openingGuard)
+                        SettingsItems(settings, actions, openingGuard, languageFocus)
                     }
                 }
             }
@@ -303,7 +334,8 @@ fun SettingsContents(
 private fun SettingsItems(
     settings: SettingsUiModel?,
     actions: SettingsActions,
-    openingGuard: OpeningGuard
+    openingGuard: OpeningGuard,
+    languageFocus: FocusRequester
 ) {
     val licencesFocus = remember { FocusRequester() }
     SectionHeader(stringResource(R.string.settings_section_diary))
@@ -332,6 +364,15 @@ private fun SettingsItems(
             summary = stringResource(settings.theme.label()),
             onClick = actions.onTheme,
             opensScreen = false
+        )
+        // The globe and the language's own name let a person who cannot read the screen find it (D310, ux section 1).
+        LinkRow(
+            title = stringResource(R.string.settings_language),
+            summary = settings.language.label(),
+            onClick = actions.onLanguage,
+            modifier = Modifier.focusRequester(languageFocus),
+            opensScreen = false,
+            icon = MigrelyIcons.Language
         )
     }
     SectionHeader(stringResource(R.string.settings_section_help))
@@ -462,6 +503,22 @@ internal fun rememberOpeningGuard(): OpeningGuard {
     return guard
 }
 
+/**
+ * The label of a language choice, as the row and the dialog show it: the phone's in the app's language, each language in
+ * its own, marked so TalkBack says it in that language (EC-L10N-59).
+ */
+@Composable
+internal fun AppLanguageUiModel.label(): AnnotatedString = when (this) {
+    AppLanguageUiModel.MatchPhone -> AnnotatedString(
+        stringResource(R.string.settings_language_system)
+    )
+    AppLanguageUiModel.German -> OwnLanguageName.German.annotated()
+    AppLanguageUiModel.English -> OwnLanguageName.English.annotated()
+    AppLanguageUiModel.Spanish -> OwnLanguageName.Spanish.annotated()
+    AppLanguageUiModel.French -> OwnLanguageName.French.annotated()
+    AppLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese.annotated()
+}
+
 /** The label of a theme choice, as the row and the dialog show it. */
 internal fun ThemeUiModel.label() = when (this) {
     ThemeUiModel.Dark -> R.string.settings_theme_dark
@@ -499,7 +556,12 @@ private fun SwitchRow(
             .ownWords(title)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        RowTexts(title, summary, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+        RowTexts(
+            title,
+            AnnotatedString(summary),
+            MaterialTheme.colorScheme.onSurface,
+            Modifier.weight(1f)
+        )
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -508,10 +570,6 @@ private fun SwitchRow(
     }
 }
 
-/**
- * A row that opens a screen, with a chevron, or a dialog or another app, without one. [onClickLabel] names the action
- * for TalkBack ("Double-tap to …"); null keeps the system's words.
- */
 @Composable
 private fun LinkRow(
     title: String,
@@ -522,6 +580,32 @@ private fun LinkRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     onClickLabel: String? = null,
     enabled: Boolean = true
+) = LinkRow(
+    title = title,
+    summary = AnnotatedString(summary),
+    onClick = onClick,
+    modifier = modifier,
+    opensScreen = opensScreen,
+    titleColor = titleColor,
+    onClickLabel = onClickLabel,
+    enabled = enabled
+)
+
+/**
+ * A row that opens a screen, with a chevron, or a dialog or another app, without one. [onClickLabel] names the action
+ * for TalkBack ("Double-tap to …"); null keeps the system's words. [icon] leads the row when given; the title says it.
+ */
+@Composable
+private fun LinkRow(
+    title: String,
+    summary: AnnotatedString,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    opensScreen: Boolean = true,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    onClickLabel: String? = null,
+    enabled: Boolean = true,
+    icon: ImageVector? = null
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -537,6 +621,14 @@ private fun LinkRow(
             .ownWords(title)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
+        if (icon != null) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 16.dp)
+            )
+        }
         RowTexts(title, summary, titleColor, Modifier.weight(1f))
         if (opensScreen) {
             Icon(
@@ -560,12 +652,22 @@ private fun ValueRow(title: String, value: String) {
             .ownWords(title)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        RowTexts(title, value, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+        RowTexts(
+            title,
+            AnnotatedString(value),
+            MaterialTheme.colorScheme.onSurface,
+            Modifier.weight(1f)
+        )
     }
 }
 
 @Composable
-private fun RowTexts(title: String, summary: String, titleColor: Color, modifier: Modifier) {
+private fun RowTexts(
+    title: String,
+    summary: AnnotatedString,
+    titleColor: Color,
+    modifier: Modifier
+) {
     Column(modifier) {
         // The row says both from its own node (#255).
         Text(
@@ -583,10 +685,11 @@ private fun RowTexts(title: String, summary: String, titleColor: Color, modifier
 }
 
 internal val PREVIEW_SETTINGS_ACTIONS =
-    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 internal val PREVIEW_SETTINGS = SettingsUiModel(
     periodTracking = true,
     theme = ThemeUiModel.Dark,
+    language = AppLanguageUiModel.MatchPhone,
     version = "0.1.0",
     showShareAndRate = true
 )

@@ -1,9 +1,11 @@
 package com.migrely.app.settings.ui.mapper
 
+import com.migrely.app.settings.presentation.model.AppLanguagePresentationModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationNotification
 import com.migrely.app.settings.presentation.model.SettingsViewState
 import com.migrely.app.settings.presentation.model.ThemePresentationModel
+import com.migrely.app.settings.ui.model.AppLanguageUiModel
 import com.migrely.app.settings.ui.model.SettingsEventUiModel
 import com.migrely.app.settings.ui.model.SettingsUiModel
 import com.migrely.app.settings.ui.model.ThemeUiModel
@@ -20,19 +22,26 @@ import org.junit.runners.Parameterized
 class SettingsUiMappersTest {
     @Test
     fun `When mapping the state then nothing while loading, then the settings`() {
-        val mapper = SettingsViewStateUiMapper(ThemeUiMapper())
+        val mapper = SettingsViewStateUiMapper(ThemeUiMapper(), AppLanguageUiMapper())
 
         assertNull(mapper.toUi(SettingsViewState.Loading))
         assertEquals(
             SettingsUiModel(
                 periodTracking = false,
                 theme = ThemeUiModel.Light,
+                language = AppLanguageUiModel.Portuguese,
                 version = "1.2.0",
                 showShareAndRate = false
             ),
             mapper.toUi(
                 SettingsViewState.Ready(
-                    SettingsPresentationModel(false, ThemePresentationModel.Light, "1.2.0", false)
+                    SettingsPresentationModel(
+                        false,
+                        ThemePresentationModel.Light,
+                        AppLanguagePresentationModel.Portuguese,
+                        "1.2.0",
+                        false
+                    )
                 )
             )
         )
@@ -74,5 +83,30 @@ class ThemeUiMappersTest(
     fun `When mapping either way then the same theme`() {
         assertEquals(ui, ThemeUiMapper().toUi(presentation))
         assertEquals(presentation, ThemeUiToPresentationMapper().toPresentation(ui))
+    }
+}
+
+@RunWith(Parameterized::class)
+class AppLanguageUiMappersTest(
+    private val presentation: AppLanguagePresentationModel,
+    private val ui: AppLanguageUiModel
+) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0} is {1}")
+        fun parameters() = listOf(
+            arrayOf(AppLanguagePresentationModel.MatchPhone, AppLanguageUiModel.MatchPhone),
+            arrayOf(AppLanguagePresentationModel.English, AppLanguageUiModel.English),
+            arrayOf(AppLanguagePresentationModel.German, AppLanguageUiModel.German),
+            arrayOf(AppLanguagePresentationModel.Spanish, AppLanguageUiModel.Spanish),
+            arrayOf(AppLanguagePresentationModel.Portuguese, AppLanguageUiModel.Portuguese),
+            arrayOf(AppLanguagePresentationModel.French, AppLanguageUiModel.French)
+        )
+    }
+
+    @Test
+    fun `When mapping either way then the same language`() {
+        assertEquals(ui, AppLanguageUiMapper().toUi(presentation))
+        assertEquals(presentation, AppLanguageUiToPresentationMapper().toPresentation(ui))
     }
 }

@@ -1,6 +1,7 @@
 package com.migrely.app.settings.domain.usecase
 
 import com.migrely.app.coroutine.CoroutineContextProvider
+import com.migrely.app.settings.domain.model.AppLanguageDomainModel
 import com.migrely.app.settings.domain.model.AppearanceDomainModel
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
@@ -30,6 +31,7 @@ class SettingsUseCasesTest {
         val settings = SettingsDomainModel(
             periodTracking = false,
             theme = ThemeDomainModel.Light,
+            language = AppLanguageDomainModel.Spanish,
             version = "1.2.0",
             attackInProgress = false
         )

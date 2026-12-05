@@ -68,7 +68,19 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("de-DE,en-US", "de-DE", DayOfWeek.MONDAY),
             // A regional Sunday in German.
             arrayOf<Any?>("de-DE-u-fw-sun", "de-DE-u-fw-sun", DayOfWeek.SUNDAY),
-            arrayOf<Any?>("ru-RU-u-fw-sun,de-AT", "de-AT-u-fw-sun", DayOfWeek.SUNDAY)
+            arrayOf<Any?>("ru-RU-u-fw-sun,de-AT", "de-AT-u-fw-sun", DayOfWeek.SUNDAY),
+            // A language picked in Settings comes first, by Android 13's LocaleManager or, below it, by PhoneLanguages
+            // (D310). A pick with no region formats with the phone's country, and the week starts where the phone's
+            // does, as Match the phone and the PDF (D309) do. A region from Android's App language page is kept.
+            arrayOf<Any?>("en,ru-RU", "en-RU", DayOfWeek.MONDAY),
+            arrayOf<Any?>("de,ru-RU", "de-RU", DayOfWeek.MONDAY),
+            arrayOf<Any?>("en,de-DE", "en-DE", DayOfWeek.MONDAY),
+            arrayOf<Any?>("fr,en-US", "fr-US", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("fr,ru-RU", "fr-RU", DayOfWeek.MONDAY),
+            arrayOf<Any?>("pt,en-US", "pt-US", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("en,ru-RU-u-fw-sun", "en-RU-u-fw-sun", DayOfWeek.SUNDAY),
+            arrayOf<Any?>("en-GB,ru-RU", "en-GB", DayOfWeek.MONDAY),
+            arrayOf<Any?>("es-ES,en-US", "es-ES", DayOfWeek.MONDAY)
         )
     }
 
@@ -118,8 +130,9 @@ class FormattingLocaleResolverMoreLanguagesTest(
             // English ahead: today's rule on the first language, unchanged.
             arrayOf<Any?>("ru-RU,en-US,fr-FR", "en-RU", DayOfWeek.MONDAY),
             arrayOf<Any?>("ru-RU,en-US", "en-RU", DayOfWeek.MONDAY),
-            // Android 13's per-app Español on an English (United States) phone: the tag as given.
-            arrayOf<Any?>("es,en-US", "es", firstDayOf("es")),
+            // Android 13's per-app Español with no region on an English (United States) phone: the phone's country,
+            // as a pick in Settings, which writes this same tag (D310, lead decision on review M1; was "es").
+            arrayOf<Any?>("es,en-US", "es-US", DayOfWeek.SUNDAY),
             // A first day chosen in Android's regional preferences stays.
             arrayOf<Any?>("pt-BR-u-fw-mon", "pt-BR-u-fw-mon", DayOfWeek.MONDAY),
             // German and English as before.

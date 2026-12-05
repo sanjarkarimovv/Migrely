@@ -1,7 +1,9 @@
 package com.migrely.app.settings.presentation.mapper
 
+import com.migrely.app.settings.domain.model.AppLanguageDomainModel
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.ThemeDomainModel
+import com.migrely.app.settings.presentation.model.AppLanguagePresentationModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationModel
 import com.migrely.app.settings.presentation.model.ThemePresentationModel
 import org.junit.Assert.assertEquals
@@ -14,9 +16,24 @@ class SettingsPresentationMapperTest {
     fun `When mapping then Track periods, the theme and the version as they are`() {
         listOf(true, false).forEach {
             assertEquals(
-                SettingsPresentationModel(it, ThemePresentationModel.System, "1.2.0", true),
-                SettingsPresentationMapper(ThemePresentationMapper()).toPresentation(
-                    SettingsDomainModel(it, ThemeDomainModel.System, "1.2.0", false)
+                SettingsPresentationModel(
+                    it,
+                    ThemePresentationModel.System,
+                    AppLanguagePresentationModel.German,
+                    "1.2.0",
+                    true
+                ),
+                SettingsPresentationMapper(
+                    ThemePresentationMapper(),
+                    AppLanguagePresentationMapper()
+                ).toPresentation(
+                    SettingsDomainModel(
+                        it,
+                        ThemeDomainModel.System,
+                        AppLanguageDomainModel.German,
+                        "1.2.0",
+                        false
+                    )
                 )
             )
         }
@@ -28,8 +45,17 @@ class SettingsPresentationMapperTest {
             assertEquals(
                 "attack in progress: $attack",
                 shown,
-                SettingsPresentationMapper(ThemePresentationMapper()).toPresentation(
-                    SettingsDomainModel(true, ThemeDomainModel.Dark, "1.4.0", attack)
+                SettingsPresentationMapper(
+                    ThemePresentationMapper(),
+                    AppLanguagePresentationMapper()
+                ).toPresentation(
+                    SettingsDomainModel(
+                        true,
+                        ThemeDomainModel.Dark,
+                        AppLanguageDomainModel.MatchPhone,
+                        "1.4.0",
+                        attack
+                    )
                 ).showShareAndRate
             )
         }
@@ -55,5 +81,30 @@ class ThemeMappersTest(
     fun `When mapping either way then the same theme`() {
         assertEquals(presentation, ThemePresentationMapper().toPresentation(domain))
         assertEquals(domain, ThemeDomainMapper().toDomain(presentation))
+    }
+}
+
+@RunWith(Parameterized::class)
+class AppLanguageMappersTest(
+    private val domain: AppLanguageDomainModel,
+    private val presentation: AppLanguagePresentationModel
+) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0} is {1}")
+        fun parameters() = listOf(
+            arrayOf(AppLanguageDomainModel.MatchPhone, AppLanguagePresentationModel.MatchPhone),
+            arrayOf(AppLanguageDomainModel.English, AppLanguagePresentationModel.English),
+            arrayOf(AppLanguageDomainModel.German, AppLanguagePresentationModel.German),
+            arrayOf(AppLanguageDomainModel.Spanish, AppLanguagePresentationModel.Spanish),
+            arrayOf(AppLanguageDomainModel.Portuguese, AppLanguagePresentationModel.Portuguese),
+            arrayOf(AppLanguageDomainModel.French, AppLanguagePresentationModel.French)
+        )
+    }
+
+    @Test
+    fun `When mapping either way then the same language`() {
+        assertEquals(presentation, AppLanguagePresentationMapper().toPresentation(domain))
+        assertEquals(domain, AppLanguageDomainMapper().toDomain(presentation))
     }
 }

@@ -4,6 +4,7 @@ import com.migrely.app.datasource.backup.datasource.BackupDataSource
 import com.migrely.app.datasource.backupfile.datasource.BackupFileDataSource
 import com.migrely.app.datasource.exception.DatabaseDataException
 import com.migrely.app.datasource.exception.FileDataException
+import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.notification.datasource.NotificationDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
@@ -29,6 +30,7 @@ class DeleteAllDataRepositoryTest {
     private val backupFileDataSource: BackupFileDataSource = mock()
     private val reportDocumentDataSource: ReportDocumentDataSource = mock()
     private val premiumCheckScheduleDataSource: PremiumCheckScheduleDataSource = mock()
+    private val appLanguageDataSource: AppLanguageDataSource = mock()
     private val classUnderTest = DeleteAllDataRepository(
         reminderScheduleDataSource,
         notificationDataSource,
@@ -37,7 +39,8 @@ class DeleteAllDataRepositoryTest {
         unsavedMarksDataSource,
         backupFileDataSource,
         reportDocumentDataSource,
-        premiumCheckScheduleDataSource
+        premiumCheckScheduleDataSource,
+        appLanguageDataSource
     )
 
     @Test
@@ -86,18 +89,28 @@ class DeleteAllDataRepositoryTest {
         assertEquals(SettingsWriteResultDomainModel.Done, classUnderTest.deletePreferences())
 
         // As on a new install in this process too (#278, D197): no unsaved paywall, rating or safety-card mark is left.
-        inOrder(preferencesDataSource, unsavedMarksDataSource) {
+        // The language matches the phone again, which Android 13 and newer keep outside the file (D310, EC-L10N-57).
+        inOrder(preferencesDataSource, unsavedMarksDataSource, appLanguageDataSource) {
             verify(preferencesDataSource).clear()
             verify(unsavedMarksDataSource).clear()
+            verify(appLanguageDataSource).resetAppLanguage()
         }
     }
 
     @Test
-    fun `Given the settings cannot be deleted then the unsaved marks stay, as stored ones do`() {
+    fun `Given the settings cannot be deleted then the unsaved marks and the language stay`() {
         whenever(preferencesDataSource.clear()).doThrow(FileDataException())
 
         assertEquals(SettingsWriteResultDomainModel.Failed, classUnderTest.deletePreferences())
 
         verify(unsavedMarksDataSource, never()).clear()
+        verify(appLanguageDataSource, never()).resetAppLanguage()
+    }
+
+    @Test
+    fun `Given the language cannot be reset then the step failed, and trying again finishes it`() {
+        whenever(appLanguageDataSource.resetAppLanguage()).doThrow(FileDataException())
+
+        assertEquals(SettingsWriteResultDomainModel.Failed, classUnderTest.deletePreferences())
     }
 }

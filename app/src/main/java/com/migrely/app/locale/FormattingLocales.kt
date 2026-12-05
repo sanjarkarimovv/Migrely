@@ -30,7 +30,7 @@ import java.util.Locale
  */
 class FormattingLocales(
     private val resolver: FormattingLocaleResolver = FormattingLocaleResolver(),
-    private val phoneLanguages: (Context) -> PhoneLanguages = PhoneLanguages::of
+    private val phoneLanguages: (Context) -> PhoneLanguages = { PhoneLanguages.of(it) { null } }
 ) {
     // Written on the main thread, read by the formatters on any thread.
     @Volatile
