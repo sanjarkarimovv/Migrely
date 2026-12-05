@@ -31,7 +31,7 @@ EC-L10N-05, EC-L10N-31, D195, D304, D310).
 
 ### Requirement: Choosing the language in Settings
 Settings › Language SHALL open a single choice of "Match the phone" and English, Deutsch, Español, Português (Brasil) and
-Français, each name in its own language and spoken in it by TalkBack. A pick SHALL apply at once and keep the screen's
+Français, each name in its own language and marked with its own language for screen readers. A pick SHALL apply at once and keep the screen's
 state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC-L10N-47, EC-L10N-50, EC-L10N-52).
 
 #### Scenario: German on Android 13 or newer
@@ -57,8 +57,9 @@ state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC
 
 #### Scenario: Accessible list
 - **WHEN** TalkBack, a keyboard, 200% font, landscape or Android 8.0 is used
-- **THEN** each name is spoken in its own language with "selected" on the current one, the list scrolls, no name is cut,
-  and Tab and Enter pick (EC-L10N-59)
+- **THEN** each name carries a `LocaleSpan` of its own language, and the language it is spoken in depends on the screen
+  reader (TalkBack 16 uses the app's voice, a known limit); "selected" is on the current one, the list scrolls, no name
+  is cut, and Tab and Enter pick (EC-L10N-59)
 
 #### Scenario: A pick that cannot be saved
 - **WHEN** on Android 8 to 12 storage is full when the user picks a language, or the user taps twice quickly
@@ -80,6 +81,24 @@ CSV separator SHALL still follow the phone (BRD D310 (2), EC-L10N-49, EC-L10N-55
 #### Scenario: CSV separator
 - **WHEN** the phone is in English (United States), German is picked on Android 10 and the CSV is exported
 - **THEN** the columns are separated by commas, as on that phone before
+
+### Requirement: A picked language keeps the phone's region
+A language picked in Settings SHALL be stored without a region and SHALL format dates, times, numbers and the week with
+the phone's region, as D309 does for the PDF. A regional tag set on the system page SHALL be kept as it is, and picking
+the language already checked SHALL change nothing (BRD D310 (9), EC-L10N-61).
+
+#### Scenario: English on a Russian phone
+- **WHEN** the phone is ru-RU and the user picks English
+- **THEN** Migrely is English with ru-RU formats, en-RU: the week starts on Monday and a date reads "6 Dec", the same as
+  "Match the phone" gives (EC-L10N-61)
+
+#### Scenario: German on a Russian phone
+- **WHEN** the phone is ru-RU and the user picks Deutsch
+- **THEN** Migrely is German with the formats of de-RU (EC-L10N-61)
+
+#### Scenario: A regional tag from the system page
+- **WHEN** English (United Kingdom) was set for Migrely on the system page and Settings › Language shows English checked
+- **THEN** en-GB stays, and tapping the checked English changes nothing and recreates nothing (EC-L10N-61)
 
 ### Requirement: Every language is installed
 The app bundle SHALL not split resources by language and SHALL keep only English, German, Spanish, Portuguese and French
