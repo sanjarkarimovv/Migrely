@@ -9,6 +9,7 @@ import com.migrely.app.history.domain.model.SetDayMarkResultDomainModel
 import com.migrely.app.history.domain.model.UndoResultDomainModel
 import com.migrely.app.history.domain.usecase.GetHistoryMonthUseCase
 import com.migrely.app.history.domain.usecase.HasPremiumUseCase
+import com.migrely.app.history.domain.usecase.MarkSafetyCardShownUseCase
 import com.migrely.app.history.domain.usecase.RestoreDeletedAttackUseCase
 import com.migrely.app.history.domain.usecase.SetDayMarkUseCase
 import com.migrely.app.history.presentation.mapper.HistoryMonthPresentationMapper
@@ -36,6 +37,7 @@ class HistoryViewModel(
     private val restoreDeletedAttackUseCase: RestoreDeletedAttackUseCase,
     private val setDayMarkUseCase: SetDayMarkUseCase,
     private val hasPremiumUseCase: HasPremiumUseCase,
+    private val markSafetyCardShownUseCase: MarkSafetyCardShownUseCase,
     private val historyMonthPresentationMapper: HistoryMonthPresentationMapper,
     useCaseExecutor: UseCaseExecutor
 ) : BaseViewModel<HistoryViewState, HistoryPresentationNotification>(useCaseExecutor) {
@@ -80,6 +82,12 @@ class HistoryViewModel(
     /** Marks or unmarks [day] as pain-free, then loads [month] again (BRD DAY-F2, EC-DAY-01). */
     fun onPainFreeAction(month: YearMonth?, day: LocalDate, marked: Boolean) =
         setMark(month, SetDayMarkRequestDomainModel(day, DayMarkKindDomainModel.PainFree, marked))
+
+    /**
+     * The "15 or more migraine days" notice appeared: its moment is kept, so no rating is asked for until 3 days after
+     * it last showed (BRD D188, D306, EC-REV-21).
+     */
+    fun onChronicNoticeShown() = markSafetyCardShownUseCase()
 
     fun onLeaveAction() = emitNavigationEvent(HistoryPresentationNavigationEvent.OnLeave)
 

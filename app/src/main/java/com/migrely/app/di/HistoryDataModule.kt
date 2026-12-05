@@ -5,11 +5,13 @@ import com.migrely.app.datasource.clock.datasource.ClockDataSource
 import com.migrely.app.datasource.daymark.datasource.DayMarkDataSource
 import com.migrely.app.datasource.medication.datasource.MedicationDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
+import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.history.data.mapper.AttackMedicationIntakeDomainMapper
 import com.migrely.app.history.data.mapper.DayMarkDomainMapper
 import com.migrely.app.history.data.mapper.HistoryAttackDomainMapper
 import com.migrely.app.history.data.mapper.ZoneDomainMapper
 import com.migrely.app.history.data.repository.HistoryRepository
+import com.migrely.app.history.data.repository.SafetyCardRepository
 import com.migrely.app.history.domain.repository.GetAttackMedicationIntakesRepository
 import com.migrely.app.history.domain.repository.GetAttacksTouchingRepository
 import com.migrely.app.history.domain.repository.GetCurrentTimeRepository
@@ -20,6 +22,7 @@ import com.migrely.app.history.domain.repository.GetEarliestDayMarkRepository
 import com.migrely.app.history.domain.repository.GetPeriodTrackingRepository
 import com.migrely.app.history.domain.repository.GetRecentlyDeletedAttackRepository
 import com.migrely.app.history.domain.repository.HasPremiumRepository
+import com.migrely.app.history.domain.repository.MarkSafetyCardShownRepository
 import com.migrely.app.history.domain.repository.RestoreDeletedAttackRepository
 import com.migrely.app.history.domain.repository.SetDayMarkRepository
 import dagger.Module
@@ -104,4 +107,16 @@ internal object HistoryDataModule {
     fun providesRestoreDeletedAttackRepository(
         repository: HistoryRepository
     ): RestoreDeletedAttackRepository = repository
+
+    /** The moment the "15 or more migraine days" notice appeared (BRD D188, D306). */
+    @Provides
+    fun providesHistoryMarkSafetyCardShownRepository(
+        preferencesDataSource: PreferencesDataSource,
+        unsavedMarksDataSource: UnsavedMarksDataSource,
+        clockDataSource: ClockDataSource
+    ): MarkSafetyCardShownRepository = SafetyCardRepository(
+        preferencesDataSource,
+        unsavedMarksDataSource,
+        clockDataSource
+    )
 }
