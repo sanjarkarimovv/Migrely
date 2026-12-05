@@ -14,7 +14,10 @@ enum class ReviewFlowResultDomainModel {
     Unavailable
 }
 
-/** When the first-10 card, "Still going?" or the medication overuse card last appeared (BRD D188, EC-REV-14). */
+/**
+ * When the first-10 card, "Still going?", the medication overuse card or History's "15 or more days" notice last
+ * appeared (BRD D188, D306, EC-REV-14, EC-REV-21).
+ */
 sealed interface LastSafetyCardDomainModel {
     data object Never : LastSafetyCardDomainModel
 
@@ -22,4 +25,15 @@ sealed interface LastSafetyCardDomainModel {
 
     /** The mark could not be read; the rules take it as recent. */
     data object Unknown : LastSafetyCardDomainModel
+}
+
+/** The latest logged end of a migraine that is not deleted (BRD D306). */
+sealed interface LatestMigraineEndDomainModel {
+    /** No migraine has ended, or every ended one is deleted. */
+    data object None : LatestMigraineEndDomainModel
+
+    data class EndedAt(val at: Instant) : LatestMigraineEndDomainModel
+
+    /** The migraines could not be read; the rules take it as no. */
+    data object Unknown : LatestMigraineEndDomainModel
 }

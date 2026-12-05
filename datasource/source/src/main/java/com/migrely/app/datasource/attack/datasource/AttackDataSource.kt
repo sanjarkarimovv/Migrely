@@ -30,6 +30,9 @@ interface AttackDataSource {
      */
     fun inProgressChanges(): Flow<Boolean>
 
+    /** The latest end of a migraine that is not deleted, even one dated after now; null when none ended (BRD D306). */
+    fun latestEnd(): Instant?
+
     fun byId(attackId: String): AttackDataModel?
 
     /** Ended attacks that overlap `[from, to)`. */

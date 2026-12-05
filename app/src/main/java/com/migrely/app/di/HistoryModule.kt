@@ -12,10 +12,12 @@ import com.migrely.app.history.domain.repository.GetEarliestDayMarkRepository
 import com.migrely.app.history.domain.repository.GetPeriodTrackingRepository
 import com.migrely.app.history.domain.repository.GetRecentlyDeletedAttackRepository
 import com.migrely.app.history.domain.repository.HasPremiumRepository
+import com.migrely.app.history.domain.repository.MarkSafetyCardShownRepository
 import com.migrely.app.history.domain.repository.RestoreDeletedAttackRepository
 import com.migrely.app.history.domain.repository.SetDayMarkRepository
 import com.migrely.app.history.domain.usecase.GetHistoryMonthUseCase
 import com.migrely.app.history.domain.usecase.HasPremiumUseCase
+import com.migrely.app.history.domain.usecase.MarkSafetyCardShownUseCase
 import com.migrely.app.history.domain.usecase.RestoreDeletedAttackUseCase
 import com.migrely.app.history.domain.usecase.SetDayMarkUseCase
 import com.migrely.app.history.presentation.mapper.HistoryAttackPresentationMapper
@@ -96,6 +98,7 @@ internal object HistoryModule {
         restoreDeletedAttackUseCase: RestoreDeletedAttackUseCase,
         setDayMarkUseCase: SetDayMarkUseCase,
         hasPremiumUseCase: HasPremiumUseCase,
+        markSafetyCardShownUseCase: MarkSafetyCardShownUseCase,
         historyMonthPresentationMapper: HistoryMonthPresentationMapper,
         useCaseExecutor: UseCaseExecutor
     ) = HistoryViewModel(
@@ -103,9 +106,16 @@ internal object HistoryModule {
         restoreDeletedAttackUseCase,
         setDayMarkUseCase,
         hasPremiumUseCase,
+        markSafetyCardShownUseCase,
         historyMonthPresentationMapper,
         useCaseExecutor
     )
+
+    @Provides
+    fun providesHistoryMarkSafetyCardShownUseCase(
+        markSafetyCardShownRepository: MarkSafetyCardShownRepository,
+        coroutineContextProvider: CoroutineContextProvider
+    ) = MarkSafetyCardShownUseCase(markSafetyCardShownRepository, coroutineContextProvider)
 
     @Provides
     fun providesMonthSkyViewModel(

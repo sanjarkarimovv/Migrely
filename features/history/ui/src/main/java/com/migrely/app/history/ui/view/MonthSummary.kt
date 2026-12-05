@@ -13,6 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -38,13 +41,15 @@ import java.time.LocalDate
  * The month's numbers under the calendar (BRD D53–D56): "October so far" for the current month. The chronic notice and
  * the progress message follow them (D54, D55). Each number is one node for screen readers, read as "Migraine days: 6".
  * [overuseIndicator] follows the numbers in the current month only: `:app` fills it with the medication feature's
- * standing indicator (D59), so History knows nothing about medications.
+ * standing indicator (D59), so History knows nothing about medications. [onChronicNoticeShown] runs each time the
+ * chronic notice enters the screen, so no rating follows it for 3 days (D188, D306).
  */
 @Composable
 internal fun MonthSummary(
     month: HistoryMonthUiModel,
     timeUiFormatter: HistoryTimeUiFormatter,
     overuseIndicator: @Composable () -> Unit,
+    onChronicNoticeShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val stats = month.stats
@@ -85,7 +90,7 @@ internal fun MonthSummary(
             )
             // The last 30 days are not a month, so only the current month carries them (BRD D59).
             if (current) overuseIndicator()
-            if (stats.chronic) ChronicNotice(name)
+            if (stats.chronic) ChronicNotice(name, onChronicNoticeShown)
             stats.progress?.let {
                 ProgressLine(it, timeUiFormatter, Modifier.padding(top = 8.dp))
             }
@@ -120,7 +125,9 @@ private fun StatRow(label: String, value: String, spokenValue: String = value) {
 
 /** A calm notice, not a warning: no warning colour and no blame (BRD STA-F2, G1, D54). */
 @Composable
-private fun ChronicNotice(monthName: String) {
+private fun ChronicNotice(monthName: String, onShown: () -> Unit) {
+    val shown by rememberUpdatedState(onShown)
+    LaunchedEffect(Unit) { shown() }
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

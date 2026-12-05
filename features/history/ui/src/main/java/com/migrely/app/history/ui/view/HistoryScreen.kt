@@ -141,6 +141,7 @@ fun HistoryDependencies.History(
             onBack = historyViewModel::onLeaveAction,
             onReport = historyViewModel::onReportAction,
             onInsights = historyViewModel::onInsightsAction,
+            onChronicNoticeShown = historyViewModel::onChronicNoticeShown,
             onPreviousMonth = { shown?.let { showMonth(it.yearMonth().minusMonths(1)) } },
             onNextMonth = { shown?.let { showMonth(it.yearMonth().plusMonths(1)) } },
             onDay = { epochDay ->
@@ -194,7 +195,8 @@ data class HistoryActions(
     val onPeriod: (epochDay: Long, marked: Boolean) -> Unit = { _, _ -> },
     val onPainFree: (epochDay: Long, marked: Boolean) -> Unit = { _, _ -> },
     val onReport: () -> Unit = {},
-    val onInsights: () -> Unit = {}
+    val onInsights: () -> Unit = {},
+    val onChronicNoticeShown: () -> Unit = {}
 )
 
 private val HistoryViewStateUiModel.month: HistoryMonthUiModel?
@@ -314,6 +316,7 @@ private fun MonthContents(
                 month = month,
                 timeUiFormatter = mappers.historyTimeUiFormatter,
                 overuseIndicator = overuseIndicator,
+                onChronicNoticeShown = actions.onChronicNoticeShown,
                 modifier = Modifier.padding(top = 16.dp)
             )
         }
