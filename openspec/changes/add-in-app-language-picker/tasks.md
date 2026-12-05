@@ -38,6 +38,13 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
 - [ ] 3.2 Install test: `bundletool build-apks` from the release AAB, then `install-apks` on an English-only emulator.
   Pick Português and check 5 screens. Verify: screenshots and logcat with no missing-resource lines (EC-L10N-51).
 
+- [ ] 3.3 Privacy and backup, with change 70 task 3.4 and in the same 1.7.0 code PR (legal condition 1):
+  - `data-safety.md` line 33 names the Android 8–12 app-language choice in the app's settings file;
+  - Android's backup carries it through the existing `sharedpref` include; the JSON export does not;
+  - on Android 13+ it is the system's setting.
+  Verify: a unit test confirms the key's shared-preferences file is included in `data_extraction_rules.xml` and
+  `backup_rules.xml` and is not `migrely_entitlement.xml`. Legal reads the diff before merge.
+
 ## 4. Verify
 
 - [ ] 4.1 Gate. Verify: exit 0 with the test count.

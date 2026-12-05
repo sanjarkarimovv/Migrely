@@ -13,8 +13,10 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   Verify: the file exists, and its key count equals the resource keys.
 - [ ] 1.2 medical-reviewer, 2026-12-08: a PASS or CHANGE per key and language (TSV). The main session saves it to
   `migrely-work/pdf-l10n-170/medical-verdicts.tsv`. Verify: no CHANGE is left open.
-- [ ] 1.3 legal-finance-analyst, 2026-12-08: the disclaimers and the credit line in four languages. Verify: PASS with
-  the date.
+- [x] 1.3 legal-finance-analyst: the disclaimers and the credit line in four languages. Every row passed on 2026-12-06
+  (`migrely-work/pdf-l10n-170/legal-170.tsv`), with 6 conditions, which tasks 2.4, 2.5, 3.4, 3.5 and 3.6 carry. The
+  footer's "the patient" form is acceptable to legal, and medical-reviewer may still choose another word (condition 6).
+  Verify: the TSV is all PASS; the ICHD, 15-days and "helped" rows are medical's (M).
 - [ ] 1.4 ux-designer applies the CHANGEs, and medical-reviewer re-checks the changed keys. Verify: all keys PASS, by
   2026-12-09 end of day.
 
@@ -30,12 +32,15 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   which proves no English text changed.
 - [ ] 2.3 Translations: add the passed strings in de, es, pt and fr. Verify: `LocalizationCompletenessTest` is green;
   a script diffs the resource values against the PASS TSV with 0 differences.
-- [ ] 2.4 Fitting and glyphs (D4). Verify: `ReportFittingTest` per language and the glyph test are green, and a removed
-  glyph shows red.
+- [ ] 2.4 Fitting and glyphs (D4). The credit line ("Made with Migrely, …", es about 125 characters) and the first-page
+  "Made with Migrely on <date>." line each stay on one line in all 5 languages (legal condition 3). Verify:
+  `ReportFittingTest` per language, the glyph test and a one-line credit test for all 5 are green; a removed glyph and
+  a credit string lengthened past the width each show red.
 - [ ] 2.5 UI:
   - the "PDF language" control per ux;
   - remove `report_pdf_language_note`, `subscription_pdf_language_note` and `PdfLanguageNoteShownResolver`;
-  - the new `report_credit_switch_summary`;
+  - the new `report_credit_switch_summary`, with a test that its quoted line equals the PDF's credit line in each of
+    the 5 languages (legal condition 3);
   - the CSV line on "Your data".
   Verify: Compose tests for the control (TalkBack names through `LocaleSpan`, 200% font, keyboard), the paywall with no
   line, and a grep showing no "is in English" string left in the app resources.
@@ -54,24 +59,43 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   covers 1 PDF per language.
 - [ ] 3.3 `code-reviewer` on the PR; qa-engineer in the 1.7.0 QA pass (D311: no 2-hour cap). Verify: the verdicts.
 - [ ] 3.4 Privacy text, inside the 1.7.0 code PR rather than at rollout, because the policy must never say less than
-  the app stores (legal, 2026-12-06):
-  - `docs/release/privacy-policy.md` and `.html` ("what Migrely keeps", with a new effective date);
-  - `docs/release/data-safety.md` lines 33 and 35;
-  - both name the report language and, on Android 8–12, the app language as preferences kept on the phone, never sent.
-  legal-finance-analyst drafts the text and reads it before merge. One PR covers both change 70 and change 71: whichever
-  merges first carries it, and the other one adds its part.
+  the app stores. Legal PASS of 2026-12-06 (`migrely-work/pdf-l10n-170/legal-170.tsv`) holds only with all of this:
+  - `docs/release/privacy-policy.md` and `.html` line 53: the credit line and the first-page "Made with Migrely" line
+    are printed in the chosen PDF language;
+  - `docs/release/data-safety.md` line 33: the app stores the PDF language, and on Android 8–12 its own app-language
+    choice, both in the app's settings file on the phone, never sent; line 35 drops "PDF in English";
+  - which backup carries them, stated exactly: Android's backup (Auto Backup to the user's Google account, end-to-end
+    encrypted from Android 9 with a screen lock, and device-to-device transfer) carries them, like
+    `report_credit_shown`, through the existing `sharedpref` include in `data_extraction_rules.xml` and
+    `backup_rules.xml`. The exported JSON backup file does not. On Android 13+ the app language is the system's own
+    setting, restored by Android;
+  - a new effective date.
+  legal-finance-analyst drafts the text and reads the diff before merge. One PR covers both change 70 and change 71:
+  whichever merges first carries it, and the other one adds its part.
+  Verify: legal PASS with the date. A unit test confirms both keys live in a shared-preferences file that the two rule
+  files include and do not exclude (not `migrely_entitlement.xml`). `git grep -n -i 'language'
+  docs/release/privacy-policy.md docs/release/data-safety.md` shows the new lines.
   Verify: legal PASS with the date; `git grep -n -i 'language' docs/release/privacy-policy.md docs/release/data-safety.md`
   shows the new lines.
-- [ ] 3.5 qa-engineer: a Free user cannot reach "PDF language". Doctor report opens the paywall, and no other entry
-  leads to the report screen. Verify: one row in the QA verdict (legal condition, D309 (8)).
+- [ ] 3.5 qa-engineer (legal condition 2):
+  - a Free user cannot reach "PDF language": Doctor report opens the paywall, and no other entry leads to the report
+    screen;
+  - until a pick, the PDF language equals the app language, checked in 2 app languages and after an app-language
+    change.
+  Verify: two rows in the QA verdict (D309 (1), (8)).
 - [ ] 3.6 Outside the app, owned by aso-seo-specialist with a legal read. This goes in the 2026-12-12 Console send with
   T95, because 1.7.0 goes to 100% at once (D309 (8)), and only if this change merged by the cut. The site follows once
-  1.7.0 is live. If the owner picks a staged rollout instead, this waits for 100%:
+  1.7.0 is live. If the owner picks a staged rollout instead, this waits for 100%. If this change misses the 12-10 18:00
+  cut, none of it goes out (legal condition 4). Before the send:
+  - aso-seo-specialist sends the five listing sentences to legal-finance-analyst and gets a PASS (condition 5);
+  - the main session asks migrely-53, who drives Play Console, whether Play can publish listing text before the release
+    is available. If it can, managed publishing is used so both go live together (condition 4, owner's Console step).
+  The items:
   - the listings and the Play benefits (play-products.md);
   - the es 03 screenshot and a check of the en and de captions;
   - the site's LANGUAGES_LIMIT, /compare/ and llms.txt;
   - the privacy claims on the site and listing, matched to 3.4;
   - the 1.7.0 release notes.
-  Verify: legal PASS, and a list of the changed files.
+  Verify: legal PASS, the migrely-53 answer recorded, and a list of the changed files.
 - [ ] 3.7 Archive and validate `--specs --strict`. Update the Purpose of `doctor-report` and `app-language` to name D309.
   Verify: all valid.
