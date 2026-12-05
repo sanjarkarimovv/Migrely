@@ -163,7 +163,9 @@ detekt lint` (under load `nice -n 19 ./gradlew --max-workers=2 …`). Evidence o
     | R4 | attack in progress | no ask | 0 |
     | R5 | latest migraine ended 2 h ago | no ask (24 h) | 0 |
     | R6 | control for R2b: night launch, no save, daytime, Home settles again | ask | 1 |
-- [ ] 5.3 `code-reviewer` on the PR; fix the real findings.
+- [x] 5.3 `code-reviewer` on the PR; fix the real findings.
+  - Done: FIX FIRST at 24f9d7ff, one S3: `@Transaction` dropped from `AttackDao.byId` by the `latestEnd` insert. Fixed
+    in 44e7e48f (generated `byId` transactional again; DAO tests 41/41 on emulator-5570). Re-check at 3ce6c502: MERGE.
 - [ ] 5.4 `qa-engineer` Go/No-Go within the 2-hour box:
   - review rules: a JVM test run plus one device check that nothing shows in attack mode or after 22:00;
   - edge-to-edge: API 36 with 3-button navigation in landscape with a cutout, plus API 26, on attack mode, a dialog and
