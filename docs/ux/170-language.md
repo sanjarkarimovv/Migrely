@@ -146,6 +146,29 @@ Mention Migrely in the report              [o ]
 - No health wording in this file's new strings. medical-reviewer reads the PDF table; legal reads the credit line,
   the footer and the paywall removal.
 
+### "Your data": the CSV stays English (EC-REP-25, D309 (9))
+
+**Placement:** the summary line of the existing "Export for Excel (CSV)" row. The new key replaces
+`your_data_export_csv_summary` whenever the app language is not English. In English the row stays as it is: there,
+saying "in English" tells nobody anything.
+- The person reads it at the moment of choosing, before the file exists.
+- TalkBack reads it inside the row's one merged label: "Export for Excel (CSV), One row per migraine… The file is in
+  English, except what you typed., button".
+- A separate line would be one more focus stop and could be separated from the row at 200% font.
+- At 200% the summary wraps to 3 or 4 lines and the row grows; nothing is cut.
+- The whole sentence is one string, so no translator has to join pieces. The English value exists only because every
+  key needs a default.
+
+| Key | en | de | es | pt-BR | fr |
+|---|---|---|---|---|---|
+| `your_data_export_csv_summary_in_english` | One row per migraine, to read or share. The file is in English, except what you typed. | Eine Zeile pro Migräne, zum Lesen oder Teilen. Die Datei ist auf Englisch, außer dem, was du selbst eingegeben hast. | Una fila por migraña, para leer o compartir. El archivo está en inglés, salvo lo que escribiste tú. | Uma linha por enxaqueca, para ler ou compartilhar. O arquivo fica em inglês, exceto o que você digitou. | Une ligne par migraine, à lire ou à partager. Le fichier est en anglais, sauf ce que vous avez saisi. |
+
+- The first sentence is the shipped `your_data_export_csv_summary`, word for word, with a full stop added.
+- "except what you typed" is true and short. Column headings and value words (for example "Severe", "Nausea") are
+  English. Notes, your own symptoms and triggers, and medication names stay as written, the same idea as the report's
+  `report_language_typed_note`.
+- No health words, no colon and no quotes, so French needs no U+00A0. Legal reads it with the privacy diff.
+
 ## 4. What I could not judge without a device
 
 - TalkBack's pronunciation of the five names with `LocaleSpan` on API 26 and 36 (it depends on the installed TTS
