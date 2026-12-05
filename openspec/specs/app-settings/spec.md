@@ -1,27 +1,31 @@
 # app-settings Specification
 
 ## Purpose
-Defines Settings: its sections, the theme, the warning signs, deleting all data, the privacy, about, licence and
-version pages, and the Share, Rate and privacy policy links, which open other apps in their own task (BRD SET-F1, SET-F2,
-SAF-F1, EC-STO-03, EC-STO-04, D93–D97, D185, EC-SHR-14).
+Defines Settings: its sections, the theme, the app language (Settings › Look › Language, D310), the warning signs,
+deleting all data, the privacy, about, licence and version pages, and the Share, Rate and privacy policy links, which
+open other apps in their own task (BRD SET-F1, SET-F2, SAF-F1, EC-STO-03, EC-STO-04, D93–D97, D185, D310, EC-SHR-14).
 
 ## Requirements
 
 ### Requirement: The settings list
 Settings SHALL list, in sections:
 - "Your diary": Reminders, Track periods, Your data;
-- "Look": Theme;
+- "Look": Theme, Language;
 - "Help": Warning signs, About Migrely;
 - "Privacy and about": Privacy, Open-source licences, Version;
 - "Share and rate": Share Migrely, Rate Migrely on Google Play, only while no attack is in progress;
 - then "Delete all data".
 
 It SHALL offer no analytics switch, since Migrely has no internet permission and no analytics (BRD SET-F1, SET-F2, D93,
-D181, D185).
+D181, D185, D310).
 
 #### Scenario: Opening Settings
 - **WHEN** the user taps the gear on home and no attack is in progress
 - **THEN** the sections show in that order, each item one labelled node
+
+#### Scenario: Language during an attack
+- **WHEN** an attack is in progress and the user opens Settings
+- **THEN** "Language" shows under Theme as usual (EC-L10N-52)
 
 ### Requirement: Theme
 Theme SHALL offer "Dark", the default, "Light" and "Match the phone". The light theme SHALL use no pure white. Attack

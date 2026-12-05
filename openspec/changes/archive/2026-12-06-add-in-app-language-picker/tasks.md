@@ -52,7 +52,7 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   - Delete all data;
   - an Auto Backup restore through `bmgr` on API 30 to API 34.
   Verify: `migrely-work/lang-picker-170/walk.md` with one row per EC.
-- [ ] 4.3 `code-reviewer`, then qa-engineer in the 1.7.0 QA pass. The QA pass is thorough by owner request (D311).
+- [x] 4.3 `code-reviewer`, then qa-engineer in the 1.7.0 QA pass. The QA pass is thorough by owner request (D311).
   Verify: the verdicts.
 - [ ] 4.4 Archive and validate `--specs --strict`. Update the Purpose of `app-language` and `app-settings` to name D310.
   Verify: all valid.
@@ -69,3 +69,11 @@ language names are endonyms and need no translation. Cut: 2026-12-10 18:00.
   not done: a real `bmgr` set on Android 8, blocked by the pre-existing #349, which is fixed in its own bugfix next;
   the restore was simulated on API 36; "Couldn't save" was checked by unit tests only.
 
+- 4.3 code-reviewer at 87ac0e3a: FIX-THEN-MERGE.
+  - I1 (a region the system page stored was overwritten when the user picked the same language again): fixed in
+    ceb618a7, with tests for es-ES, en-GB and pt-PT.
+  - M1 (an English pick lost the phone's country): fixed by lead decision. A pick with no region formats with the
+    phone's country and its first day. "es,en-US" -> es-US.
+  - M2 (TalkBack voice) and M3 (design names AppLanguageStore and LocalizedContextProvider; the code has
+    AppLanguageDataSource and FormattingLocales.localizedContext): routed to product-manager.
+  - Re-review of ceb618a7: MERGE. Gate exit 0, 4489 tests. QA 1.7.0: one bare pick on a ru-RU phone (week start).
