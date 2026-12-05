@@ -5,7 +5,7 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
 
 ## 1. Domain
 
-- [ ] 1.1 `isAllDay(start, end, zone)` and `allDayRange(date, zone)` in the attack domain, with JVM tests:
+- [x] 1.1 `isAllDay(start, end, zone)` and `allDayRange(date, zone)` in the attack domain, with JVM tests:
   - a normal day;
   - a DST day of 23 h and one of 25 h;
   - a zone with DST at midnight;
@@ -14,16 +14,21 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   - an end of 23:58, which is not all day;
   - an attack in progress.
   Verify: the domain module's tests green, with one mutation shown red.
+  Done: in the shared `features/attackdays/domain` `AllDay` (`range`, `isAllDay`), since History, Insights and the
+  report need it too. `AllDayTest` 13 tests. Mutation (end at midnight) 7 of 19 red, log `mutation-allday.log`.
 
 ## 2. Presentation
 
-- [ ] 2.1 Add-past ViewModel:
+- [x] 2.1 Add-past ViewModel:
   - the switch state and the date are kept in saved state;
   - a date of today moves to yesterday when the switch turns on;
   - the defaults come back when it turns off;
   - "Add migraine" stores `allDayRange`.
   Tests cover rotation and process restore, and a double tap gives one attack. Verify: tests green.
-- [ ] 2.2 Details presenter (amended 2026-12-05):
+  Done: `AddPastAttackViewModelTest`, `PastAttackDraftUiModelTest`, `PastAttackKeyboardOrderTest`,
+  `AddPastAllDayRestoreTest` (restore keeps switch and date; double tap adds once). Mutation of both double-tap
+  guards red (`mutation-doubletap.log`).
+- [x] 2.2 Details presenter (amended 2026-12-05):
   - "on" sets the day's range;
   - "off" sets the D30 times;
   - a picked date while all day sets that day's range through the overlap and merge path, and the same date is a
@@ -38,28 +43,36 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   - a restore inside the window and after it (EC-ATK-36);
   - an overlap and the same date (EC-ATK-37).
   Verify: tests green, with one Undo case shown red by mutation.
-- [ ] 2.3 History, Insights and report mappers:
+  Done: `ChangeAllDayUseCaseTest` 18 tests, `AttackDetailsViewModelTest`. Mutation (Changed drops removed entries)
+  2 of 143 red, log `mutation-undo.log`. Restore inside and after the window and process death: walk 6.2.
+- [x] 2.3 History, Insights and report mappers:
   - History: the "All day" row and its TalkBack text;
   - Insights: the timed-only denominator and the note line;
   - report: Start and Duration show "All day".
   Verify: mapper tests, including EC-ATK-30 with only all-day migraines.
+  Done: History (`HistoryAllDayRowTest`, mapper tests), Insights (`InsightsCalculatorTest`, `InsightsAllDayTest`
+  incl. only all-day), report (`ReportDocumentMapperTest`, `ReportCalculatorTest`).
 
 ## 3. Data
 
-- [ ] 3.1 No schema change. Verify: `git diff origin/develop -- '*/schemas/*'` is empty, and a backup round-trip test
+- [x] 3.1 No schema change. Verify: `git diff origin/develop -- '*/schemas/*'` is empty, and a backup round-trip test
   keeps an all-day attack all day.
+  Done: schemas diff 0 lines; `BackupRoundTripTest.givenAnAllDayMigraine_…` (instrumented, 6.1);
+  `AttacksCsvMapperTest` all-day row `2026-10-23 00:00,2026-10-23 23:59,1439,…`.
 
 ## 4. UI
 
-- [ ] 4.1 The switch, the Date row and "Change the date" on the add screen and in details, plus the "All day" labels
+- [x] 4.1 The switch, the Date row and "Change the date" on the add screen and in details, plus the "All day" labels
   and the strings in en, de, es, pt and fr, all per `docs/ux/326-all-day.md`. The flip message's copy comes from
   ux-designer (it is not in the ux spec yet). Verify: Compose tests for the switch, the date limit and the labels;
   `LocalizationCompletenessTest` green.
+  Done: strings in 5 languages from the ux table; Compose tests above. LocalizationCompletenessTest: gate 6.1.
 
 ## 5. Docs
 
-- [ ] 5.1 A line in the release notes draft for the version this ships in. No health word. Verify: the counts per
+- [x] 5.1 A line in the release notes draft for the version this ships in. No health word. Verify: the counts per
   language.
+  Done: `docs/release/whats-new.md` 1.6.0 draft: en-US 145, de-DE 114, es-419 96, pt-BR 102, fr-FR 126 of 500.
 
 ## 6. Verify
 
