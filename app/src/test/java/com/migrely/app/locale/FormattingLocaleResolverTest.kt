@@ -71,7 +71,9 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("ru-RU-u-fw-sun,de-AT", "de-AT-u-fw-sun", DayOfWeek.SUNDAY),
             // A language picked in Settings comes first, by Android 13's LocaleManager or, below it, by PhoneLanguages
             // (D310): the same tag, the same rule. French on an English and on a Russian phone, English on a German one.
-            // The rule takes the first day from the first language, here the picked tag, which has no region.
+            // The picked tag comes back unchanged. Its first day is the platform's reading of a tag with no region:
+            // Sunday on the JVM here; Android's ICU takes the language's likely region (fr and de start on Monday on
+            // emulator-5570, change 71 walk), so these rows pin the tag, not a phone's calendar.
             arrayOf<Any?>("fr,en-US", "fr", DayOfWeek.SUNDAY),
             arrayOf<Any?>("fr,ru-RU", "fr", DayOfWeek.SUNDAY),
             arrayOf<Any?>("en,de-DE", "en", DayOfWeek.SUNDAY),

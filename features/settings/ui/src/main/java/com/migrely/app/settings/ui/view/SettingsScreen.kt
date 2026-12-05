@@ -306,6 +306,7 @@ fun SettingsContents(
         Column(Modifier.fillMaxSize()) {
             Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
                 PageScroll {
+                    val scroll = rememberScrollState()
                     Column(
                         modifier = Modifier
                             .widthIn(max = CONTENT_MAX_WIDTH)
@@ -315,7 +316,9 @@ fun SettingsContents(
                                     WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
                                 )
                             )
-                            .pageScroll(rememberScrollState())
+                            // After a recreate (a language pick, a rotation) the page starts from Loading, which is
+                            // shorter: scrolling only once the settings are read keeps the restored place (ux 170).
+                            .then(if (settings != null) Modifier.pageScroll(scroll) else Modifier)
                             .padding(bottom = 16.dp)
                     ) {
                         premiumSection()
