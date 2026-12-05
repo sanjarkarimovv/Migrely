@@ -76,8 +76,12 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
 
 ## 6. Verify
 
-- [ ] 6.1 Gate and permissions. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0.
-- [ ] 6.2 Device walk on emulator-5570, API 36:
+- [x] 6.1 Gate and permissions. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0.
+  Done: gate exit 0, 4362 JVM tests, 0 failed; checkReleasePermissions exit 0, no INTERNET. Connected:
+  `:datasource:implementation` 144/0 (the all-day round trip included); `:designsystem` 70/1, the one
+  `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday`, untouched by this branch (no designsystem diff),
+  also red at the default display: reported, not caused here.
+- [x] 6.2 Device walk on emulator-5570, API 36:
   - add yesterday as all day;
   - overlap and merge it;
   - turn the switch off and back on in details, with Undo each time, and once after killing the process;
@@ -90,6 +94,8 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   - 200% font and landscape;
   - a zone change.
   Verify: `walk.md` with one row per EC-ATK-26 to EC-ATK-37.
+  Done: `migrely-work/all-day-326/walk.md`, 26 rows, all pass; one product finding on row 14 (merge after a date
+  move keeps the old date). Data and settings restored EQUAL.
 - [ ] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
   and an upgrade from 1.5.0 with data. Verify: the QA verdict.
 - [ ] 6.4 Archive with `openspec archive add-all-day-attack --yes`, then update each touched spec's Purpose to name D308
