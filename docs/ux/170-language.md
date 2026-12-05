@@ -57,7 +57,7 @@ Language                                        <- dialog title, current app lan
 - **After the activity recreates:** Settings comes back at the same scroll position. TalkBack and keyboard focus go to
   the Language row, so the person lands where they were and hears the new summary. Nothing else is announced.
 - **API 33+:** the choice is the platform's per-app language, so it stays in step with Android's "App language" page
-  in both directions. **API 26–32:** the same row works through the app's stored choice (AppCompat stores it). This is
+  in both directions. **API 26–32:** the same row works through the app's own stored choice (D310 (2): its settings store, read first by PhoneLanguages; no AppCompat). This is
   the first way to choose on these versions (EC-L10N-05 said none existed).
 - **During an attack:** not blocked (product-manager's reasoning holds). Attack mode has no Settings entry, so this
   case comes only from Android's own setting. EC-L10N-06 keeps the state.
