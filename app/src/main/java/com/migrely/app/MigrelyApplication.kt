@@ -5,13 +5,16 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.util.Log
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.migrely.app.activity.CurrentActivityHolder
 import com.migrely.app.datasource.notification.datasource.NotificationDataSource
+import com.migrely.app.datasource.session.datasource.SessionSavesDataSource
 import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.locale.LocaleEntryPoint
 import com.migrely.app.premium.PurchaseUpdatesWatcher
 import com.migrely.app.reminder.ReminderEntryPoint
 import com.migrely.app.reminders.domain.model.RescheduleRemindersRequestDomainModel
+import com.migrely.app.start.SessionStartObserver
 import com.migrely.app.start.StartEntryPoint
 import com.migrely.app.storage.CodeCacheMark
 import com.migrely.app.storage.ContextCodeCacheFolder
@@ -32,6 +35,9 @@ class MigrelyApplication : Application() {
 
     @Inject
     lateinit var notificationDataSource: NotificationDataSource
+
+    @Inject
+    lateinit var sessionSavesDataSource: SessionSavesDataSource
 
     // The formatters' own instance, so a refresh here reaches them (T23 review of 2d99dabd). From an entry point, not
     // injected: the locale is applied before `super.onCreate()`, where Hilt injects.
@@ -56,6 +62,10 @@ class MigrelyApplication : Application() {
         super.onCreate()
         // Google Play's purchase sheet and messages open over the activity on screen (design D1).
         registerActivityLifecycleCallbacks(currentActivityHolder)
+        // Each time the app comes to the foreground a session starts with nothing saved; a rotation is not one (D306).
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            SessionStartObserver(sessionSavesDataSource)
+        )
         // A payment completed while the app runs unlocks Premium at once (review I1).
         purchaseUpdatesWatcher.start()
         refreshChannelNames(resources.configuration)

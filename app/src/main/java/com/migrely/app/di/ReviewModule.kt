@@ -5,13 +5,16 @@ import com.migrely.app.coroutine.CoroutineContextProvider
 import com.migrely.app.datasource.appinfo.datasource.AppInfoDataSource
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.clock.datasource.ClockDataSource
+import com.migrely.app.datasource.entry.datasource.EntrySavesDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.review.datasource.ReviewDataSource
+import com.migrely.app.datasource.session.datasource.SessionSavesDataSource
 import com.migrely.app.review.data.mapper.ReviewFlowDomainMapper
 import com.migrely.app.review.data.repository.ReviewRepository
 import com.migrely.app.review.domain.usecase.PrepareReviewUseCase
 import com.migrely.app.review.domain.usecase.RequestReviewUseCase
+import com.migrely.app.review.domain.usecase.ReviewCalmRules
 import com.migrely.app.review.domain.usecase.ShouldRequestReviewUseCase
 import com.migrely.app.review.presentation.viewmodel.ReviewPromptViewModel
 import com.migrely.app.review.ui.di.ReviewPromptDependencies
@@ -31,6 +34,8 @@ internal object ReviewModule {
     @Provides
     fun providesReviewRepository(
         attackDataSource: AttackDataSource,
+        entrySavesDataSource: EntrySavesDataSource,
+        sessionSavesDataSource: SessionSavesDataSource,
         preferencesDataSource: PreferencesDataSource,
         unsavedMarksDataSource: UnsavedMarksDataSource,
         appInfoDataSource: AppInfoDataSource,
@@ -38,6 +43,8 @@ internal object ReviewModule {
         reviewDataSource: ReviewDataSource
     ) = ReviewRepository(
         attackDataSource,
+        entrySavesDataSource,
+        sessionSavesDataSource,
         preferencesDataSource,
         unsavedMarksDataSource,
         appInfoDataSource,
@@ -56,32 +63,39 @@ internal object ReviewModule {
         reviewRepository: ReviewRepository,
         coroutineContextProvider: CoroutineContextProvider,
         useCaseExecutor: UseCaseExecutor
-    ) = ReviewPromptViewModel(
-        shouldRequestReviewUseCase = ShouldRequestReviewUseCase(
-            getMigraineCountRepository = reviewRepository,
+    ): ReviewPromptViewModel {
+        val reviewCalmRules = ReviewCalmRules(
             getLastPaywallShownRepository = reviewRepository,
             getLastSafetyCardShownRepository = reviewRepository,
-            getPreviousExitRepository = reviewRepository,
-            getReviewMarksRepository = reviewRepository,
+            getLatestMigraineEndRepository = reviewRepository,
             getAttackInProgressRepository = reviewRepository,
             getCurrentTimeRepository = reviewRepository,
-            coroutineContextProvider = coroutineContextProvider
-        ),
-        prepareReviewUseCase = PrepareReviewUseCase(
-            prepareReviewFlowRepository = reviewRepository,
-            coroutineContextProvider = coroutineContextProvider
-        ),
-        requestReviewUseCase = RequestReviewUseCase(
-            getAttackInProgressRepository = reviewRepository,
-            getLastPaywallShownRepository = reviewRepository,
-            getLastSafetyCardShownRepository = reviewRepository,
-            launchReviewFlowRepository = reviewRepository,
-            markReviewRequestedRepository = reviewRepository,
-            getCurrentTimeRepository = reviewRepository,
-            coroutineContextProvider = coroutineContextProvider
-        ),
-        useCaseExecutor = useCaseExecutor
-    )
+            getTimeZoneRepository = reviewRepository
+        )
+        return ReviewPromptViewModel(
+            shouldRequestReviewUseCase = ShouldRequestReviewUseCase(
+                reviewCalmRules = reviewCalmRules,
+                getEntryDaysRepository = reviewRepository,
+                getPreviousExitRepository = reviewRepository,
+                getReviewMarksRepository = reviewRepository,
+                getSessionSavedRepository = reviewRepository,
+                getTimeZoneRepository = reviewRepository,
+                coroutineContextProvider = coroutineContextProvider
+            ),
+            prepareReviewUseCase = PrepareReviewUseCase(
+                prepareReviewFlowRepository = reviewRepository,
+                coroutineContextProvider = coroutineContextProvider
+            ),
+            requestReviewUseCase = RequestReviewUseCase(
+                reviewCalmRules = reviewCalmRules,
+                launchReviewFlowRepository = reviewRepository,
+                markReviewRequestedRepository = reviewRepository,
+                getCurrentTimeRepository = reviewRepository,
+                coroutineContextProvider = coroutineContextProvider
+            ),
+            useCaseExecutor = useCaseExecutor
+        )
+    }
 
     @Provides
     fun providesReviewPromptDependencies(reviewPromptViewModel: ReviewPromptViewModel) =

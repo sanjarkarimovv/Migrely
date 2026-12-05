@@ -127,6 +127,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.room.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

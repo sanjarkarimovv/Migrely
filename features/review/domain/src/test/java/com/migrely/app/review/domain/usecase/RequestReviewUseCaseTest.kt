@@ -2,15 +2,19 @@ package com.migrely.app.review.domain.usecase
 
 import com.migrely.app.coroutine.CoroutineContextProvider
 import com.migrely.app.review.domain.model.LastSafetyCardDomainModel
+import com.migrely.app.review.domain.model.LatestMigraineEndDomainModel
 import com.migrely.app.review.domain.model.ReviewFlowResultDomainModel
 import com.migrely.app.review.domain.repository.GetAttackInProgressRepository
 import com.migrely.app.review.domain.repository.GetCurrentTimeRepository
 import com.migrely.app.review.domain.repository.GetLastPaywallShownRepository
 import com.migrely.app.review.domain.repository.GetLastSafetyCardShownRepository
+import com.migrely.app.review.domain.repository.GetLatestMigraineEndRepository
+import com.migrely.app.review.domain.repository.GetTimeZoneRepository
 import com.migrely.app.review.domain.repository.LaunchReviewFlowRepository
 import com.migrely.app.review.domain.repository.MarkReviewRequestedRepository
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,10 +43,22 @@ class RequestReviewUseCaseTest {
     private val getCurrentTimeRepository: GetCurrentTimeRepository = mock {
         on { now() } doReturn ENDED
     }
+    private val getLatestMigraineEndRepository: GetLatestMigraineEndRepository = mock {
+        on { latestMigraineEnd() } doReturn
+            LatestMigraineEndDomainModel.EndedAt(ENDED.minus(Duration.ofDays(2)))
+    }
+    private val getTimeZoneRepository: GetTimeZoneRepository = mock {
+        on { zone() } doReturn ZoneOffset.UTC
+    }
     private val classUnderTest = RequestReviewUseCase(
-        getAttackInProgressRepository,
-        getLastPaywallShownRepository,
-        getLastSafetyCardShownRepository,
+        ReviewCalmRules(
+            getLastPaywallShownRepository,
+            getLastSafetyCardShownRepository,
+            getLatestMigraineEndRepository,
+            getAttackInProgressRepository,
+            getCurrentTimeRepository,
+            getTimeZoneRepository
+        ),
         launchReviewFlowRepository,
         markReviewRequestedRepository,
         getCurrentTimeRepository,
@@ -96,6 +112,32 @@ class RequestReviewUseCaseTest {
     fun `Given a paywall showed itself while Google Play prepared then nothing opens or counts`() {
         given(getLastPaywallShownRepository.lastPaywallShown())
             .willReturn(ENDED.minus(Duration.ofSeconds(1)))
+
+        assertFalse(classUnderTest.executeInBackground(Unit))
+        verifyNoInteractions(launchReviewFlowRepository, markReviewRequestedRepository)
+    }
+
+    @Test
+    fun `Given it turned 22_00 while Google Play prepared then nothing opens or counts`() {
+        given(getCurrentTimeRepository.now()).willReturn(Instant.parse("2026-11-20T22:00:00Z"))
+
+        assertFalse(classUnderTest.executeInBackground(Unit))
+        verifyNoInteractions(launchReviewFlowRepository, markReviewRequestedRepository)
+    }
+
+    @Test
+    fun `Given 21_59 when the flow opens then it opens`() {
+        given(getCurrentTimeRepository.now()).willReturn(Instant.parse("2026-11-20T21:59:59Z"))
+        given(launchReviewFlowRepository.launchReviewFlow())
+            .willReturn(ReviewFlowResultDomainModel.Completed)
+
+        assertTrue(classUnderTest.executeInBackground(Unit))
+    }
+
+    @Test
+    fun `Given a migraine ending an hour ago was added while Google Play prepared then no`() {
+        given(getLatestMigraineEndRepository.latestMigraineEnd())
+            .willReturn(LatestMigraineEndDomainModel.EndedAt(ENDED.minus(Duration.ofHours(1))))
 
         assertFalse(classUnderTest.executeInBackground(Unit))
         verifyNoInteractions(launchReviewFlowRepository, markReviewRequestedRepository)

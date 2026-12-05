@@ -53,6 +53,10 @@ class AttackDataSourceImpl(
     override fun inProgressChanges(): Flow<Boolean> =
         attackDao.inProgressChanges().distinctUntilChanged().databaseFailures()
 
+    override fun latestEnd(): Instant? = database {
+        attackDao.latestEnd()?.let(Instant::ofEpochMilli)
+    }
+
     override fun byId(attackId: String): AttackDataModel? = database {
         attackDao.byId(attackId)?.let(attackLocalMapper::toData)
     }
