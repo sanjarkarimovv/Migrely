@@ -79,7 +79,7 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
   Done: gate exit 0, 4362 JVM tests, 0 failed; checkReleasePermissions exit 0, no INTERNET. Connected:
   `:datasource:implementation` 144/0 (the all-day round trip included); `:designsystem` 70/1, the one
   `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday`, untouched by this branch (no designsystem diff),
-  also red at the default display: reported, not caused here.
+  also red at the default display: already #277 (S4), reproduction added there; not caused here.
 - [x] 6.2 Device walk on emulator-5570, API 36:
   - add yesterday as all day;
   - overlap and merge it;
