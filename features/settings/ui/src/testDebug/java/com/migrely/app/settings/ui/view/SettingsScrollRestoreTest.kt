@@ -38,7 +38,7 @@ class SettingsScrollRestoreTest {
     private fun top(name: String): Dp = row(name).getBoundsInRoot().top
 
     @Test
-    fun `Given a scrolled page when recreated from Loading then the page comes back where it was`() {
+    fun `Given a scrolled page when recreated from Loading then it comes back where it was`() {
         val tester = StateRestorationTester(rule)
         tester.setContent {
             MigrelyTheme {
