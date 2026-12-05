@@ -28,11 +28,13 @@ class GetPastAttackDraftUseCaseTest {
         )
     }
 
-    private fun draft(start: String, end: String) = PastAttackDraftDomainModel(
-        start = LocalDateTime.parse(start).atZone(ZONE).toInstant(),
-        end = LocalDateTime.parse(end).atZone(ZONE).toInstant(),
-        zone = ZONE
-    )
+    private fun draft(start: String, end: String, latestAllDay: String = "2026-10-23") =
+        PastAttackDraftDomainModel(
+            start = LocalDateTime.parse(start).atZone(ZONE).toInstant(),
+            end = LocalDateTime.parse(end).atZone(ZONE).toInstant(),
+            zone = ZONE,
+            latestAllDayDate = LocalDate.parse(latestAllDay)
+        )
 
     @Test
     fun `Given seconds past the minute when drafting then two hours to now, rounded down`() {
@@ -46,7 +48,8 @@ class GetPastAttackDraftUseCaseTest {
             PastAttackDraftDomainModel(
                 start = Instant.parse("2026-10-23T09:42:00Z"),
                 end = Instant.parse("2026-10-23T11:42:00Z"),
-                zone = ZONE
+                zone = ZONE,
+                latestAllDayDate = LocalDate.parse("2026-10-22")
             ),
             actual
         )
@@ -95,5 +98,15 @@ class GetPastAttackDraftUseCaseTest {
         val actual = classUnderTest.executeInBackground(LocalDate.parse("2026-10-22"))
 
         assertEquals(draft("2026-10-22T23:10", "2026-10-23T01:10"), actual)
+    }
+
+    @Test
+    fun `Given just after midnight when drafting then all day reaches yesterday in the device zone`() {
+        // 00:05 on 24 October in Tashkent is still 23 October in UTC.
+        givenNow("2026-10-24T00:05")
+
+        val actual = classUnderTest.executeInBackground(null)
+
+        assertEquals(LocalDate.parse("2026-10-23"), actual.latestAllDayDate)
     }
 }

@@ -35,9 +35,17 @@ class AddPastAttackNotificationUiMapper(
 
             is AddPastAttackPresentationNotification.Overlaps -> problem(
                 PastAttackProblemUiModel.Overlaps(
-                    notification.attacks.map(attackRangeUiMapper::toUi)
+                    attacks = notification.attacks.map(attackRangeUiMapper::toUi),
+                    requestedStartEpochMillis = notification.requestedStart.toEpochMilli(),
+                    requestedEndEpochMillis = notification.requestedEnd.toEpochMilli()
                 )
             )
+
+            is AddPastAttackPresentationNotification.UsualTimes ->
+                AddPastAttackEventUiModel.UsualTimes(
+                    startEpochMillis = notification.start.toEpochMilli(),
+                    endEpochMillis = notification.end.toEpochMilli()
+                )
 
             AddPastAttackPresentationNotification.StorageFull ->
                 AddPastAttackEventUiModel.Message(AttackMessageUiModel.StorageFull)

@@ -11,6 +11,12 @@
     <string name="time_duration">Duração: %1$s</string>
     <string name="time_duration_so_far">Até agora: %1$s</string>
     <string name="time_change_start">Mudar o começo, agora %1$s</string>
+    <!-- "All day": one past date, when the times are not known (BRD D308). -->
+    <string name="time_all_day">O dia todo</string>
+    <string name="time_all_day_summary">Para quando você não sabe os horários.</string>
+    <string name="time_all_day_not_today">Hoje ainda não terminou. Você poderá escolher “O dia todo” a partir de amanhã.</string>
+    <string name="time_date">Data</string>
+    <string name="time_change_date">Mudar a data, agora %1$s</string>
     <string name="time_change_end">Mudar o fim, agora %1$s</string>
     <string name="time_error_in_future">Este horário está no futuro.</string>
     <string name="time_error_end_before_start">O fim precisa ser depois do começo.</string>
@@ -26,6 +32,8 @@
     <string name="overlap_separator">"; "</string>
     <string name="time_merge">Unir</string>
     <string name="picker_start_title">Quando começou?</string>
+    <string name="picker_date_title">Que dia foi?</string>
+    <string name="picker_date_none">Escolha um dia</string>
     <string name="picker_end_title">Quando terminou?</string>
     <string name="picker_point_title">Quando estava forte assim?</string>
     <string name="picker_start_out_of_range">Escolha um horário antes do fim.</string>
@@ -75,6 +83,7 @@
     <string name="past_add">Adicionar enxaqueca</string>
     <string name="past_merge_explanation">Ao uni-las, viram uma única enxaqueca que reúne todos os horários, intensidades e detalhes.</string>
     <string name="past_change_times">Mudar os horários</string>
+    <string name="past_change_date">Mudar a data</string>
     <string name="picker_past_start_out_of_range">Escolha um horário antes de agora.</string>
     <string name="not_found_title">Esta enxaqueca não existe mais</string>
     <string name="not_found_back">Voltar</string>
@@ -126,6 +135,8 @@
     <string name="impact_had_to_stop">Tive que parar</string>
     <string name="impact_bed_rest">Repouso na cama</string>
     <string name="message_attacks_merged">Enxaquecas unidas.</string>
+    <!-- After "All day" changed the times and removed no pain entry; Undo follows (BRD D308 (9)). -->
+    <string name="message_time_changed">Horários alterados.</string>
     <plurals name="message_points_removed">
         <item quantity="one">%1$d intensidade fora do novo horário foi removida</item>
         <item quantity="many">%1$d intensidades fora do novo horário foram removidas</item>

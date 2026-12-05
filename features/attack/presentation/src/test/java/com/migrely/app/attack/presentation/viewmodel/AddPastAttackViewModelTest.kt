@@ -40,6 +40,7 @@ import org.mockito.junit.MockitoJUnitRunner
 private val START: Instant = Instant.parse("2026-10-23T09:00:00Z")
 private val END: Instant = Instant.parse("2026-10-23T11:00:00Z")
 private val ZONE: ZoneId = ZoneId.of("Asia/Tashkent")
+private val LATEST: LocalDate = LocalDate.parse("2026-10-22")
 
 @RunWith(MockitoJUnitRunner::class)
 class AddPastAttackViewModelTest :
@@ -69,7 +70,7 @@ class AddPastAttackViewModelTest :
 
     private fun givenCreate(result: CreatePastAttackResultDomainModel) {
         createPastAttackUseCase.givenSuccessfulExecution(
-            CreatePastAttackRequestDomainModel(START, END),
+            CreatePastAttackRequestDomainModel.Timed(START, END),
             result
         )
     }
@@ -85,7 +86,7 @@ class AddPastAttackViewModelTest :
     fun `When entering then shows loading and then the default times`() = runTest {
         getPastAttackDraftUseCase.givenSuccessfulExecution(
             null,
-            PastAttackDraftDomainModel(START, END, ZONE)
+            PastAttackDraftDomainModel(START, END, ZONE, LATEST)
         )
         val states = async(start = UNDISPATCHED) { classUnderTest.viewState.take(2).toList() }
 
@@ -94,7 +95,7 @@ class AddPastAttackViewModelTest :
         assertEquals(
             listOf(
                 AddPastAttackViewState.Loading,
-                AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE))
+                AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE, LATEST))
             ),
             states.await()
         )
@@ -105,14 +106,14 @@ class AddPastAttackViewModelTest :
         val day = LocalDate.parse("2026-10-20")
         getPastAttackDraftUseCase.givenSuccessfulExecution(
             day,
-            PastAttackDraftDomainModel(START, END, ZONE)
+            PastAttackDraftDomainModel(START, END, ZONE, LATEST)
         )
         val states = async(start = UNDISPATCHED) { classUnderTest.viewState.take(2).toList() }
 
         classUnderTest.onEnter(day)
 
         assertEquals(
-            AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE)),
+            AddPastAttackViewState.Ready(PastAttackDraftPresentationModel(START, END, ZONE, LATEST)),
             states.await().last()
         )
     }
@@ -157,6 +158,8 @@ class AddPastAttackViewModelTest :
     fun `Given overlapping attacks when adding then names them`() = runTest {
         givenCreate(
             CreatePastAttackResultDomainModel.Overlaps(
+                START,
+                END,
                 listOf(AttackRangeDomainModel(START, END), AttackRangeDomainModel(END, null))
             )
         )
@@ -169,7 +172,9 @@ class AddPastAttackViewModelTest :
                 listOf(
                     AttackRangePresentationModel(START, END),
                     AttackRangePresentationModel(END, null)
-                )
+                ),
+                START,
+                END
             ),
             notification.await()
         )
@@ -285,5 +290,103 @@ class AddPastAttackViewModelTest :
 
     private fun TestScope.nextNavigationEvent() = async(start = UNDISPATCHED) {
         classUnderTest.navigationEvent.first()
+    }
+
+    @Test
+    fun `Given yesterday all day when adding then stores the whole date and opens its details`() =
+        runTest {
+            createPastAttackUseCase.givenSuccessfulExecution(
+                CreatePastAttackRequestDomainModel.AllDay(LATEST),
+                CreatePastAttackResultDomainModel.Created("new")
+            )
+            val event = nextNavigationEvent()
+
+            classUnderTest.onAddAllDayAction(LATEST)
+
+            assertEquals(
+                AddPastAttackPresentationNavigationEvent.OnPastAttackAdded("new"),
+                event.await()
+            )
+        }
+
+    @Test
+    fun `Given an attack that date when adding all day then names it with the whole day to merge`() =
+        runTest {
+            val dayStart = Instant.parse("2026-10-21T19:00:00Z")
+            val dayEnd = Instant.parse("2026-10-22T18:59:00Z")
+            createPastAttackUseCase.givenSuccessfulExecution(
+                CreatePastAttackRequestDomainModel.AllDay(LATEST),
+                CreatePastAttackResultDomainModel.Overlaps(
+                    dayStart,
+                    dayEnd,
+                    listOf(AttackRangeDomainModel(START, END))
+                )
+            )
+            val notification = nextNotification()
+
+            classUnderTest.onAddAllDayAction(LATEST)
+
+            assertEquals(
+                AddPastAttackPresentationNotification.Overlaps(
+                    listOf(AttackRangePresentationModel(START, END)),
+                    requestedStart = dayStart,
+                    requestedEnd = dayEnd
+                ),
+                notification.await()
+            )
+        }
+
+    @Test
+    fun `Given today all day when adding then rejects it as not over`() = runTest {
+        val today = LATEST.plusDays(1)
+        createPastAttackUseCase.givenSuccessfulExecution(
+            CreatePastAttackRequestDomainModel.AllDay(today),
+            CreatePastAttackResultDomainModel.InFuture(TimeFieldDomainModel.End)
+        )
+        val notification = nextNotification()
+
+        classUnderTest.onAddAllDayAction(today)
+
+        assertEquals(
+            AddPastAttackPresentationNotification.InFuture(TimeFieldPresentationModel.End),
+            notification.await()
+        )
+    }
+
+    @Test
+    fun `When turning all day off then the usual times of the picked date come back`() = runTest {
+        val date = LocalDate.parse("2026-10-20")
+        val usualStart = Instant.parse("2026-10-20T10:20:00Z")
+        val usualEnd = Instant.parse("2026-10-20T12:20:00Z")
+        getPastAttackDraftUseCase.givenSuccessfulExecution(
+            date,
+            PastAttackDraftDomainModel(usualStart, usualEnd, ZONE, LATEST)
+        )
+        val notification = nextNotification()
+
+        classUnderTest.onAllDayOffAction(date)
+
+        assertEquals(
+            AddPastAttackPresentationNotification.UsualTimes(usualStart, usualEnd),
+            notification.await()
+        )
+    }
+
+    @Test
+    fun `When merging the whole day then sends the refused times as a new attack`() = runTest {
+        val dayStart = Instant.parse("2026-10-21T19:00:00Z")
+        val dayEnd = Instant.parse("2026-10-22T18:59:00Z")
+        mergeAttacksUseCase.givenSuccessfulExecution(
+            MergeAttacksRequestDomainModel(null, dayStart, dayEnd, editedNote = null),
+            MergeAttacksResultDomainModel.Merged("b")
+        )
+        val event = nextNavigationEvent()
+
+        classUnderTest.onMergeAction(dayStart, dayEnd)
+
+        assertEquals(
+            AddPastAttackPresentationNavigationEvent.OnAttacksMerged("b"),
+            event.await()
+        )
     }
 }

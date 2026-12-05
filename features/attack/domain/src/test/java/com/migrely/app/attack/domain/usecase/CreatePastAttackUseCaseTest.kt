@@ -16,6 +16,7 @@ import com.migrely.app.attack.domain.repository.StorePastAttackRepository
 import com.migrely.app.coroutine.CoroutineContextProvider
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -52,7 +53,7 @@ class CreatePastAttackUseCaseTest {
     }
 
     private fun create(start: Instant = START, end: Instant = END) =
-        classUnderTest.executeInBackground(CreatePastAttackRequestDomainModel(start, end))
+        classUnderTest.executeInBackground(CreatePastAttackRequestDomainModel.Timed(start, end))
 
     @Test
     fun `Given free times when creating then stored in the device zone`() {
@@ -120,7 +121,11 @@ class CreatePastAttackUseCaseTest {
         val actual = create()
 
         assertEquals(
-            CreatePastAttackResultDomainModel.Overlaps(listOf(first.range, second.range)),
+            CreatePastAttackResultDomainModel.Overlaps(
+                START,
+                END,
+                listOf(first.range, second.range)
+            ),
             actual
         )
         verify(storePastAttackRepository, never()).storePastAttack(any(), any(), any())
@@ -169,7 +174,11 @@ class CreatePastAttackUseCaseTest {
             .willReturn(found(other))
 
         assertEquals(
-            CreatePastAttackResultDomainModel.Overlaps(listOf(other.range)),
+            CreatePastAttackResultDomainModel.Overlaps(
+                START,
+                END,
+                listOf(other.range)
+            ),
             create()
         )
     }
@@ -225,4 +234,61 @@ class CreatePastAttackUseCaseTest {
 
     private fun found(vararg attacks: AttackDetailsDomainModel) =
         OverlapLookupResultDomainModel.Found(attacks.toList())
+
+    private fun createAllDay(date: String) = classUnderTest.executeInBackground(
+        CreatePastAttackRequestDomainModel.AllDay(LocalDate.parse(date))
+    )
+
+    @Test
+    fun `Given yesterday all day when creating then its whole day is stored in the device zone`() {
+        // It is 20:00 on 23 October in Tashkent (UTC+5).
+        val start = Instant.parse("2026-10-21T19:00:00Z")
+        val end = Instant.parse("2026-10-22T18:59:00Z")
+
+        val actual = createAllDay("2026-10-22")
+
+        assertEquals(CreatePastAttackResultDomainModel.Created("new"), actual)
+        verify(storePastAttackRepository).storePastAttack(start, FIXTURE_ZONE, end)
+    }
+
+    @Test
+    fun `Given today all day when creating then refused as not over and nothing is stored`() {
+        assertEquals(
+            CreatePastAttackResultDomainModel.InFuture(TimeFieldDomainModel.End),
+            createAllDay("2026-10-23")
+        )
+        verify(storePastAttackRepository, never()).storePastAttack(any(), any(), any())
+    }
+
+    @Test
+    fun `Given today all day in its last minutes when creating then still refused`() {
+        // 23:57 in Tashkent: the end, 23:59, is within the clock tolerance, but today is not over.
+        given(getCurrentTimeRepository.currentTime()).willReturn(
+            CurrentTimeDomainModel(Instant.parse("2026-10-23T18:57:00Z"), FIXTURE_ZONE)
+        )
+
+        assertEquals(
+            CreatePastAttackResultDomainModel.InFuture(TimeFieldDomainModel.End),
+            createAllDay("2026-10-23")
+        )
+    }
+
+    @Test
+    fun `Given an attack that day when creating all day then the whole day is offered for merging`() {
+        val start = Instant.parse("2026-10-21T19:00:00Z")
+        val end = Instant.parse("2026-10-22T18:59:00Z")
+        val other = attackDetails("b", start.plusSeconds(36_000), start.plusSeconds(43_200))
+        given(findOverlappingAttacksRepository.overlappingAttacks(null, start, end))
+            .willReturn(found(other))
+
+        assertEquals(
+            CreatePastAttackResultDomainModel.Overlaps(
+                start,
+                end,
+                listOf(other.range)
+            ),
+            createAllDay("2026-10-22")
+        )
+        verify(storePastAttackRepository, never()).storePastAttack(any(), any(), any())
+    }
 }

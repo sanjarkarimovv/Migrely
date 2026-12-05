@@ -54,13 +54,24 @@ class AddPastAttackNotificationUiMapperTest(
                             Instant.ofEpochMilli(2_000L)
                         ),
                         AttackRangePresentationModel(Instant.ofEpochMilli(3_000L), null)
-                    )
+                    ),
+                    requestedStart = Instant.ofEpochMilli(500L),
+                    requestedEnd = Instant.ofEpochMilli(2_500L)
                 ),
                 AddPastAttackEventUiModel.Problem(
                     PastAttackProblemUiModel.Overlaps(
-                        listOf(AttackRangeUiModel(1_000L, 2_000L), AttackRangeUiModel(3_000L, null))
+                        listOf(AttackRangeUiModel(1_000L, 2_000L), AttackRangeUiModel(3_000L, null)),
+                        requestedStartEpochMillis = 500L,
+                        requestedEndEpochMillis = 2_500L
                     )
                 )
+            ),
+            arrayOf<Any>(
+                AddPastAttackPresentationNotification.UsualTimes(
+                    Instant.ofEpochMilli(4_000L),
+                    Instant.ofEpochMilli(5_000L)
+                ),
+                AddPastAttackEventUiModel.UsualTimes(4_000L, 5_000L)
             ),
             arrayOf<Any>(
                 AddPastAttackPresentationNotification.StorageFull,

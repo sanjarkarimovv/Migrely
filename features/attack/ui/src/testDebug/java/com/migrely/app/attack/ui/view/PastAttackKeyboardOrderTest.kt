@@ -17,6 +17,7 @@ import com.migrely.app.designsystem.snackbar.MigrelySnackbar
 import com.migrely.app.designsystem.snackbar.MigrelySnackbarHost
 import com.migrely.app.designsystem.snackbar.SnackbarTone
 import com.migrely.app.designsystem.theme.MigrelyTheme
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -27,13 +28,16 @@ import org.robolectric.annotation.Config
 
 private const val BACK = "Back"
 private const val DISMISS = "Dismiss"
+private const val ALL_DAY = "All day"
 private const val ZONE = "Asia/Tashkent"
 
 // 23 October 2026, 17:00 in Tashkent.
 private const val NOW = 1_792_756_800_000L
-private val DRAFT = PastAttackDraftUiModel(NOW - 7_200_000L, NOW, ZONE)
+private val DRAFT = PastAttackDraftUiModel(NOW - 7_200_000L, NOW, ZONE, LocalDate.of(2026, 10, 22))
 private val OVERLAPS = PastAttackProblemUiModel.Overlaps(
-    listOf(AttackRangeUiModel(NOW - 10_800_000L, NOW - 3_600_000L))
+    listOf(AttackRangeUiModel(NOW - 10_800_000L, NOW - 3_600_000L)),
+    NOW - 7_200_000L,
+    NOW
 )
 
 /**
@@ -48,20 +52,24 @@ class PastAttackKeyboardOrderTest {
     val rule = createComposeRule()
 
     private var problem by mutableStateOf<PastAttackProblemUiModel?>(null)
+    private var draft by mutableStateOf(DRAFT)
     private var merges = 0
     private var adds = 0
 
     private val started = "Change when it started, now " + dateTime(DRAFT.startEpochMillis)
     private val ended = "Change when it ended, now " + dateTime(DRAFT.endEpochMillis)
-    private val draftOrder get() = listOf(started, ended, "Add migraine")
-    private val overlapOrder get() = listOf(started, ended, "Merge them", "Change the times")
+    private val draftOrder get() = listOf(ALL_DAY, started, ended, "Add migraine")
+    private val overlapOrder get() = listOf(ALL_DAY, started, ended, "Merge them", "Change the times")
+    private val date = "Change the date, now " + previewTimeFormatter.formatDate(DRAFT.latestAllDayDate)
+    private val allDayOrder get() = listOf(ALL_DAY, date, "Add migraine")
+    private val allDayOverlapOrder get() = listOf(ALL_DAY, date, "Merge them", "Change the date")
 
     private fun dateTime(epochMillis: Long) = previewTimeFormatter.formatDateTime(epochMillis, ZONE)
 
     private fun show(withMessage: Boolean = false) = rule.setContent {
         MigrelyTheme {
             AddPastAttackContents(
-                draft = DRAFT,
+                draft = draft,
                 problem = problem,
                 saving = false,
                 timeUiFormatter = previewTimeFormatter,
@@ -72,7 +80,10 @@ class PastAttackKeyboardOrderTest {
                     onAdd = { adds++ },
                     onMerge = { merges++ },
                     // As the screen does: the card leaves and nothing is stored.
-                    onChangeTimes = { problem = null }
+                    onChangeTimes = { problem = null },
+                    onAllDay = { on ->
+                        draft = if (on) draft.withAllDayOn() else draft.copy(allDayDate = null)
+                    }
                 ),
                 messages = {
                     if (withMessage) {
@@ -120,7 +131,7 @@ class PastAttackKeyboardOrderTest {
         show(withMessage = true)
         focusOnBack()
 
-        assertEquals(listOf(DISMISS, started), rule.walk(2))
+        assertEquals(listOf(DISMISS, ALL_DAY), rule.walk(2))
     }
 
     @Test
@@ -141,7 +152,7 @@ class PastAttackKeyboardOrderTest {
     fun `The Ended picker gives focus back to Ended`() {
         show()
         focusOnBack()
-        rule.walk(2)
+        rule.walk(3)
 
         rule.press(Key.Enter)
         // Past the dialog's guard against a tap meant for the screen below.
@@ -150,5 +161,41 @@ class PastAttackKeyboardOrderTest {
         rule.waitForIdle()
 
         assertEquals(ended, rule.focusedName())
+    }
+
+    @Test
+    fun `All day runs the switch, the Date row, Add migraine, and reverses`() {
+        draft = DRAFT.withAllDayOn()
+        show()
+        assertOrderAndReverse(allDayOrder)
+    }
+
+    @Test
+    fun `Space on the switch turns all day on, and the Date row follows it`() {
+        show()
+        focusOnBack()
+        rule.walk(1)
+
+        rule.press(Key.Spacebar)
+        rule.waitForIdle()
+
+        assertEquals(DRAFT.latestAllDayDate, draft.allDayDate)
+        assertEquals(listOf(date), rule.walk(1))
+    }
+
+    @Test
+    fun `With an overlap while all day it offers Change the date, which puts focus on the Date row`() {
+        draft = DRAFT.withAllDayOn()
+        problem = OVERLAPS
+        show()
+        assertOrderAndReverse(allDayOverlapOrder)
+        focusOnBack()
+        rule.walk(allDayOverlapOrder.size)
+
+        rule.press(Key.Enter)
+
+        assertEquals(null, problem)
+        assertEquals(date, rule.focusedName())
+        assertEquals(0, adds + merges)
     }
 }

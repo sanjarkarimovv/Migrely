@@ -5,6 +5,7 @@ import com.migrely.app.architecture.ui.notification.model.UiNotification
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification
 import com.migrely.app.attack.presentation.model.IntensityPointPresentationModel
 import com.migrely.app.attack.presentation.model.TimeRejectionPresentationModel
+import com.migrely.app.attack.presentation.model.TimesUndoPresentationModel
 import com.migrely.app.attack.ui.model.AttackDetailsEventUiModel
 import com.migrely.app.attack.ui.model.AttackMessageUiModel
 import com.migrely.app.attack.ui.model.IntensityPointUiModel
@@ -36,14 +37,12 @@ class AttackNotificationUiMapper(
 
             is AttackDetailsPresentationNotification.PointsRemovedByTimeChange ->
                 AttackDetailsEventUiModel.Message(
-                    AttackMessageUiModel.PointsRemovedByTimeChange(
-                        TimesUndoUiModel(
-                            attackId = notification.undo.attackId,
-                            startEpochMillis = notification.undo.start.toEpochMilli(),
-                            endEpochMillis = notification.undo.end?.toEpochMilli(),
-                            removedPoints = notification.undo.removedPoints.map(::pointOf)
-                        )
-                    )
+                    AttackMessageUiModel.PointsRemovedByTimeChange(timesUndoOf(notification.undo))
+                )
+
+            is AttackDetailsPresentationNotification.TimesChanged ->
+                AttackDetailsEventUiModel.Message(
+                    AttackMessageUiModel.TimesChanged(timesUndoOf(notification.undo))
                 )
 
             is AttackDetailsPresentationNotification.PointRemoved ->
@@ -97,6 +96,13 @@ class AttackNotificationUiMapper(
             requestedEndEpochMillis = reason.requestedEnd?.toEpochMilli()
         )
     }
+
+    private fun timesUndoOf(undo: TimesUndoPresentationModel) = TimesUndoUiModel(
+        attackId = undo.attackId,
+        startEpochMillis = undo.start.toEpochMilli(),
+        endEpochMillis = undo.end?.toEpochMilli(),
+        removedPoints = undo.removedPoints.map(::pointOf)
+    )
 
     private fun pointOf(point: IntensityPointPresentationModel) =
         IntensityPointUiModel(point.at.toEpochMilli(), point.value)

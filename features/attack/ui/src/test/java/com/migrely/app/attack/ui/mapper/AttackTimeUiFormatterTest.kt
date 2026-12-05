@@ -1,6 +1,7 @@
 package com.migrely.app.attack.ui.mapper
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -24,6 +25,7 @@ class AttackTimeUiFormatterTest {
                 "Hm" -> "HH:mm"
                 "hm" -> "h:mm a"
                 "EEEdMMM" -> "EEE d MMM"
+                "EEEdMMMM" -> "EEE d MMMM"
                 else -> "EEEE, d MMMM"
             }
         }
@@ -92,5 +94,14 @@ class AttackTimeUiFormatterTest {
     @Test
     fun `Given an unknown zone then falls back to the device zone`() {
         assertEquals("14:05", formatter().formatClock(START, "Mars/Base"))
+    }
+
+    @Test
+    fun `When formatting the date of an all-day migraine then weekday, day and month, with no city`() {
+        // The date is the attack's own; a phone in Berlin shows the same words.
+        assertEquals(
+            "Wed 2 December",
+            formatter(deviceZone = "Europe/Berlin").formatDate(LocalDate.parse("2026-12-02"))
+        )
     }
 }

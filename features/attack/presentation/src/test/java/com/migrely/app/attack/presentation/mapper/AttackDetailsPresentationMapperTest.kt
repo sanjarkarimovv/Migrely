@@ -1,5 +1,8 @@
 package com.migrely.app.attack.presentation.mapper
 
+import com.migrely.app.attack.domain.model.AllDaySwitchDomainModel
+import com.migrely.app.attack.presentation.model.AllDaySwitchPresentationModel
+
 import com.migrely.app.attack.domain.model.AttackDetailsDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsScreenDomainModel
 import com.migrely.app.attack.domain.model.BuiltInSymptomDomainModel
@@ -33,7 +36,8 @@ class AttackDetailsPresentationMapperTest {
         CustomTagPresentationMapper(TagKindPresentationMapper()),
         FunctionalImpactPresentationMapper(),
         IntensityPointPresentationMapper(),
-        AttackIntakePresentationMapper()
+        AttackIntakePresentationMapper(),
+        AllDaySwitchPresentationMapper()
     )
     private val active = CustomTagDomainModel(
         "active",
@@ -64,7 +68,8 @@ class AttackDetailsPresentationMapperTest {
         ),
         customSymptoms = listOf(active),
         customTriggers = emptyList(),
-        now = START.plusSeconds(9_000)
+        now = START.plusSeconds(9_000),
+        allDay = AllDaySwitchDomainModel.Off
     )
 
     @Test
@@ -115,6 +120,14 @@ class AttackDetailsPresentationMapperTest {
         assertEquals(
             BuiltInTriggerPresentationModel.entries.map(TriggerPresentationModel::BuiltIn),
             classUnderTest.toPresentation(screen()).triggerChoices
+        )
+    }
+
+    @Test
+    fun `When mapping then the all-day switch follows the domain`() {
+        assertEquals(
+            AllDaySwitchPresentationModel.Off,
+            classUnderTest.toPresentation(screen()).allDay
         )
     }
 }

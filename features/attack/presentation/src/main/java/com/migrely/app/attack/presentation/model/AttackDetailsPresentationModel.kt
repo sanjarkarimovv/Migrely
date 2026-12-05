@@ -5,7 +5,7 @@ import java.time.ZoneId
 
 /**
  * What the details screen shows. The choice lists are complete: built-in choices, the user's active custom tags, and
- * archived custom tags that this attack still uses (BRD EC-ATK-11).
+ * archived custom tags that this attack still uses (BRD EC-ATK-11). [allDay] is what its "All day" switch shows (D308).
  */
 data class AttackDetailsPresentationModel(
     val id: String,
@@ -22,5 +22,6 @@ data class AttackDetailsPresentationModel(
     val selectedTriggers: Set<TriggerPresentationModel>,
     val functionalImpact: FunctionalImpactPresentationModel?,
     val note: String,
-    val intakes: List<AttackIntakePresentationModel> = emptyList()
+    val intakes: List<AttackIntakePresentationModel> = emptyList(),
+    val allDay: AllDaySwitchPresentationModel = AllDaySwitchPresentationModel.NotOffered
 )

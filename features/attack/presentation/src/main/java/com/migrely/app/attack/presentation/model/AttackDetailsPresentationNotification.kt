@@ -15,6 +15,10 @@ sealed interface AttackDetailsPresentationNotification : PresentationNotificatio
     data class PointsRemovedByTimeChange(val undo: TimesUndoPresentationModel) :
         AttackDetailsPresentationNotification
 
+    /** "All day" overwrote the times and removed no pain entry; "Undo" brings them back (BRD D308 (9)). */
+    data class TimesChanged(val undo: TimesUndoPresentationModel) :
+        AttackDetailsPresentationNotification
+
     data class PointRemoved(val attackId: String, val point: IntensityPointPresentationModel) :
         AttackDetailsPresentationNotification
 

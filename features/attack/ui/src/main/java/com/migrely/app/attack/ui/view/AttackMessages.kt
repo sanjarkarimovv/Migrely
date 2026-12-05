@@ -68,17 +68,19 @@ internal fun AttackMessages(
     ) { visible ->
         val behaviour = behaviourMapper.toUi(visible.message)
         val message = visible.message
+        // Undo acts once, and only while its message is on screen.
+        fun undoTimes(undo: TimesUndoUiModel) {
+            if (currentIsShown(visible)) {
+                currentOnClear(visible)
+                onUndoTimes(undo)
+            }
+        }
         val action = when (message) {
-            is AttackMessageUiModel.PointsRemovedByTimeChange -> SnackbarAction(
-                label = stringResource(R.string.attack_snackbar_undo),
-                spokenLabel = stringResource(R.string.snackbar_undo_times_description),
-                onClick = {
-                    if (currentIsShown(visible)) {
-                        currentOnClear(visible)
-                        onUndoTimes(message.undo)
-                    }
-                }
-            )
+            is AttackMessageUiModel.PointsRemovedByTimeChange ->
+                undoTimesAction { undoTimes(message.undo) }
+
+            // The same Undo, for an "All day" change that removed no pain entry (BRD D308 (9)).
+            is AttackMessageUiModel.TimesChanged -> undoTimesAction { undoTimes(message.undo) }
 
             is AttackMessageUiModel.PointRemoved -> SnackbarAction(
                 label = stringResource(R.string.attack_snackbar_undo),
@@ -124,6 +126,13 @@ internal fun AttackMessages(
 }
 
 @Composable
+private fun undoTimesAction(onClick: () -> Unit) = SnackbarAction(
+    label = stringResource(R.string.attack_snackbar_undo),
+    spokenLabel = stringResource(R.string.snackbar_undo_times_description),
+    onClick = onClick
+)
+
+@Composable
 private fun messageText(message: AttackMessageUiModel): String = when (message) {
     is AttackMessageUiModel.PointsRemovedByTimeChange -> pluralStringResource(
         R.plurals.message_points_removed,
@@ -131,6 +140,7 @@ private fun messageText(message: AttackMessageUiModel): String = when (message) 
         message.undo.removedPoints.size
     )
 
+    is AttackMessageUiModel.TimesChanged -> stringResource(R.string.message_time_changed)
     is AttackMessageUiModel.PointRemoved -> stringResource(R.string.message_point_removed)
     is AttackMessageUiModel.IntakeRemoved -> stringResource(R.string.message_intake_removed)
     AttackMessageUiModel.PointOutsideAttack -> stringResource(R.string.message_point_outside)

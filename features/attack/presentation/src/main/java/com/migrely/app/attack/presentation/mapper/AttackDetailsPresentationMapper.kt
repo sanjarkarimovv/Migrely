@@ -23,7 +23,8 @@ class AttackDetailsPresentationMapper(
     private val customTagPresentationMapper: CustomTagPresentationMapper,
     private val functionalImpactPresentationMapper: FunctionalImpactPresentationMapper,
     private val intensityPointPresentationMapper: IntensityPointPresentationMapper,
-    private val attackIntakePresentationMapper: AttackIntakePresentationMapper
+    private val attackIntakePresentationMapper: AttackIntakePresentationMapper,
+    private val allDaySwitchPresentationMapper: AllDaySwitchPresentationMapper
 ) {
     fun toPresentation(screen: AttackDetailsScreenDomainModel): AttackDetailsPresentationModel {
         val details = screen.details
@@ -63,7 +64,8 @@ class AttackDetailsPresentationMapper(
             functionalImpact = details.functionalImpact
                 ?.let(functionalImpactPresentationMapper::toPresentation),
             note = details.note,
-            intakes = details.intakes.map(attackIntakePresentationMapper::toPresentation)
+            intakes = details.intakes.map(attackIntakePresentationMapper::toPresentation),
+            allDay = allDaySwitchPresentationMapper.toPresentation(screen.allDay)
         )
     }
 

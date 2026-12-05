@@ -68,7 +68,12 @@ internal val attackScreens: Map<String, @Composable () -> Unit> = mapOf(
     "Add past attack" to @Composable {
         MigrelyTheme {
             AddPastAttackContents(
-                draft = PastAttackDraftUiModel(NOW - 7_200_000L, NOW, "UTC"),
+                draft = PastAttackDraftUiModel(
+                    NOW - 7_200_000L,
+                    NOW,
+                    "UTC",
+                    java.time.LocalDate.of(2026, 10, 22)
+                ),
                 problem = null,
                 saving = false,
                 timeUiFormatter = previewTimeFormatter,
