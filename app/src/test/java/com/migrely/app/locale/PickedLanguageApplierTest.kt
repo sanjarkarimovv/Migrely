@@ -26,7 +26,7 @@ class PickedLanguageApplierTest {
     )
 
     @Test
-    fun `When applied then the channel names, then on the main thread the formatters and the screen`() {
+    fun `When applied then channel names, then on the main thread formatters and screen`() {
         applier(activity).apply()
         verify(activity, never()).recreate()
 

@@ -19,6 +19,8 @@
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_system">Wie das Handy</string>
     <string name="settings_theme_note">Während einer Migräne bleibt Migrely dunkel.</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">Wie das Handy</string>
     <string name="settings_warning_signs">Warnzeichen</string>
     <string name="settings_warning_signs_summary">Wann den Notruf wählen, wann dringend ärztlichen Rat holen</string>
     <string name="settings_about">Über Migrely</string>

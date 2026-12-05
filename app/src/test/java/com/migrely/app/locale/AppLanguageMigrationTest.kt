@@ -79,7 +79,7 @@ class AppLanguageMigrationTest {
     }
 
     @Test
-    fun `Given the copy cannot be removed then the start goes on, and the next start finds the system set`() {
+    fun `Given the copy cannot be removed then the start goes on, and the next start ends it`() {
         given(preferencesDataSource.appLanguage()).willReturn("es")
         whenever(preferencesDataSource.setAppLanguage(null)).doThrow(FileDataException())
 

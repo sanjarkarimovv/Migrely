@@ -24,9 +24,8 @@ class AppLanguageMigration(
         if (system == null) return
         val stored = preferencesDataSource.appLanguage() ?: return
         try {
-            if (system.appLanguage() == null && Locale.forLanguageTag(stored).language in APP_LANGUAGES) {
-                system.setAppLanguage(stored)
-            }
+            val spoken = Locale.forLanguageTag(stored).language in APP_LANGUAGES
+            if (spoken && system.appLanguage() == null) system.setAppLanguage(stored)
             preferencesDataSource.setAppLanguage(null)
         } catch (exception: DataException) {
             log("The language picked on an older Android was not moved: ${exception.message}")

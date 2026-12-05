@@ -1,15 +1,20 @@
 package com.migrely.app.settings.presentation.viewmodel
 
 import com.migrely.app.architecture.presentation.viewmodel.BaseViewModelTest
+import com.migrely.app.settings.domain.model.AppLanguageDomainModel
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
 import com.migrely.app.settings.domain.model.ThemeDomainModel
 import com.migrely.app.settings.domain.usecase.GetSettingsUseCase
+import com.migrely.app.settings.domain.usecase.SetAppLanguageUseCase
 import com.migrely.app.settings.domain.usecase.SetPeriodTrackingUseCase
 import com.migrely.app.settings.domain.usecase.SetThemeUseCase
+import com.migrely.app.settings.presentation.mapper.AppLanguageDomainMapper
+import com.migrely.app.settings.presentation.mapper.AppLanguagePresentationMapper
 import com.migrely.app.settings.presentation.mapper.SettingsPresentationMapper
 import com.migrely.app.settings.presentation.mapper.ThemeDomainMapper
 import com.migrely.app.settings.presentation.mapper.ThemePresentationMapper
+import com.migrely.app.settings.presentation.model.AppLanguagePresentationModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationModel
 import com.migrely.app.settings.presentation.model.SettingsPresentationNotification
 import com.migrely.app.settings.presentation.model.SettingsViewState
@@ -35,8 +40,20 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.verifyNoInteractions
 
-private val SETTINGS = SettingsDomainModel(false, ThemeDomainModel.Light, "1.2.0", false)
-private val SHOWN = SettingsPresentationModel(false, ThemePresentationModel.Light, "1.2.0", true)
+private val SETTINGS = SettingsDomainModel(
+    false,
+    ThemeDomainModel.Light,
+    AppLanguageDomainModel.Spanish,
+    "1.2.0",
+    false
+)
+private val SHOWN = SettingsPresentationModel(
+    false,
+    ThemePresentationModel.Light,
+    AppLanguagePresentationModel.Spanish,
+    "1.2.0",
+    true
+)
 
 @RunWith(MockitoJUnitRunner::class)
 class SettingsViewModelTest :
@@ -47,14 +64,18 @@ class SettingsViewModelTest :
 
     @Mock private lateinit var setThemeUseCase: SetThemeUseCase
 
+    @Mock private lateinit var setAppLanguageUseCase: SetAppLanguageUseCase
+
     @Before
     fun setUp() {
         classUnderTest = SettingsViewModel(
             getSettingsUseCase,
             setPeriodTrackingUseCase,
             setThemeUseCase,
-            SettingsPresentationMapper(ThemePresentationMapper()),
+            setAppLanguageUseCase,
+            SettingsPresentationMapper(ThemePresentationMapper(), AppLanguagePresentationMapper()),
             ThemeDomainMapper(),
+            AppLanguageDomainMapper(),
             useCaseExecutor
         )
     }
@@ -146,6 +167,37 @@ class SettingsViewModelTest :
     }
 
     @Test
+    fun `When a language is picked then it is kept and the settings are read again`() = runTest {
+        getSettingsUseCase.givenSuccessfulExecution(SETTINGS)
+        setAppLanguageUseCase.givenSuccessfulExecution(
+            AppLanguageDomainModel.Spanish,
+            SettingsWriteResultDomainModel.Done
+        )
+        val state = async(start = UNDISPATCHED) { classUnderTest.viewState.first() }
+
+        classUnderTest.onLanguageAction(AppLanguagePresentationModel.Spanish)
+
+        assertEquals(SettingsViewState.Ready(SHOWN), state.await())
+    }
+
+    /** The language stays as it was, and Settings reads it again to show it (EC-L10N-60). */
+    @Test
+    fun `Given the language is not kept when picking it then the user is told`() = runTest {
+        getSettingsUseCase.givenSuccessfulExecution(SETTINGS)
+        setAppLanguageUseCase.givenSuccessfulExecution(
+            AppLanguageDomainModel.French,
+            SettingsWriteResultDomainModel.Failed
+        )
+        val notification = async(start = UNDISPATCHED) { classUnderTest.notification.first() }
+        val state = async(start = UNDISPATCHED) { classUnderTest.viewState.first() }
+
+        classUnderTest.onLanguageAction(AppLanguagePresentationModel.French)
+
+        assertEquals(SettingsPresentationNotification.NotSaved, notification.await())
+        assertEquals(SettingsViewState.Ready(SHOWN), state.await())
+    }
+
+    @Test
     fun `When an item is chosen then its screen opens`() = runTest {
         mapOf(
             classUnderTest::onRemindersAction to SettingsPresentationNavigationEvent.OnReminders,
@@ -177,7 +229,7 @@ class SettingsViewModelTest :
             action()
             assertEquals(expected, notification.await())
         }
-        verifyNoInteractions(setPeriodTrackingUseCase, setThemeUseCase)
+        verifyNoInteractions(setPeriodTrackingUseCase, setThemeUseCase, setAppLanguageUseCase)
     }
 
     @Test
