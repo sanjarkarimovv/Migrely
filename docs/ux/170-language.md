@@ -153,7 +153,7 @@ Mention Migrely in the report              [o ]
 saying "in English" tells nobody anything.
 - The person reads it at the moment of choosing, before the file exists.
 - TalkBack reads it inside the row's one merged label: "Export for Excel (CSV), One row per migraine… The file is in
-  English, except what you typed., button".
+  English, except what you typed.", then the role "button".
 - A separate line would be one more focus stop and could be separated from the row at 200% font.
 - At 200% the summary wraps to 3 or 4 lines and the row grows; nothing is cut.
 - The whole sentence is one string, so no translator has to join pieces. The English value exists only because every
