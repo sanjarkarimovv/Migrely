@@ -208,11 +208,15 @@ archive.
 
 ## 7. Release checks
 
-- [ ] 7.1 Language cut on 2026-12-30: every language without all its PASS leaves (design D9). Verify: BRD D304 note of
+- [x] 7.1 Language cut on 2026-12-30: every language without all its PASS leaves (design D9). Verify: BRD D304 note of
   which languages ship, `locales_config.xml` equals the shipped list.
-- [ ] 7.2 `qa-engineer` Go/No-Go on the 1.5.0 release SHA within the 2-hour box (D304 (14)): English-text scan in each
+  Done 2026-12-03 (lead): es, pt and fr each have ux, medical and legal PASS, so none leaves; `locales_config.xml` =
+  en, de, es, pt, fr (D304 (18) (b)).
+- [x] 7.2 `qa-engineer` Go/No-Go on the 1.5.0 release SHA within the 2-hour box (D304 (14)): English-text scan in each
   shipped language with an `en-US` control, safety and money paths in each at 200%, one smoke walk, API 26 short walk in
   one language, `:app:checkReleasePermissions`. Verify: QA verdict file and INTERNET 0.
+  Done 2026-12-03: QA GO on 779f84d2 (`docs/qa/go-no-go-1.5.0.md`); S-6, S-7, S-8 closed PASS (PR #323, #324), AAB
+  INTERNET 0, `git diff 779f84d2 v1.5.0` empty.
 
 ## 8. Outside the app (not engineering)
 
@@ -238,13 +242,20 @@ archive.
   Sizes in bytes, 01/02/04/05/06/07/08/feature graphic: es 219427, 274026, 296662, 244306, 576786, 324700, 341378,
   45637; pt-BR 206498, 281862, 294789, 197789, 594579, 332377, 352468, 47786; fr 222057, 287080, 292455, 251125,
   575204, 333754, 350843, 45763.
-- [ ] 8.3 Owner (through `team-lead`): upload 1.5.0 and enter the listings (es-419, es-ES, es-US, pt-BR, fr-FR, fr-CA),
+- [x] 8.3 Owner (through `team-lead`): upload 1.5.0 and enter the listings (es-419, es-ES, es-US, pt-BR, fr-FR, fr-CA),
   never while another Play review is open. Verify: public store pages with `hl=es`, `hl=pt-BR`, `hl=fr` show the new
   name.
-- [ ] 8.4 `aso-seo-specialist`: on the day 1.5.0 is live, the site's statements of the app's languages (`/about/`,
+  Done 2026-12-05 14:35 Tashkent: production 18 (1.5.0) at 100%, tag v1.5.0 = 39b570b5; listings es-419, es-ES, es-US,
+  pt-BR, fr-FR, fr-CA with graphics, release notes in 8 codes; the public Play page shows 1.5.0 and the three new
+  names. Held back: the five-language lines in the en-US and de-DE listings (tracker T95).
+- [x] 8.4 `aso-seo-specialist`: on the day 1.5.0 is live, the site's statements of the app's languages (`/about/`,
   `/compare/`, `llms.txt`) name the shipped languages. Verify: build checks and the live bytes.
-- [ ] 8.5 Follow-ups recorded, not done here: `/es/` and `/pt/` site pages; the PDF report in de, es, pt, fr; an in-app
+  Done 2026-12-05: PR #325 (3a216488), legal PASS; deployed (e56d835a), live `llms.txt` and `/compare/` byte-equal to
+  the deploy, IndexNow 200.
+- [x] 8.5 Follow-ups recorded, not done here: `/es/` and `/pt/` site pages; the PDF report in de, es, pt, fr; an in-app
   language picker if reviews ask. Verify: tracker rows named in the final packet.
+  Done 2026-12-05: tracker T95 (Play language lines after 2026-12-12, Premium product names in es/pt/fr) and T96
+  (`/es/` and `/pt/` pages, the PDF in de/es/pt/fr, an in-app language picker).
 
 ## 9. Docs and archive
 
@@ -311,5 +322,7 @@ archive.
   - API 26 and small windows were not walked, because they run on the QA emulators only.
   These checks go to the 7.2 Go/No-Go. The test count comes from result files on disk after a mostly up-to-date run,
   so it proves the state of the suite at 690c4091, not a fresh run of every test.
-- [ ] 9.3 `openspec archive add-es-pt-fr-localization --yes`, then `openspec validate --specs --strict`. Verify: all
+- [x] 9.3 `openspec archive add-es-pt-fr-localization --yes`, then `openspec validate --specs --strict`. Verify: all
   specs valid.
+  Done 2026-12-05: archived as `2026-12-05-add-es-pt-fr-localization` (+12, ~5, -0, 1 renamed into app-language and
+  app-shell); `openspec validate --specs --strict` 32 passed, 0 failed; `--all --strict` 32 passed, 0 failed.
