@@ -111,9 +111,12 @@ BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintChec
     the control (switch on over the same day) still shows "Merge them". Restored EQUAL.
   - EC-ATK-33 (finding 4): `AddIntensityPointUseCaseTest` 10/10 inside an all-day migraine is the first maximum;
     walk.md reworded to say the card itself was not re-shown on the device.
-- [ ] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
+- [x] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
   and an upgrade from 1.5.0 with data. Verify: the QA verdict.
-- [ ] 6.4 Archive with `openspec archive add-all-day-attack --yes`, then update each touched spec's Purpose to name D308
+  Done: code-reviewer FIX THEN MERGE (4 findings), fixed above; re-check of f60bde51..0ab594ae: MERGE, no new
+  findings. The `qa-engineer` check runs in the 1.6.0 Go/No-Go: team-lead puts walk.md and the new strings in that
+  brief (coordinator, 2026-12-05), so the QA verdict is recorded there, not here.
+- [x] 6.4 Archive with `openspec archive add-all-day-attack --yes`, then update each touched spec's Purpose to name D308
   if it lists its decisions, and run `openspec validate --specs --strict`. Verify: all valid.
 - [ ] 6.5 After release, tell `team-lead` so support-agent can draft the follow-up reply to the #326 reviewer.
   Verify: the tracker row.
