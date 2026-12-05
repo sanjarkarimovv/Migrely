@@ -18,8 +18,8 @@ not know when it started or ended. They want to say "the whole day" in one tap a
   attack's real start and end. "Off" brings back the D30 defaults, not the old times, so a wrong tap loses the times the
   person once entered, which falls under data loss. Show the same message with Undo that a time change in details
   shows today (`snackbar_undo_times_description`, "Undo the time change"), restoring the previous start and end, and
-  any pain entries the pain-entries rule removed. Turning it off needs no Undo of its own: turning it back on restores
-  the day.
+  any pain entries the pain-entries rule removed. Accepted in #331, which extends it to every flip, off and a date
+  change included (EC-ATK-35…37); the message text is in section 3.
 - **Details: the date can be changed while "All day" is on.** The Date row is tappable (an untappable row next to
   tappable ones reads as broken). Picking a date stores that date's whole day through the existing overlap and merge
   path. An addition to tasks 2.2 for product-manager to accept.
@@ -76,7 +76,12 @@ Date         Wed 2 December                            (one row; tap opens the d
   "Zeit").
 - On: the attack becomes its start date's whole day (D308 (9)). The message with Undo shows (section 1). If pain entries
   fall outside, the existing rule and its message run.
-- Off: the D30 times for that date appear in Started and Ended, ready to change; no Undo needed.
+- Off: the D30 times for that date appear in Started and Ended, ready to change.
+- Every flip (on, off, or a date change while on) shows a message with Undo (D308 (9) as amended in #331, EC-ATK-35).
+  If pain entries were removed, the existing `message_points_removed` shows. If none were, `message_time_changed`
+  ("Time changed.") shows. Both use the existing action `attack_snackbar_undo` ("Undo") and the TalkBack label
+  `snackbar_undo_times_description` ("Undo the time change"). Choosing the same date again changes nothing and shows
+  no message (EC-ATK-37).
 - An overlap on "On" or on a date change shows inline under the Date row with "Merge them", as time rows do today.
 - Disabled switch: its label keeps full text contrast (only the switch track uses the disabled colour), and the reason
   uses `onSurfaceVariant`, as the helper does. Both are checked on dark and light.
@@ -122,8 +127,15 @@ inside « »). Module: attack unless noted.
 | `attack_all_day_row` (history) | %1$s · All day | %1$s · Ganzer Tag | %1$s · Todo el día | %1$s · O dia todo | %1$s · Toute la journée |
 | `attack_all_day_description` (history) | %1$s, all day, %2$s. Opens its details. | %1$s, ganzer Tag, %2$s. Öffnet die Details. | %1$s, todo el día, %2$s. Abre los detalles. | %1$s, o dia todo, %2$s. Abre os detalhes. | %1$s, toute la journée, %2$s. Ouvre les détails. |
 | `insights_all_day_note` (insights) | All-day migraines are not counted by time of day. | Migränen mit „Ganzer Tag“ zählen nicht nach Tageszeit. | Las migrañas marcadas como “Todo el día” no se cuentan por momento del día. | As enxaquecas marcadas como “O dia todo” não entram na contagem por período do dia. | Les migraines notées «⍽Toute la journée⍽» ne sont pas comptées par moment de la journée. |
+| `message_time_changed` (details message after a flip that removed no pain entries) | Time changed. | Zeit geändert. | Horas cambiadas. | Horários alterados. | Horaires modifiés. |
 
 - The picker's Cancel and OK reuse `attack_picker_cancel` and `attack_picker_confirm`.
+- The flip message reuses the existing Undo action and its TalkBack label in each language: en "Undo" / "Undo the time
+  change", de "Rückgängig" / "Zeitänderung rückgängig machen", es "Deshacer" / "Deshacer el cambio de hora", pt
+  "Desfazer" / "Desfazer a mudança de horário", fr "Annuler" / "Annuler le changement d’horaire". No new key. "Time
+  changed." uses each language's word for the section the switch sits in (Zeit, Horas, Horários, Horaires), so the
+  message, the section and the Undo label say the same thing. It matches the short past form of "Saved." and
+  "Undone.".
 - PDF strings are English only, in the report mapper: "all day" (after the date in Start) and "All day" (Duration).
 - Why each choice:
   - The label is the reviewer's own words in English. In the other languages it is the everyday phrase, and the same
