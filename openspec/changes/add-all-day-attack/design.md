@@ -26,18 +26,30 @@
   not change the answer.
 
 ### D3. Add screen
-- One switch above the times. When it is on, the date row stays and the time rows are hidden.
+- One switch above the times. When it is on, one "Date" row (`TimeRow` plus `MigrelyDatePicker`, from 1 Jan 2000 to
+  yesterday in the attack's zone) replaces Started and Ended. The overlap card's "Change the times" reads "Change the
+  date" and moves focus to the Date row. Layout and copy: `docs/ux/326-all-day.md` (PR #330).
 - The switch state and the date live in the saved state, like the picked times.
 - Turning the switch on moves a date of today to yesterday, and the date picker stops at yesterday.
 - Turning it off restores the D26 and D30 defaults for the picked date.
 - The existing overlap and merge path runs unchanged.
 
-### D4. Details
-- The switch sits in the times section.
-- Off: the attack goes to the D30 times for its date.
-- On: the attack becomes that date's whole day. For an attack that started today, the switch stays off and the reason
-  shows below it.
-- The change autosaves like a time edit, and the pain entries rule runs.
+### D4. Details (amended 2026-12-05, ux-designer, lead decision)
+- The switch sits in the times section. It is hidden while the attack is in progress. For an attack that started
+  today it is off and disabled, with the reason under it.
+- On: the attack becomes its start date's whole day, and the Date row replaces Started and Ended.
+- Off: the attack goes to the D30 times for its date. These are not the old times.
+- While it is on, the Date row is tappable. A picked date stores that day's whole day through the existing overlap and
+  merge path. Picking the same date again is a no-op.
+- Both directions, and a date change, overwrite the real times, which is a data-loss risk. So each one shows a message
+  with Undo, built on the existing `UndoTimesChangeUseCase`, which restores the previous start, end and removed pain
+  entries:
+  - if pain entries were removed, the existing points-removed message;
+  - otherwise a new short message, with copy from ux-designer. The ux spec gives none, because today's details screen
+    shows an Undo only when pain entries are removed.
+- The Undo window, rotation and process restore follow `in-app-messages` "Messages survive rotation and short
+  interruptions". No new rule is needed there.
+- The change autosaves like a time edit.
 
 ### D5. Read surfaces
 - History rows and TalkBack: "All day".

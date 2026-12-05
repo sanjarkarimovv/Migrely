@@ -1,6 +1,6 @@
 # Tasks
 
-BRD D308, EC-ATK-26 to EC-ATK-34. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`. Evidence goes in
+BRD D308, EC-ATK-26 to EC-ATK-37. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`. Evidence goes in
 `migrely-work/all-day-326/`. ux-designer gives the copy and the switch layout before task 4.
 
 ## 1. Domain
@@ -23,12 +23,21 @@ BRD D308, EC-ATK-26 to EC-ATK-34. Gate: `./gradlew assembleDebug test ktlintChec
   - the defaults come back when it turns off;
   - "Add migraine" stores `allDayRange`.
   Tests cover rotation and process restore, and a double tap gives one attack. Verify: tests green.
-- [ ] 2.2 Details presenter:
+- [ ] 2.2 Details presenter (amended 2026-12-05):
   - "on" sets the day's range;
   - "off" sets the D30 times;
-  - for an attack that started today the switch stays off and the reason shows;
-  - the pain entries rule runs.
-  Verify: tests green.
+  - a picked date while all day sets that day's range through the overlap and merge path, and the same date is a
+    no-op;
+  - each of the three emits a message with Undo, via `UndoTimesChangeUseCase`, restoring the old start, end and
+    removed pain entries; if entries were removed, the existing points-removed message is used;
+  - the switch is hidden while in progress, and disabled with the reason for an attack that started today.
+  Tests cover:
+  - Undo after on, after off and after a date change, with and without removed entries (EC-ATK-35);
+  - a double-tap on Undo;
+  - Undo with storage full;
+  - a restore inside the window and after it (EC-ATK-36);
+  - an overlap and the same date (EC-ATK-37).
+  Verify: tests green, with one Undo case shown red by mutation.
 - [ ] 2.3 History, Insights and report mappers:
   - History: the "All day" row and its TalkBack text;
   - Insights: the timed-only denominator and the note line;
@@ -42,8 +51,9 @@ BRD D308, EC-ATK-26 to EC-ATK-34. Gate: `./gradlew assembleDebug test ktlintChec
 
 ## 4. UI
 
-- [ ] 4.1 The switch on the add screen and in details, plus the "All day" labels and the strings in en, de, es, pt and
-  fr (ux-designer copy). Verify: Compose tests for the switch, the date limit and the labels;
+- [ ] 4.1 The switch, the Date row and "Change the date" on the add screen and in details, plus the "All day" labels
+  and the strings in en, de, es, pt and fr, all per `docs/ux/326-all-day.md`. The flip message's copy comes from
+  ux-designer (it is not in the ux spec yet). Verify: Compose tests for the switch, the date limit and the labels;
   `LocalizationCompletenessTest` green.
 
 ## 5. Docs
@@ -57,7 +67,8 @@ BRD D308, EC-ATK-26 to EC-ATK-34. Gate: `./gradlew assembleDebug test ktlintChec
 - [ ] 6.2 Device walk on emulator-5570, API 36:
   - add yesterday as all day;
   - overlap and merge it;
-  - turn the switch off and back on in details;
+  - turn the switch off and back on in details, with Undo each time, and once after killing the process;
+  - change the date while all day, onto a day with an attack;
   - History and TalkBack;
   - Insights;
   - the PDF;
@@ -65,7 +76,7 @@ BRD D308, EC-ATK-26 to EC-ATK-34. Gate: `./gradlew assembleDebug test ktlintChec
   - a JSON round trip;
   - 200% font and landscape;
   - a zone change.
-  Verify: `walk.md` with one row per EC-ATK-26 to EC-ATK-34.
+  Verify: `walk.md` with one row per EC-ATK-26 to EC-ATK-37.
 - [ ] 6.3 `code-reviewer`, then `qa-engineer` within the 2-hour box: add, details, History with TalkBack, the PDF,
   and an upgrade from 1.5.0 with data. Verify: the QA verdict.
 - [ ] 6.4 Archive with `openspec archive add-all-day-attack --yes`, then update each touched spec's Purpose to name D308
