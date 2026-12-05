@@ -1,9 +1,10 @@
 # app-language Specification
 
 ## Purpose
-Defines which language the app speaks (English or German), how one rule picks it from the phone's languages and the
-system's per-app setting, and how screens, notifications, TalkBack and the translation gate keep German complete, fitting
-and as true as the English, while the PDF report and CSV stay English (BRD D195, EC-L10N-01, EC-L10N-04 to EC-L10N-30).
+Defines which language the app speaks (English, German, Spanish, Portuguese (Brazil) or French), how one rule picks it
+from the phone's languages and the system's per-app setting, and how screens, notifications, TalkBack and the
+translation gate keep every translation complete, fitting and as true as the English, while the PDF report and CSV stay
+English (BRD D195, D304, EC-L10N-01, EC-L10N-04 to EC-L10N-46).
 
 ## Requirements
 
