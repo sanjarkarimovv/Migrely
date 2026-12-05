@@ -10,7 +10,7 @@ A doctor may not share the patient's language, so the PDF needs its own language
 ## What Changes
 
 - **D309:**
-  - The PDF is made in a "Report language": by default the app's language, otherwise English, Deutsch, Español,
+  - The PDF is made in a "PDF language": by default the app's language, otherwise English, Deutsch, Español,
     Português (Brasil) or Français, picked on the report screen. The pick persists.
   - Every fixed PDF text is translated; typed text stays as typed.
   - Dates, times and numbers follow the report language, with the phone's region, 12/24 h setting and first day of the
@@ -39,7 +39,7 @@ A doctor may not share the patient's language, so the PDF needs its own language
 - None.
 
 ### Modified Capabilities
-- `doctor-report`: adds "Report language", "The PDF speaks the report language", "Report dates in the report language",
+- `doctor-report`: adds "PDF language", "The PDF speaks the report language", "Report dates in the report language",
   "Every report language fits" and "The four languages ship together"; removes "The report screen names the PDF's
   language".
 - `app-language`: removes "The paywall names the PDF's language".
@@ -50,7 +50,7 @@ A doctor may not share the patient's language, so the PDF needs its own language
 - **Code:**
   - `features/report/data`: `ReportDocumentMapper` and `ReportRecordsDomainMapper` read resources; the date and time
     formatting moves to the report locale.
-  - `features/report/presentation` and `ui`: the "Report language" control and the stored pick.
+  - `features/report/presentation` and `ui`: the "PDF language" control and the stored pick.
   - `datasource` report layout: the fitting tests per language and a glyph test.
   - `app`: a report-language resolver and a localized context.
   - `PdfLanguageNoteShownResolver` and its two strings are removed.

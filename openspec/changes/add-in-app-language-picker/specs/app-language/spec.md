@@ -20,7 +20,7 @@ EC-L10N-05, EC-L10N-31, D195, D304, D310).
 - **THEN** it lists English, Deutsch, Español, Português and Français and no other language
 
 #### Scenario: Android 8 to 12
-- **WHEN** the phone runs Android 8 to 12 in German or Portuguese and Settings › Language is "System default"
+- **WHEN** the phone runs Android 8 to 12 in German or Portuguese and Settings › Language is "Match the phone"
 - **THEN** Migrely is in that language, and switching the phone to English switches Migrely to English
 
 #### Scenario: The system setting shows in Settings
@@ -30,9 +30,9 @@ EC-L10N-05, EC-L10N-31, D195, D304, D310).
 ## ADDED Requirements
 
 ### Requirement: Choosing the language in Settings
-Settings › Language SHALL open a single choice of "System default" and English, Deutsch, Español, Português (Brasil) and
+Settings › Language SHALL open a single choice of "Match the phone" and English, Deutsch, Español, Português (Brasil) and
 Français, each name in its own language and spoken in it by TalkBack. A pick SHALL apply at once and keep the screen's
-state. "System default" SHALL follow the phone as before (BRD D310 (1), (5), EC-L10N-47, EC-L10N-50, EC-L10N-52).
+state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC-L10N-47, EC-L10N-50, EC-L10N-52).
 
 #### Scenario: German on Android 13 or newer
 - **WHEN** the user picks Deutsch
@@ -40,8 +40,16 @@ state. "System default" SHALL follow the phone as before (BRD D310 (1), (5), EC-
   open (EC-L10N-47)
 
 #### Scenario: Back to the phone's language
-- **WHEN** the user picks "System default" on a French phone
+- **WHEN** the user picks "Match the phone" on a French phone
 - **THEN** Migrely follows the phone again and is French (EC-L10N-50)
+
+#### Scenario: Focus after the change
+- **WHEN** a TalkBack or keyboard user picks Deutsch
+- **THEN** after the recreation focus is on the Language row, which says Deutsch; Cancel in the dialog changes nothing
+
+#### Scenario: Found in a language one cannot read
+- **WHEN** the app is in a language the person cannot read
+- **THEN** the Language row is found by its globe icon under Theme, and every option is written in its own language
 
 #### Scenario: During an attack
 - **WHEN** an attack is in progress and the user picks Español
@@ -58,7 +66,7 @@ state. "System default" SHALL follow the phone as before (BRD D310 (1), (5), EC-
 
 ### Requirement: The choice on Android 8 to 12
 On Android 8 to 12 a pick SHALL be stored in the app's settings file and put first in the language list the language
-rule reads, so words, dates and formats follow it; "System default" SHALL remove it. It SHALL survive process death. The
+rule reads, so words, dates and formats follow it; "Match the phone" SHALL remove it. It SHALL survive process death. The
 CSV separator SHALL still follow the phone (BRD D310 (2), EC-L10N-49, EC-L10N-55).
 
 #### Scenario: French on Android 10
@@ -108,7 +116,7 @@ version; a notification already shown SHALL keep its words. The static shortcut 
 ### Requirement: The language across backup and deletion
 The language SHALL stay out of the JSON export. Android's backup SHALL carry the Android 8 to 12 pick; on Android 13 or
 newer a restored pick SHALL be written to the system once if it has none. "Delete all data" SHALL reset the language to
-"System default" on every version (BRD D310 (6), EC-L10N-56, EC-L10N-57).
+"Match the phone" on every version (BRD D310 (6), EC-L10N-56, EC-L10N-57).
 
 #### Scenario: A new Android 14 phone
 - **WHEN** Android's backup from an Android 12 phone with Deutsch picked is restored on an Android 14 phone with no

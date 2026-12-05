@@ -33,7 +33,7 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
 - [ ] 2.4 Fitting and glyphs (D4). Verify: `ReportFittingTest` per language and the glyph test are green, and a removed
   glyph shows red.
 - [ ] 2.5 UI:
-  - the "Report language" control per ux;
+  - the "PDF language" control per ux;
   - remove `report_pdf_language_note`, `subscription_pdf_language_note` and `PdfLanguageNoteShownResolver`;
   - the new `report_credit_switch_summary`;
   - the CSV line on "Your data".
@@ -62,9 +62,11 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   merges first carries it, and the other one adds its part.
   Verify: legal PASS with the date; `git grep -n -i 'language' docs/release/privacy-policy.md docs/release/data-safety.md`
   shows the new lines.
-- [ ] 3.5 qa-engineer: a Free user cannot reach "Report language". Doctor report opens the paywall, and no other entry
+- [ ] 3.5 qa-engineer: a Free user cannot reach "PDF language". Doctor report opens the paywall, and no other entry
   leads to the report screen. Verify: one row in the QA verdict (legal condition, D309 (8)).
-- [ ] 3.6 Outside the app, at 100% rollout, owned by aso-seo-specialist with a legal read:
+- [ ] 3.6 Outside the app, owned by aso-seo-specialist with a legal read. This goes in the 2026-12-12 Console send with
+  T95, because 1.7.0 goes to 100% at once (D309 (8)), and only if this change merged by the cut. The site follows once
+  1.7.0 is live. If the owner picks a staged rollout instead, this waits for 100%:
   - the listings and the Play benefits (play-products.md);
   - the es 03 screenshot and a check of the en and de captions;
   - the site's LANGUAGES_LIMIT, /compare/ and llms.txt;
