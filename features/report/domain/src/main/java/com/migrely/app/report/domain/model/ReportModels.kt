@@ -1,5 +1,6 @@
 package com.migrely.app.report.domain.model
 
+import com.migrely.app.attackdays.domain.AllDay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -55,7 +56,13 @@ data class ReportAttackDomainModel(
     val medications: List<String>,
     /** The zone as stored, when this phone does not know it and [zone] fell back to UTC; empty otherwise. */
     val unknownZoneName: String = ""
-)
+) {
+    /**
+     * The whole of one date in the zone it was logged in (BRD D308): the row shows "all day" in place of times. Never
+     * for a zone this phone does not know, whose times are only shown in UTC.
+     */
+    val isAllDay: Boolean get() = unknownZoneName.isEmpty() && AllDay.isAllDay(start, end, zone)
+}
 
 data class ReportIntakeDomainModel(
     val medicationName: String,

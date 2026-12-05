@@ -28,6 +28,7 @@ import com.migrely.app.attack.domain.repository.UpdateAttackTimesRepository
 import com.migrely.app.attack.domain.usecase.AddCustomTagUseCase
 import com.migrely.app.attack.domain.usecase.AddIntensityPointUseCase
 import com.migrely.app.attack.domain.usecase.ArchiveCustomTagUseCase
+import com.migrely.app.attack.domain.usecase.ChangeAllDayUseCase
 import com.migrely.app.attack.domain.usecase.CreatePastAttackUseCase
 import com.migrely.app.attack.domain.usecase.DeleteAttackUseCase
 import com.migrely.app.attack.domain.usecase.GetAttackDetailsUseCase
@@ -44,6 +45,7 @@ import com.migrely.app.attack.domain.usecase.SetIntakeEffectUseCase
 import com.migrely.app.attack.domain.usecase.UndoTimesChangeUseCase
 import com.migrely.app.attack.domain.usecase.UpdateAttackNoteUseCase
 import com.migrely.app.attack.domain.usecase.UpdateAttackTimesUseCase
+import com.migrely.app.attack.presentation.mapper.AllDaySwitchPresentationMapper
 import com.migrely.app.attack.presentation.mapper.AttackDetailsPresentationMapper
 import com.migrely.app.attack.presentation.mapper.AttackIntakeDomainMapper
 import com.migrely.app.attack.presentation.mapper.AttackIntakePresentationMapper
@@ -98,6 +100,21 @@ internal object AttackModule {
         updateAttackTimesRepository: UpdateAttackTimesRepository,
         coroutineContextProvider: CoroutineContextProvider
     ) = UpdateAttackTimesUseCase(
+        getAttackDetailsRepository,
+        getCurrentTimeRepository,
+        findOverlappingAttacksRepository,
+        updateAttackTimesRepository,
+        coroutineContextProvider
+    )
+
+    @Provides
+    fun providesChangeAllDayUseCase(
+        getAttackDetailsRepository: GetAttackDetailsRepository,
+        getCurrentTimeRepository: GetCurrentTimeRepository,
+        findOverlappingAttacksRepository: FindOverlappingAttacksRepository,
+        updateAttackTimesRepository: UpdateAttackTimesRepository,
+        coroutineContextProvider: CoroutineContextProvider
+    ) = ChangeAllDayUseCase(
         getAttackDetailsRepository,
         getCurrentTimeRepository,
         findOverlappingAttacksRepository,
@@ -286,6 +303,7 @@ internal object AttackModule {
         restoreIntakeUseCase: RestoreIntakeUseCase,
         setIntakeEffectUseCase: SetIntakeEffectUseCase,
         markSafetyCardShownUseCase: MarkSafetyCardShownUseCase,
+        changeAllDayUseCase: ChangeAllDayUseCase,
         useCaseExecutor: UseCaseExecutor
     ): AttackDetailsViewModel {
         val tagKindDomainMapper = TagKindDomainMapper()
@@ -309,7 +327,8 @@ internal object AttackModule {
                 CustomTagPresentationMapper(TagKindPresentationMapper()),
                 FunctionalImpactPresentationMapper(),
                 IntensityPointPresentationMapper(),
-                AttackIntakePresentationMapper()
+                AttackIntakePresentationMapper(),
+                AllDaySwitchPresentationMapper()
             ),
             attackTagDomainMapper = AttackTagDomainMapper(
                 HeadLocationDomainMapper(),
@@ -328,6 +347,7 @@ internal object AttackModule {
             attackIntakeDomainMapper = AttackIntakeDomainMapper(),
             setIntakeEffectUseCase = setIntakeEffectUseCase,
             markSafetyCardShownUseCase = markSafetyCardShownUseCase,
+            changeAllDayUseCase = changeAllDayUseCase,
             useCaseExecutor = useCaseExecutor
         )
     }

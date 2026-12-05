@@ -73,6 +73,8 @@
     <string name="insights_morning">Morning, 06–12</string>
     <string name="insights_afternoon">Afternoon, 12–18</string>
     <string name="insights_evening">Evening, 18–24</string>
+    <!-- Under "By time of day" when the period holds an all-day migraine (BRD D308 (5)). -->
+    <string name="insights_all_day_note">All-day migraines are not counted by time of day.</string>
     <string name="insights_zone_note">Each migraine counts in the time zone it was logged in.</string>
     <!-- Around the period (BRD INS-F3, EC-INS-02, EC-INS-03, D91). -->
     <string name="insights_cycle_title">Around your period</string>

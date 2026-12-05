@@ -7,6 +7,7 @@ class PastAttackDraftUiMapper {
     fun toUi(draft: PastAttackDraftPresentationModel) = PastAttackDraftUiModel(
         startEpochMillis = draft.start.toEpochMilli(),
         endEpochMillis = draft.end.toEpochMilli(),
-        zoneId = draft.zone.id
+        zoneId = draft.zone.id,
+        latestAllDayDate = draft.latestAllDayDate
     )
 }

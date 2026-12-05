@@ -2,8 +2,8 @@
 
 ## Purpose
 Defines the report a patient shares with their doctor: the period it covers, what it holds and how it counts, how a
-large period is handled, and how the file is made and shared without any permission (BRD REP-F1–F4, EC-REP-01–03,
-D81–D85).
+large period is handled, how an all-day migraine shows, and how the file is made and shared without any permission (BRD
+REP-F1–F4, EC-REP-01–03, D81–D85, D308).
 
 ## Requirements
 
@@ -295,3 +295,11 @@ D195 (18)).
 #### Scenario: A date is picked
 - **WHEN** TalkBack is on and the person picks the start date
 - **THEN** the headline is announced politely, with the start's date in its spoken form and the end "not chosen"
+
+### Requirement: All-day migraines in the report
+The doctor report SHALL count an all-day migraine as one migraine and one day, and its attack row SHALL show the date
+with "All day" for the start and "All day" for the duration, instead of times and hours (BRD D308, EC-ATK-31).
+
+#### Scenario: A report with an all-day migraine
+- **WHEN** the period holds a timed migraine of 3 h and an all-day migraine
+- **THEN** the summary counts 2 migraines, and the all-day row shows its date, "All day" and "All day"

@@ -141,10 +141,14 @@ data class InsightsTimeOfDayCountDomainModel(
     val migraines: Int
 )
 
-/** Night to evening. [busiest] is null when no single time has the most (BRD D90). */
+/**
+ * Night to evening. [busiest] is null when no single time has the most (BRD D90). [allDay] migraines have no hour to
+ * count, so they are left out of [times] (BRD D308 (5), EC-ATK-30).
+ */
 data class InsightsTimesOfDayDomainModel(
     val times: List<InsightsTimeOfDayCountDomainModel>,
-    val busiest: InsightsTimeOfDayDomainModel?
+    val busiest: InsightsTimeOfDayDomainModel?,
+    val allDay: Int = 0
 )
 
 /**

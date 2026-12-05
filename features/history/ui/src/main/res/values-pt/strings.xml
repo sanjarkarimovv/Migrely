@@ -82,6 +82,9 @@
     <string name="attack_peak_not_recorded">Sem registro</string>
     <string name="attack_description">De %1$s a %2$s, %3$s. Abre os detalhes.</string>
     <string name="attack_in_progress_description">%1$s, em andamento, %2$s. Abre os detalhes.</string>
+    <!-- An all-day migraine (BRD D308): its date with "All day" in place of times, and what TalkBack says. -->
+    <string name="attack_all_day_row">%1$s · O dia todo</string>
+    <string name="attack_all_day_description">%1$s, o dia todo, %2$s. Abre os detalhes.</string>
     <string name="attack_peak_spoken">dor máxima %1$d de 10</string>
     <string name="attack_peak_not_recorded_spoken">dor máxima sem registro</string>
     <string name="empty_title">Nenhuma enxaqueca anotada ainda</string>

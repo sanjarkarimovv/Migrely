@@ -384,4 +384,34 @@ class ReportDocumentMapperTest {
 
         assertEquals("20 Oct 2026, 04:00 (Mars/Olympus, shown in UTC)", rows.single().first())
     }
+
+    @Test
+    fun `Given an all-day migraine then its row shows its date, all day, and All day`() {
+        // 20 October 00:00 to 23:59 in Tashkent (BRD D308, EC-ATK-31), beside a timed one.
+        val allDay = attack(TASHKENT, Instant.parse("2026-10-20T18:59:00Z"))
+            .copy(start = Instant.parse("2026-10-19T19:00:00Z"))
+        val timed = attack(TASHKENT, Instant.parse("2026-10-20T07:00:00Z"))
+
+        val rows = blocks(
+            report(attacks = listOf(allDay, timed))
+        ).filterIsInstance<ReportBlockDataModel.Table>().first().rows
+
+        assertEquals(listOf("20 Oct 2026, all day", "All day", "7 · Severe"), rows[0].take(3))
+        assertEquals(listOf("20 Oct 2026, 09:00", "3 h 0 min"), rows[1].take(2))
+    }
+
+    @Test
+    fun `Given 00_00 to 23_59 in a zone this phone does not know then times in UTC, not all day`() {
+        val unknown = attack(ZoneOffset.UTC, Instant.parse("2026-10-20T23:59:00Z"))
+            .copy(start = Instant.parse("2026-10-20T00:00:00Z"), unknownZoneName = "Mars/Olympus")
+
+        val rows = blocks(
+            report(attacks = listOf(unknown))
+        ).filterIsInstance<ReportBlockDataModel.Table>().first().rows
+
+        assertEquals(
+            listOf("20 Oct 2026, 00:00 (Mars/Olympus, shown in UTC)", "23 h 59 min"),
+            rows.single().take(2)
+        )
+    }
 }

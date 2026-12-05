@@ -150,4 +150,16 @@ class HistoryTimeUiFormatterTest {
             )
         )
     }
+
+    @Test
+    fun `When formatting an all-day date then in its own zone, short or spoken in full`() {
+        // 00:00 on 2 December in Tashkent is still 1 December in Berlin; the attack's zone decides (BRD D308 (10)).
+        val start = millis("2026-12-02T00:00")
+
+        assertEquals("Wed 2 Dec", formatter().formatDate(start, "Asia/Tashkent"))
+        assertEquals(
+            "Wednesday, 2 December",
+            formatter().formatDate(start, "Asia/Tashkent", spoken = true)
+        )
+    }
 }

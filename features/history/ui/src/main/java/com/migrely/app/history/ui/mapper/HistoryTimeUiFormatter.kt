@@ -47,6 +47,15 @@ class HistoryTimeUiFormatter(
         end = endEpochMillis?.let { end(it, startEpochMillis, zoneId) }
     )
 
+    /**
+     * The date of an all-day migraine in its own zone (BRD D308): "Wed 2 Dec", or "Wednesday, 2 December" when
+     * [spoken].
+     */
+    fun formatDate(epochMillis: Long, zoneId: String, spoken: Boolean = false): String = format(
+        if (spoken) "EEEEdMMMM" else "EEEdMMM",
+        Instant.ofEpochMilli(epochMillis).atZone(zoneOf(zoneId)).toLocalDate()
+    )
+
     fun formatClockTime(epochMillis: Long, zoneId: String): String =
         clockTime(epochMillis, zoneId, withCity = true)
 

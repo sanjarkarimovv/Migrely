@@ -6,7 +6,11 @@ import com.migrely.app.attack.domain.model.AddCustomTagRequestDomainModel
 import com.migrely.app.attack.domain.model.AddCustomTagResultDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointRequestDomainModel
 import com.migrely.app.attack.domain.model.AddIntensityPointResultDomainModel
+import com.migrely.app.attack.domain.model.AllDayChangeDomainModel
 import com.migrely.app.attack.domain.model.AttackDetailsResultDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayRequestDomainModel
+import com.migrely.app.attack.domain.model.ChangeAllDayResultDomainModel
+import com.migrely.app.attack.domain.model.IntensityPointDomainModel
 import com.migrely.app.attack.domain.model.MergeAttacksRequestDomainModel
 import com.migrely.app.attack.domain.model.MergeAttacksResultDomainModel
 import com.migrely.app.attack.domain.model.RemoveIntensityPointRequestDomainModel
@@ -24,6 +28,7 @@ import com.migrely.app.attack.domain.model.WriteResultDomainModel
 import com.migrely.app.attack.domain.usecase.AddCustomTagUseCase
 import com.migrely.app.attack.domain.usecase.AddIntensityPointUseCase
 import com.migrely.app.attack.domain.usecase.ArchiveCustomTagUseCase
+import com.migrely.app.attack.domain.usecase.ChangeAllDayUseCase
 import com.migrely.app.attack.domain.usecase.DeleteAttackUseCase
 import com.migrely.app.attack.domain.usecase.GetAttackDetailsUseCase
 import com.migrely.app.attack.domain.usecase.MarkSafetyCardShownUseCase
@@ -57,6 +62,7 @@ import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotifi
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.StorageFull
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.TagLimitReached
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.TimeRejected
+import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.TimesChanged
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.UndoNotPossible
 import com.migrely.app.attack.presentation.model.AttackDetailsPresentationNotification.Undone
 import com.migrely.app.attack.presentation.model.AttackDetailsViewState
@@ -72,6 +78,7 @@ import com.migrely.app.attack.presentation.model.TimeRejectionPresentationModel
 import com.migrely.app.attack.presentation.model.TimesUndoPresentationModel
 import com.migrely.app.attack.presentation.navigation.AttackDetailsPresentationNavigationEvent
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Stateless (skill rule 4): every action takes the attack id and what it needs as parameters, and every successful
@@ -105,6 +112,7 @@ class AttackDetailsViewModel(
     private val attackIntakeDomainMapper: AttackIntakeDomainMapper,
     private val setIntakeEffectUseCase: SetIntakeEffectUseCase,
     private val markSafetyCardShownUseCase: MarkSafetyCardShownUseCase,
+    private val changeAllDayUseCase: ChangeAllDayUseCase,
     useCaseExecutor: UseCaseExecutor
 ) : BaseViewModel<AttackDetailsViewState, AttackDetailsPresentationNotification>(useCaseExecutor) {
     /** [attacksMerged] is true when the screen opens on the result of a merge from the add screen. */
@@ -128,6 +136,16 @@ class AttackDetailsViewModel(
             onResult = { result -> presentTimesResult(attackId, field, start, end, result) }
         )
     }
+
+    /** The user turned "All day" [on] or off (BRD D308 (9)). */
+    fun onAllDayAction(attackId: String, on: Boolean) = changeAllDay(
+        attackId,
+        if (on) AllDayChangeDomainModel.TurnOn else AllDayChangeDomainModel.TurnOff
+    )
+
+    /** The user picked [date] for an all-day attack (BRD D308 (9), EC-ATK-37). */
+    fun onAllDayDateAction(attackId: String, date: LocalDate) =
+        changeAllDay(attackId, AllDayChangeDomainModel.MoveTo(date))
 
     /**
      * The user chose to merge the refused times with the attacks they overlap (BRD EC-ATK-05, D27). [note] is the note
@@ -366,6 +384,73 @@ class AttackDetailsViewModel(
 
     fun onLeaveAction() = emitNavigationEvent(AttackDetailsPresentationNavigationEvent.OnLeave)
 
+    private fun changeAllDay(attackId: String, change: AllDayChangeDomainModel) {
+        changeAllDayUseCase(
+            value = ChangeAllDayRequestDomainModel(attackId, change),
+            onResult = { result ->
+                when (result) {
+                    // The real times were overwritten, so every change can be undone (EC-ATK-35).
+                    is ChangeAllDayResultDomainModel.Changed -> {
+                        val undo = timesUndo(
+                            attackId,
+                            result.previousStart,
+                            result.previousEnd,
+                            result.removedPoints
+                        )
+                        succeeded(
+                            attackId,
+                            if (undo.removedPoints.isEmpty()) {
+                                TimesChanged(undo)
+                            } else {
+                                PointsRemovedByTimeChange(undo)
+                            }
+                        )
+                    }
+
+                    // Nothing to say (EC-ATK-37); reading again shows what is stored.
+                    ChangeAllDayResultDomainModel.Unchanged -> loadDetails(attackId)
+                    ChangeAllDayResultDomainModel.NotYet -> notify(
+                        TimeRejected(
+                            TimeFieldPresentationModel.AllDay,
+                            TimeRejectionPresentationModel.InFuture
+                        )
+                    )
+
+                    is ChangeAllDayResultDomainModel.Overlaps -> notify(
+                        TimeRejected(
+                            TimeFieldPresentationModel.AllDay,
+                            TimeRejectionPresentationModel.Overlaps(
+                                attacks = result.attacks.map(
+                                    attackRangePresentationMapper::toPresentation
+                                ),
+                                requestedStart = result.requested.start,
+                                requestedEnd = result.requested.end,
+                                mergeable = result.mergeable
+                            )
+                        )
+                    )
+
+                    ChangeAllDayResultDomainModel.NotFound ->
+                        updateViewState(AttackDetailsViewState.NotFound)
+                    ChangeAllDayResultDomainModel.StorageFull -> notify(StorageFull)
+                    ChangeAllDayResultDomainModel.Failed -> notify(SomethingWentWrong)
+                }
+            }
+        )
+    }
+
+    private fun timesUndo(
+        attackId: String,
+        previousStart: Instant,
+        previousEnd: Instant?,
+        removedPoints: List<IntensityPointDomainModel>
+    ) = TimesUndoPresentationModel(
+        attackId = attackId,
+        start = previousStart,
+        end = previousEnd,
+        removedPoints = removedPoints.map(intensityPointPresentationMapper::toPresentation)
+    )
+
     @Suppress("LongParameterList")
     private fun presentTimesResult(
         attackId: String,
@@ -382,13 +467,11 @@ class AttackDetailsViewModel(
                     succeeded(
                         attackId,
                         PointsRemovedByTimeChange(
-                            TimesUndoPresentationModel(
-                                attackId = attackId,
-                                start = result.previousStart,
-                                end = result.previousEnd,
-                                removedPoints = result.removedPoints.map(
-                                    intensityPointPresentationMapper::toPresentation
-                                )
+                            timesUndo(
+                                attackId,
+                                result.previousStart,
+                                result.previousEnd,
+                                result.removedPoints
                             )
                         )
                     )

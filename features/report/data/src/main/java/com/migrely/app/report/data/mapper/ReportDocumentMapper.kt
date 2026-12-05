@@ -38,6 +38,8 @@ const val REPORT_CREDIT =
 private const val SHORTENED_NOTE =
     "Showing the latest %1\$d of %2\$d migraines. The summary counts all of them."
 private const val NOTES_SHORTENED = "Notes from the latest %1\$d migraines."
+private const val ALL_DAY_START = "all day"
+private const val ALL_DAY_DURATION = "All day"
 private const val AVERAGE_FROM_DAYS = 28
 private const val MILD_UNTIL = 3
 private const val MODERATE_UNTIL = 6
@@ -205,12 +207,17 @@ class ReportDocumentMapper(private val reportDateTimeFormatter: ReportDateTimeFo
         from: LocalDate
     ): List<String> {
         val began = attack.start.atZone(attack.zone)
+        // An all-day migraine shows its date and "all day" in place of times (BRD D308, EC-ATK-31).
+        val time = if (attack.isAllDay) ALL_DAY_START else reportDateTimeFormatter.formatTime(began)
         // Listed for its days in the period, but not counted as started in it (walk B4).
-        val start = "${DATE.format(began)}, ${reportDateTimeFormatter.formatTime(began)}" +
+        val start = "${DATE.format(began)}, $time" +
             zoneLabel(attack, deviceZone) +
             if (began.toLocalDate().isBefore(from)) ", began before the period" else ""
-        val duration =
+        val duration = if (attack.isAllDay) {
+            ALL_DAY_DURATION
+        } else {
             attack.end?.let { durationOf(Duration.between(attack.start, it)) } ?: "In progress"
+        }
         return listOf(
             start,
             duration,

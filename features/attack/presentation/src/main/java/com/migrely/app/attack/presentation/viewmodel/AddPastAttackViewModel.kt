@@ -19,8 +19,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Adds an attack that has already ended (BRD ATK-F3). Stateless (skill rule 4): the picked times live in the screen and
- * come back with every action.
+ * Adds an attack that has already ended (BRD ATK-F3), or the whole of a past date (D308). Stateless (skill rule 4): the
+ * picked times, the "All day" switch and its date live in the screen and come back with every action.
  */
 @Suppress("LongParameterList")
 class AddPastAttackViewModel(
@@ -43,9 +43,22 @@ class AddPastAttackViewModel(
         })
     }
 
-    fun onAddAction(start: Instant, end: Instant) {
+    fun onAddAction(start: Instant, end: Instant) =
+        create(CreatePastAttackRequestDomainModel.Timed(start, end))
+
+    /** "All day" is on: adds the whole of [date] (BRD D308). */
+    fun onAddAllDayAction(date: LocalDate) = create(CreatePastAttackRequestDomainModel.AllDay(date))
+
+    /** "All day" was turned off with [date] picked: its usual times come back (BRD D26, D30, D308). */
+    fun onAllDayOffAction(date: LocalDate) {
+        getPastAttackDraftUseCase(date, onResult = { draft ->
+            notify(AddPastAttackPresentationNotification.UsualTimes(draft.start, draft.end))
+        })
+    }
+
+    private fun create(request: CreatePastAttackRequestDomainModel) {
         createPastAttackUseCase(
-            value = CreatePastAttackRequestDomainModel(start, end),
+            value = request,
             onResult = { result ->
                 when (result) {
                     is CreatePastAttackResultDomainModel.Created -> emitNavigationEvent(
@@ -63,7 +76,11 @@ class AddPastAttackViewModel(
 
                     is CreatePastAttackResultDomainModel.Overlaps -> notify(
                         AddPastAttackPresentationNotification.Overlaps(
-                            result.attacks.map(attackRangePresentationMapper::toPresentation)
+                            attacks = result.attacks.map(
+                                attackRangePresentationMapper::toPresentation
+                            ),
+                            requestedStart = result.requestedStart,
+                            requestedEnd = result.requestedEnd
                         )
                     )
 

@@ -61,6 +61,29 @@ class AttackNotificationUiMapperTest(
                     )
                 )
             ),
+            // A new all-day date offers no merge (change 69 review, option (a)).
+            arrayOf<Any>(
+                AttackDetailsPresentationNotification.TimeRejected(
+                    TimeFieldPresentationModel.AllDay,
+                    TimeRejectionPresentationModel.Overlaps(
+                        listOf(AttackRangePresentationModel(Instant.ofEpochMilli(3_000L), null)),
+                        requestedStart = Instant.ofEpochMilli(500L),
+                        requestedEnd = Instant.ofEpochMilli(900L),
+                        mergeable = false
+                    )
+                ),
+                AttackDetailsEventUiModel.TimeRejected(
+                    TimeErrorUiModel(
+                        TimeFieldUiModel.AllDay,
+                        TimeErrorReasonUiModel.Overlaps(
+                            listOf(AttackRangeUiModel(3_000L, null)),
+                            requestedStartEpochMillis = 500L,
+                            requestedEndEpochMillis = 900L,
+                            mergeable = false
+                        )
+                    )
+                )
+            ),
             // Not a message: the screen decides whether it replaces an error (BRD D165 (4)).
             arrayOf<Any>(
                 AttackDetailsPresentationNotification.Saved,

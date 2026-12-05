@@ -3,8 +3,8 @@
 ## Purpose
 Defines the History screen: going through the months of the `month-sky` calendar, the attacks of each month, choosing a
 day to see, edit or add its attacks, the first-use state and undoing a deletion, so that every logged attack stays
-within reach and the record can be completed or corrected later (BRD HIS-F1 to HIS-F3, EC-HIS-01 to EC-HIS-04, D29 to
-D31).
+within reach and the record can be completed or corrected later; an all-day attack reads as all day (BRD HIS-F1 to
+HIS-F3, EC-HIS-01 to EC-HIS-04, D29 to D31, D308).
 
 ## Requirements
 
@@ -218,3 +218,24 @@ and a test guards it; this change makes no History fix (BRD EC-UX-46, D181 (3)).
 - **WHEN** the font size is 200%, in portrait or landscape, in the dark or the light theme, and the user presses
   Shift+Tab from the first control of the day's section
 - **THEN** the chosen day is scrolled fully into view and shows its ring
+
+### Requirement: All-day migraines in History
+History SHALL count an all-day migraine as one migraine and one migraine day on its date, in its own zone, and SHALL
+show "All day" in its row instead of times. TalkBack SHALL read the row as the date followed by "all day". A JSON
+backup restored on any phone SHALL show it the same way (BRD D308, EC-ATK-31, EC-ATK-32, EC-ATK-34).
+
+#### Scenario: The month
+- **WHEN** 23 October holds one all-day migraine
+- **THEN** the calendar marks 23 October, the month counts one migraine and one migraine day, and the row says "All day"
+
+#### Scenario: TalkBack
+- **WHEN** TalkBack focuses that row
+- **THEN** it reads the date followed by "all day" (EC-ATK-34)
+
+#### Scenario: Travel and DST
+- **WHEN** the phone's zone is now 5 hours behind the zone the migraine was logged in, or that date had 23 or 25 hours
+- **THEN** the migraine stays on its date and shows "All day" (EC-ATK-32)
+
+#### Scenario: Backup round trip
+- **WHEN** a JSON backup holding an all-day migraine is restored
+- **THEN** it shows "All day" on the same date; the CSV export still lists 00:00, 23:59 and 1439 minutes (EC-ATK-31)

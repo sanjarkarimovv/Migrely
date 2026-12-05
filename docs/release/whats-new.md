@@ -3,6 +3,48 @@
 Each release's text for Play Console › Create new release › Release notes. Play allows at most 500 characters per
 language. en-US is the default, and other languages fall back to it.
 
+## 1.6.0 (draft, versionCode set at the release cut)
+
+Draft lines for the changes merged into `develop` for 1.6.0, added by each change; the release branch assembles the
+final text and its reviews. D308 (#326, change `add-all-day-attack`): "All day" on the add screen and in a migraine's
+details. The labels are the app's own (`time_all_day` in each language). No health claim; Premium is not mentioned,
+since the switch is free. Characters so far: en-US 145, de-DE 114, es-419 96, pt-BR 102, fr-FR 126 of 500.
+
+```
+<en-US>
+New:
+• “All day”: log a past migraine for a whole day when you don’t remember the times. History, Insights and the PDF report show it as all day.
+</en-US>
+```
+
+```
+<de-DE>
+Neu:
+• „Ganzer Tag“: Trage eine vergangene Migräne für den ganzen Tag ein, wenn du die Uhrzeiten nicht mehr weißt.
+</de-DE>
+```
+
+```
+<es-419>
+Novedades:
+• “Todo el día”: anota una migraña pasada para todo el día si no recuerdas las horas.
+</es-419>
+```
+
+```
+<pt-BR>
+Novidades:
+• “O dia todo”: anote uma enxaqueca passada para o dia todo quando não lembrar os horários.
+</pt-BR>
+```
+
+```
+<fr-FR>
+Nouveautés :
+• « Toute la journée » : notez une migraine passée sur toute la journée si vous ne vous rappelez plus les heures.
+</fr-FR>
+```
+
 ## 1.5.0 (versionCode 18)
 
 The text covers `develop` fd1e2ff6 since `v1.4.1`: D304 (Spanish, Portuguese (Brazil) and French, change

@@ -1,5 +1,6 @@
 package com.migrely.app.attack.domain.model
 
+import com.migrely.app.attackdays.domain.AllDay
 import java.time.Instant
 import java.time.ZoneId
 
@@ -22,4 +23,7 @@ data class AttackDetailsDomainModel(
     val peakIntensity: Int? get() = intensityPoints.maxOfOrNull(IntensityPointDomainModel::value)
 
     val range: AttackRangeDomainModel get() = AttackRangeDomainModel(start, end)
+
+    /** The whole of one date in its own zone (BRD D308 (1)). */
+    val isAllDay: Boolean get() = AllDay.isAllDay(start, end, startZone)
 }

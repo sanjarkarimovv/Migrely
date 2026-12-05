@@ -1,3 +1,4 @@
 package com.migrely.app.attack.presentation.model
 
-enum class TimeFieldPresentationModel { Start, End }
+/** A time the user set: the start, the end, or the "All day" switch and its date (BRD D308). */
+enum class TimeFieldPresentationModel { Start, End, AllDay }

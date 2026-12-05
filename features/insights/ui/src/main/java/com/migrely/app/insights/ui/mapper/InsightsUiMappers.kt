@@ -105,7 +105,8 @@ class InsightsViewStateUiMapper(private val insightsTriggerUiMapper: InsightsTri
                     is InsightsMedicationPresentationModel.NeedsAnswers ->
                         InsightsMedicationUiModel.NeedsAnswers(it.name, it.answered)
                 }
-            }
+            },
+            allDayMigraines = patterns.allDayMigraines
         )
     }
 

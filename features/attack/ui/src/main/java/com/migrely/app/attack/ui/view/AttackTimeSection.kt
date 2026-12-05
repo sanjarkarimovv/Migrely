@@ -1,5 +1,6 @@
 package com.migrely.app.attack.ui.view
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,12 +31,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.migrely.app.attack.ui.R
 import com.migrely.app.attack.ui.mapper.AttackTimeUiFormatter
+import com.migrely.app.attack.ui.model.AllDaySwitchUiModel
 import com.migrely.app.attack.ui.model.AttackDetailsUiModel
 import com.migrely.app.attack.ui.model.AttackRangeUiModel
 import com.migrely.app.attack.ui.model.TimeErrorReasonUiModel
 import com.migrely.app.attack.ui.model.TimeErrorUiModel
 import com.migrely.app.attack.ui.model.TimeFieldUiModel
 import com.migrely.app.designsystem.format.capitalizedStart
+import com.migrely.app.designsystem.motion.rememberReduceMotion
 import com.migrely.app.designsystem.picker.DateTimePickerLabels
 import com.migrely.app.designsystem.picker.MigrelyDateTimePicker
 import java.time.LocalDate
@@ -68,65 +72,113 @@ internal fun TimeSection(
     var picking by rememberSaveable(details.id) { mutableStateOf<TimeFieldUiModel?>(null) }
     // Read when a picker opens, so a screen left open for a while still allows the current time.
     val openedAt = remember(picking) { System.currentTimeMillis() }
-    val latestAllowed = openedAt + CLOCK_TOLERANCE_MILLIS
-    val end = details.endEpochMillis
-    Column {
+    val allDay = details.allDay
+    val onMerge: (TimeErrorReasonUiModel.Overlaps) -> Unit = { overlap ->
+        actions.onMerge(overlap.requestedStartEpochMillis, overlap.requestedEndEpochMillis)
+    }
+    // The rows under the switch change with a gentle ease, at once with reduced motion (ux 326 section 2).
+    val ease = if (rememberReduceMotion()) Modifier else Modifier.animateContentSize()
+    Column(modifier = ease) {
         SectionTitle(stringResource(R.string.section_time))
-        val startText = timeUiFormatter.formatDateTime(
-            details.startEpochMillis,
-            details.startZoneId
-        )
-        TimeRow(
-            label = stringResource(R.string.time_started),
-            value = startText,
-            description = stringResource(R.string.time_change_start, startText),
-            error = timeError?.takeIf { it.field == TimeFieldUiModel.Start },
-            zoneId = details.startZoneId,
-            timeUiFormatter = timeUiFormatter,
-            onClick = { picking = TimeFieldUiModel.Start },
-            onMerge = { overlap ->
-                actions.onMerge(overlap.requestedStartEpochMillis, overlap.requestedEndEpochMillis)
-            }
-        )
-        if (end == null) {
-            TimeRow(
-                label = stringResource(R.string.time_ended),
-                value = stringResource(R.string.time_in_progress),
-                description = null,
-                error = null,
+        if (allDay != AllDaySwitchUiModel.NotOffered) {
+            AllDaySwitchRow(
+                checked = allDay is AllDaySwitchUiModel.On,
+                enabled = allDay != AllDaySwitchUiModel.NotYet,
+                // While on, its errors sit under the date it is about.
+                error = timeError?.takeIf {
+                    it.field == TimeFieldUiModel.AllDay && allDay !is AllDaySwitchUiModel.On
+                },
                 zoneId = details.startZoneId,
                 timeUiFormatter = timeUiFormatter,
-                onClick = null
-            )
-        } else {
-            val endText = timeUiFormatter.formatDateTime(end, details.startZoneId)
-            TimeRow(
-                label = stringResource(R.string.time_ended),
-                value = endText,
-                description = stringResource(R.string.time_change_end, endText),
-                error = timeError?.takeIf { it.field == TimeFieldUiModel.End },
-                zoneId = details.startZoneId,
-                timeUiFormatter = timeUiFormatter,
-                onClick = { picking = TimeFieldUiModel.End },
-                onMerge = { overlap ->
-                    actions.onMerge(
-                        overlap.requestedStartEpochMillis,
-                        overlap.requestedEndEpochMillis
-                    )
-                }
+                onCheckedChange = actions.onAllDay,
+                onMerge = onMerge
             )
         }
-        val duration = durationText((end ?: details.nowEpochMillis) - details.startEpochMillis)
-        Text(
-            text = stringResource(
-                if (end == null) R.string.time_duration_so_far else R.string.time_duration,
-                duration
-            ),
-            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+        if (allDay is AllDaySwitchUiModel.On) {
+            val dateText = timeUiFormatter.formatDate(allDay.date)
+            TimeRow(
+                label = stringResource(R.string.time_date),
+                value = dateText,
+                description = stringResource(R.string.time_change_date, dateText),
+                error = timeError,
+                zoneId = details.startZoneId,
+                timeUiFormatter = timeUiFormatter,
+                onClick = { picking = TimeFieldUiModel.AllDay },
+                onMerge = onMerge
+            )
+        } else {
+            TimedRows(details, timeUiFormatter, timeError, onMerge) { picking = it }
+        }
+    }
+    TimePicker(picking, details, openedAt, actions) { picking = null }
+}
+
+/** Started, Ended and the duration, as before "All day" (BRD EC-ATK-03, EC-ATK-04). */
+@Composable
+private fun TimedRows(
+    details: AttackDetailsUiModel,
+    timeUiFormatter: AttackTimeUiFormatter,
+    timeError: TimeErrorUiModel?,
+    onMerge: (TimeErrorReasonUiModel.Overlaps) -> Unit,
+    onPick: (TimeFieldUiModel) -> Unit
+) {
+    val end = details.endEpochMillis
+    val startText = timeUiFormatter.formatDateTime(details.startEpochMillis, details.startZoneId)
+    TimeRow(
+        label = stringResource(R.string.time_started),
+        value = startText,
+        description = stringResource(R.string.time_change_start, startText),
+        error = timeError?.takeIf { it.field == TimeFieldUiModel.Start },
+        zoneId = details.startZoneId,
+        timeUiFormatter = timeUiFormatter,
+        onClick = { onPick(TimeFieldUiModel.Start) },
+        onMerge = onMerge
+    )
+    if (end == null) {
+        TimeRow(
+            label = stringResource(R.string.time_ended),
+            value = stringResource(R.string.time_in_progress),
+            description = null,
+            error = null,
+            zoneId = details.startZoneId,
+            timeUiFormatter = timeUiFormatter,
+            onClick = null
+        )
+    } else {
+        val endText = timeUiFormatter.formatDateTime(end, details.startZoneId)
+        TimeRow(
+            label = stringResource(R.string.time_ended),
+            value = endText,
+            description = stringResource(R.string.time_change_end, endText),
+            error = timeError?.takeIf { it.field == TimeFieldUiModel.End },
+            zoneId = details.startZoneId,
+            timeUiFormatter = timeUiFormatter,
+            onClick = { onPick(TimeFieldUiModel.End) },
+            onMerge = onMerge
         )
     }
+    val duration = durationText((end ?: details.nowEpochMillis) - details.startEpochMillis)
+    Text(
+        text = stringResource(
+            if (end == null) R.string.time_duration_so_far else R.string.time_duration,
+            duration
+        ),
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+    )
+}
+
+/** The picker of [picking]: a start, an end, or the date of an all-day migraine. */
+@Composable
+private fun TimePicker(
+    picking: TimeFieldUiModel?,
+    details: AttackDetailsUiModel,
+    openedAt: Long,
+    actions: AttackDetailsActions,
+    onClose: () -> Unit
+) {
+    val end = details.endEpochMillis
     val zone = zoneOf(details.startZoneId)
     when (picking) {
         TimeFieldUiModel.Start -> MigrelyDateTimePicker(
@@ -146,25 +198,44 @@ internal fun TimeSection(
                 }
             ),
             onConfirm = { start ->
-                picking = null
+                onClose()
                 // Confirming the minute already shown keeps the stored time and its seconds.
                 if (!sameMinute(start, details.startEpochMillis)) actions.onStartPicked(start)
             },
-            onDismiss = { picking = null }
+            onDismiss = onClose
         )
 
         TimeFieldUiModel.End -> MigrelyDateTimePicker(
             initialEpochMillis = end ?: openedAt,
             minEpochMillis = details.startEpochMillis + 1,
-            maxEpochMillis = latestAllowed,
+            maxEpochMillis = openedAt + CLOCK_TOLERANCE_MILLIS,
             zoneId = zone,
             labels = pickerLabels(R.string.picker_end_title, R.string.picker_end_out_of_range),
             onConfirm = { newEnd ->
-                picking = null
+                onClose()
                 if (end == null || !sameMinute(newEnd, end)) actions.onEndPicked(newEnd)
             },
-            onDismiss = { picking = null }
+            onDismiss = onClose
         )
+
+        TimeFieldUiModel.AllDay -> {
+            val allDay = details.allDay
+            if (allDay is AllDaySwitchUiModel.On) {
+                AllDayDatePicker(
+                    date = allDay.date,
+                    lastDate = allDay.latestDate,
+                    onConfirm = { date ->
+                        onClose()
+                        // The same date again changes nothing (EC-ATK-37).
+                        if (date != allDay.date) actions.onAllDayDatePicked(date)
+                    },
+                    onDismiss = onClose
+                )
+            } else {
+                // The attack stopped being all day while the picker was open, for example by Undo.
+                LaunchedEffect(Unit) { onClose() }
+            }
+        }
 
         null -> Unit
     }
@@ -238,27 +309,39 @@ internal fun TimeRow(
                     modifier = shown.padding(top = 2.dp)
                 )
             }
-            if (error != null) {
-                Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
-                    Text(
-                        text = errorText(error.reason, zoneId, timeUiFormatter),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                    val reason = error.reason
-                    if (onMerge != null && reason is TimeErrorReasonUiModel.Overlaps) {
-                        TextButton(
-                            onClick = { onMerge(reason) },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.time_merge),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-                    }
-                }
+            if (error != null) TimeErrorLines(error, zoneId, timeUiFormatter, onMerge)
+        }
+    }
+}
+
+/**
+ * An inline error under a row, announced; an overlap offers "Merge them" when [onMerge] is given and the overlap is
+ * mergeable (BRD EC-ATK-05; a new all-day date never merges, EC-ATK-37).
+ */
+@Composable
+internal fun TimeErrorLines(
+    error: TimeErrorUiModel,
+    zoneId: String,
+    timeUiFormatter: AttackTimeUiFormatter,
+    onMerge: ((TimeErrorReasonUiModel.Overlaps) -> Unit)?
+) {
+    Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+        Text(
+            text = errorText(error.reason, zoneId, timeUiFormatter),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+        val reason = error.reason
+        if (onMerge != null && reason is TimeErrorReasonUiModel.Overlaps && reason.mergeable) {
+            TextButton(
+                onClick = { onMerge(reason) },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.time_merge),
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }

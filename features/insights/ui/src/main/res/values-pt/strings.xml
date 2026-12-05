@@ -77,6 +77,8 @@
     <string name="insights_morning">Manhã, 06–12</string>
     <string name="insights_afternoon">Tarde, 12–18</string>
     <string name="insights_evening">Noite, 18–24</string>
+    <!-- Under "By time of day" when the period holds an all-day migraine (BRD D308 (5)). -->
+    <string name="insights_all_day_note">As enxaquecas marcadas como “O dia todo” não entram na contagem por período do dia.</string>
     <string name="insights_zone_note">Cada enxaqueca conta no fuso horário em que foi anotada.</string>
     <string name="insights_cycle_title">Perto da sua menstruação</string>
     <plurals name="insights_cycle_share">

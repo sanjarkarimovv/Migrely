@@ -11,6 +11,12 @@
     <string name="time_duration">Durée : %1$s</string>
     <string name="time_duration_so_far">Jusqu’ici : %1$s</string>
     <string name="time_change_start">Modifier le début, actuellement %1$s</string>
+    <!-- "All day": one past date, when the times are not known (BRD D308). -->
+    <string name="time_all_day">Toute la journée</string>
+    <string name="time_all_day_summary">Si vous ne connaissez pas les horaires.</string>
+    <string name="time_all_day_not_today">La journée n’est pas encore terminée. Vous pourrez choisir « Toute la journée » dès demain.</string>
+    <string name="time_date">Date</string>
+    <string name="time_change_date">Modifier la date, actuellement %1$s</string>
     <string name="time_change_end">Modifier la fin, actuellement %1$s</string>
     <string name="time_error_in_future">Cette heure est dans le futur.</string>
     <string name="time_error_end_before_start">La fin doit être après le début.</string>
@@ -26,6 +32,8 @@
     <string name="overlap_separator">" ; "</string>
     <string name="time_merge">Les fusionner</string>
     <string name="picker_start_title">Quand a-t-elle commencé ?</string>
+    <string name="picker_date_title">Quel jour était-ce ?</string>
+    <string name="picker_date_none">Choisissez un jour</string>
     <string name="picker_end_title">Quand s’est-elle terminée ?</string>
     <string name="picker_point_title">Quand la douleur était-elle à ce niveau ?</string>
     <string name="picker_start_out_of_range">Choisissez une heure avant la fin.</string>
@@ -75,6 +83,7 @@
     <string name="past_add">Ajouter la migraine</string>
     <string name="past_merge_explanation">La fusion en fait une seule migraine qui regroupe tous leurs horaires, intensités et détails.</string>
     <string name="past_change_times">Modifier les horaires</string>
+    <string name="past_change_date">Modifier la date</string>
     <string name="picker_past_start_out_of_range">Choisissez une heure passée.</string>
     <string name="not_found_title">Cette migraine n’existe plus</string>
     <string name="not_found_back">Retour</string>
@@ -126,6 +135,8 @@
     <string name="impact_had_to_stop">J’ai dû arrêter</string>
     <string name="impact_bed_rest">Repos au lit</string>
     <string name="message_attacks_merged">Migraines fusionnées.</string>
+    <!-- After "All day" changed the times and removed no pain entry; Undo follows (BRD D308 (9)). -->
+    <string name="message_time_changed">Horaires modifiés.</string>
     <plurals name="message_points_removed">
         <item quantity="one">%1$d intensité en dehors du nouvel horaire a été retirée</item>
         <item quantity="many">%1$d intensités en dehors du nouvel horaire ont été retirées</item>

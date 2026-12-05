@@ -160,6 +160,23 @@ class InsightsPresentationMapperTest {
     }
 
     @Test
+    fun `Given all-day migraines then their count is carried for the times of day`() {
+        val patterns = InsightsPatternsDomainModel.Enough(
+            5,
+            emptyList(),
+            InsightsWeekdaysDomainModel(emptyList(), null),
+            InsightsTimesOfDayDomainModel(emptyList(), null, allDay = 2),
+            null,
+            emptyList()
+        )
+
+        val ready = classUnderTest.toPresentation(insights(patterns)) as InsightsViewState.Ready
+        val enough = ready.insights.patterns as InsightsPatternsPresentationModel.Enough
+
+        assertEquals(2, enough.allDayMigraines)
+    }
+
+    @Test
     fun `Given no single busiest, no cycle and no medications then none`() {
         val patterns = InsightsPatternsDomainModel.Enough(
             5,

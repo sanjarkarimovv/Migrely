@@ -177,6 +177,38 @@ class BackupRoundTripTest {
     }
 
     /**
+     * An all-day migraine (BRD D308 (7)) is stored as 00:00 to 23:59 of its date in its zone, with no flag, so a backup
+     * keeps it all day only if both instants and the zone come back exactly. 23 October 2026 in Tashkent.
+     */
+    @Test
+    fun givenAnAllDayMigraine_whenExportedAndRestored_thenTheSameWholeDay() {
+        val start = Instant.parse("2026-10-22T19:00:00Z").toEpochMilli()
+        val end = Instant.parse("2026-10-23T18:59:00Z").toEpochMilli()
+        phone.attackDao().insertAttack(attack("all-day", start, end))
+        val source =
+            BackupDataSourceImpl(
+                phone.backupDao(),
+                localMapper,
+                deleteEverything = phone::deleteEverything
+            )
+
+        val decoded = files.decode(files.encode(source.records(), Instant.EPOCH))
+            as BackupDecodedDataModel.Records
+        val restored =
+            BackupDataSourceImpl(
+                newPhone.backupDao(),
+                localMapper,
+                deleteEverything = newPhone::deleteEverything
+            )
+        restored.replaceAll(decoded.records)
+
+        val back = restored.records().attacks.single { it.id == "all-day" }
+        assertEquals(Instant.ofEpochMilli(start), back.start)
+        assertEquals(Instant.ofEpochMilli(end), back.end)
+        assertEquals("Asia/Tashkent", back.startZoneId)
+    }
+
+    /**
      * QA #58, BRD D118: a migraine deleted after the export, and not undone, lingers hidden until it is purged. Adding
      * the backup brings it back as it was, with its points, tags and intake.
      */

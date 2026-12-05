@@ -12,17 +12,24 @@ private val SAME_MINUTE: Duration = Duration.ofMinutes(1)
 /**
  * Places new times among the other attacks (BRD EC-ATK-05, EC-ATK-15, EC-ATK-18). Times are picked in whole minutes
  * while stored times keep their seconds, so an overlap shorter than a minute means the user meant to touch the other
- * attack: the time snaps to that attack's boundary and the overlaps are looked up again.
+ * attack: the time snaps to that attack's boundary and the overlaps are looked up again. A whole day (BRD D308) never
+ * snaps, since a snapped day is no longer all day: its overlap is named instead ([snaps] false).
  */
 internal class AttackTimesPlacer(
     private val findOverlappingAttacksRepository: FindOverlappingAttacksRepository
 ) {
-    fun place(excludingId: String?, times: AttackRangeDomainModel, now: Instant): Placement {
+    fun place(
+        excludingId: String?,
+        times: AttackRangeDomainModel,
+        now: Instant,
+        snaps: Boolean = true
+    ): Placement {
         val overlapping = when (val lookup = lookUp(excludingId, times, now)) {
             is OverlapLookupResultDomainModel.Found -> lookup.attacks
             OverlapLookupResultDomainModel.None -> return Placement.Free(times)
             OverlapLookupResultDomainModel.Failed -> return Placement.Failed
         }
+        if (!snaps) return Placement.Overlapping(times, overlapping)
         val snapped = snap(times, overlapping.map(AttackDetailsDomainModel::range))
         if (snapped == times) return Placement.Overlapping(times, overlapping)
         val snappedEnd = snapped.end
