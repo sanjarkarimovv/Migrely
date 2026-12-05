@@ -71,6 +71,8 @@
     <string name="insights_morning">Vormittag, 06–12</string>
     <string name="insights_afternoon">Nachmittag, 12–18</string>
     <string name="insights_evening">Abend, 18–24</string>
+    <!-- Under "By time of day" when the period holds an all-day migraine (BRD D308 (5)). -->
+    <string name="insights_all_day_note">Migränen mit „Ganzer Tag“ zählen nicht nach Tageszeit.</string>
     <string name="insights_zone_note">Jede Migräne zählt in der Zeitzone, in der sie notiert wurde.</string>
     <string name="insights_cycle_title">Rund um deine Periode</string>
     <plurals name="insights_cycle_share">

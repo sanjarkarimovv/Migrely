@@ -77,6 +77,8 @@
     <string name="insights_morning">Mañana, 06–12</string>
     <string name="insights_afternoon">Tarde, 12–18</string>
     <string name="insights_evening">Noche, 18–24</string>
+    <!-- Under "By time of day" when the period holds an all-day migraine (BRD D308 (5)). -->
+    <string name="insights_all_day_note">Las migrañas marcadas como “Todo el día” no se cuentan por momento del día.</string>
     <string name="insights_zone_note">Cada migraña cuenta en la zona horaria en la que se anotó.</string>
     <string name="insights_cycle_title">Cerca de tu menstruación</string>
     <plurals name="insights_cycle_share">

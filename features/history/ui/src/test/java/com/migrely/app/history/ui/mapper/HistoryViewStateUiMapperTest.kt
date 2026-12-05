@@ -165,4 +165,18 @@ class HistoryViewStateUiMapperTest {
             actual.days.single().let { Triple(it.period, it.painFree, it.painFreeAllowed) }
         )
     }
+
+    @Test
+    fun `When mapping an all-day attack then it stays all day`() {
+        val allDay = ATTACK.copy(allDay = true)
+        val ready = classUnderTest.toUi(
+            HistoryViewState.Ready(
+                month(DaySkyPresentationModel.Storm, PeakPresentationModel.Severe)
+                    .copy(attacks = listOf(allDay)),
+                requestedMonth = null
+            )
+        ) as HistoryViewStateUiModel.Ready
+
+        assertEquals(listOf(ATTACK_UI.copy(allDay = true)), ready.month.attacks)
+    }
 }

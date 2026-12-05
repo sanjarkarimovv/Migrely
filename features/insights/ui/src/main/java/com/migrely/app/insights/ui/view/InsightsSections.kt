@@ -148,17 +148,24 @@ internal fun WhenSection(patterns: InsightsPatternsUiModel.Enough) {
             CountBar(stringResource(it.day.label()), it.migraines, total, it.fraction)
         }
         SubTitle(stringResource(R.string.insights_times_title))
-        val time = patterns.busiestTimeOfDay
-        val timeCount = patterns.timesOfDay.firstOrNull { it.time == time }?.migraines ?: 0
-        BodyText(
-            if (time == null) {
-                stringResource(R.string.insights_no_busiest_time)
-            } else {
-                stringResource(time.busiest(), timeCount, total)
+        // All-day migraines have no hour: the times count the others, and a line says so (BRD D308 (5), EC-ATK-30).
+        val timed = total - patterns.allDayMigraines
+        if (timed > 0) {
+            val time = patterns.busiestTimeOfDay
+            val timeCount = patterns.timesOfDay.firstOrNull { it.time == time }?.migraines ?: 0
+            BodyText(
+                if (time == null) {
+                    stringResource(R.string.insights_no_busiest_time)
+                } else {
+                    stringResource(time.busiest(), timeCount, timed)
+                }
+            )
+            patterns.timesOfDay.forEach {
+                CountBar(stringResource(it.time.label()), it.migraines, timed, it.fraction)
             }
-        )
-        patterns.timesOfDay.forEach {
-            CountBar(stringResource(it.time.label()), it.migraines, total, it.fraction)
+        }
+        if (patterns.allDayMigraines > 0) {
+            BodyText(stringResource(R.string.insights_all_day_note), muted = true)
         }
         BodyText(stringResource(R.string.insights_zone_note), muted = true)
     }

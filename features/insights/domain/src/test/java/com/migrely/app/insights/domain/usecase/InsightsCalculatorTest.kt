@@ -347,6 +347,53 @@ class InsightsCalculatorTest {
         assertNull(classUnderTest.timesOfDay(records(starts.map(::attack))).busiest)
     }
 
+    /** 00:00 to 23:59 on [date] in [zone] (BRD D308). */
+    private fun allDay(date: String, zone: ZoneId = TASHKENT) = InsightsAttackDomainModel(
+        start = at("${date}T00:00", zone),
+        zone = zone,
+        end = at("${date}T23:59", zone),
+        functionalImpact = null,
+        triggers = emptyList()
+    )
+
+    @Test
+    fun `All-day migraines count by weekday but are left out of the times of day`() {
+        // 5 and 12 October 2026 are Mondays.
+        val attacks = listOf(
+            allDay("2026-10-05"),
+            allDay("2026-10-12"),
+            attack("2026-10-06T09:00"),
+            attack("2026-10-07T09:30")
+        )
+
+        val times = classUnderTest.timesOfDay(records(attacks))
+        val weekdays = classUnderTest.weekdays(records(attacks))
+
+        assertEquals(2, times.allDay)
+        assertEquals(2, times.times.sumOf(InsightsTimeOfDayCountDomainModel::migraines))
+        assertEquals(InsightsTimeOfDayDomainModel.Morning, times.busiest)
+        assertEquals(java.time.DayOfWeek.MONDAY, weekdays.busiest)
+    }
+
+    @Test
+    fun `Only all-day migraines leave every time of day empty, with none the busiest`() {
+        val times = classUnderTest.timesOfDay(
+            records(listOf(allDay("2026-10-05"), allDay("2026-10-06"), allDay("2026-10-07")))
+        )
+
+        assertEquals(3, times.allDay)
+        assertEquals(listOf(0, 0, 0, 0), times.times.map(InsightsTimeOfDayCountDomainModel::migraines))
+        assertNull(times.busiest)
+    }
+
+    @Test
+    fun `A whole day in the zone it was logged in is all day, whatever the phone zone`() {
+        // Logged in Tokyo; it is all day there, so the Tashkent phone's zone plays no part.
+        val times = classUnderTest.timesOfDay(records(listOf(allDay("2026-10-05", zone = TOKYO))))
+
+        assertEquals(1, times.allDay)
+    }
+
     @Test
     fun `The cycle counts migraines from two days before a period through its third day`() {
         val periodDates = marks(

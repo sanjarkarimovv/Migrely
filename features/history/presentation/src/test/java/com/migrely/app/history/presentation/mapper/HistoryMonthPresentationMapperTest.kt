@@ -274,6 +274,26 @@ class HistoryMonthPresentationMapperTest {
     }
 
     @Test
+    fun `Given an all-day migraine when mapping then it says all day, in its own zone`() {
+        // 23 October 00:00 to 23:59 in Tashkent (BRD D308).
+        val tashkent = java.time.ZoneId.of("Asia/Tashkent")
+        val dayStart = java.time.Instant.parse("2026-10-22T19:00:00Z")
+        val allDay = HistoryAttackDomainModel(
+            "a",
+            dayStart,
+            tashkent,
+            java.time.Instant.parse("2026-10-23T18:59:00Z"),
+            6
+        )
+        // The same times read in Berlin are not a whole day there, so the zone it was logged in decides.
+        val elsewhere = allDay.copy(id = "b", startZone = java.time.ZoneId.of("Europe/Berlin"))
+
+        val actual = classUnderTest.toPresentation(month(attacks = listOf(allDay, elsewhere)))
+
+        assertEquals(listOf(true, false), actual.attacks.map { it.allDay })
+    }
+
+    @Test
     fun `Given Track periods is off when mapping then only a marked day offers Period`() {
         val marked =
             HistoryDayDomainModel(LocalDate.parse("2026-10-12"), emptyList(), period = true)

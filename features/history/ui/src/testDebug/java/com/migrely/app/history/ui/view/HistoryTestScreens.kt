@@ -24,9 +24,15 @@ private const val ZONE = "Asia/Tashkent"
 private val CHOSEN = LocalDate.of(2026, 10, 10)
 
 /** The preview month, with a migraine on the chosen day, so its list shows a row. */
-private fun month() = previewMonth().let { preview ->
+private fun month(allDay: Boolean = false) = previewMonth().let { preview ->
     val start = CHOSEN.atTime(9, 0).atZone(ZoneId.of(ZONE)).toInstant().toEpochMilli()
-    val attack = HistoryAttackUiModel("a", start, ZONE, start + 3_600_000L, 6)
+    val attack = if (allDay) {
+        // 00:00 to 23:59, shown as "All day" (BRD D308).
+        val midnight = CHOSEN.atStartOfDay(ZoneId.of(ZONE)).toInstant().toEpochMilli()
+        HistoryAttackUiModel("a", midnight, ZONE, midnight + 86_340_000L, 6, allDay = true)
+    } else {
+        HistoryAttackUiModel("a", start, ZONE, start + 3_600_000L, 6)
+    }
     preview.copy(
         days = preview.days.map {
             if (it.epochDay == CHOSEN.toEpochDay()) it.copy(attacks = listOf(attack)) else it
@@ -40,6 +46,18 @@ internal val historyScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             HistoryContents(
                 viewState = HistoryViewStateUiModel.Ready(month(), null),
+                selectedEpochDay = CHOSEN.toEpochDay(),
+                mappers = previewMappers,
+                actions = previewActions,
+                messages = {},
+                overuseIndicator = {}
+            )
+        }
+    },
+    "History, all day" to {
+        MigrelyTheme {
+            HistoryContents(
+                viewState = HistoryViewStateUiModel.Ready(month(allDay = true), null),
                 selectedEpochDay = CHOSEN.toEpochDay(),
                 mappers = previewMappers,
                 actions = previewActions,
