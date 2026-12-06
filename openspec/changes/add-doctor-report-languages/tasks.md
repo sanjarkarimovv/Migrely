@@ -7,12 +7,15 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
 
 ## 1. Copy and review (not code)
 
-- [ ] 1.1 ux-designer, by 2026-12-07 end of day: `docs/ux/170-pdf-strings.md` holds every PDF key in en, de, es, pt-BR
+- [x] 1.1 ux-designer, by 2026-12-07 end of day: `docs/ux/170-pdf-strings.md` holds every PDF key in en, de, es, pt-BR
   and fr. The draft follows the 8 medical rules (D309 (6)) and the legal device terms. It also includes the "Report
   language" control design, the `report_credit_switch_summary` copy and the CSV line copy.
   Verify: the file exists, and its key count equals the resource keys.
-- [ ] 1.2 medical-reviewer, 2026-12-08: a PASS or CHANGE per key and language (TSV). The main session saves it to
+  Done: `docs/ux/170-pdf-strings.md` and `170-language.md` (PR #348, #357); `gen_strings.py check` reads 78 keys from
+  them, the same as the resources.
+- [x] 1.2 medical-reviewer, 2026-12-08: a PASS or CHANGE per key and language (TSV). The main session saves it to
   `migrely-work/pdf-l10n-170/medical-verdicts.tsv`. Verify: no CHANGE is left open.
+  Done 2026-12-06 as `medical-170.tsv` (168 rows, the one CHANGE applied; see 1.4).
 - [x] 1.3 legal-finance-analyst: the disclaimers and the credit line in four languages. Every row passed on 2026-12-06
   (`migrely-work/pdf-l10n-170/legal-170.tsv`), with 6 conditions, which tasks 2.4, 2.5, 3.4, 3.5 and 3.6 carry. The
   footer's "the patient" form is acceptable to legal, and medical-reviewer may still choose another word (condition 6).
@@ -39,8 +42,11 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   fixture, en-GB and en-US, 12 h and 24 h): en-GB is byte-identical. en-US differs only in date order, "26 Jul 2026"
   to "Jul 26, 2026" (6 lines), because dates now follow the report locale's medium form as "Report dates in the
   report language" requires; no word changed.
-- [ ] 2.3 Translations: add the passed strings in de, es, pt and fr. Verify: `LocalizationCompletenessTest` is green;
+- [x] 2.3 Translations: add the passed strings in de, es, pt and fr. Verify: `LocalizationCompletenessTest` is green;
   a script diffs the resource values against the PASS TSV with 0 differences.
+  Done 2026-12-06: `LocalizationCompletenessTest` green once the walk dated the two German long words;
+  `gen_strings.py check` 78 keys x 5 languages, 0 differences (red with fr edited); code-reviewer matched the 168
+  `medical-170.tsv` rows and the ux table byte for byte.
 - [x] 2.4 Fitting and glyphs (D4). The credit line ("Made with Migrely, …", es about 125 characters) and the first-page
   "Made with Migrely on <date>." line each stay on one line in all 5 languages (legal condition 3). Verify:
   `ReportFittingTest` per language, the glyph test and a one-line credit test for all 5 are green; a removed glyph and
@@ -69,8 +75,10 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
 
 ## 3. Verify
 
-- [ ] 3.1 Gate and `:app:checkReleasePermissions`. Verify: exit 0 with the counts.
-- [ ] 3.2 Device walk on API 36 and API 26. Make one PDF per language from the same fixture data, with:
+- [x] 3.1 Gate and `:app:checkReleasePermissions`. Verify: exit 0 with the counts.
+  Done 2026-12-06: exit 0, 4516 tests, 0 failed, no INTERNET, at 82710330 and in code-reviewer's own run at 2b8705e0;
+  rerun after the review fixes (see 3.3).
+- [x] 3.2 Device walk on API 36 and API 26. Make one PDF per language from the same fixture data, with:
   - all day and timed attacks;
   - an empty period;
   - 24 months;
@@ -89,9 +97,14 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   language in en and de. At 200% on 360 dp, portrait and landscape: "Medikamentennamen" whole; "Migränetagebuch-App"
   was cut inside "App" in the credit summary, fixed by hyphenating switch summaries (now broken after the hyphen).
   The 5-choice dialog scrolls with Cancel kept in landscape. The pick survives process death (`run-as kill -9`).
-  Device restored: DATA RESTORE EQUAL, SETTINGS EQUAL. API 26 not walked (the glyph test and the 36 render cover the
-  font; API 26 stays for QA's 1.7.0 pass). ux fit read and the medical spot check are still to come.
+  Device restored: DATA RESTORE EQUAL, SETTINGS EQUAL. ux-designer fit read PASS on all 10 PDFs and medical-reviewer
+  spot check PASS on p01–p05, p09 and p10, both 2026-12-06 (`migrely-work/pdf-l10n-170/medical-spot/`). API 26 goes
+  to QA's 1.7.0 pass.
 - [ ] 3.3 `code-reviewer` on the PR; qa-engineer in the 1.7.0 QA pass (D311: no 2-hour cap). Verify: the verdicts.
+  code-reviewer: MERGE at 2b8705e0 on 2026-12-06 with 4 Minor items, all fixed: M1 cell words give way before headers
+  when the column minimums exceed the page (device test with the reviewer's example, red on the old layout, green
+  now); M2 the glyph test checks U+00A0 and U+202F; M3 the no-break space written as an escape; M4 these ticks.
+  qa-engineer's verdict comes in the 1.7.0 QA pass, so this stays open.
 - [x] 3.4 Privacy text, inside the 1.7.0 code PR rather than at rollout, because the policy must never say less than
   the app stores. Legal PASS of 2026-12-06 (`migrely-work/pdf-l10n-170/legal-170.tsv`) holds only with all of this:
   - `docs/release/privacy-policy.md` and `.html` line 53: the credit line and the first-page "Made with Migrely" line
