@@ -165,17 +165,19 @@ run_flow() {
     return 1
   }
 }
-# Centre x and a y in the given fraction of the height of the first node whose text matches a regex.
+# Centre x and a y in the given fraction of the height of the first node whose text matches a regex; a control that names
+# itself only by content-desc (attack mode's "Migraine ended" since #255) is found by that when no text matches.
 point_in() { # $1 regex, $2 fraction from the top of the node (0..1)
   adbq shell rm -f /sdcard/qa-point.xml
   adbq shell uiautomator dump /sdcard/qa-point.xml >/dev/null
   adbq exec-out cat /sdcard/qa-point.xml | python3 -I -c "import re, sys, xml.etree.ElementTree as ET
 root = ET.fromstring(sys.stdin.read()); parents = {c: p for p in root.iter() for c in p}
-for n in root.iter('node'):
-    if re.fullmatch(sys.argv[1], n.get('text', '')):
-        while n.get('clickable') != 'true' and n in parents: n = parents[n]
-        x1, y1, x2, y2 = map(int, n.get('bounds').replace('][', ',').strip('[]').split(','))
-        print((x1 + x2) // 2, int(y1 + (y2 - y1) * float(sys.argv[2]))); break" "$1" "$2"
+for attr in ('text', 'content-desc'):
+    for n in root.iter('node'):
+        if re.fullmatch(sys.argv[1], n.get(attr, '')):
+            while n.get('clickable') != 'true' and n in parents: n = parents[n]
+            x1, y1, x2, y2 = map(int, n.get('bounds').replace('][', ',').strip('[]').split(','))
+            print((x1 + x2) // 2, int(y1 + (y2 - y1) * float(sys.argv[2]))); sys.exit()" "$1" "$2"
 }
 
 # Keyboard checks (D62): keys go through adb, and the focused node is read from uiautomator. Compose keeps a control's
