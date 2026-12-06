@@ -17,7 +17,8 @@ sealed interface ReportPeriodPresentationModel {
 /**
  * [anythingLogged] is false when "Create report" must be off (BRD EC-REP-01). [period] is the one the dates are for,
  * never [ReportPeriodPresentationModel.Default], and [lastVisit] is set when "Since last visit" is offered (EC-REP-04).
- * [creditShown] is the stored credit switch (REP-F5, D186).
+ * [creditShown] is the stored credit switch (REP-F5, D186). [language] is the PDF's and [appLanguage] the app's; a line
+ * under the PDF language says typed text stays as written when they differ (D309 (1)).
  */
 data class ReportOptionsPresentationModel(
     val from: LocalDate,
@@ -25,8 +26,19 @@ data class ReportOptionsPresentationModel(
     val anythingLogged: Boolean,
     val period: ReportPeriodPresentationModel,
     val lastVisit: LocalDate?,
-    val creditShown: Boolean
+    val creditShown: Boolean,
+    val language: ReportLanguagePresentationModel,
+    val appLanguage: ReportLanguagePresentationModel
 )
+
+/** The languages a PDF can be made in (BRD D309 (1)). */
+enum class ReportLanguagePresentationModel {
+    English,
+    German,
+    Spanish,
+    Portuguese,
+    French
+}
 
 sealed interface ReportViewState {
     data object Loading : ReportViewState
@@ -36,8 +48,15 @@ sealed interface ReportViewState {
     /** The report is being made (BRD EC-REP-02). */
     data object Working : ReportViewState
 
-    /** The options cannot be read; [creditShown] is the stored credit switch, which still shows (EC-REP-12). */
-    data class Unavailable(val creditShown: Boolean) : ReportViewState
+    /**
+     * The options cannot be read; [creditShown] is the stored credit switch, which still shows (EC-REP-12), quoting
+     * the line in the PDF [language], which can still be picked beside the [appLanguage].
+     */
+    data class Unavailable(
+        val creditShown: Boolean,
+        val language: ReportLanguagePresentationModel,
+        val appLanguage: ReportLanguagePresentationModel
+    ) : ReportViewState
 }
 
 sealed interface ReportPresentationNotification : PresentationNotification {
@@ -50,6 +69,9 @@ sealed interface ReportPresentationNotification : PresentationNotification {
 
     data object SomethingWentWrong : ReportPresentationNotification
 
-    /** The credit switch could not be saved; it shows the stored choice again (BRD EC-REP-12). */
+    /**
+     * The credit switch could not be saved, and shows the stored choice again (BRD EC-REP-12); or the PDF language
+     * could not, and is kept for this process (EC-REP-23).
+     */
     data object NotSaved : ReportPresentationNotification
 }

@@ -20,6 +20,8 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_system">Igual ao telefone</string>
     <string name="settings_theme_note">Durante uma enxaqueca, o Migrely fica escuro.</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Igual ao telefone</string>
     <string name="settings_warning_signs">Sinais de alerta</string>
     <string name="settings_warning_signs_summary">Quando ligar para o número de emergência e quando procurar atendimento médico urgente</string>
     <string name="settings_about">Sobre o Migrely</string>

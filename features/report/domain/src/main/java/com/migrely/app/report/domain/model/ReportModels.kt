@@ -25,16 +25,46 @@ data class ReportDatesDomainModel(val from: LocalDate, val to: LocalDate)
 
 data class CurrentTimeDomainModel(val instant: Instant, val zone: ZoneId)
 
-/** [includeCredit] is the credit switch as it was at the tap on "Create report" (BRD REP-F5, D186, EC-REP-13). */
+/**
+ * [includeCredit] is the credit switch as it was at the tap on "Create report" (BRD REP-F5, D186, EC-REP-13), and
+ * [language] the PDF language the screen showed then, picked or not, saved or not (D309 (1), EC-REP-23).
+ */
 data class CreateReportRequestDomainModel(
     val period: ReportPeriodDomainModel,
     val includeNotes: Boolean,
-    val includeCredit: Boolean
+    val includeCredit: Boolean,
+    val language: ReportLanguageDomainModel
 )
 
+/** The languages a PDF can be made in, the app's five (BRD D309 (1)). */
+enum class ReportLanguageDomainModel {
+    English,
+    German,
+    Spanish,
+    Portuguese,
+    French
+}
+
 /**
- * Every record a report may use. Display words (where it hurts, symptoms, triggers, the medications taken) arrive
- * ready, since the report only lists them.
+ * The PDF language: [picked] on the report screen, saved or kept for this process when it could not be saved, or else
+ * the [app]'s language, which it then follows (BRD D309 (1), EC-REP-15, EC-REP-23).
+ */
+data class ReportLanguageChoiceDomainModel(
+    val picked: ReportLanguageDomainModel?,
+    val app: ReportLanguageDomainModel
+) {
+    val language: ReportLanguageDomainModel get() = picked ?: app
+}
+
+/** How saving the PDF language went (BRD EC-REP-23). */
+enum class ReportLanguageWriteResultDomainModel {
+    Saved,
+    Failed
+}
+
+/**
+ * Every record a report may use. Built-in tags stay typed, so the PDF names them in its own language; the person's own
+ * tags and medications arrive as typed, since the report only lists them (BRD D309 (3)).
  */
 data class ReportRecordsDomainModel(
     val attacks: List<ReportAttackDomainModel>,
@@ -50,9 +80,9 @@ data class ReportAttackDomainModel(
     val peakIntensity: Int?,
     val functionalImpact: Int?,
     val note: String?,
-    val locations: List<String>,
-    val symptoms: List<String>,
-    val triggers: List<String>,
+    val locations: List<ReportTagDomainModel>,
+    val symptoms: List<ReportTagDomainModel>,
+    val triggers: List<ReportTagDomainModel>,
     val medications: List<String>,
     /** The zone as stored, when this phone does not know it and [zone] fell back to UTC; empty otherwise. */
     val unknownZoneName: String = ""
@@ -62,6 +92,46 @@ data class ReportAttackDomainModel(
      * for a zone this phone does not know, whose times are only shown in UTC.
      */
     val isAllDay: Boolean get() = unknownZoneName.isEmpty() && AllDay.isAllDay(start, end, zone)
+}
+
+/** A place of pain, a symptom or a trigger: one the app offers, or one the person typed (BRD D309 (3)). */
+sealed interface ReportTagDomainModel {
+    data class BuiltIn(val tag: ReportBuiltInTagDomainModel) : ReportTagDomainModel
+
+    /** Never translated: it stays as the person wrote it. */
+    data class Typed(val name: String) : ReportTagDomainModel
+}
+
+/** The app's own places of pain, symptoms and triggers. */
+enum class ReportBuiltInTagDomainModel {
+    LeftSide,
+    RightSide,
+    BothSides,
+    Forehead,
+    BackOfHead,
+    AroundEyes,
+    WholeHead,
+    Aura,
+    Nausea,
+    Vomiting,
+    LightSensitivity,
+    SoundSensitivity,
+    SmellSensitivity,
+    Dizziness,
+    NeckPain,
+    Stress,
+    TooLittleSleep,
+    TooMuchSleep,
+    SkippedMeal,
+    Dehydration,
+    Alcohol,
+    Caffeine,
+    Period,
+    Weather,
+    BrightLightOrScreens,
+    Smell,
+    PhysicalEffort,
+    Travel
 }
 
 data class ReportIntakeDomainModel(
@@ -118,7 +188,9 @@ data class ReportDomainModel(
     val medications: List<ReportMedicationDomainModel>,
     val notes: List<ReportNoteDomainModel>,
     /** Whether the last page names Migrely (BRD REP-F5, D186). */
-    val includeCredit: Boolean
+    val includeCredit: Boolean,
+    /** Every fixed word, date and number of the PDF is in it (BRD D309 (2), (3)). */
+    val language: ReportLanguageDomainModel
 )
 
 /**
@@ -169,18 +241,21 @@ sealed interface ReportOptionsDomainModel {
     /**
      * [anythingLogged] is false when the period holds no attack, intake or pain-free mark (BRD EC-REP-01). [period] is
      * the one asked for, with [ReportPeriodDomainModel.Default] made concrete, and [lastVisit] is the last doctor visit
-     * when "Since last visit" is offered (EC-REP-04). [creditShown] is the stored credit switch (REP-F5, D186).
+     * when "Since last visit" is offered (EC-REP-04). [creditShown] is the stored credit switch (REP-F5, D186), and
+     * [language] the PDF language (D309 (1)).
      */
     data class Ready(
         val dates: ReportDatesDomainModel,
         val anythingLogged: Boolean,
         val period: ReportPeriodDomainModel,
-        val lastVisit: LocalDate? = null,
-        val creditShown: Boolean = true
+        val lastVisit: LocalDate?,
+        val creditShown: Boolean,
+        val language: ReportLanguageChoiceDomainModel
     ) : ReportOptionsDomainModel
 
-    /** The records cannot be read; the credit switch, a preference, still can (BRD EC-REP-12). */
-    data class Failed(val creditShown: Boolean) : ReportOptionsDomainModel
+    /** The records cannot be read; the credit switch and the PDF language, preferences, still can (EC-REP-12). */
+    data class Failed(val creditShown: Boolean, val language: ReportLanguageChoiceDomainModel) :
+        ReportOptionsDomainModel
 }
 
 sealed interface ReportWriteResultDomainModel {

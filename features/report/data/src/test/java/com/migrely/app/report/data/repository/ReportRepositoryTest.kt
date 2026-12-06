@@ -7,15 +7,22 @@ import com.migrely.app.datasource.exception.DatabaseDataException
 import com.migrely.app.datasource.exception.FileDataException
 import com.migrely.app.datasource.exception.StorageFullDataException
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
+import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
+import com.migrely.app.datasource.preferences.model.PaywallTriggerDataModel
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
 import com.migrely.app.report.data.mapper.ReportDateTimeFormatter
 import com.migrely.app.report.data.mapper.ReportDocumentMapper
+import com.migrely.app.report.data.mapper.ReportLanguageDataMapper
 import com.migrely.app.report.data.mapper.ReportRecordsDomainMapper
+import com.migrely.app.report.data.strings.EnglishReportStrings
 import com.migrely.app.report.domain.model.ReportCreditWriteResultDomainModel
 import com.migrely.app.report.domain.model.ReportDatesDomainModel
 import com.migrely.app.report.domain.model.ReportDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageChoiceDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageWriteResultDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsResultDomainModel
 import com.migrely.app.report.domain.model.ReportSummaryDomainModel
@@ -45,8 +52,38 @@ private val REPORT = ReportDomainModel(
     emptyList(),
     emptyList(),
     emptyList(),
-    includeCredit = true
+    includeCredit = true,
+    language = ReportLanguageDomainModel.German
 )
+
+/** Only the PDF language: the report keeps no other unsaved mark. */
+private class UnsavedReportLanguage : UnsavedMarksDataSource {
+    private var reportLanguage: String? = null
+
+    override fun reportLanguage() = reportLanguage
+
+    override fun keepReportLanguage(tag: String?) {
+        reportLanguage = tag
+    }
+
+    override fun paywallShown() = emptySet<PaywallTriggerDataModel>()
+
+    override fun lastPaywallShownMillis(): Long? = null
+
+    override fun keepPaywallShown(trigger: PaywallTriggerDataModel, atMillis: Long) = Unit
+
+    override fun reviewRequestsMillis() = emptyList<Long>()
+
+    override fun keepReviewRequested(atMillis: Long) = Unit
+
+    override fun lastSafetyCardShownMillis(): Long? = null
+
+    override fun keepSafetyCardShown(atMillis: Long) = Unit
+
+    override fun clear() {
+        reportLanguage = null
+    }
+}
 
 class ReportRepositoryTest {
     private val backupDataSource: BackupDataSource = mock()
@@ -56,14 +93,25 @@ class ReportRepositoryTest {
         on { zone() } doReturn ZoneId.of("Asia/Tashkent")
     }
     private val preferencesDataSource: PreferencesDataSource = mock()
+    private val unsavedMarksDataSource = UnsavedReportLanguage()
+    private val asked = mutableListOf<String>()
     private var locale: Locale = Locale.UK
+    private var appLanguage = "es"
     private val classUnderTest = ReportRepository(
         backupDataSource,
         reportDocumentDataSource,
         clockDataSource,
         preferencesDataSource,
+        unsavedMarksDataSource,
         ReportRecordsDomainMapper(),
-        ReportDocumentMapper(ReportDateTimeFormatter({ locale }, { true }) { _, _ -> "HH:mm" })
+        ReportDocumentMapper(
+            ReportDateTimeFormatter({ true }) { _, skeleton ->
+                if (skeleton == "Hm") "HH:mm" else "d MMM y"
+            }
+        ),
+        ReportLanguageDataMapper(),
+        { tag -> EnglishReportStrings().also { asked += tag } },
+        { appLanguage }
     ) { locale }
 
     @Test
@@ -141,5 +189,62 @@ class ReportRepositoryTest {
             ReportCreditWriteResultDomainModel.Failed,
             classUnderTest.setReportCreditShown(true)
         )
+    }
+
+    @Test
+    fun `When writing then the words are asked for in the report's language`() {
+        given(reportDocumentDataSource.write(any())).willReturn("content://r")
+
+        classUnderTest.writeReport(REPORT)
+
+        assertEquals(listOf("de"), asked)
+    }
+
+    @Test
+    fun `Given no PDF language picked then the app's, and a stored pick wins (D309 (1))`() {
+        assertEquals(
+            ReportLanguageChoiceDomainModel(null, ReportLanguageDomainModel.Spanish),
+            classUnderTest.reportLanguage()
+        )
+
+        given(preferencesDataSource.reportLanguage()).willReturn("fr")
+        assertEquals(
+            ReportLanguageChoiceDomainModel(
+                ReportLanguageDomainModel.French,
+                ReportLanguageDomainModel.Spanish
+            ),
+            classUnderTest.reportLanguage()
+        )
+    }
+
+    @Test
+    fun `Given an app language or a stored tag Migrely does not know then English, and no pick`() {
+        appLanguage = "ru"
+        given(preferencesDataSource.reportLanguage()).willReturn("it")
+
+        assertEquals(
+            ReportLanguageChoiceDomainModel(null, ReportLanguageDomainModel.English),
+            classUnderTest.reportLanguage()
+        )
+    }
+
+    @Test
+    fun `Given a PDF language not saved then failed, and it counts for this process (EC-REP-23)`() {
+        given(preferencesDataSource.setReportLanguage("de"))
+            .willThrow(FileDataException("Preferences not saved"))
+
+        assertEquals(
+            ReportLanguageWriteResultDomainModel.Failed,
+            classUnderTest.setReportLanguage(ReportLanguageDomainModel.German)
+        )
+        assertEquals(ReportLanguageDomainModel.German, classUnderTest.reportLanguage().picked)
+
+        assertEquals(
+            ReportLanguageWriteResultDomainModel.Saved,
+            classUnderTest.setReportLanguage(ReportLanguageDomainModel.French)
+        )
+        given(preferencesDataSource.reportLanguage()).willReturn("fr")
+        verify(preferencesDataSource).setReportLanguage("fr")
+        assertEquals(ReportLanguageDomainModel.French, classUnderTest.reportLanguage().picked)
     }
 }

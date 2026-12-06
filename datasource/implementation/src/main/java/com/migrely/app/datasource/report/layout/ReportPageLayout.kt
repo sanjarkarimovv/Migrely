@@ -32,6 +32,13 @@ private const val LINE_SPACING = 1.1f
 /** A cell or paragraph longer than this is cut with an ellipsis, so no row is ever taller than a page. */
 private const val MAXIMUM_LINES = 40
 
+/** The page shares a cell word may claim, largest first (see `columnWidths`). */
+private val CELL_WORD_SHARES = listOf(0.25f, 0.15f, 0.1f)
+private val FACT_WEIGHTS = listOf(2f, 1f)
+
+/** Where a line may break: at a space (not a no-break space), or after a hyphen. */
+private val WORD_BREAK = Regex("""[ \t\n]+|(?<=-)""")
+
 /**
  * Lays a report out on pages and draws it with Android's `PdfDocument` (ADR-07). Pages are laid out first, so every
  * footer can say how many there are. Shades go from white to near black, so the calendar reads in black and white.
@@ -140,24 +147,28 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
                 listOf(Item.Draw(text(block.text, headingPaint, GAP, keepWithNext = true)))
             is ReportBlockDataModel.Paragraph -> listOf(
                 Item.Draw(
-                    text(
-                        block.text,
-                        bodyPaint,
+                    piece(
+                        paragraphLayout(block.text),
                         GAP / 2
                     )
                 )
             )
             is ReportBlockDataModel.Facts -> block.facts.map { fact ->
                 Item.Draw(
-                    row(listOf(fact.label, fact.value), listOf(2f, 1f), bodyPaint, ruled = true)
+                    row(
+                        listOf(fact.label, fact.value),
+                        widthsOf(FACT_WEIGHTS),
+                        bodyPaint,
+                        ruled = true
+                    )
                 )
             }
             is ReportBlockDataModel.Table -> {
-                val weights = block.columns.map { it.weight }
+                val widths = columnWidths(block)
                 val header =
-                    row(block.columns.map { it.title }, weights, headerCellPaint, ruled = true)
+                    row(block.columns.map { it.title }, widths, headerCellPaint, ruled = true)
                 listOf(Item.Draw(header)) + block.rows.map {
-                    Item.Draw(row(it, weights, cellPaint, ruled = true), header)
+                    Item.Draw(row(it, widths, cellPaint, ruled = true), header)
                 }
             }
             is ReportBlockDataModel.HeatMap ->
@@ -176,29 +187,21 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
         paint: TextPaint,
         after: Float,
         keepWithNext: Boolean = false
-    ): Piece {
-        val layout = layout(text, paint, contentWidth)
-        return Piece(layout.height + after, keepWithNext) { canvas, top ->
+    ): Piece = piece(layout(text, paint, contentWidth), after, keepWithNext)
+
+    private fun piece(layout: StaticLayout, after: Float, keepWithNext: Boolean = false) =
+        Piece(layout.height + after, keepWithNext) { canvas, top ->
             draw(canvas, layout, MARGIN, top)
         }
-    }
 
     /** A row of cells sharing the content width by [weights]; long text wraps within its cell. */
     private fun row(
         cells: List<String>,
-        weights: List<Float>,
+        widths: List<Float>,
         paint: TextPaint,
         ruled: Boolean
     ): Piece {
-        val total = weights.sum()
-        val widths = weights.map { contentWidth * it / total }
-        val layouts = cells.mapIndexed { index, cell ->
-            layout(
-                cell,
-                paint,
-                widths[index] - 2 * CELL_PADDING
-            )
-        }
+        val layouts = cellLayouts(cells, widths, paint)
         val rowHeight = (layouts.maxOfOrNull { it.height } ?: 0) + 2 * CELL_PADDING
         return Piece(rowHeight) { canvas, top ->
             var x = MARGIN
@@ -309,6 +312,75 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
 
     /** The credit line across the content width, in the footer's type (design D2). */
     fun creditLayout(credit: String): StaticLayout = layout(credit, smallPaint, contentWidth)
+
+    /** A table's header and rows as drawn, in its column widths. */
+    fun tableLayouts(table: ReportBlockDataModel.Table): List<List<StaticLayout>> {
+        val widths = columnWidths(table)
+        return listOf(cellLayouts(table.columns.map { it.title }, widths, headerCellPaint)) +
+            table.rows.map { cellLayouts(it, widths, cellPaint) }
+    }
+
+    private fun widthsOf(weights: List<Float>): List<Float> =
+        weights.map { contentWidth * it / weights.sum() }
+
+    /**
+     * The columns share the content width by weight, but each is at least as wide as its widest
+     * word, so no word is cut inside (BRD D309 (4)): a German "Einschränkung" or a Spanish
+     * "Desencadenantes" takes its width from the other columns, and its row grows in height
+     * instead. A cell word may claim at most a share of the page, from [CELL_WORD_SHARES]: when
+     * long typed words, as a pasted link or a long typed symptom, leave no room, the next smaller
+     * share is tried, so they give way first and the headers keep their words. If even the headers
+     * cannot fit, the columns share the width in proportion to their headers' widest words.
+     */
+    private fun columnWidths(table: ReportBlockDataModel.Table): List<Float> {
+        val weights = table.columns.map { it.weight }
+        val headers = table.columns.map { widestWord(it.title, headerCellPaint) }
+        val cells = table.columns.indices.map { column ->
+            table.rows.maxOfOrNull { widestWord(it.getOrElse(column) { "" }, cellPaint) } ?: 0f
+        }
+        val minimums = (CELL_WORD_SHARES + 0f).asSequence()
+            .map { share ->
+                headers.indices.map { column ->
+                    maxOf(headers[column], minOf(cells[column], contentWidth * share)) +
+                        2 * CELL_PADDING
+                }
+            }
+            .firstOrNull { it.sum() <= contentWidth }
+        // Even the headers do not fit: each keeps its share of the headers' total, never weights.
+        return minimums?.let { widthsAtLeast(weights, it) }
+            ?: headers.map { it + 2 * CELL_PADDING }.let { all ->
+                all.map {
+                    it * contentWidth /
+                        all.sum()
+                }
+            }
+    }
+
+    /** Widths by [weights], with each column at least its minimum, the rest shared by weight. */
+    private fun widthsAtLeast(weights: List<Float>, minimums: List<Float>): List<Float> {
+        val fixed = mutableSetOf<Int>()
+        while (true) {
+            val free = contentWidth - fixed.sumOf { minimums[it].toDouble() }.toFloat()
+            val freeWeight = weights.indices.filterNot { it in fixed }
+                .sumOf { weights[it].toDouble() }.toFloat()
+            val widths = weights.indices.map {
+                if (it in fixed) minimums[it] else free * weights[it] / freeWeight
+            }
+            val narrow = weights.indices.filter { it !in fixed && widths[it] < minimums[it] }
+            if (narrow.isEmpty()) return widths
+            fixed += narrow
+        }
+    }
+
+    /** The widest piece of [text] a line cannot break inside: split at spaces and after hyphens. */
+    private fun widestWord(text: String, paint: TextPaint): Float =
+        text.split(WORD_BREAK).maxOfOrNull { paint.measureText(it) } ?: 0f
+
+    private fun cellLayouts(cells: List<String>, widths: List<Float>, paint: TextPaint) =
+        cells.mapIndexed { index, cell -> layout(cell, paint, widths[index] - 2 * CELL_PADDING) }
+
+    /** A paragraph across the content width in body type, as the first page's dates and "Made with Migrely" line. */
+    fun paragraphLayout(text: String): StaticLayout = layout(text, bodyPaint, contentWidth)
 
     private fun shade(level: ReportDayLevelDataModel) = when (level) {
         ReportDayLevelDataModel.Outside,

@@ -1,9 +1,6 @@
 package com.migrely.app.di
 
-import android.app.LocaleManager
 import android.content.Context
-import android.content.res.Resources
-import android.os.Build
 import com.migrely.app.architecture.domain.UseCaseExecutor
 import com.migrely.app.backup.data.mapper.AttacksCsvMapper
 import com.migrely.app.backup.data.mapper.BackupSummaryDomainMapper
@@ -98,7 +95,7 @@ internal object BackupModule {
 
     @Provides
     fun providesBackupRepository(
-        @ApplicationContext context: Context,
+        systemLocale: SystemLocale,
         backupDataSource: BackupDataSource,
         backupFileDataSource: BackupFileDataSource,
         documentDataSource: DocumentDataSource,
@@ -114,18 +111,8 @@ internal object BackupModule {
         BackupSummaryDomainMapper(),
         // The system's own language, not the formatting locale (BRD D117) nor Migrely's per-app language (D195 (5)):
         // the CSV opens in a spreadsheet of the phone's region, which expects semicolons where decimals take a comma
-        // (D72). On Android 13+ only LocaleManager's system locales skip the per-app language; below, the system
-        // configuration is the phone's own, as before.
-        locale = SystemLocale(
-            appLanguageIgnored = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    context.getSystemService(LocaleManager::class.java)?.systemLocales?.get(0)
-                } else {
-                    null
-                }
-            },
-            systemConfiguration = { Resources.getSystem().configuration.locales[0] }
-        )::current
+        // (D72).
+        locale = systemLocale::current
     )
 
     /** One for the app, so a file being written or read survives a rotation (ARCHITECTURE section 13). */

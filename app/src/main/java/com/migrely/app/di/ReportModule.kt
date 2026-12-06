@@ -8,24 +8,30 @@ import com.migrely.app.coroutine.CoroutineContextProvider
 import com.migrely.app.datasource.backup.datasource.BackupDataSource
 import com.migrely.app.datasource.clock.datasource.ClockDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
+import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSourceImpl
 import com.migrely.app.locale.FormattingLocales
-import com.migrely.app.locale.PdfLanguageNoteShownResolver
+import com.migrely.app.locale.ResourceReportStringsFactory
+import com.migrely.app.locale.SystemLocale
 import com.migrely.app.navigation.mapper.ReportNavigationEventDestinationMapper
 import com.migrely.app.report.data.mapper.ReportDateTimeFormatter
 import com.migrely.app.report.data.mapper.ReportDocumentMapper
+import com.migrely.app.report.data.mapper.ReportLanguageDataMapper
 import com.migrely.app.report.data.mapper.ReportRecordsDomainMapper
 import com.migrely.app.report.data.repository.ReportRepository
 import com.migrely.app.report.domain.usecase.CleanUpReportsUseCase
 import com.migrely.app.report.domain.usecase.CreateReportUseCase
 import com.migrely.app.report.domain.usecase.GetReportOptionsUseCase
 import com.migrely.app.report.domain.usecase.SetReportCreditUseCase
+import com.migrely.app.report.domain.usecase.SetReportLanguageUseCase
+import com.migrely.app.report.presentation.mapper.ReportLanguageDomainMapper
 import com.migrely.app.report.presentation.mapper.ReportOptionsPresentationMapper
 import com.migrely.app.report.presentation.mapper.ReportPeriodDomainMapper
 import com.migrely.app.report.presentation.viewmodel.ReportViewModel
 import com.migrely.app.report.ui.di.ReportDependencies
 import com.migrely.app.report.ui.mapper.ReportEventPresenter
+import com.migrely.app.report.ui.mapper.ReportLanguagePresentationMapper
 import com.migrely.app.report.ui.mapper.ReportMessageBehaviourUiMapper
 import com.migrely.app.report.ui.mapper.ReportNotificationUiMapper
 import com.migrely.app.report.ui.mapper.ReportPeriodPresentationMapper
@@ -48,30 +54,43 @@ internal object ReportModule {
         FileProvider.getUriForFile(context, "${context.packageName}.reports", file).toString()
     }
 
-    /** The report follows the phone as History does, reading its settings when a report is made (EC-TIM-05). */
+    /**
+     * The report follows the phone as History does, reading its settings when a report is made (EC-TIM-05), in the
+     * report's language with the phone's region (D309 (2)).
+     */
+    @Suppress("LongParameterList")
     @Provides
     fun providesReportRepository(
         @ApplicationContext context: Context,
         formattingLocales: FormattingLocales,
+        systemLocale: SystemLocale,
         backupDataSource: BackupDataSource,
         reportDocumentDataSource: ReportDocumentDataSource,
         clockDataSource: ClockDataSource,
-        preferencesDataSource: PreferencesDataSource
+        preferencesDataSource: PreferencesDataSource,
+        unsavedMarksDataSource: UnsavedMarksDataSource
     ) = ReportRepository(
         backupDataSource,
         reportDocumentDataSource,
         clockDataSource,
         preferencesDataSource,
+        unsavedMarksDataSource,
         ReportRecordsDomainMapper(),
         ReportDocumentMapper(
             ReportDateTimeFormatter(
-                locale = { formattingLocales.of(context) },
                 is24HourFormat = { DateFormat.is24HourFormat(context) },
                 bestDateTimePattern = { locale, skeleton ->
                     DateFormat.getBestDateTimePattern(locale, skeleton)
                 }
             )
-        )
+        ),
+        ReportLanguageDataMapper(),
+        ResourceReportStringsFactory(
+            context,
+            appLocale = { formattingLocales.of(context) },
+            phoneLocale = systemLocale::current
+        ),
+        appLanguage = { formattingLocales.of(context).language }
     )
 
     @Provides
@@ -88,20 +107,19 @@ internal object ReportModule {
         coroutines: CoroutineContextProvider,
         useCaseExecutor: UseCaseExecutor
     ) = ReportViewModel(
-        GetReportOptionsUseCase(repository, repository, repository, coroutines),
+        GetReportOptionsUseCase(repository, repository, repository, repository, coroutines),
         CreateReportUseCase(repository, repository, repository, repository, coroutines),
         SetReportCreditUseCase(repository, coroutines),
+        SetReportLanguageUseCase(repository, coroutines),
         ReportPeriodDomainMapper(),
+        ReportLanguageDomainMapper(),
         ReportOptionsPresentationMapper(),
         useCaseExecutor
     )
 
     @Provides
     @Singleton
-    fun providesReportDependencies(
-        pdfLanguageNoteShownResolver: PdfLanguageNoteShownResolver,
-        reportViewModel: ReportViewModel
-    ): ReportDependencies {
+    fun providesReportDependencies(reportViewModel: ReportViewModel): ReportDependencies {
         val presenter = ReportEventPresenter()
         return ReportDependencies(
             reportViewModel = reportViewModel,
@@ -109,7 +127,7 @@ internal object ReportModule {
             reportPeriodPresentationMapper = ReportPeriodPresentationMapper(),
             reportEventPresenter = presenter,
             reportMessageBehaviourUiMapper = ReportMessageBehaviourUiMapper(),
-            pdfLanguageNoted = pdfLanguageNoteShownResolver::resolve,
+            reportLanguagePresentationMapper = ReportLanguagePresentationMapper(),
             navigationMapper = ReportNavigationEventDestinationMapper(),
             notificationMapper = ReportNotificationUiMapper(presenter)
         )

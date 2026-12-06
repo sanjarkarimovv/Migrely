@@ -9,7 +9,6 @@ import com.migrely.app.datasource.network.datasource.NetworkStateDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.schedule.datasource.PremiumCheckScheduleDataSource
-import com.migrely.app.locale.PdfLanguageNoteShownResolver
 import com.migrely.app.navigation.mapper.PaywallGateNavigationEventDestinationMapper
 import com.migrely.app.navigation.mapper.PaywallNavigationEventDestinationMapper
 import com.migrely.app.navigation.mapper.PaywallTriggerNavigationEventDestinationMapper
@@ -217,7 +216,6 @@ internal object SubscriptionModule {
     @Provides
     @Singleton
     fun providesPaywallDependencies(
-        pdfLanguageNoteShownResolver: PdfLanguageNoteShownResolver,
         paywallViewModel: PaywallViewModel,
         purchaseUpdatesWatcher: PurchaseUpdatesWatcher,
         premiumStatusUiMapper: PremiumStatusUiMapper
@@ -235,7 +233,6 @@ internal object SubscriptionModule {
             paywallProductPresentationMapper = PaywallProductPresentationMapper(),
             paywallEventPresenter = presenter,
             paywallMessageBehaviourUiMapper = PaywallMessageBehaviourUiMapper(),
-            pdfLanguageNoted = pdfLanguageNoteShownResolver::resolve,
             navigationMapper = PaywallNavigationEventDestinationMapper(),
             notificationMapper = PaywallNotificationUiMapper(presenter, premiumStatusUiMapper)
         )

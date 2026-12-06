@@ -29,9 +29,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The paywall screen (BRD D109). [purchaseUpdates] signals each purchase change Google Play
- * reported outside a sheet, once the app has checked it (review I1). [pdfLanguageNoted] says
- * whether the app's language needs the line that the PDF is in English; `:app` holds the rule, one
- * for the paywall and the report screen (BRD D304 (11)).
+ * reported outside a sheet, once the app has checked it (review I1).
  */
 class PaywallDependencies(
     val paywallViewModel: PaywallViewModel,
@@ -41,7 +39,6 @@ class PaywallDependencies(
     val paywallProductPresentationMapper: PaywallProductPresentationMapper,
     val paywallEventPresenter: PaywallEventPresenter,
     val paywallMessageBehaviourUiMapper: PaywallMessageBehaviourUiMapper,
-    val pdfLanguageNoted: () -> Boolean,
     navigationMapper: NavigationEventDestinationMapper<PaywallPresentationNavigationEvent>,
     notificationMapper: NotificationUiMapper<PaywallPresentationNotification>
 ) : BaseComposeHolder<PaywallViewState, PaywallPresentationNotification>(

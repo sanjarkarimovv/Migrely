@@ -159,6 +159,23 @@ class LocalizationCompletenessTest {
         assertEquals("values-<lang> folders against APP_LANGUAGES", APP_LANGUAGES, folders)
     }
 
+    /** The bundle keeps exactly these languages, unsplit, so a language picked in the app is installed (D310 (4)). */
+    @Test
+    fun `The bundle keeps the app's languages, and every install gets all of them`() {
+        val build = File(root, "app/build.gradle.kts").readText()
+        val filters = Regex("""localeFilters \+= listOf\(([^)]*)\)""").find(build)
+            ?.groupValues?.get(1)
+            ?.split(",")
+            ?.map { it.trim().removeSurrounding("\"") }
+            ?.toSet()
+
+        assertEquals("localeFilters against APP_LANGUAGES", APP_LANGUAGES, filters)
+        assertTrue(
+            "the bundle's language split is off",
+            Regex("""language \{\s*enableSplit = false\s*}""").containsMatchIn(build)
+        )
+    }
+
     @Test
     fun `No invisible break and no number apart from its unit`() {
         assertNoProblems(

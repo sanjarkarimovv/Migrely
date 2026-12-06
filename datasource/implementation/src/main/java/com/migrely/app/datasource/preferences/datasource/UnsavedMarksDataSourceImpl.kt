@@ -8,6 +8,7 @@ class UnsavedMarksDataSourceImpl : UnsavedMarksDataSource {
     private var lastPaywallShownMillis: Long? = null
     private val reviewRequestsMillis = mutableListOf<Long>()
     private var lastSafetyCardShownMillis: Long? = null
+    private var reportLanguage: String? = null
 
     @Synchronized
     override fun paywallShown(): Set<PaywallTriggerDataModel> = paywallShown.toSet()
@@ -38,10 +39,19 @@ class UnsavedMarksDataSourceImpl : UnsavedMarksDataSource {
     }
 
     @Synchronized
+    override fun reportLanguage(): String? = reportLanguage
+
+    @Synchronized
+    override fun keepReportLanguage(tag: String?) {
+        reportLanguage = tag
+    }
+
+    @Synchronized
     override fun clear() {
         paywallShown.clear()
         lastPaywallShownMillis = null
         reviewRequestsMillis.clear()
         lastSafetyCardShownMillis = null
+        reportLanguage = null
     }
 }

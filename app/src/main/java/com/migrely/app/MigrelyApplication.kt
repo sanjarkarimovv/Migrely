@@ -56,6 +56,10 @@ class MigrelyApplication : Application() {
     }
 
     override fun onCreate() {
+        // A language picked on an older Android moves to the system first, so the app starts in it (BRD D310, EC-L10N-56).
+        EntryPointAccessors.fromApplication(this, LocaleEntryPoint::class.java)
+            .appLanguageMigration()
+            .migrate()
         // Dates and times in the app's language (BRD D117, D195), before anything formats one.
         formattingLocales.refresh(this)
         formattingLocales.applyToProcess(this)

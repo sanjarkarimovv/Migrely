@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -315,7 +316,7 @@ fun YourDataContents(
                         )
                         ActionRow(
                             title = stringResource(R.string.your_data_export_csv),
-                            summary = stringResource(R.string.your_data_export_csv_summary),
+                            summary = stringResource(csvSummary()),
                             enabled = !working,
                             onClick = actions.onExportCsv
                         )
@@ -569,4 +570,15 @@ private fun YourDataWorkingPreview() {
             messages = {}
         )
     }
+}
+
+/**
+ * The CSV is English in every app language (BRD D309, EC-REP-25): in any other app language its row says so. The
+ * resources decide, so a phone language Migrely lacks, which shows English, keeps the English summary.
+ */
+@Composable
+private fun csvSummary(): Int = if (booleanResource(R.bool.your_data_csv_language_noted)) {
+    R.string.your_data_export_csv_summary_in_english
+} else {
+    R.string.your_data_export_csv_summary
 }

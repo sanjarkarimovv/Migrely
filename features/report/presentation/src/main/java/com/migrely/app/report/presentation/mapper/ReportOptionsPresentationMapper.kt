@@ -1,7 +1,9 @@
 package com.migrely.app.report.presentation.mapper
 
+import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportOptionsDomainModel
 import com.migrely.app.report.domain.model.ReportPeriodDomainModel
+import com.migrely.app.report.presentation.model.ReportLanguagePresentationModel
 import com.migrely.app.report.presentation.model.ReportOptionsPresentationModel
 import com.migrely.app.report.presentation.model.ReportPeriodPresentationModel
 import com.migrely.app.report.presentation.model.ReportViewState
@@ -15,10 +17,24 @@ class ReportOptionsPresentationMapper {
                 options.anythingLogged,
                 toPresentation(options.period),
                 options.lastVisit,
-                options.creditShown
+                options.creditShown,
+                toPresentation(options.language.language),
+                toPresentation(options.language.app)
             )
         )
-        is ReportOptionsDomainModel.Failed -> ReportViewState.Unavailable(options.creditShown)
+        is ReportOptionsDomainModel.Failed -> ReportViewState.Unavailable(
+            options.creditShown,
+            toPresentation(options.language.language),
+            toPresentation(options.language.app)
+        )
+    }
+
+    private fun toPresentation(language: ReportLanguageDomainModel) = when (language) {
+        ReportLanguageDomainModel.English -> ReportLanguagePresentationModel.English
+        ReportLanguageDomainModel.German -> ReportLanguagePresentationModel.German
+        ReportLanguageDomainModel.Spanish -> ReportLanguagePresentationModel.Spanish
+        ReportLanguageDomainModel.Portuguese -> ReportLanguagePresentationModel.Portuguese
+        ReportLanguageDomainModel.French -> ReportLanguagePresentationModel.French
     }
 
     private fun toPresentation(period: ReportPeriodDomainModel): ReportPeriodPresentationModel =

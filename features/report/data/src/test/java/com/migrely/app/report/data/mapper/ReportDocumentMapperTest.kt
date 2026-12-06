@@ -3,10 +3,15 @@ package com.migrely.app.report.data.mapper
 import com.migrely.app.datasource.report.model.ReportBlockDataModel
 import com.migrely.app.datasource.report.model.ReportDayLevelDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
+import com.migrely.app.report.data.strings.EnglishReportStrings
+import com.migrely.app.report.data.strings.ReportStrings
+import com.migrely.app.report.data.strings.ReportText
 import com.migrely.app.report.domain.model.ReportAttackDomainModel
+import com.migrely.app.report.domain.model.ReportBuiltInTagDomainModel
 import com.migrely.app.report.domain.model.ReportDatesDomainModel
 import com.migrely.app.report.domain.model.ReportDayLevelDomainModel
 import com.migrely.app.report.domain.model.ReportDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationCategoryDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
@@ -14,11 +19,15 @@ import com.migrely.app.report.domain.model.ReportMonthDomainModel
 import com.migrely.app.report.domain.model.ReportNoteDomainModel
 import com.migrely.app.report.domain.model.ReportPainLevelDomainModel
 import com.migrely.app.report.domain.model.ReportSummaryDomainModel
+import com.migrely.app.report.domain.model.ReportTagDomainModel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.chrono.IsoChronology
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.FormatStyle
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,9 +58,12 @@ private fun attack(zone: ZoneId, end: Instant?) = ReportAttackDomainModel(
     peakIntensity = 7,
     functionalImpact = 3,
     note = null,
-    locations = listOf("Left side"),
-    symptoms = listOf("Nausea", "Ko‘ngil aynishi"),
-    triggers = listOf("Stress"),
+    locations = listOf(ReportTagDomainModel.BuiltIn(ReportBuiltInTagDomainModel.LeftSide)),
+    symptoms = listOf(
+        ReportTagDomainModel.BuiltIn(ReportBuiltInTagDomainModel.Nausea),
+        ReportTagDomainModel.Typed("Ko‘ngil aynishi")
+    ),
+    triggers = listOf(ReportTagDomainModel.BuiltIn(ReportBuiltInTagDomainModel.Stress)),
     medications = listOf("Ibuprofen 400 mg")
 )
 
@@ -76,27 +88,43 @@ private fun report(
     attacks = attacks,
     medications = medications,
     notes = notes,
-    includeCredit = includeCredit
+    includeCredit = includeCredit,
+    language = ReportLanguageDomainModel.English
 )
+
+/**
+ * What Android's DateFormat.getBestDateTimePattern gives in English: Java's medium date is the same pattern ("d MMM y"
+ * in en-GB, "MMM d, y" in en-US).
+ */
+private fun bestPattern(locale: Locale, skeleton: String): String = when (skeleton) {
+    "Hm" -> "HH:mm"
+    "hm" -> "h:mm a"
+    "yMMMd" -> DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+        FormatStyle.MEDIUM,
+        null,
+        IsoChronology.INSTANCE,
+        locale
+    )
+    else -> "MMMM y"
+}
 
 class ReportDocumentMapperTest {
     private var locale: Locale = Locale.UK
     private var is24Hour = true
     private val classUnderTest = ReportDocumentMapper(
-        ReportDateTimeFormatter(
-            locale = { locale },
-            is24HourFormat = { is24Hour },
-            // What Android's DateFormat.getBestDateTimePattern gives in English.
-            bestDateTimePattern = { _, skeleton -> if (skeleton == "Hm") "HH:mm" else "h:mm a" }
-        )
+        ReportDateTimeFormatter(is24HourFormat = { is24Hour }, bestDateTimePattern = ::bestPattern)
     )
 
-    private fun blocks(report: ReportDomainModel) =
-        classUnderTest.toData(report, ReportPaperDataModel.A4, TASHKENT).blocks
+    private fun document(
+        report: ReportDomainModel,
+        paper: ReportPaperDataModel = ReportPaperDataModel.A4
+    ) = classUnderTest.toData(report, paper, TASHKENT, EnglishReportStrings(locale))
+
+    private fun blocks(report: ReportDomainModel) = document(report).blocks
 
     @Test
     fun `When mapping then the file, paper, footer and page limit`() {
-        val document = classUnderTest.toData(report(), ReportPaperDataModel.Letter, TASHKENT)
+        val document = document(report(), ReportPaperDataModel.Letter)
 
         assertEquals("migrely-report-2026-10-25.pdf", document.fileName)
         assertEquals(ReportPaperDataModel.Letter, document.paper)
@@ -107,23 +135,18 @@ class ReportDocumentMapperTest {
 
     @Test
     fun `Given the credit switch on then the final approved credit line, word for word`() {
-        val document = classUnderTest.toData(report(), ReportPaperDataModel.A4, TASHKENT)
+        val document = document(report())
 
         // The text medical-reviewer and legal passed (design "Final copy"); a change goes back to them first.
         assertEquals(
             "Made with Migrely, a personal migraine diary app. Not a medical device. migrely.health",
             document.credit
         )
-        assertEquals(REPORT_CREDIT, document.credit)
     }
 
     @Test
     fun `Given the credit switch off then no credit line, and the disclaimer stays`() {
-        val document = classUnderTest.toData(
-            report(includeCredit = false),
-            ReportPaperDataModel.A4,
-            TASHKENT
-        )
+        val document = document(report(includeCredit = false))
 
         assertEquals(null, document.credit)
         assertEquals("Patient-entered data. Not a diagnosis.", document.footer)
@@ -360,7 +383,8 @@ class ReportDocumentMapperTest {
 
         val rows = blocks(report()).filterIsInstance<ReportBlockDataModel.Table>().first().rows
 
-        assertEquals("20 Oct 2026, 9:00\u00A0AM", rows.single().first())
+        // The US date is the US form since 1.7.0, as the app prints it (ux 170-language section 2).
+        assertEquals("Oct 20, 2026, 9:00\u00A0AM", rows.single().first())
     }
 
     @Test
@@ -413,5 +437,68 @@ class ReportDocumentMapperTest {
             listOf("20 Oct 2026, 00:00 (Mars/Olympus, shown in UTC)", "23 h 59 min"),
             rows.single().take(2)
         )
+    }
+
+    @Test
+    fun `Given a total of 0 then the zero line, not the plural, in every language (ux 170)`() {
+        val strings = object : ReportStrings by EnglishReportStrings(Locale.UK) {
+            override fun text(text: ReportText, vararg arguments: Any): String = if (text ==
+                ReportText.DaysInAllZero
+            ) {
+                "ZERO"
+            } else {
+                EnglishReportStrings().text(text, *arguments)
+            }
+        }
+        val quiet = report().copy(
+            summary = SUMMARY.copy(
+                migraineDays = 0,
+                migraineDaysPerMonth = 0.0,
+                attackMedicationDays = 0
+            )
+        )
+
+        val facts = classUnderTest.toData(quiet, ReportPaperDataModel.A4, TASHKENT, strings).blocks
+            .filterIsInstance<ReportBlockDataModel.Facts>().single().facts
+
+        assertEquals(listOf("0.0 (ZERO)", "2.9 (ZERO)"), listOf(facts[0].value, facts[2].value))
+    }
+
+    @Test
+    fun `Given one day, or one answer, then the singular`() {
+        val one = report(
+            medications = listOf(
+                ReportMedicationDomainModel(
+                    "Ibuprofen",
+                    ReportMedicationKindDomainModel.Acute,
+                    ReportMedicationCategoryDomainModel.Triptan,
+                    1,
+                    1,
+                    1,
+                    1
+                )
+            )
+        ).copy(summary = SUMMARY.copy(days = 1, migraineDays = 1))
+        val blocks = blocks(one)
+
+        assertTrue((blocks[1] as ReportBlockDataModel.Paragraph).text.contains("(1 day)."))
+        assertEquals(
+            "1 day in all",
+            blocks.filterIsInstance<ReportBlockDataModel.Facts>().single().facts[0].value
+        )
+        assertEquals(
+            "1 of 1 answer",
+            blocks.filterIsInstance<ReportBlockDataModel.Table>()[1].rows.single().last()
+        )
+    }
+
+    @Test
+    fun `Given a report locale with a decimal comma then averages use it, with one decimal`() {
+        locale = Locale.GERMANY
+
+        val facts = blocks(report()).filterIsInstance<ReportBlockDataModel.Facts>().single().facts
+
+        assertEquals("5,9 (18 days in all)", facts[0].value)
+        assertEquals("2,9 (9 days in all)", facts[2].value)
     }
 }

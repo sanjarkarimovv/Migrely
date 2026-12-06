@@ -3,35 +3,47 @@ package com.migrely.app.settings.data.repository
 import com.migrely.app.datasource.appinfo.datasource.AppInfoDataSource
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.exception.DataException
+import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
+import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
+import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
 import com.migrely.app.settings.data.mapper.ThemeDomainMapper
+import com.migrely.app.settings.domain.model.AppLanguageDomainModel
 import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
 import com.migrely.app.settings.domain.model.ThemeDomainModel
 import com.migrely.app.settings.domain.repository.GetAttackInProgressRepository
 import com.migrely.app.settings.domain.repository.GetSettingsRepository
 import com.migrely.app.settings.domain.repository.GetThemeRepository
+import com.migrely.app.settings.domain.repository.SetAppLanguageRepository
 import com.migrely.app.settings.domain.repository.SetPeriodTrackingRepository
 import com.migrely.app.settings.domain.repository.SetThemeRepository
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
+@Suppress("LongParameterList")
 class SettingsRepository(
     private val preferencesDataSource: PreferencesDataSource,
     private val appInfoDataSource: AppInfoDataSource,
     private val attackDataSource: AttackDataSource,
+    private val appLanguageDataSource: AppLanguageDataSource,
     private val themeDomainMapper: ThemeDomainMapper,
-    private val themeDataMapper: ThemeDataMapper
+    private val themeDataMapper: ThemeDataMapper,
+    private val appLanguageDomainMapper: AppLanguageDomainMapper,
+    private val appLanguageDataMapper: AppLanguageDataMapper
 ) : GetSettingsRepository,
     SetPeriodTrackingRepository,
     SetThemeRepository,
     GetThemeRepository,
-    GetAttackInProgressRepository {
+    GetAttackInProgressRepository,
+    SetAppLanguageRepository {
     override fun settings() = SettingsDomainModel(
         periodTracking = preferencesDataSource.periodTracking(),
         theme = themeDomainMapper.toDomain(preferencesDataSource.theme()),
+        language = appLanguageDomainMapper.toDomain(appLanguageDataSource.appLanguage()),
         version = appInfoDataSource.versionName(),
         attackInProgress = attackInProgressNow()
     )
@@ -49,6 +61,23 @@ class SettingsRepository(
 
     override fun setTheme(theme: ThemeDomainModel): SettingsWriteResultDomainModel = write {
         preferencesDataSource.setTheme(themeDataMapper.toData(theme))
+    }
+
+    /**
+     * Nothing is written when the language is already this one, so a second tap of a double tap, or the current
+     * language picked again, changes nothing and recreates nothing (EC-L10N-60). The language is compared, not the
+     * whole tag: Android's App language page stores a region ("es-ES"), which picking Español again keeps (D304). A
+     * tag set by adb that Migrely does not speak reads as the phone's, and "Match the phone" then clears it.
+     */
+    override fun setAppLanguage(language: AppLanguageDomainModel): SettingsWriteResultDomainModel {
+        val tag = appLanguageDataMapper.toData(language)
+        val current = appLanguageDataSource.appLanguage()
+        val sameLanguage = current?.let { Locale.forLanguageTag(it).language } == tag
+        return if (current == tag || sameLanguage) {
+            SettingsWriteResultDomainModel.Done
+        } else {
+            write { appLanguageDataSource.setAppLanguage(tag) }
+        }
     }
 
     override fun theme(): Flow<ThemeDomainModel> =

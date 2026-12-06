@@ -4,8 +4,6 @@ import java.time.DayOfWeek
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-private const val FIRST_DAY_KEYWORD = "fw"
-private const val DAY_KEYWORD_LENGTH = 3
 private val ENGLISH: String = Locale.ENGLISH.language
 
 /** The languages Migrely's words are written in (BRD D195, D304); `res/xml/locales_config.xml` lists the same. */
@@ -28,29 +26,33 @@ val APP_LANGUAGES = setOf(ENGLISH, "de", "es", "pt", "fr")
  */
 class FormattingLocaleResolver(private val appLanguages: Set<String> = APP_LANGUAGES) {
     fun resolve(phoneLocales: List<Locale>): Locale {
-        val locales = phoneLocales.ifEmpty { listOf(Locale.getDefault()) }
+        val given = phoneLocales.ifEmpty { listOf(Locale.getDefault()) }
+        val phoneRegion = phoneRegionFor(given)
+        val locales = phoneRegion
+            ?.let { region -> listOf(withRegion(given.first(), region)) + given.drop(1) }
+            ?: given
         val phoneLocale = locales.first()
-        val firstDay = WeekFields.of(phoneLocale).firstDayOfWeek
+        val firstDay = WeekFields.of(phoneRegion ?: phoneLocale).firstDayOfWeek
         val translated = locales.firstOrNull { it.language in appLanguages }
             ?.takeIf { it.language != ENGLISH }
         return when {
-            translated != null -> withFirstDay(translated, firstDay)
-            phoneLocale.language == ENGLISH -> phoneLocale
-            phoneLocale.country.isEmpty() -> withFirstDay(Locale.ENGLISH, firstDay)
-            else -> withFirstDay(Locale(Locale.ENGLISH.language, phoneLocale.country), firstDay)
+            translated != null -> translated.withFirstDay(firstDay)
+            phoneLocale.language == ENGLISH -> phoneLocale.withFirstDay(firstDay)
+            phoneLocale.country.isEmpty() -> Locale.ENGLISH.withFirstDay(firstDay)
+            else -> Locale(Locale.ENGLISH.language, phoneLocale.country).withFirstDay(firstDay)
         }
     }
 
-    private fun withFirstDay(locale: Locale, firstDay: DayOfWeek): Locale =
-        if (WeekFields.of(locale).firstDayOfWeek == firstDay) {
-            locale
-        } else {
-            Locale.Builder()
-                .setLocale(locale)
-                .setUnicodeLocaleKeyword(
-                    FIRST_DAY_KEYWORD,
-                    firstDay.name.take(DAY_KEYWORD_LENGTH).lowercase(Locale.ROOT)
-                )
-                .build()
-        }
+    /**
+     * A language picked in Settings with no region ("de") comes before the phone's own languages: it formats with the
+     * phone's country, and its week starts where the phone's does (D310, as D309's PDF). A tag with a region, from
+     * Android's App language page or the phone, is kept.
+     */
+    private fun phoneRegionFor(locales: List<Locale>): Locale? =
+        locales.takeIf { it.first().country.isEmpty() }
+            ?.drop(1)
+            ?.firstOrNull { it.country.isNotEmpty() }
+
+    private fun withRegion(locale: Locale, phone: Locale): Locale =
+        Locale.Builder().setLocale(locale).setRegion(phone.country).build()
 }

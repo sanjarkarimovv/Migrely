@@ -6,6 +6,8 @@ import com.migrely.app.report.domain.model.CreateReportResultDomainModel
 import com.migrely.app.report.domain.model.CurrentTimeDomainModel
 import com.migrely.app.report.domain.model.ReportAttackDomainModel
 import com.migrely.app.report.domain.model.ReportDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageChoiceDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportOptionsDomainModel
 import com.migrely.app.report.domain.model.ReportPeriodDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
@@ -14,6 +16,7 @@ import com.migrely.app.report.domain.model.ReportWriteResultDomainModel
 import com.migrely.app.report.domain.repository.CleanUpReportsRepository
 import com.migrely.app.report.domain.repository.GetCurrentTimeRepository
 import com.migrely.app.report.domain.repository.GetReportCreditRepository
+import com.migrely.app.report.domain.repository.GetReportLanguageRepository
 import com.migrely.app.report.domain.repository.GetReportRecordsRepository
 import com.migrely.app.report.domain.repository.WriteReportRepository
 import java.time.Instant
@@ -40,6 +43,12 @@ private val ATTACK = ReportAttackDomainModel(
     ZONE, Instant.parse("2026-10-20T06:00:00Z"), 7, 3, "A note",
     emptyList(), emptyList(), emptyList(), emptyList()
 )
+
+/** Spanish picked in an English app (BRD D309 (1)). */
+private val SPANISH_PICK = ReportLanguageChoiceDomainModel(
+    ReportLanguageDomainModel.Spanish,
+    ReportLanguageDomainModel.English
+)
 private val THREE_MONTHS = ReportPeriodDomainModel.LastMonths(3)
 
 class CreateReportUseCaseTest {
@@ -56,6 +65,12 @@ class CreateReportUseCaseTest {
         cleanUpReportsRepository,
         CoroutineContextProvider.Default
     )
+
+    private fun request(
+        includeNotes: Boolean,
+        includeCredit: Boolean,
+        language: ReportLanguageDomainModel = ReportLanguageDomainModel.English
+    ) = CreateReportRequestDomainModel(THREE_MONTHS, includeNotes, includeCredit, language)
 
     private fun givenRecords(vararg attacks: ReportAttackDomainModel) =
         given(getReportRecordsRepository.reportRecords())
@@ -78,7 +93,8 @@ class CreateReportUseCaseTest {
                 CreateReportRequestDomainModel(
                     THREE_MONTHS,
                     includeNotes = true,
-                    includeCredit = true
+                    includeCredit = true,
+                    language = ReportLanguageDomainModel.English
                 )
             )
         )
@@ -105,7 +121,7 @@ class CreateReportUseCaseTest {
         ).willReturn(ReportWriteResultDomainModel.Written("content://r"))
 
         classUnderTest.executeInBackground(
-            CreateReportRequestDomainModel(THREE_MONTHS, includeNotes = true, includeCredit = true)
+            request(includeNotes = true, includeCredit = true)
         )
 
         val report = argumentCaptor<ReportDomainModel>()
@@ -125,7 +141,7 @@ class CreateReportUseCaseTest {
         ).willReturn(ReportWriteResultDomainModel.Written("content://r"))
 
         classUnderTest.executeInBackground(
-            CreateReportRequestDomainModel(THREE_MONTHS, includeNotes = false, includeCredit = true)
+            request(includeNotes = false, includeCredit = true)
         )
 
         val report = argumentCaptor<ReportDomainModel>()
@@ -141,14 +157,10 @@ class CreateReportUseCaseTest {
         ).willReturn(ReportWriteResultDomainModel.Written("content://r"))
 
         classUnderTest.executeInBackground(
-            CreateReportRequestDomainModel(
-                THREE_MONTHS,
-                includeNotes = false,
-                includeCredit = false
-            )
+            request(includeNotes = false, includeCredit = false)
         )
         classUnderTest.executeInBackground(
-            CreateReportRequestDomainModel(THREE_MONTHS, includeNotes = false, includeCredit = true)
+            request(includeNotes = false, includeCredit = true)
         )
 
         val report = argumentCaptor<ReportDomainModel>()
@@ -162,7 +174,7 @@ class CreateReportUseCaseTest {
         assertEquals(
             CreateReportResultDomainModel.NothingLogged,
             classUnderTest.executeInBackground(
-                CreateReportRequestDomainModel(THREE_MONTHS, true, true)
+                request(includeNotes = true, includeCredit = true)
             )
         )
         verify(writeReportRepository, never()).writeReport(any())
@@ -174,7 +186,7 @@ class CreateReportUseCaseTest {
         assertEquals(
             CreateReportResultDomainModel.StorageFull,
             classUnderTest.executeInBackground(
-                CreateReportRequestDomainModel(THREE_MONTHS, true, true)
+                request(includeNotes = true, includeCredit = true)
             )
         )
 
@@ -184,19 +196,20 @@ class CreateReportUseCaseTest {
         assertEquals(
             CreateReportResultDomainModel.Failed,
             classUnderTest.executeInBackground(
-                CreateReportRequestDomainModel(THREE_MONTHS, true, true)
+                request(includeNotes = true, includeCredit = true)
             )
         )
     }
 
     @Test
-    fun `When asking for the options then the dates, and whether anything was logged`() {
+    fun `When asking for the options then the dates, anything logged, and the PDF language`() {
         givenRecords(ATTACK)
         val options =
             GetReportOptionsUseCase(
                 getCurrentTimeRepository,
                 getReportRecordsRepository,
                 mock<GetReportCreditRepository> { on { reportCreditShown() } doReturn false },
+                mock<GetReportLanguageRepository> { on { reportLanguage() } doReturn SPANISH_PICK },
                 CoroutineContextProvider.Default
             )
 
@@ -208,7 +221,9 @@ class CreateReportUseCaseTest {
                 ),
                 anythingLogged = true,
                 period = ReportPeriodDomainModel.LastMonths(1),
-                creditShown = false
+                lastVisit = null,
+                creditShown = false,
+                language = SPANISH_PICK
             ),
             options.executeInBackground(ReportPeriodDomainModel.LastMonths(1))
         )
@@ -216,8 +231,23 @@ class CreateReportUseCaseTest {
             getReportRecordsRepository.reportRecords()
         ).willReturn(ReportRecordsResultDomainModel.Failed)
         assertEquals(
-            ReportOptionsDomainModel.Failed(creditShown = false),
+            ReportOptionsDomainModel.Failed(creditShown = false, language = SPANISH_PICK),
             options.executeInBackground(ReportPeriodDomainModel.LastMonths(1))
         )
+    }
+
+    @Test
+    fun `When creating then the report is in the language the screen showed (EC-REP-23)`() {
+        givenRecords(ATTACK)
+        given(writeReportRepository.writeReport(any()))
+            .willReturn(ReportWriteResultDomainModel.Written("content://r"))
+
+        classUnderTest.executeInBackground(
+            request(includeNotes = false, includeCredit = true, ReportLanguageDomainModel.French)
+        )
+
+        val report = argumentCaptor<ReportDomainModel>()
+        verify(writeReportRepository).writeReport(report.capture())
+        assertEquals(ReportLanguageDomainModel.French, report.firstValue.language)
     }
 }

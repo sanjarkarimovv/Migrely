@@ -57,7 +57,6 @@ class PaywallMessageOrderTest {
             MigrelyTheme {
                 PaywallContents(
                     context = PaywallContextUiModel.Report,
-                    pdfLanguageNoted = false,
                     viewState = PaywallViewStateUiModel.Ready(PREVIEW_OFFERS),
                     chosen = null,
                     unlocked = null,

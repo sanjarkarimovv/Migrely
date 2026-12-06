@@ -6,6 +6,8 @@ import com.migrely.app.report.domain.model.CreateReportResultDomainModel
 import com.migrely.app.report.domain.model.CurrentTimeDomainModel
 import com.migrely.app.report.domain.model.ReportDatesDomainModel
 import com.migrely.app.report.domain.model.ReportDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageChoiceDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportOptionsDomainModel
 import com.migrely.app.report.domain.model.ReportPeriodDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
@@ -14,6 +16,7 @@ import com.migrely.app.report.domain.model.ReportWriteResultDomainModel
 import com.migrely.app.report.domain.repository.CleanUpReportsRepository
 import com.migrely.app.report.domain.repository.GetCurrentTimeRepository
 import com.migrely.app.report.domain.repository.GetReportCreditRepository
+import com.migrely.app.report.domain.repository.GetReportLanguageRepository
 import com.migrely.app.report.domain.repository.GetReportRecordsRepository
 import com.migrely.app.report.domain.repository.WriteReportRepository
 import java.time.LocalDate
@@ -33,6 +36,8 @@ private val NOVEMBER_18: LocalDate = LocalDate.of(2026, 11, 18)
 private val AUGUST_20: LocalDate = LocalDate.of(2026, 8, 20)
 
 /** "Since last visit" on the Doctor report (BRD EC-REP-04, D168, design D4). */
+private val ENGLISH_APP = ReportLanguageChoiceDomainModel(null, ReportLanguageDomainModel.English)
+
 class ReportPeriodChoiceTest {
     private val getCurrentTimeRepository: GetCurrentTimeRepository = mock()
     private val getReportRecordsRepository: GetReportRecordsRepository = mock()
@@ -43,6 +48,7 @@ class ReportPeriodChoiceTest {
         getCurrentTimeRepository,
         getReportRecordsRepository,
         mock<GetReportCreditRepository> { on { reportCreditShown() } doReturn true },
+        mock<GetReportLanguageRepository> { on { reportLanguage() } doReturn ENGLISH_APP },
         CoroutineContextProvider.Default
     )
     private val create = CreateReportUseCase(
@@ -135,7 +141,12 @@ class ReportPeriodChoiceTest {
         assertEquals(
             CreateReportResultDomainModel.Created("content://r"),
             create.executeInBackground(
-                CreateReportRequestDomainModel(ReportPeriodDomainModel.Default, false, true)
+                CreateReportRequestDomainModel(
+                    ReportPeriodDomainModel.Default,
+                    false,
+                    true,
+                    ReportLanguageDomainModel.English
+                )
             )
         )
 

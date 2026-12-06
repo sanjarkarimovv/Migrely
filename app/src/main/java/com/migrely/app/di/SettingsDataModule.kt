@@ -4,12 +4,15 @@ import com.migrely.app.datasource.appinfo.datasource.AppInfoDataSource
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.backup.datasource.BackupDataSource
 import com.migrely.app.datasource.backupfile.datasource.BackupFileDataSource
+import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.notification.datasource.NotificationDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.schedule.datasource.PremiumCheckScheduleDataSource
 import com.migrely.app.datasource.schedule.datasource.ReminderScheduleDataSource
+import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
+import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
 import com.migrely.app.settings.data.mapper.ThemeDomainMapper
 import com.migrely.app.settings.data.repository.DeleteAllDataRepository
@@ -30,13 +33,17 @@ internal object SettingsDataModule {
     fun providesSettingsRepository(
         preferencesDataSource: PreferencesDataSource,
         appInfoDataSource: AppInfoDataSource,
-        attackDataSource: AttackDataSource
+        attackDataSource: AttackDataSource,
+        appLanguageDataSource: AppLanguageDataSource
     ) = SettingsRepository(
         preferencesDataSource,
         appInfoDataSource,
         attackDataSource,
+        appLanguageDataSource,
         ThemeDomainMapper(),
-        ThemeDataMapper()
+        ThemeDataMapper(),
+        AppLanguageDomainMapper(),
+        AppLanguageDataMapper()
     )
 
     @Provides
@@ -48,7 +55,8 @@ internal object SettingsDataModule {
         unsavedMarksDataSource: UnsavedMarksDataSource,
         backupFileDataSource: BackupFileDataSource,
         reportDocumentDataSource: ReportDocumentDataSource,
-        premiumCheckScheduleDataSource: PremiumCheckScheduleDataSource
+        premiumCheckScheduleDataSource: PremiumCheckScheduleDataSource,
+        appLanguageDataSource: AppLanguageDataSource
     ) = DeleteAllDataRepository(
         reminderScheduleDataSource,
         notificationDataSource,
@@ -57,6 +65,7 @@ internal object SettingsDataModule {
         unsavedMarksDataSource,
         backupFileDataSource,
         reportDocumentDataSource,
-        premiumCheckScheduleDataSource
+        premiumCheckScheduleDataSource,
+        appLanguageDataSource
     )
 }

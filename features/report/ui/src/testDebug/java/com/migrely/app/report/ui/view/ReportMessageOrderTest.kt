@@ -60,10 +60,9 @@ class ReportMessageOrderTest {
                     viewState = ReportViewStateUiModel.Ready(
                         ReportOptionsUiModel(20_660, 20_751, anythingLogged = true)
                     ),
-                    pdfLanguageNoted = false,
                     period = ReportPeriodUiModel.Default,
                     includeNotes = false,
-                    actions = ReportActions({}, {}, {}, {}, {}, {}),
+                    actions = ReportActions({}, {}, {}, {}, {}, {}, { _, _ -> }),
                     messages = { TestMessage() }
                 )
             }

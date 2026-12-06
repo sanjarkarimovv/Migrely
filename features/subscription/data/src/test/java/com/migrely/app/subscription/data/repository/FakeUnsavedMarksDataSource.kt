@@ -31,6 +31,10 @@ class FakeUnsavedMarksDataSource : UnsavedMarksDataSource {
         lastSafetyCardShownMillis = maxOf(lastSafetyCardShownMillis ?: atMillis, atMillis)
     }
 
+    override fun reportLanguage(): String? = null
+
+    override fun keepReportLanguage(tag: String?) = Unit
+
     override fun clear() {
         paywallShown.clear()
         lastPaywallShownMillis = null
