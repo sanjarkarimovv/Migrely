@@ -98,7 +98,8 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   was cut inside "App" in the credit summary, fixed by hyphenating switch summaries (now broken after the hyphen).
   The 5-choice dialog scrolls with Cancel kept in landscape. The pick survives process death (`run-as kill -9`).
   Device restored: DATA RESTORE EQUAL, SETTINGS EQUAL. ux-designer fit read PASS on all 10 PDFs and medical-reviewer
-  spot check PASS on p01–p05, p09 and p10, both 2026-12-06 (`migrely-work/pdf-l10n-170/medical-spot/`). API 26 goes
+  spot check PASS on p01–p05, p09 and p10, both 2026-12-06, saved by their authors in
+  `migrely-work/pdf-l10n-170/ux-fit-read.md` and `migrely-work/pdf-l10n-170/medical-spot/verdict.md`. API 26 goes
   to QA's 1.7.0 pass.
 - [ ] 3.3 `code-reviewer` on the PR; qa-engineer in the 1.7.0 QA pass (D311: no 2-hour cap). Verify: the verdicts.
   code-reviewer: MERGE at 2b8705e0 on 2026-12-06 with 4 Minor items, all fixed: M1 cell words give way before headers
