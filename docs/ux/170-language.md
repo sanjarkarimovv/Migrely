@@ -105,7 +105,7 @@ Mention Migrely in the report              [o ]
   that switch's summary quotes the line in the chosen language, and the person sees the change right below the choice.
 - **Default:** the app language. It is stored only when the person picks. Until then the row follows the app language
   (if the app language changes, so does the PDF). Once picked, the choice stays across app-language changes and
-  restarts. It is a setting, so a backup does not carry it and "Delete all data" clears it.
+  restarts. It is a setting kept in `migrely_preferences.xml`: Android's own backup and device transfer carry it, the exported JSON backup does not, and "Delete all data" clears it.
 - **Options:** the same 5 names in their own names and the same order, with `LocaleSpan`, the current one selected. No
   "Match the phone": the doctor's language is not the phone's.
 - **The helper line** shows only when the PDF language differs from the app language, as a plain `onSurfaceVariant`
