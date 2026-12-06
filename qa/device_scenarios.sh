@@ -20,7 +20,11 @@
 # upgrade and insights_upgrade need QA_OLD_APK=<older debug APK of com.migrely.app>; without it, they are reported as not run.
 set -euo pipefail
 
-QA_SERIAL="emulator-5580"
+QA_SERIAL="${QA_SERIAL:-emulator-5580}"
+case "$QA_SERIAL" in
+  emulator-5580 | emulator-5582) ;;
+  *) echo "Refusing to run on $QA_SERIAL: QA runs only on emulator-5580 or emulator-5582." >&2; exit 2 ;;
+esac
 APP="com.migrely.app"
 export MAESTRO_CLI_NO_ANALYTICS=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
