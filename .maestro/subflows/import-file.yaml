@@ -11,7 +11,7 @@ appId: com.migrely.app
 - pressKey: Enter
 # The results list (as a list or a grid) sits under its "Files…" heading; the query field and the search history show the name too.
 - extendedWaitUntil:
-    visible: ".*JSON document|[0-9.]+ k?B"
+    visible: ".*JSON document|[0-9.]+ [kM]?B"
     timeout: 10000
 # No settle wait: a refused file's message is short (#56), so the check after this tap starts at once.
 - tapOn:

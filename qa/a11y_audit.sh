@@ -9,7 +9,11 @@
 # Device settings changed here are restored on exit, even when the run fails.
 set -euo pipefail
 
-QA_SERIAL="emulator-5580"
+QA_SERIAL="${QA_SERIAL:-emulator-5580}"
+case "$QA_SERIAL" in
+  emulator-5580 | emulator-5582) ;;
+  *) echo "Refusing to run on $QA_SERIAL: QA runs only on emulator-5580 or emulator-5582." >&2; exit 2 ;;
+esac
 export MAESTRO_CLI_NO_ANALYTICS=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADB="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
