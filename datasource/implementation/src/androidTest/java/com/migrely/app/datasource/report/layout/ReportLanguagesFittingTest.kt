@@ -375,6 +375,38 @@ class ReportLanguagesFittingTest {
         )
     }
 
+    /**
+     * Long typed words give way first (code review M1): a German A4 row with an unknown-zone label,
+     * a long typed symptom and trigger still keeps every header word and "Keine Einschränkung" whole.
+     */
+    @Test
+    fun givenLongTypedWords_thenHeadersAndFixedWordsStayWhole() {
+        val columns = LANGUAGES.single { it.tag == "de-DE" }.tables.first()
+        val typed = columns.indices.map { column ->
+            when (column) {
+                0 -> "27. Nov. 2026, 12:27 (America/Argentina/ComodRivadavia, in UTC angezeigt)"
+                3 -> "Keine Einschränkung"
+                5 -> "Nackenverspannungskopfschmerz"
+                6 -> "Menstruationsbeschwerden"
+                else -> ""
+            }
+        }
+        val table = ReportBlockDataModel.Table(
+            columns = columns.map { ReportColumnDataModel(it.title, it.weight) },
+            rows = listOf(typed)
+        )
+
+        val (headers, row) = layout(ReportPaperDataModel.A4).tableLayouts(table)
+
+        assertEquals(
+            emptyList<String>(),
+            headers.filter {
+                it.breaksInsideAWord()
+            }.map { "${it.text}" }
+        )
+        assertEquals(false, row[3].breaksInsideAWord())
+    }
+
     /** A line that starts after neither a space nor a hyphen, or text cut by an ellipsis. */
     private fun StaticLayout.breaksInsideAWord(): Boolean = (0 until lineCount).any { line ->
         val start = getLineStart(line)

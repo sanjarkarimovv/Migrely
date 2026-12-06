@@ -31,7 +31,9 @@ private const val LINE_SPACING = 1.1f
 
 /** A cell or paragraph longer than this is cut with an ellipsis, so no row is ever taller than a page. */
 private const val MAXIMUM_LINES = 40
-private const val MAXIMUM_WORD_SHARE = 0.25f
+
+/** The page shares a cell word may claim, largest first (see `columnWidths`). */
+private val CELL_WORD_SHARES = listOf(0.25f, 0.15f, 0.1f)
 private val FACT_WEIGHTS = listOf(2f, 1f)
 
 /** Where a line may break: at a space (not a no-break space), or after a hyphen. */
@@ -325,26 +327,44 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
      * The columns share the content width by weight, but each is at least as wide as its widest
      * word, so no word is cut inside (BRD D309 (4)): a German "Einschränkung" or a Spanish
      * "Desencadenantes" takes its width from the other columns, and its row grows in height
-     * instead. A word wider than [MAXIMUM_WORD_SHARE] of the page, as a pasted link in a note, does
-     * not widen its column; if the words cannot all fit, the weights alone decide, as before.
+     * instead. A cell word may claim at most a share of the page, from [CELL_WORD_SHARES]: when
+     * long typed words, as a pasted link or a long typed symptom, leave no room, the next smaller
+     * share is tried, so they give way first and the headers keep their words. If even the headers
+     * cannot fit, the columns share the width in proportion to their headers' widest words.
      */
     private fun columnWidths(table: ReportBlockDataModel.Table): List<Float> {
         val weights = table.columns.map { it.weight }
-        val minimums = table.columns.indices.map { column ->
-            val header = widestWord(table.columns[column].title, headerCellPaint)
-            val cells =
-                table.rows.maxOfOrNull { widestWord(it.getOrElse(column) { "" }, cellPaint) } ?: 0f
-            minOf(maxOf(header, cells), contentWidth * MAXIMUM_WORD_SHARE) + 2 * CELL_PADDING
+        val headers = table.columns.map { widestWord(it.title, headerCellPaint) }
+        val cells = table.columns.indices.map { column ->
+            table.rows.maxOfOrNull { widestWord(it.getOrElse(column) { "" }, cellPaint) } ?: 0f
         }
-        if (minimums.sum() > contentWidth) return widthsOf(weights)
+        val minimums = (CELL_WORD_SHARES + 0f).asSequence()
+            .map { share ->
+                headers.indices.map { column ->
+                    maxOf(headers[column], minOf(cells[column], contentWidth * share)) +
+                        2 * CELL_PADDING
+                }
+            }
+            .firstOrNull { it.sum() <= contentWidth }
+        // Even the headers do not fit: each keeps its share of the headers' total, never weights.
+        return minimums?.let { widthsAtLeast(weights, it) }
+            ?: headers.map { it + 2 * CELL_PADDING }.let { all ->
+                all.map {
+                    it * contentWidth /
+                        all.sum()
+                }
+            }
+    }
+
+    /** Widths by [weights], with each column at least its minimum, the rest shared by weight. */
+    private fun widthsAtLeast(weights: List<Float>, minimums: List<Float>): List<Float> {
         val fixed = mutableSetOf<Int>()
         while (true) {
             val free = contentWidth - fixed.sumOf { minimums[it].toDouble() }.toFloat()
-            val freeWeight = weights.indices.filterNot {
-                it in fixed
-            }.sumOf { weights[it].toDouble() }
+            val freeWeight = weights.indices.filterNot { it in fixed }
+                .sumOf { weights[it].toDouble() }.toFloat()
             val widths = weights.indices.map {
-                if (it in fixed) minimums[it] else free * weights[it] / freeWeight.toFloat()
+                if (it in fixed) minimums[it] else free * weights[it] / freeWeight
             }
             val narrow = weights.indices.filter { it !in fixed && widths[it] < minimums[it] }
             if (narrow.isEmpty()) return widths

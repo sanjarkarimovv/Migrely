@@ -9,7 +9,7 @@ import java.time.temporal.TemporalAccessor
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-private const val NO_BREAK_SPACE = ' '
+private const val NO_BREAK_SPACE = '\u00A0'
 private const val DATE_SKELETON = "yMMMd"
 private const val MONTH_SKELETON = "yMMMM"
 

@@ -12,6 +12,7 @@ import com.migrely.app.report.domain.model.ReportBuiltInTagDomainModel
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -64,7 +65,7 @@ class ReportPdfGlyphsTest {
 
     private fun missing(text: String): List<String> = text.codePoints().toArray().distinct()
         .map { String(Character.toChars(it)) }
-        .filterNot { character -> character.isBlank() || paints.all { it.hasGlyph(character) } }
+        .filterNot { character -> character == " " || paints.all { it.hasGlyph(character) } }
 
     @Test
     fun `Every character of every PDF text in every language has a glyph`() {
@@ -75,6 +76,13 @@ class ReportPdfGlyphsTest {
         }.distinct()
 
         assertEquals(emptyList<String>(), missing)
+    }
+
+    /** The no-break spaces the PDF prints, in French and in 12-hour times, are checked too (review M2). */
+    @Test
+    fun `The no-break spaces have glyphs, and are not skipped`() {
+        assertEquals(emptyList<String>(), missing("2:30\u00A0PM 12:27\u202FPM « a »"))
+        assertTrue(texts("fr").any { it.contains('\u00A0') })
     }
 
     /** The check can fail: a private-use character has no glyph in any system font. */
