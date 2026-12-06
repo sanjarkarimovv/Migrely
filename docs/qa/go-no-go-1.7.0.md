@@ -13,8 +13,10 @@
 - **No new defect was found and no issue was filed.** #349 (Android 8 backup rules) was retested and **closed**. #352
   (QA's backup-rules checker missed `xml-v28`) was fixed by QA (PR #363) and closed before the verdict.
 - `gh issue list --state open` at 11:40: **32 open, 10 S3, 22 S4. None is S1 or S2.**
-- The verdict covers the SHA. No upload-signed AAB of 1.7.0 existed during the run. S-10 (tag diff and AAB) is
-  **open until after the tag** (see below).
+- The verdict covers the SHA. No upload-signed AAB of 1.7.0 existed during the run. **S-10 was closed on 2026-12-06
+  at 11:49, after the tag: all rows pass** on `Migrely-1.7.0-20.aab`, sha256
+  `c439c49854e5122fd4bd5bbeec86c7f117c86158ed173dea4193d8d57163da05`. **The AAB is GO for upload** (the upload itself
+  is the owner's, section 5).
 - Emulators: only `emulator-5582` was used (Migrely_QA_API_26, then Migrely_QA_API_36). `5584` was used briefly before
   the guard forbade it, then restored and shut down. Another project's AVD runs on 5580: not touched.
 
@@ -56,7 +58,26 @@ progress table is `CHECKPOINT.md` there.
 | S-7 Lint | No new user-visible warning judged a defect. UnusedQuantity (es, fr, pt) and Compose style warnings only |
 | S-8 Privacy policy date | `docs/release/privacy-policy.md` and `.html` both say **"12 December 2026"**. The live site still shows the 30 Nov page. `website/build.py` refuses a deploy while the date is in the future. **If the upload slips past 12-12, the date must move before the release cut** (legal condition) |
 | S-9 Open S1/S2 | **0** (11:40) |
-| S-10 After the tag | **NOT RUN, after GO:** `git diff 4f70fca2 v1.7.0` empty; AAB manifest, permissions (INTERNET 0), all 5 locales present in the base module (splits off) and `bundletool get-size total` against D310 (4)'s 1 MB limit; `qa/backup_rules.py` on the AAB |
+| S-10 After the tag (**closed, PASS**) | See "S-10: the tag and the AAB" below |
+
+## S-10: the tag and the AAB (2026-12-06, 11:47 to 11:49, no device)
+
+AAB: `migrely-work/release-170/aab/Migrely-1.7.0-20.aab`, sha256 `c439c498…d57163da05` (QA hashed it). QA ran every
+command itself; android-engineer's files in the same folder were only compared afterwards. Outputs:
+`migrely-work/qa-170/aab/`.
+
+| Row | Check | Result |
+|---|---|---|
+| S-10a Tag | `v1.7.0`: annotated (object 442383c9) → 6c428347, the merge into `main`; also in `develop` | `git diff --quiet 4f70fca2 v1.7.0`: **exit 0, empty**. Tree e41c95b5 for both. **Control:** against `v1.6.0`, exit 1 |
+| S-10b Built SHA | `built-sha.txt` | `6c42834744b5…`, the tag's commit, whose tree equals 4f70fca2's |
+| S-10c Identity | `bundletool dump manifest` | exit 0, versionCode **20**, versionName **1.7.0**, no `debuggable`. Equal to the engineer's `bundle-manifest.xml` |
+| S-10d Permissions | `--xpath=/manifest/uses-permission/@android:name`, sorted | 6 uses-permission. **Equal to the 1.6.0 AAB** (`diff` exit 0) and to QA's R8 APK of 4f70fca2 (exit 0). **INTERNET 0.** **Control:** the 1.6.0 list plus INTERNET differs (exit 1) |
+| S-10e Upload certificate | `keytool -printcert -jarfile` | CN=Migrely Upload, SHA-256 **BB:45:CF:B7:…:44:50:54:D1**, the same as the 1.6.0 AAB. `jarsigner -verify`: "jar verified." (self-signed and no-timestamp warnings, as expected for an upload key) |
+| S-10f Language splits off | `bundletool dump config` | `splitsConfig.splitDimension: [{LANGUAGE, negate: true}]`. 1.6.0: `{}` (splits on). The AAB has only the `base` module |
+| S-10g Languages in base | `bundletool dump resources --values` | Locales in the resource table: **default, de, es, fr, pt**, nothing else (1.6.0 had about 80 library locales, now dropped by `localeFilters`, D310 (4)). 949 strings and plurals: 894 in all five; **35 in default only, the same 35 as 1.6.0** (none new); **no string lost a language against 1.6.0**. `settings_language`, `settings_language_system`, `report_language`, `pdf_credit`, `pdf_days_in_all`, `pdf_days_in_all_zero` and the CSV summary are in all five. `report_pdf_language_note` is gone |
+| S-10h Size (D310 (4): 1 MB) | `bundletool build-apks` (default mode, local debug key) then `get-size total`, the same for the 1.6.0 AAB | Across devices, 1.7.0 MIN–MAX **2,992,689–3,024,494 bytes** against 1.6.0's 2,904,091–2,959,596. **Comparison used: the download for a phone in English**, the case that pays for languages it does not use: 1.6.0 `--dimensions=LANGUAGE` row `en` = 2,906,946–2,938,080, so **+85,743 / +86,414 bytes (about 84 KB, 8% of the 1 MB limit)**. That includes all new 1.7.0 code too, so the languages cost at most about that much. Cross-check: in 1.6.0 the de, es, fr and pt splits each added 22.9–24.2 KB over the smallest language (ja), about 95 KB for the four compressed separately. **PASS** |
+| S-10i Backup rules | `qa/backup_rules.py` from `origin/develop` (2edbd23b, the #352 fix) on `universal.apk` from `bundletool build-apks --mode=universal` | **4 sections** checked (full-backup-content default and **v28**, cloud-backup, device-transfer): `migrely_entitlement.xml` **excluded** in all, exit 0. **Negative control through the same route:** the 1.6.0 AAB gives 3 sections and 6 × "Android 8 rejects the whole file (#349)", exit 1 |
+| S-10j Engineer's evidence | Compared after QA's own run | `aab.sha256`, `cert.txt`, `bundle-permissions.txt`, `bundle-manifest.xml` and `bundleRelease.exit` (0) all agree with QA's results |
 
 ## Instrumented tests: Migrely_QA_API_36 on emulator-5582
 
@@ -149,9 +170,15 @@ Both runs switched Do Not Disturb on (zen_mode 0 → 1). The script restored it,
 
 ## What these checks do not prove
 
-- **Not the upload-signed AAB or a Play install.** The R8 APK was built locally from the same SHA and signed with the
-  debug key. Play re-signs, and with language splits now off the base module must hold all 5 languages: that is
-  S-10, after the tag. The size limit of D310 (4) is not measured yet.
+- **Not a Play install.** The device rows used QA's R8 APK, built from the same SHA and signed with the debug key.
+  S-10 checked the upload AAB statically (manifest, certificate, resources, backup rules, sizes from bundletool), but
+  no APK made from the AAB was installed on a device, and Play's own re-signing and delivery were not seen. bundletool's
+  sizes are estimates of Play's download; Play's real numbers show in the console after the upload.
+- **Portuguese library strings:** `localeFilters` keeps plain `pt`. 20 library strings that 1.6.0 shipped only as
+  pt-BR and pt-PT (Google Play services' availability texts and 4 View-Material labels such as
+  `bottomsheet_drag_handle_content_description` and `error_a11y_label`) now fall back to English for Portuguese
+  users. Migrely's main code uses neither (View Material only in the debug billing simulator; no Play services
+  dialog), and the Compose `m3c_*` strings are complete in all five, so no visible effect was found. Seen, not filed.
 - **en-GB was set per app, not phone-wide.** The API 36 emulator did not take a phone-level en-GB (`persist.sys.locale`
   with a framework restart, a zygote restart, and Custom Locale, which this image lacks). The app reads the same
   formatting locale either way, but the phone-level path was not seen.
@@ -177,8 +204,8 @@ Both runs switched Do Not Disturb on (zen_mode 0 → 1). The script restored it,
 
 ## Residual risks
 
-- A Play-side difference in the AAB with splits off (a missing language in the base module, size). S-10 must pass
-  before the upload.
+- A Play-side difference in delivery. Judged low: S-10 shows all 5 languages in the single base module and a size
+  growth of about 84 KB for an English phone.
 - The privacy policy date "12 December 2026" becomes wrong if the release slips past that day.
 - Clinician sign-off (T31) stays open. The translated PDF's medical sentences rest on medical-reviewer's read.
 
@@ -191,5 +218,5 @@ Both runs switched Do Not Disturb on (zen_mode 0 → 1). The script restored it,
 - **Migrely_QA_API_26:** the 1.4.0-era vc16 build reinstalled (its original data was not saved). Backup Manager
   disabled again, font 1.0, rotation 0, auto-rotate 1, locale en-US, zen_mode 3 as at the start, adb unrooted, shut
   down.
-- The v1.6.0 control worktree `migraine-app-qa-170-base` was removed. The QA worktree `migraine-app-qa-170` has no
-  product change (`git status` clean at 4f70fca2).
+- The v1.6.0 control worktree `migraine-app-qa-170-base` was removed. The QA worktree `migraine-app-qa-170` had no
+  product change (`git status` clean at 4f70fca2) and was removed after S-10. S-10 used no device.
