@@ -125,7 +125,7 @@ Mention Migrely in the report              [o ]
   The Texas user's English PDF therefore reads the US way. Month titles in the calendar use the skeleton `yMMMM`, with a
   capital first letter (D3: "Diciembre de 2026", "Dezember 2026", "Décembre 2026"). Weekday initials come from the same
   locale.
-- **Times:** the phone's 12/24-hour setting (unchanged). **Decimals:** the PDF locale ("2,5" in de, es, pt and fr).
+- **Times:** the phone's 12/24-hour setting (unchanged). **Decimals:** the PDF language with the phone's region, like dates: "2,5" in de, pt, fr and es-ES; "2.5" in es-US and es-MX, as those regions write it (walk p03, p08).
 - **File name:** stays `migrely-report-<date>.pdf`, ASCII, in every language (a shared file name should never hold
   accents).
 - **CSV and the privacy policy stay English** (legal's model sentence; aso-seo-specialist owns the listing).
