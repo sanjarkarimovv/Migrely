@@ -58,6 +58,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -673,9 +675,14 @@ private fun SwitchRow(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.wordsShownOnly()
             )
+            // A summary can quote a long compound beside the switch, as German "Migränetagebuch-App": at 200% on a
+            // 360 dp phone it was cut inside "App". Hyphenation breaks it between syllables instead (BRD D195, D309).
             Text(
                 summary,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    hyphens = Hyphens.Auto,
+                    lineBreak = LineBreak.Paragraph
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

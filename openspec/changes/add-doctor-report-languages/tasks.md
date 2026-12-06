@@ -79,6 +79,18 @@ the drafts while group 1 is under review, and the branch merges only after 1.4. 
   - Free to paywall.
   Verify: the 10 PDFs are saved in `migrely-work/pdf-l10n-170/` and read by ux-designer for fit; a medical spot check
   covers 1 PDF per language.
+  API 36 done 2026-12-06 on emulator-5570 (debug build, simulated store per the owner's approval; fixture
+  `walk/seed.sql`: 65 migraines over 24 months, all day and timed, built-in and typed tags, 4 kinds of medication):
+  10 PDFs in `pdfs/` (en, de, es, fr, pt from the English app; English from the Spanish app on a 12 h phone, "PM" and
+  no "p. m."; German from the German app on a 24 h phone, Monday first; Spanish from the Spanish app, 12 h; pt with no
+  migraine, "0 dias no total"; fr over 24 months, 8 pages). In all 10 the credit and "Made with Migrely on" lines are
+  one line, and German and Spanish long words are whole in the extracted text and the rendered table. A fully empty
+  period disables "Create" with its empty-state line, so it makes no PDF. Free goes to the paywall, which names no PDF
+  language in en and de. At 200% on 360 dp, portrait and landscape: "Medikamentennamen" whole; "Migränetagebuch-App"
+  was cut inside "App" in the credit summary, fixed by hyphenating switch summaries (now broken after the hyphen).
+  The 5-choice dialog scrolls with Cancel kept in landscape. The pick survives process death (`run-as kill -9`).
+  Device restored: DATA RESTORE EQUAL, SETTINGS EQUAL. API 26 not walked (the glyph test and the 36 render cover the
+  font; API 26 stays for QA's 1.7.0 pass). ux fit read and the medical spot check are still to come.
 - [ ] 3.3 `code-reviewer` on the PR; qa-engineer in the 1.7.0 QA pass (D311: no 2-hour cap). Verify: the verdicts.
 - [x] 3.4 Privacy text, inside the 1.7.0 code PR rather than at rollout, because the policy must never say less than
   the app stores. Legal PASS of 2026-12-06 (`migrely-work/pdf-l10n-170/legal-170.tsv`) holds only with all of this:
