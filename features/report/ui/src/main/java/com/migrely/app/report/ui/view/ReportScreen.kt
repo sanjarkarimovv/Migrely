@@ -4,8 +4,10 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +58,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -64,8 +68,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.architecture.ui.view.ScreenLeaveObserver
+import com.migrely.app.designsystem.dialog.MigrelyChoiceDialog
 import com.migrely.app.designsystem.format.MigrelyDateFormat
 import com.migrely.app.designsystem.icon.MigrelyIcons
+import com.migrely.app.designsystem.language.OwnLanguageName
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
 import com.migrely.app.designsystem.layout.ownWords
@@ -86,6 +92,8 @@ import com.migrely.app.report.presentation.model.ReportViewState
 import com.migrely.app.report.ui.R
 import com.migrely.app.report.ui.di.ReportDependencies
 import com.migrely.app.report.ui.model.ReportEventUiModel
+import com.migrely.app.report.ui.model.ReportLanguageChoiceUiModel
+import com.migrely.app.report.ui.model.ReportLanguageUiModel
 import com.migrely.app.report.ui.model.ReportMessageUiModel
 import com.migrely.app.report.ui.model.ReportOptionsUiModel
 import com.migrely.app.report.ui.model.ReportPeriodUiModel
@@ -94,6 +102,7 @@ import com.migrely.app.report.ui.model.ShownReportMessageUiModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 import kotlinx.coroutines.flow.onSubscription
 
 private val CONTENT_MAX_WIDTH = 600.dp
@@ -107,8 +116,13 @@ data class ReportActions(
     val onCustom: () -> Unit,
     val onNotes: (Boolean) -> Unit,
     val onCredit: (Boolean) -> Unit,
-    /** Takes the credit switch as shown at the tap, which the report uses (BRD EC-REP-13). */
-    val onCreate: (includeCredit: Boolean) -> Unit
+    /** Opens the PDF language dialog with the language shown (BRD D309 (1)). */
+    val onLanguage: (current: ReportLanguageUiModel) -> Unit,
+    /**
+     * Takes the credit switch and the PDF language as shown at the tap, which the report uses (BRD EC-REP-13,
+     * EC-REP-23).
+     */
+    val onCreate: (includeCredit: Boolean, language: ReportLanguageUiModel) -> Unit
 )
 
 /**
@@ -120,6 +134,7 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
     var period by rememberSaveable { mutableStateOf<ReportPeriodUiModel>(DEFAULT_PERIOD) }
     var includeNotes by rememberSaveable { mutableStateOf(false) }
     var pickingRange by rememberSaveable { mutableStateOf(false) }
+    var pickingLanguage by rememberSaveable { mutableStateOf<ReportLanguageUiModel?>(null) }
     val toPresentation = reportPeriodPresentationMapper
     ScreenEnterObserver { reportViewModel.onEnter(toPresentation.toPresentation(period)) }
     ViewModelObserver(navController)
@@ -179,7 +194,6 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
     )
     ReportContents(
         viewState = reportViewStateUiMapper.toUi(viewState),
-        pdfLanguageNoted = pdfLanguageNoted(),
         period = period,
         includeNotes = includeNotes,
         actions = ReportActions(
@@ -193,11 +207,13 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
             onCredit = {
                 reportViewModel.onCreditAction(it, toPresentation.toPresentation(period))
             },
-            onCreate = { includeCredit ->
+            onLanguage = { pickingLanguage = it },
+            onCreate = { includeCredit, language ->
                 reportViewModel.onCreateAction(
                     toPresentation.toPresentation(period),
                     includeNotes,
-                    includeCredit
+                    includeCredit,
+                    reportLanguagePresentationMapper.toPresentation(language)
                 )
             }
         ),
@@ -232,6 +248,22 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
             onDismiss = { pickingRange = false }
         )
     }
+    pickingLanguage?.let { current ->
+        ReportLanguageDialog(
+            current = current,
+            onChoose = { language ->
+                pickingLanguage = null
+                // The language already shown changes nothing (EC-L10N-60's rule, kept here).
+                if (language != current) {
+                    reportViewModel.onLanguageAction(
+                        reportLanguagePresentationMapper.toPresentation(language),
+                        toPresentation.toPresentation(period)
+                    )
+                }
+            },
+            onDismiss = { pickingLanguage = null }
+        )
+    }
 }
 
 /** The screen itself, without its view model. */
@@ -239,7 +271,6 @@ fun ReportDependencies.Report(navController: NavController, modifier: Modifier =
 @Composable
 fun ReportContents(
     viewState: ReportViewStateUiModel,
-    pdfLanguageNoted: Boolean,
     period: ReportPeriodUiModel,
     includeNotes: Boolean,
     actions: ReportActions,
@@ -323,6 +354,24 @@ fun ReportContents(
                                 shownCredit = viewState.creditShown
                             ReportViewStateUiModel.Loading, ReportViewStateUiModel.Working -> Unit
                         }
+                        // The PDF language, read with the options or on its own, kept while a report is made.
+                        var shownLanguage by rememberSaveable {
+                            mutableStateOf<ReportLanguageChoiceUiModel?>(null)
+                        }
+                        when (viewState) {
+                            is ReportViewStateUiModel.Ready ->
+                                shownLanguage =
+                                    ReportLanguageChoiceUiModel(
+                                        viewState.options.language,
+                                        viewState.options.appLanguage
+                                    )
+                            is ReportViewStateUiModel.Unavailable ->
+                                shownLanguage = ReportLanguageChoiceUiModel(
+                                    viewState.language,
+                                    viewState.appLanguage
+                                )
+                            ReportViewStateUiModel.Loading, ReportViewStateUiModel.Working -> Unit
+                        }
                         // Until a period is chosen, the one the options made of the default is shown chosen (EC-REP-04).
                         val chosen = if (period ==
                             ReportPeriodUiModel.Default
@@ -398,6 +447,20 @@ fun ReportContents(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        shownLanguage?.let { shown ->
+                            LanguageRow(
+                                language = shown.language,
+                                enabled = !working,
+                                onClick = { actions.onLanguage(shown.language) }
+                            )
+                            if (shown.differsFromApp) {
+                                Text(
+                                    stringResource(R.string.report_language_typed_note),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         SwitchRow(
                             title = stringResource(R.string.report_notes),
                             summary = stringResource(R.string.report_notes_summary),
@@ -409,7 +472,10 @@ fun ReportContents(
                         shownCredit?.let {
                             SwitchRow(
                                 title = stringResource(R.string.report_credit_switch),
-                                summary = stringResource(R.string.report_credit_switch_summary),
+                                summary = stringResource(
+                                    R.string.report_credit_switch_summary,
+                                    creditLine(shownLanguage?.language)
+                                ),
                                 checked = it,
                                 enabled = !working,
                                 onChange = actions.onCredit
@@ -417,7 +483,9 @@ fun ReportContents(
                         }
                         Button(
                             // Enabled only with options, so the switch's value is the one shown.
-                            onClick = { options?.let { actions.onCreate(it.creditShown) } },
+                            onClick = {
+                                options?.let { actions.onCreate(it.creditShown, it.language) }
+                            },
                             enabled = !working && options?.anythingLogged == true,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -442,15 +510,6 @@ fun ReportContents(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        // The PDF stays English (BRD D195, EC-L10N-09): said once, only in another app
-                        // language, as `:app` resolves it, never the configuration's first locale (D304).
-                        if (pdfLanguageNoted) {
-                            Text(
-                                stringResource(R.string.report_pdf_language_note),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }
@@ -513,6 +572,80 @@ private fun Covers(options: ReportOptionsUiModel) {
     )
 }
 
+/**
+ * "PDF language" over its value, the language's own name, as one node with the role of a button that opens the dialog
+ * (BRD D309 (1), EC-REP-22, ux 170-language section 2). Stacked, so neither is cut at 200%.
+ */
+@Composable
+private fun LanguageRow(language: ReportLanguageUiModel, enabled: Boolean, onClick: () -> Unit) {
+    val title = stringResource(R.string.report_language)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .ownWords(title),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.wordsShownOnly()
+        )
+        Text(
+            language.ownName().annotated(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** The five languages by their own names; the one shown again changes nothing (BRD D309 (1)). */
+@Composable
+internal fun ReportLanguageDialog(
+    current: ReportLanguageUiModel,
+    onChoose: (ReportLanguageUiModel) -> Unit,
+    onDismiss: () -> Unit
+) {
+    MigrelyChoiceDialog(
+        title = stringResource(R.string.report_language),
+        choices = ReportLanguageUiModel.entries,
+        chosen = current,
+        label = { it.ownName().annotated() },
+        cancelLabel = stringResource(R.string.report_range_cancel),
+        onChoose = onChoose,
+        onDismiss = onDismiss
+    )
+}
+
+private fun ReportLanguageUiModel.ownName() = when (this) {
+    ReportLanguageUiModel.German -> OwnLanguageName.German
+    ReportLanguageUiModel.English -> OwnLanguageName.English
+    ReportLanguageUiModel.Spanish -> OwnLanguageName.Spanish
+    ReportLanguageUiModel.French -> OwnLanguageName.French
+    ReportLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese
+}
+
+/**
+ * The credit line as the PDF prints it in [language], so the switch quotes the words the doctor will read (BRD D186,
+ * D309 (8), legal condition 3); the app's own language until the PDF language is read.
+ */
+@Composable
+private fun creditLine(language: ReportLanguageUiModel?): String {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(language, configuration) {
+        if (language == null) {
+            context.getString(R.string.pdf_credit)
+        } else {
+            val inLanguage = Configuration(configuration).apply {
+                setLocale(Locale.forLanguageTag(language.ownName().tag))
+            }
+            context.createConfigurationContext(inLanguage).getString(R.string.pdf_credit)
+        }
+    }
+}
+
 /** One node with Role switch, like the app's other switches (EC-UX-04): "Include notes" and the credit switch. */
 @Composable
 private fun SwitchRow(
@@ -542,9 +675,14 @@ private fun SwitchRow(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.wordsShownOnly()
             )
+            // A summary can quote a long compound beside the switch, as German "Migränetagebuch-App": at 200% on a
+            // 360 dp phone it was cut inside "App". Hyphenation breaks it between syllables instead (BRD D195, D309).
             Text(
                 summary,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    hyphens = Hyphens.Auto,
+                    lineBreak = LineBreak.Paragraph
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -620,10 +758,9 @@ private fun ReportPreview() {
             viewState = ReportViewStateUiModel.Ready(
                 ReportOptionsUiModel(20_660, 20_751, anythingLogged = true)
             ),
-            pdfLanguageNoted = false,
             period = DEFAULT_PERIOD,
             includeNotes = false,
-            actions = ReportActions({}, {}, {}, {}, {}, {}),
+            actions = ReportActions({}, {}, {}, {}, {}, {}, { _, _ -> }),
             messages = {}
         )
     }
@@ -637,10 +774,9 @@ private fun ReportEmptyPreview() {
             viewState = ReportViewStateUiModel.Ready(
                 ReportOptionsUiModel(20_721, 20_751, anythingLogged = false)
             ),
-            pdfLanguageNoted = false,
             period = ReportPeriodUiModel.LastMonths(1),
             includeNotes = false,
-            actions = ReportActions({}, {}, {}, {}, {}, {}),
+            actions = ReportActions({}, {}, {}, {}, {}, {}, { _, _ -> }),
             messages = {}
         )
     }

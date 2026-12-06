@@ -5,11 +5,15 @@ import com.migrely.app.architecture.presentation.viewmodel.BaseViewModel
 import com.migrely.app.report.domain.model.CreateReportRequestDomainModel
 import com.migrely.app.report.domain.model.CreateReportResultDomainModel
 import com.migrely.app.report.domain.model.ReportCreditWriteResultDomainModel
+import com.migrely.app.report.domain.model.ReportLanguageWriteResultDomainModel
 import com.migrely.app.report.domain.usecase.CreateReportUseCase
 import com.migrely.app.report.domain.usecase.GetReportOptionsUseCase
 import com.migrely.app.report.domain.usecase.SetReportCreditUseCase
+import com.migrely.app.report.domain.usecase.SetReportLanguageUseCase
+import com.migrely.app.report.presentation.mapper.ReportLanguageDomainMapper
 import com.migrely.app.report.presentation.mapper.ReportOptionsPresentationMapper
 import com.migrely.app.report.presentation.mapper.ReportPeriodDomainMapper
+import com.migrely.app.report.presentation.model.ReportLanguagePresentationModel
 import com.migrely.app.report.presentation.model.ReportPeriodPresentationModel
 import com.migrely.app.report.presentation.model.ReportPresentationNotification
 import com.migrely.app.report.presentation.model.ReportViewState
@@ -25,7 +29,9 @@ class ReportViewModel(
     private val getReportOptionsUseCase: GetReportOptionsUseCase,
     private val createReportUseCase: CreateReportUseCase,
     private val setReportCreditUseCase: SetReportCreditUseCase,
+    private val setReportLanguageUseCase: SetReportLanguageUseCase,
     private val reportPeriodDomainMapper: ReportPeriodDomainMapper,
+    private val reportLanguageDomainMapper: ReportLanguageDomainMapper,
     private val reportOptionsPresentationMapper: ReportOptionsPresentationMapper,
     useCaseExecutor: UseCaseExecutor
 ) : BaseViewModel<ReportViewState, ReportPresentationNotification>(useCaseExecutor) {
@@ -79,11 +85,36 @@ class ReportViewModel(
         )
     }
 
-    /** [includeCredit] is the switch as shown at the tap, which the report then uses (EC-REP-13). */
+    /**
+     * The PDF language (BRD D309 (1)). The options are read again either way: one that was not saved is kept for this
+     * process, so it shows and the next report uses it, with "Couldn't save that" (EC-REP-23).
+     */
+    fun onLanguageAction(
+        language: ReportLanguagePresentationModel,
+        period: ReportPeriodPresentationModel
+    ) {
+        setReportLanguageUseCase(
+            value = reportLanguageDomainMapper.toDomain(language),
+            onResult = { result ->
+                when (result) {
+                    ReportLanguageWriteResultDomainModel.Saved -> Unit
+                    ReportLanguageWriteResultDomainModel.Failed ->
+                        notify(ReportPresentationNotification.NotSaved)
+                }
+                load(latestPeriod ?: period)
+            }
+        )
+    }
+
+    /**
+     * [includeCredit] is the switch as shown at the tap, which the report then uses (EC-REP-13), and [language] the PDF
+     * language shown then (D309 (1)).
+     */
     fun onCreateAction(
         period: ReportPeriodPresentationModel,
         includeNotes: Boolean,
-        includeCredit: Boolean
+        includeCredit: Boolean,
+        language: ReportLanguagePresentationModel
     ) {
         // Two taps in one frame make one report: both would write the same file (review I4).
         if (working) return
@@ -93,7 +124,8 @@ class ReportViewModel(
             value = CreateReportRequestDomainModel(
                 reportPeriodDomainMapper.toDomain(period),
                 includeNotes,
-                includeCredit
+                includeCredit,
+                reportLanguageDomainMapper.toDomain(language)
             ),
             onResult = { result ->
                 working = false

@@ -42,6 +42,7 @@ private const val TRIAL_BANNER_DISMISSED = "trial_banner_dismissed"
 private const val SAFETY_CARD_LAST_SHOWN = "safety_card_last_shown"
 private const val REPORT_CREDIT_SHOWN = "report_credit_shown"
 private const val APP_LANGUAGE = "app_language"
+private const val REPORT_LANGUAGE = "report_language"
 
 /**
  * Over the app's `migrely_preferences` file ([FILE]). Writes use `commit()`, which is safe here
@@ -189,6 +190,10 @@ class PreferencesDataSourceImpl(
     override fun reportCreditShown(): Boolean = preferences.getBoolean(REPORT_CREDIT_SHOWN, true)
 
     override fun setReportCreditShown(on: Boolean) = write { putBoolean(REPORT_CREDIT_SHOWN, on) }
+
+    override fun reportLanguage(): String? = preferences.getString(REPORT_LANGUAGE, null)
+
+    override fun setReportLanguage(tag: String) = write { putString(REPORT_LANGUAGE, tag) }
 
     override fun appLanguage(): String? = preferences.getString(APP_LANGUAGE, null)
 

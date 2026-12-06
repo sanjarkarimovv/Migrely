@@ -8,3 +8,5 @@ Datenschutzerklärung	Settings > Privacy: policy link	seen 2026-11-24
 Sicherheitshinweis	Paywall: free-stays line under the benefits	seen 2026-11-24
 Migrely-Sicherungsdatei	Your data: "Sicherung importieren" row summary	seen 2026-11-24
 Migrely-Sicherung	Your data: message after importing a file that is not a backup	seen 2026-11-24
+Medikamentennamen	Doctor report: line under "Sprache des PDFs" when the PDF language differs	seen 2026-12-06
+Migränetagebuch-App	Doctor report: "Migrely im Bericht nennen" summary quoting the German credit (hyphenated at the hyphen)	seen 2026-12-06

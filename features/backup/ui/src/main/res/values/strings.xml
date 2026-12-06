@@ -6,6 +6,8 @@
     <string name="your_data_export_backup_summary">Everything you logged, to restore on this phone or a new one</string>
     <string name="your_data_export_csv">Export for Excel (CSV)</string>
     <string name="your_data_export_csv_summary">One row per migraine, to read or share</string>
+    <!-- In any app language but English the CSV row says the file stays English (BRD D309, EC-REP-25, ux 170-language section 3). -->
+    <string name="your_data_export_csv_summary_in_english">One row per migraine, to read or share. The file is in English, except what you typed.</string>
     <string name="your_data_import">Import a backup</string>
     <string name="your_data_import_summary">From a Migrely backup file</string>
     <!-- Restoring the automatic copy (BRD D98). -->

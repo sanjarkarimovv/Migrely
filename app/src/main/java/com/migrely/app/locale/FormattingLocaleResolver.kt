@@ -4,8 +4,6 @@ import java.time.DayOfWeek
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-private const val FIRST_DAY_KEYWORD = "fw"
-private const val DAY_KEYWORD_LENGTH = 3
 private val ENGLISH: String = Locale.ENGLISH.language
 
 /** The languages Migrely's words are written in (BRD D195, D304); `res/xml/locales_config.xml` lists the same. */
@@ -38,10 +36,10 @@ class FormattingLocaleResolver(private val appLanguages: Set<String> = APP_LANGU
         val translated = locales.firstOrNull { it.language in appLanguages }
             ?.takeIf { it.language != ENGLISH }
         return when {
-            translated != null -> withFirstDay(translated, firstDay)
-            phoneLocale.language == ENGLISH -> withFirstDay(phoneLocale, firstDay)
-            phoneLocale.country.isEmpty() -> withFirstDay(Locale.ENGLISH, firstDay)
-            else -> withFirstDay(Locale(Locale.ENGLISH.language, phoneLocale.country), firstDay)
+            translated != null -> translated.withFirstDay(firstDay)
+            phoneLocale.language == ENGLISH -> phoneLocale.withFirstDay(firstDay)
+            phoneLocale.country.isEmpty() -> Locale.ENGLISH.withFirstDay(firstDay)
+            else -> Locale(Locale.ENGLISH.language, phoneLocale.country).withFirstDay(firstDay)
         }
     }
 
@@ -57,17 +55,4 @@ class FormattingLocaleResolver(private val appLanguages: Set<String> = APP_LANGU
 
     private fun withRegion(locale: Locale, phone: Locale): Locale =
         Locale.Builder().setLocale(locale).setRegion(phone.country).build()
-
-    private fun withFirstDay(locale: Locale, firstDay: DayOfWeek): Locale =
-        if (WeekFields.of(locale).firstDayOfWeek == firstDay) {
-            locale
-        } else {
-            Locale.Builder()
-                .setLocale(locale)
-                .setUnicodeLocaleKeyword(
-                    FIRST_DAY_KEYWORD,
-                    firstDay.name.take(DAY_KEYWORD_LENGTH).lowercase(Locale.ROOT)
-                )
-                .build()
-        }
 }

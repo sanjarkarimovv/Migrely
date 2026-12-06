@@ -50,6 +50,7 @@ class UnsavedMarksDataSourceImplTest {
         classUnderTest.keepPaywallShown(PaywallTriggerDataModel.FifthMigraine, 20L)
         classUnderTest.keepReviewRequested(5L)
         classUnderTest.keepSafetyCardShown(30L)
+        classUnderTest.keepReportLanguage("fr")
 
         classUnderTest.clear()
 
@@ -57,5 +58,17 @@ class UnsavedMarksDataSourceImplTest {
         assertNull(classUnderTest.lastPaywallShownMillis())
         assertEquals(emptyList<Long>(), classUnderTest.reviewRequestsMillis())
         assertNull(classUnderTest.lastSafetyCardShownMillis())
+        assertNull(classUnderTest.reportLanguage())
+    }
+
+    @Test
+    fun `When a PDF language is kept then it reads back, until a saved pick clears it`() {
+        assertNull(classUnderTest.reportLanguage())
+
+        classUnderTest.keepReportLanguage("es")
+        assertEquals("es", classUnderTest.reportLanguage())
+
+        classUnderTest.keepReportLanguage(null)
+        assertNull(classUnderTest.reportLanguage())
     }
 }

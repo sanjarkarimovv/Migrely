@@ -30,9 +30,21 @@ whenever a permission, a library or the billing changes.
   ACTION_VIEW hand-offs to other apps: no permission, no SDK, no network call by the app, no entries and no attachment
   in the text, no way for the app to learn whom the person chose. Nothing is rewarded, counted or stored. Once the
   person is in Google Play, Play's own handling applies. The form answer stays "No data collected, no data shared".
-- **App language (goes live only with 1.5.0, in the same Console send as the new listings; 1.5.0, English, German, Spanish, Portuguese (Brazil) and French):** not stored by the app; Android keeps the per-app language (Android 13
-  and later) or the phone follows its system language. The privacy policy page stays English (the app's link says
-  "(auf Englisch)" in German).
+- **App language (1.5.0 added Spanish, Portuguese (Brazil) and French to English and German; the in-app picker is from
+  1.7.0):** on Android 13 and later the choice is Android's own per-app language setting, which Android keeps, so the
+  app does not store it. On Android 8 to 12 there is no system setting behind the picker, so from 1.7.0 the app stores
+  the choice itself, in its settings file (`migrely_preferences.xml`). If nothing is picked, the phone's language list
+  decides and nothing is stored. The privacy policy page stays English (the app's link says "(auf Englisch)", "(en
+  inglés)", "(em inglês)" or "(en anglais)").
+- **PDF language (1.7.0):** the app stores the language chosen for the doctor report (English, German, Spanish,
+  Portuguese (Brazil) or French) in the same settings file, only when the person picks one; until then the report
+  follows the app language and nothing is stored. It is not health data and is sent nowhere. Like the other settings it
+  is part of Android's backup (Auto Backup, end-to-end encrypted from Android 9 when a screen lock is set, and
+  device-to-device transfer; the backup rule files include the shared preferences and exclude only
+  `migrely_entitlement.xml`) and "Delete all data" removes it. It is not in the exported JSON backup. The words Migrely
+  prints in the PDF, including the credit line and the first-page "Made with Migrely on <date>.", are in that language;
+  the CSV stays English; nothing the person typed is translated. The form answer stays "No data collected, no data
+  shared".
 - **Android's own backup** is an operating-system service that the user controls, not the app. From Android 9 the app
   allows only end-to-end encrypted cloud backup, which Play's guidance exempts from "collection" when no one but the
   user can read it. On Android 8 the system, not the app, sends the backup.

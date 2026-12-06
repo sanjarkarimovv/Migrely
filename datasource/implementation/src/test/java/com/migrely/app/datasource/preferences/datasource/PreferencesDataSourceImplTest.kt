@@ -196,11 +196,29 @@ class PreferencesDataSourceImplTest {
     }
 
     @Test
+    fun `Given no PDF language picked then none, so the report follows the app's language`() {
+        assertNull(classUnderTest.reportLanguage())
+    }
+
+    @Test
+    fun `When a PDF language is picked then it is kept under a key that never changes`() {
+        classUnderTest.setReportLanguage("de")
+        given(preferences.getString("report_language", null)).willReturn("de")
+
+        inOrder(editor) {
+            verify(editor).putString("report_language", "de")
+            verify(editor).commit()
+        }
+        assertEquals("de", classUnderTest.reportLanguage())
+    }
+
+    @Test
     fun `When the credit cannot be saved then the failure is reported`() {
         given(editor.commit()).willReturn(false)
 
         assertThrows(FileDataException::class.java) { classUnderTest.setReportCreditShown(false) }
         assertThrows(FileDataException::class.java) { classUnderTest.markSafetyCardShown(1L) }
+        assertThrows(FileDataException::class.java) { classUnderTest.setReportLanguage("fr") }
     }
 
     @Test

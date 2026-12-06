@@ -6,8 +6,8 @@ it. The sources, in order: the language picked in Settings › Language, the sys
 newer (the app's own stored pick on Android 8 to 12), then the phone's languages. A pick with no region formats with the
 phone's country. Defines how every install carries all five languages, how the pick survives process death, backup and
 "Delete all data", and how screens, notifications, TalkBack and the translation gate keep every translation complete,
-fitting and as true as the English, while the PDF report and CSV stay English (BRD D195, D304, D310, EC-L10N-01,
-EC-L10N-04 to EC-L10N-62).
+fitting and as true as the English. The PDF report follows the app's language until a PDF language is picked (D309); the
+CSV stays English (BRD D195, D304, D309, D310, EC-L10N-01, EC-L10N-04 to EC-L10N-62).
 
 ## Requirements
 
@@ -575,31 +575,6 @@ Google's language (BRD EC-L10N-23, D304 (7)).
 #### Scenario: Google's purchase sheet
 - **WHEN** buy is tapped in the Spanish app
 - **THEN** Google Play's sheet shows in Google's own language and the app adds no text to it
-
-### Requirement: The paywall names the PDF's language
-While the PDF report is English, every paywall entry SHALL say under its lead text, before the plan cards, in the app's
-language, that the PDF is in English, whenever the app's language as the language rule resolves it is not English. In
-English it SHALL NOT say so. Free and Premium SHALL NOT change (BRD EC-L10N-39, D195 (4), D304 (11)).
-
-#### Scenario: Buying in Portuguese
-- **WHEN** the app is Portuguese and a Free user opens the paywall from the doctor report
-- **THEN** the paywall says in Portuguese that the PDF is in English before the buy button is reached
-
-#### Scenario: Buying in German
-- **WHEN** the app is German and the paywall opens
-- **THEN** it says in German that the PDF is in English, a change from 1.4.x
-
-#### Scenario: Buying from Settings
-- **WHEN** the app is French and the paywall opens from Settings, onboarding or Insights
-- **THEN** the line shows under the lead text, and TalkBack reads it before the first plan card
-
-#### Scenario: An English app on a Russian phone
-- **WHEN** the phone's list is Russian (Russia), then English (United States), so the app is English
-- **THEN** the paywall shows no PDF-language line, although the phone's first language is not English
-
-#### Scenario: Buying in English
-- **WHEN** the app is English
-- **THEN** the paywall says nothing about the PDF's language
 
 ### Requirement: TalkBack in Spanish, Portuguese and French
 Every content description, state and action label SHALL be in the app's language. Each click label SHALL have a key of

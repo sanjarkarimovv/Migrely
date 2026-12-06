@@ -25,21 +25,6 @@ internal val subscriptionScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             PaywallContents(
                 context = PaywallContextUiModel.Report,
-                pdfLanguageNoted = false,
-                viewState = PaywallViewStateUiModel.Ready(PREVIEW_OFFERS),
-                chosen = null,
-                unlocked = null,
-                actions = PaywallActions({}, {}, {}, {}, {}, {}, {}),
-                messages = {}
-            )
-        }
-    },
-    // Any app language but English adds the PDF line under the lead text (BRD D304 (11), design D4).
-    "Paywall with the PDF line" to {
-        MigrelyTheme {
-            PaywallContents(
-                context = PaywallContextUiModel.Report,
-                pdfLanguageNoted = true,
                 viewState = PaywallViewStateUiModel.Ready(PREVIEW_OFFERS),
                 chosen = null,
                 unlocked = null,
