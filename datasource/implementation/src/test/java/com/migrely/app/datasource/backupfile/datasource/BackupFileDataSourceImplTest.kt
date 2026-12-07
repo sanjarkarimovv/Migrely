@@ -65,10 +65,17 @@ class BackupFileDataSourceImplTest {
     @Test
     fun `Given Uzbek names in any letters when written and read back then the same bytes`() {
         val made = Instant.parse("2026-10-20T04:00:00Z")
-        val names = listOf("\u00D6zbek \u00C7oyi", "\u011Eo\u015Ft", "Ça\u2019y", "O\u02BBzbek", "O\u0308zbek")
+        val names = listOf(
+            "\u00D6zbek \u00C7oyi",
+            "\u011Eo\u015Ft",
+            "Ça\u2019y",
+            "O\u02BBzbek",
+            "O\u0308zbek"
+        )
         val records = RECORDS.copy(
             customTags = names.mapIndexed { index, name ->
-                BackupCustomTagDataModel("u$index", CustomTagKindDataModel.Trigger, name, false, made)
+                val kind = CustomTagKindDataModel.Trigger
+                BackupCustomTagDataModel("u$index", kind, name, false, made)
             },
             medications = RECORDS.medications.map { it.copy(name = it.name + " " + names.last()) }
         )
@@ -77,7 +84,8 @@ class BackupFileDataSourceImplTest {
         val decoded = classUnderTest.decode(String(bytes, Charsets.UTF_8))
 
         assertEquals(BackupDecodedDataModel.Records(records, 7), decoded)
-        val again = classUnderTest.encode((decoded as BackupDecodedDataModel.Records).records, EXPORTED_AT)
+        val read = (decoded as BackupDecodedDataModel.Records).records
+        val again = classUnderTest.encode(read, EXPORTED_AT)
         assertArrayEquals(bytes, again.toByteArray(Charsets.UTF_8))
         assertTrue(String(bytes, Charsets.UTF_8).contains("O\u0308zbek"))
     }

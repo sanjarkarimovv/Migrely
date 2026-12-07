@@ -292,7 +292,13 @@ class AttacksCsvMapperTest {
                     )
                 ),
                 customTags = listOf(
-                    BackupCustomTagDataModel("s", CustomTagKindDataModel.Symptom, symptom, false, START)
+                    BackupCustomTagDataModel(
+                        "s",
+                        CustomTagKindDataModel.Symptom,
+                        symptom,
+                        false,
+                        START
+                    )
                 )
             ),
             ';'

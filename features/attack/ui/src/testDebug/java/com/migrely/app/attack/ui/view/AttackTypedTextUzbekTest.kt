@@ -48,14 +48,18 @@ class AttackTypedTextUzbekTest {
         locale = { uzbek },
         is24HourFormat = { true },
         deviceZone = { ZoneId.of("Asia/Tashkent") },
-        bestDateTimePattern = { locale, skeleton -> DateFormat.getBestDateTimePattern(locale, skeleton) }
+        bestDateTimePattern = { locale, skeleton ->
+            DateFormat.getBestDateTimePattern(locale, skeleton)
+        }
     )
 
     private fun typedDetails() = previewDetails().let { details ->
         val chocolate = TriggerUiModel.Custom(
             CustomTagUiModel("s", TagKindUiModel.Trigger, SHOKOLAD, archived = false)
         )
-        val tea = SymptomUiModel.Custom(CustomTagUiModel("c", TagKindUiModel.Symptom, CHOY, archived = false))
+        val tea = SymptomUiModel.Custom(
+            CustomTagUiModel("c", TagKindUiModel.Symptom, CHOY, archived = false)
+        )
         val start = details.startEpochMillis + DAY
         details.copy(
             startEpochMillis = start,
@@ -68,7 +72,14 @@ class AttackTypedTextUzbekTest {
             selectedTriggers = setOf(chocolate),
             note = NOTE,
             intakes = listOf(
-                AttackIntakeUiModel("i", "m", MEDICATION, "o'z dozasi", start + 60_000L, "Asia/Tashkent")
+                AttackIntakeUiModel(
+                    "i",
+                    "m",
+                    MEDICATION,
+                    "o'z dozasi",
+                    start + 60_000L,
+                    "Asia/Tashkent"
+                )
             )
         )
     }

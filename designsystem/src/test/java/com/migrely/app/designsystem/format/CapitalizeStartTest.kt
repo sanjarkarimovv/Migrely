@@ -58,13 +58,16 @@ class CapitalizeStartTest {
     /** A screen date in the new letters (EC-L10N-95): the converter, then the capital. */
     private fun uzbekLine(pattern: String, date: LocalDate, tag: String = "uz-UZ"): String {
         val locale = Locale.forLanguageTag(tag)
-        return capitalizeStart(dateForScreen(DateTimeFormatter.ofPattern(pattern, locale).format(date), locale), locale)
+        val screen =
+            dateForScreen(DateTimeFormatter.ofPattern(pattern, locale).format(date), locale)
+        return capitalizeStart(screen, locale)
     }
 
     @Test
     fun `Given Uzbek dates in the new letters opening with ç, ş and i then their capitals`() {
         assertEquals("\u00C7or\u015Fanba, 2-\u2060dekabr", uzbekLine("EEEE, d-MMMM", DECEMBER_2))
-        assertEquals("\u015Eanba, 5-\u2060dekabr", uzbekLine("EEEE, d-MMMM", DECEMBER_2.plusDays(3)))
+        val saturday = DECEMBER_2.plusDays(3)
+        assertEquals("\u015Eanba, 5-\u2060dekabr", uzbekLine("EEEE, d-MMMM", saturday))
         assertEquals("Iyun 2026", uzbekLine("MMMM y", LocalDate.of(2026, 6, 1)))
     }
 

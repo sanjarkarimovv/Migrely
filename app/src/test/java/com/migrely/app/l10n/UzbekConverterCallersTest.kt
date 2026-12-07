@@ -5,7 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 private const val CALLERS = "app/src/test/resources/l10n/uz/converter-callers.txt"
-private const val CONVERTER = "designsystem/src/main/java/com/migrely/app/designsystem/format/UzbekLetters.kt"
+private const val CONVERTER =
+    "designsystem/src/main/java/com/migrely/app/designsystem/format/UzbekLetters.kt"
 private val CALL = Regex("""\bUzbekLetters(\.|::)\w|\bdateForScreen\(""")
 private val COMMENT = Regex("""^\s*(//|\*|/\*)""")
 

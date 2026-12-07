@@ -155,7 +155,8 @@ class ReportPdfLanguagesTest {
 
         val document = pdf("uz", typedReport())
 
-        val weekdays = document.blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single().weekdays
+        val heatMap = document.blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single()
+        val weekdays = heatMap.weekdays
         assertTrue(weekdays.toString(), weekdays.containsAll(listOf("\u00C7", "\u015E")))
         assertFalse(
             weekdays.toString(),
