@@ -26,7 +26,7 @@ class NotBetweenLettersTest {
     }
 
     @Test
-    fun `Given a letter beyond the basic plane before the tutuq then the index counts its two chars`() {
+    fun `Given a letter beyond the basic plane before the tutuq then its two chars count`() {
         assertEquals(listOf(4), found("𝐀a $TUTUQ"))
     }
 

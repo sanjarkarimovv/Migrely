@@ -39,9 +39,12 @@ internal fun RangeHeadline(
     color: Color = DatePickerDefaults.colors().headlineContentColor
 ) {
     val locale = LocalConfiguration.current.locales[0]
+
     // Material's dates, as every screen's: Uzbek's new letters, the day kept with its month (D312 (4), (6)).
     fun date(millis: Long?, forContentDescription: Boolean) =
-        dateFormatter.formatDate(millis, locale, forContentDescription)?.let { dateForScreen(it, locale) }
+        dateFormatter.formatDate(millis, locale, forContentDescription)?.let {
+            dateForScreen(it, locale)
+        }
     fun shown(millis: Long?, placeholder: String) = unbroken(date(millis, false) ?: placeholder)
     fun spoken(millis: Long?) = date(millis, true) ?: labels.notChosen
     val description = String.format(

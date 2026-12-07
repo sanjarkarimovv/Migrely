@@ -134,7 +134,10 @@ class RangeHeadlineTest {
 
         val headline = rule.onNode(hasContentDescription("Start date, ", substring = true))
             .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
-        assertTrue(headline, "pay\u015Fanba" in headline.lowercase() && "se\u015Fanba" in headline.lowercase())
+        assertTrue(
+            headline,
+            "pay\u015Fanba" in headline.lowercase() && "se\u015Fanba" in headline.lowercase()
+        )
         assertTrue(headline, OLD_LETTERS.find(headline) == null)
         rule.onNode(hasText("3-\u2060dek", substring = true), useUnmergedTree = true).assertExists()
         rule.onNode(hasText("8-\u2060dek", substring = true), useUnmergedTree = true).assertExists()

@@ -329,16 +329,20 @@ class LocalizationCompletenessTest {
     fun `A character kept for inside words stands only between two letters`() {
         assertNoProblems(
             translations().flatMap { translation ->
-                val inside = listFile(translation.language, BETWEEN_LETTERS).map(::codePointOf).toSet()
+                val language = translation.language
+                val inside = listFile(language, BETWEEN_LETTERS).map(::codePointOf).toSet()
                 translation.translated.texts().flatMap { (key, value) ->
                     val text = value.replace(PLACEHOLDER, " ")
                     notBetweenLetters(text, inside).map { (codePoint, at) ->
+                        val from = (at - CONTEXT_SHOWN).coerceAtLeast(0)
                         val around = text.substring(
-                            (at - CONTEXT_SHOWN).coerceAtLeast(0),
+                            from,
                             (at + CONTEXT_SHOWN).coerceAtMost(text.length)
                         )
-                        "${translation.label}: $key has ${shown(codePoint)} not between two letters in " +
-                            "\"$around\" (l10n/${translation.language}/$BETWEEN_LETTERS)"
+                        "${translation.label}: $key has ${shown(
+                            codePoint
+                        )} not between two letters " +
+                            "in \"$around\" (l10n/$language/$BETWEEN_LETTERS)"
                     }
                 }
             }

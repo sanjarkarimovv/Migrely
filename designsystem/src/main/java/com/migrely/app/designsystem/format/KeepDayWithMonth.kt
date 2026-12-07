@@ -16,8 +16,5 @@ private val DAY_NUMBER_HYPHEN = Regex("""(?<=\p{Nd})-(?=\p{L})""")
  * Any other locale's text is returned as it is, so every English, German, Spanish, Portuguese and French date reads
  * byte for byte as before, en-PK's "07-Dec-2026" included; a text already joined is not joined twice.
  */
-internal fun keepDayWithMonth(text: String, locale: Locale): String = if (locale.language != UZBEK) {
-    text
-} else {
-    text.replace(DAY_NUMBER_HYPHEN, "-$WORD_JOINER")
-}
+internal fun keepDayWithMonth(text: String, locale: Locale): String =
+    if (locale.language == UZBEK) text.replace(DAY_NUMBER_HYPHEN, "-$WORD_JOINER") else text
