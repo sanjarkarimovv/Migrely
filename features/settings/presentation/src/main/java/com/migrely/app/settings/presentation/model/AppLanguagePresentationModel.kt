@@ -6,5 +6,6 @@ enum class AppLanguagePresentationModel {
     German,
     Spanish,
     Portuguese,
-    French
+    French,
+    Uzbek
 }

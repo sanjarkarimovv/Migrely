@@ -46,6 +46,7 @@ class ReportViewStateUiMapper {
         ReportLanguagePresentationModel.Spanish -> ReportLanguageUiModel.Spanish
         ReportLanguagePresentationModel.Portuguese -> ReportLanguageUiModel.Portuguese
         ReportLanguagePresentationModel.French -> ReportLanguageUiModel.French
+        ReportLanguagePresentationModel.Uzbek -> ReportLanguageUiModel.Uzbek
     }
 
     private fun toUi(period: ReportPeriodPresentationModel): ReportPeriodUiModel = when (period) {
@@ -78,6 +79,7 @@ class ReportLanguagePresentationMapper {
         ReportLanguageUiModel.Spanish -> ReportLanguagePresentationModel.Spanish
         ReportLanguageUiModel.Portuguese -> ReportLanguagePresentationModel.Portuguese
         ReportLanguageUiModel.French -> ReportLanguagePresentationModel.French
+        ReportLanguageUiModel.Uzbek -> ReportLanguagePresentationModel.Uzbek
     }
 }
 

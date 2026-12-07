@@ -35,6 +35,7 @@ class ReportOptionsPresentationMapper {
         ReportLanguageDomainModel.Spanish -> ReportLanguagePresentationModel.Spanish
         ReportLanguageDomainModel.Portuguese -> ReportLanguagePresentationModel.Portuguese
         ReportLanguageDomainModel.French -> ReportLanguagePresentationModel.French
+        ReportLanguageDomainModel.Uzbek -> ReportLanguagePresentationModel.Uzbek
     }
 
     private fun toPresentation(period: ReportPeriodDomainModel): ReportPeriodPresentationModel =

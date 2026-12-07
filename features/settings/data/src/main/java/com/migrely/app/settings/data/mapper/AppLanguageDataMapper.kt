@@ -11,5 +11,6 @@ class AppLanguageDataMapper {
         AppLanguageDomainModel.Spanish -> "es"
         AppLanguageDomainModel.Portuguese -> "pt"
         AppLanguageDomainModel.French -> "fr"
+        AppLanguageDomainModel.Uzbek -> "uz"
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -198,7 +199,7 @@ class ReportLanguageRowTest {
     }
 
     @Test
-    fun `The dialog lists the five by own names, the shown one chosen, no Match the phone`() {
+    fun `The dialog lists the six by own names, the shown one chosen, no Match the phone`() {
         val picked = mutableListOf<ReportLanguageUiModel>()
         rule.setContent {
             MigrelyTheme {
@@ -208,9 +209,18 @@ class ReportLanguageRowTest {
             }
         }
 
-        listOf("Deutsch", "English", "Español", "Français", "Português (Brasil)").forEach {
-            rule.onNode(hasText(it) and isSelectable()).assertExists()
+        val names = listOf(
+            "Deutsch",
+            "English",
+            "Español",
+            "Français",
+            "\u00D6zbek\u00E7a",
+            "Português (Brasil)"
+        )
+        val shown = rule.onAllNodes(isSelectable()).fetchSemanticsNodes().map { node ->
+            node.config[SemanticsProperties.Text].joinToString { it.text }
         }
+        assertEquals(names, shown)
         rule.onNode(hasText("Français") and isSelectable()).assertIsSelected()
         assertEquals(0, rule.onAllNodesWithText("Match the phone").fetchSemanticsNodes().size)
         // A dialog's own window takes no injected touch under Robolectric, as in MigrelyChoiceDialogTest.
