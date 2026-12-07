@@ -482,7 +482,7 @@ Uzbek on every install (BRD EC-L10N-81, EC-L10N-82, D309 (8), D310 (4), D312 (12
 Text Android or a library puts on an Uzbek screen SHALL be in the new letters where Migrely can supply it: dates pass
 the converter, and library strings with old letters SHALL be overridden in the app's `values-uz`. The gate SHALL fail on
 an old letter in the merged release `values-uz`. What Migrely cannot reach SHALL be recorded as a limit (BRD
-EC-L10N-86, EC-L10N-88, EC-L10N-89, EC-L10N-90, D312 (17)).
+EC-L10N-86, EC-L10N-88, EC-L10N-89, EC-L10N-90, EC-L10N-101, D312 (17)).
 
 #### Scenario: A switch read by TalkBack
 - **WHEN** the app is Uzbek and TalkBack focuses a switch that is off, or a snackbar's dismiss action
@@ -502,6 +502,11 @@ EC-L10N-86, EC-L10N-88, EC-L10N-89, EC-L10N-90, D312 (17)).
 - **WHEN** the notification permission dialog, the share sheet, Google Play's purchase or review sheet, Android's App
   language page or TalkBack's own frame shows in Uzbek
 - **THEN** it may use the 1995 letters; this is recorded as a limit, not a defect (EC-L10N-90)
+
+#### Scenario: Google Play's price text on the paywall
+- **WHEN** the app is Uzbek and the paywall shows a price Google Play formatted with the 1995 letters (for example "soʻm")
+- **THEN** Migrely shows Google's text as given, the converter does not touch it, and it is recorded as a limit of the
+  EC-L10N-90 kind, not a defect (EC-L10N-101)
 
 ### Requirement: Uzbek banned words in the gate
 The gate SHALL scan Uzbek values for banned stems by key scope: medical-reviewer's overuse, diagnosis and claim stems,

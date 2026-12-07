@@ -44,7 +44,7 @@ records only what differs for Uzbek (BRD D312).
 - **Outside the app (D312 (11), (12)):** no Uzbek listing, because Google Play has no Uzbek listing language; the
   existing listings' languages line names Uzbek once 1.8.0 reaches every user. No Russian listing. Payment facts and an
   open owner item on Uzbekistan pricing are recorded in the BRD; no price is set here.
-- **Records:** BRD D312, EC-L10N-63 to EC-L10N-100, section 13 row 72, section 16 item 9.
+- **Records:** BRD D312, EC-L10N-63 to EC-L10N-101, section 13 row 72, section 16 item 9.
 
 ## Out of scope
 
@@ -83,7 +83,9 @@ None.
   `res/xml/locales_config.xml`, `app/build.gradle.kts` `localeFilters`; `designsystem/language/OwnLanguageName.kt`;
   the app-language models and mappers in `features/settings/{domain,presentation,data,ui}`; the report-language models
   and mappers in `features/report/{domain,presentation,data,ui}`; the date formatters that print "d-MMMM" (no break
-  after the hyphen); `features/onboarding/ui` (Language row, key `onboarding_language`) and its wiring; `values-uz` in 12 modules;
+  after the hyphen); `features/onboarding/{domain,data,presentation,ui}` (Language row with its own language use cases over the shared
+  `AppLanguageDataSource`, design D8; keys `onboarding_language`, `onboarding_language_system`, `onboarding_cancel`) and its
+  wiring; `designsystem/language/` (`LanguageRow`, `LanguagePickFocus` shared with Settings); `values-uz` in 12 modules;
   `app/src/main/res/values-uz/library_overrides.xml`; the duplicate check in `features/attack/domain`
   (`AddCustomTagUseCase`) and `features/medication/domain` (`SaveMedicationUseCase`).
 - **Gate:** `app/src/test/.../l10n/LocalizationCompletenessTest.kt` (character sets and font cmaps per language, Uzbek
@@ -91,4 +93,4 @@ None.
   `l10n/uz/long-words.txt`; `ReportPdfGlyphsTest` and the report fitting tests add `uz`.
 - **Docs:** `docs/BRD.md`; `docs/ux/180-uzbek.md` (ux-designer); reviews under `reports/` or `migrely-work/l10n-180/`.
 - **No change:** permissions (`:app:checkReleasePermissions`), network, SDKs, data formats, backup, Free and Premium.
-- **BRD ids:** D312, EC-L10N-63 to EC-L10N-100; reuses D117, D181, D195, D304, D309, D310.
+- **BRD ids:** D312, EC-L10N-63 to EC-L10N-101; reuses D117, D181, D195, D304, D309, D310.

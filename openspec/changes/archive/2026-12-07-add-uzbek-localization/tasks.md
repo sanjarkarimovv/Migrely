@@ -1,6 +1,6 @@
 # Tasks
 
-BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint` (under load:
+BRD D312, EC-L10N-63 to EC-L10N-101. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint` (under load:
 `nice -n 19 ./gradlew --max-workers=2 …`, with `set -o pipefail`). Evidence outside the repo goes to
 `migrely-work/l10n-180/`. Order follows design D9.
 
@@ -12,14 +12,27 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
   Done 2026-12-07: Law OʻRQ-1184 alphabet (Ö Ğ Ş Ç, tutuq ’ U+2019, "Özbekça"), research in
   `reports/Lotin alifbosi islohoti 2026.md`; no font task (both fonts draw the set). Written into D312 (4), design D2,
   EC-L10N-83 to EC-L10N-87. The gate files and the converter were already built in PR 1 (2.2, 2.3).
-- [ ] 1.1 `ux-designer`: `docs/ux/180-uzbek.md` with the voice (PM recommends "siz"), the quotation-mark pair, units,
+- [x] 1.1 `ux-designer`: `docs/ux/180-uzbek.md` with the voice (PM recommends "siz"), the quotation-mark pair, units,
   the UI glossary, the long-word approach and the onboarding Language row's place and states (design D5, D8). Verify:
   the file exists on the branch and lists each item.
-- [ ] 1.2 `medical-reviewer`: the Uzbek health glossary (design D6), the attack and seizure words, the emergency line
+  Done 2026-12-07 (ed32da9f): `docs/ux/180-uzbek.md` on the branch, sections 1 voice ("siz", U1), 2 quotation marks and
+  the tutuq, 3 units, numbers and dates, 4 UI glossary (medical's and legal's terms folded in, 4.6 and 4.7), 5 long
+  words, 6 the onboarding row (U6: layout, value, states). Proves the decisions exist; the values themselves were passed
+  in 3.6.
+- [x] 1.2 `medical-reviewer`: the Uzbek health glossary (design D6), the attack and seizure words, the emergency line
   (and whether 103 or 112 is added), the overuse banned-word list. Verify: `migrely-work/l10n-180/medical-glossary.md`
   with a source per term; design D6 marked reviewed.
-- [ ] 1.3 `legal-finance-analyst`: "not a medical device" in Uzbek, the subscription glossary (trial, renewal, cancel,
+  Done 2026-12-07: `migrely-work/l10n-180/medical-glossary.md` (sources table: ICD-11 Uzbek edition, Kun.uz, Uzbek
+  Wikipedia and others, each term with its source id; decision (a) "tez yordam raqami", no 103 or 112, accepted by the
+  lead; decision (b) the overuse banned stems, later gate check 14 in 3.13) and the per-key verdicts
+  `migrely-work/l10n-180/uz/medical-verdicts.md` (472 rows, 466 PASS, 6 FIX, applied in 3.6). Design D6 marked reviewed.
+  Not a clinician sign-off: T31 open.
+- [x] 1.3 `legal-finance-analyst`: "not a medical device" in Uzbek, the subscription glossary (trial, renewal, cancel,
   one-time purchase), the languages-line timing. Verify: a dated report under `reports/` named in the packet.
+  Done 2026-12-07 (in the team's private `reports/`, outside the repo): `2026-12-07-uzbek-legal-terms.md` ("tibbiy jihoz
+  emas" from Cabinet Resolution 738, Annex 2 point 2; the subscription terms, section 3; the languages-line timing,
+  section 7: only with or after 1.8.0 at 100%) and `2026-12-07-uzbek-legal-key-read.md` (119 keys, 115 PASS, 4 FIX,
+  applied in 3.6). Drafts for a licensed lawyer; no lawyer has signed.
 
 ## 2. Shared code, PR 1 (no Uzbek visible)
 
@@ -182,7 +195,7 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
     language inside `GetSettingsUseCase`. A shared module would need a new domain and data pair, plus changes to
     Settings' repository and the 15 files that use its language model. The cost is about 25 repeated lines in
     onboarding's data layer, namely the tag mapper and the "same language, write nothing" rule, each covered by its own
-    tests. The D8 amendment goes to product-manager through `main`.
+    tests. The D8 amendment goes to product-manager through `main`. Applied 2026-12-07 in design D8 and BRD D312 (18) (d).
   - Done (f7e7b635): `:features:onboarding:{domain,data,presentation}:test` green: 8, 10 and 7 tests. New: 2 use case
     tests, 7 repository and mapper tests (uz-Arab-AF and uz-Cyrl read as the phone's; same language writes nothing), 3
     view model tests. The view model reads the language on enter and on resume, and the latest read wins.
@@ -208,53 +221,100 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
     covering 100%, 200%, landscape, keyboard Cancel and Back, pick and focus, re-pick, process death, TalkBack order,
     the Russian-phone proxy, steps 2 to 4 and Settings. Not checked: a failed save on device, API 26, a real Russian
     system list, light theme, RTL. Device restored: data equal.
-- [ ] 4.3 `code-reviewer`, ux-designer check of the placement, merge. Verify: PR number and merge SHA here.
+- [x] 4.3 `code-reviewer`, ux-designer check of the placement, merge. Verify: PR number and merge SHA here.
+  - Done: code-reviewer says merge, with no S1, S2 or S3; its two requested fixes are in 70bab13f. The ux placement
+    check passes, and its #370 fixes are recorded on the issue for the S4 batch. qa-engineer gives GO on e745c22e
+    (`migrely-work/l10n-180/qa/pr3/`). PR #373 merged into develop as merge commit
+    e9d92ee3b133d7a01f1441239ef1b18e7c76cdfd.
+  - Open item: after a pick, TalkBack speaking "Til, Özbekça" is unproven with the keyboard harness, and Settings ›
+    Language behaves the same. QA filed it as #372 (S3), for the monthly batch.
 
 ## 5. Walk (android-engineer, emulator-5570)
 
-- [ ] 5.1 Uzbek walk at 200% font, 360 dp, portrait and landscape: home, attack mode, Log medication, History, Insights,
+- [x] 5.1 Uzbek walk at 200% font, 360 dp, portrait and landscape: home, attack mode, Log medication, History, Insights,
   Settings, Language and PDF language dialogs, Warning signs, paywall, Your data, Reminders, onboarding with its row,
   the PDF opened; dates at line start and "7-dekabr" not split; weekdays in the new letters on screen and in the PDF
   (EC-L10N-83); the date picker's weekday row and month header recorded (EC-L10N-86); no fallback glyph; notifications
   expanded; channel names.
   Verify: `migrely-work/l10n-180/walk/walk.md` with one row per EC-L10N-63 to EC-L10N-82 that a device can show.
-- [ ] 5.2 Phone lists uz-Cyrl-UZ, uz-Cyrl-UZ then de-DE, ru-RU, ru-RU then uz-UZ; pick Uzbek on ru-RU on API 26 and 36;
+  Done 2026-12-07 on API 36 (emulator-5570, 360 dp; debug d8052863, uz-AF row on 2d00cd15): `walk/walk.md` has a row
+  for every EC-L10N-63 to 82 a device can show, plus 83, 86, 88, 90, 91 to 93, 96, 97, 99. Proved: every listed screen
+  in Uzbek at 100% and 200%, portrait and landscape; "Duşanba, 7-⁠dekabr" at line start and never split; the three PDFs
+  opened (uz from uz, uz from de, de from uz) with initials in the new letters; channel names "Kunlik eslatma" and
+  "Şifokor qabuli"; no fallback glyph; the DatePicker weekday row draws C and S (limit, S4, EC-L10N-86). The onboarding
+  row was walked separately in PR 3 (`walk/pr3/walk-pr3.md`, 12 of 12, see 4.2). Finding F1 filed as #370 (S4).
+  Residual, moved to 7.1: notifications expanded in Uzbek (the reminder posted nothing on a day with an entry; channel
+  names checked instead).
+- [x] 5.2 Phone lists uz-Cyrl-UZ, uz-Cyrl-UZ then de-DE, ru-RU, ru-RU then uz-UZ; pick Uzbek on ru-RU on API 26 and 36;
   TalkBack voice recorded; update from 1.7.0 on an Uzbek phone with a reminder planned. Verify: rows in `walk.md`.
   From PR 1 review (lead, 2026-12-07): include how TalkBack reads the word joiner U+2060 in "7-dekabr" (no pause,
   no "hyphen" said twice) and the tutuq ’ in words such as "ma’lumot" (read as part of the word, not "apostrophe"),
   on API 26 and 36.
-- [ ] 5.4 New-alphabet device checks on API 26 and 36 (design D11): old-letter scanner over every Uzbek screen state
+  Done 2026-12-07 on API 36 (`walk/walk.md` rows 64, 65, 72/97; `walk/pr3/walk-pr3.md` rows 9, 10): [uz-Cyrl-UZ, en-US]
+  English and [uz-Cyrl-UZ, de-DE, en-US] German, 0 Cyrillic; per-app uz-AF English with "Match the phone"; [ru-RU]
+  English, [ru-RU, uz-Latn-UZ] Uzbek, [ru-RU, en-US, uz-Latn-UZ] English; Özbekça picked on the Russian phone writes
+  [uz]. TalkBack 16 sends app strings with locale uz and Google TTS reads with en-US (no Uzbek voice, EC-L10N-72 limit);
+  ’, U+02BB and U+2060 reach the TTS verbatim. qa-engineer GO for PR 2 (API 26 and 36, `qa/results.tsv` rows 3 and 6)
+  and PR 3 (`qa/pr3/`). Not proved: the "uz-Cyrl-UZ alone" list (Android refuses it as the only system language); the
+  sound itself (the emulator runs without audio).
+  Residuals, moved to 7.1: the 1.7.0 → 1.8.0 update with "uz" picked and a reminder planned (EC-L10N-77, EC-L10N-96);
+  TalkBack on API 26 (U+2060, ’, the voice); phone lists beyond ru-RU on a real system list and on API 26.
+- [x] 5.4 New-alphabet device checks on API 26 and 36 (design D11): old-letter scanner over every Uzbek screen state
   (uiautomator dump, typed text removed, planted control found) (EC-L10N-88); DatePicker weekday names and the system
   dialogs recorded (EC-L10N-86, 90); a trigger with U+02BB and a note with U+02BC drawn without an empty box in chips,
   History, Attack details and the PDF (EC-L10N-93); the bytes of `NumberFormat` 1234.5 and a 12-hour time in uz; the CSV
   opened in a spreadsheet (EC-L10N-96); restore of the "uz" pick on 1.7.0 (EC-L10N-96). Verify: rows in `walk.md`.
-- [ ] 5.3 Owner's 20-minute read (main session, owner present, phone `14634fa97d7c`), plus one reader over 50 the owner
-  finds, on Warning signs, the safety cards and attack mode (EC-L10N-87); notes to ux-designer; changed health keys
-  re-passed by medical-reviewer; a safety sentence the reader cannot read unaided goes to team-lead as a finding.
-  Non-blocking. Verify: notes file and the applied changes listed here.
+  Done 2026-12-07 (qa-engineer, `qa/results.tsv` on 2d00cd15, dumps `qa/5580-*.xml` and `qa/5582-*.xml`; walk rows 66/88,
+  67/93, 86, 90, 96): old-letter scan 0 hits in app text on 16 API 26 screens and every API 36 screen; the scan's hits on
+  typed text and on "Deutsch" in the Language list show it fires (no separate planted string is recorded). U+02BB and
+  U+02BC drawn without an empty box on API 26 and 36. `qa/probe/probe36.txt`: uz "1 234,5" with U+00A0, "2:30 TK" and
+  "2:30 TO" with U+0020. DatePicker weekday row and system notification settings recorded as limits (EC-L10N-86, 90).
+  JSON round trip byte for byte; CSV bytes with the BOM and the names unchanged. Play's price text may carry "soʻm" in
+  the 1995 letters: recorded as EC-L10N-101.
+  Residuals, moved to 7.1: the CSV opened in a spreadsheet; the "uz" pick restored on 1.7.0 (with the update in 5.2);
+  the number and time bytes on API 26.
 
 ## 6. Outside the app
 
-- [ ] 6.1 `aso-seo-specialist`: the languages line in the English and existing listings names Uzbek (and the PDF
-  languages sentence of D309 (8)), read by medical-reviewer and legal-finance-analyst; sent only after 1.8.0 is at 100%.
-  Upload and "Publish changes" are the owner's. Verify: the listing files' diff and both reviews dated.
-- [ ] 6.2 Site statements of the app's languages (`/about/`, `/compare/`, `llms.txt`, LANGUAGES_LIMIT) after 1.8.0 is
-  live everywhere. Verify: the site PR and the deploy check.
+Both items moved to the follow-ups below.
 
 ## 7. Release and close
 
-- [ ] 7.1 `qa-engineer` Go/No-Go on the release SHA (design D10). Verify: verdict file under `docs/qa/`.
-- [ ] 7.2 BRD D312 "as built" (merge SHAs, counts, reviews, limits); archive with `openspec archive
+- [x] 7.2 BRD D312 "as built" (merge SHAs, counts, reviews, limits); archive with `openspec archive
   add-uzbek-localization --yes`, Purpose checked by hand. Verify: `openspec validate --specs --strict` passes.
-- [ ] 7.3 `legal-finance-analyst`: read the Cabinet programme for the alphabet when adopted (about 2026-12-21) for any
-  date that binds private apps (D312 (4) (b)). Verify: a dated note under `reports/` and a D312 line if it changes
-  anything.
-- [ ] 7.4 `ux-designer`: when the new spelling rules appear (January 2027), compare the Uzbek strings with them; changed
-  health keys go to `medical-reviewer` (D312 (4) (c)). Verify: a dated comparison and the re-pass list.
-- [ ] 7.5 `android-engineer`: when CLDR 50 reaches Android, recheck `UzbekLetters` against the new ICU data (D312 (4)
-  (d)). Verify: `UzbekLettersIcuTest` on the new API level.
-- [ ] 7.6 `team-lead`: on 2027-04-22 review the handbook rule that the BRD is written with oʻ/gʻ (D312 (4)). Verify: a
-  handbook or BRD line with the outcome.
-- [ ] 7.7 File one S4 issue for the monthly batch: typed names sort by SQLite's ASCII-only NOCASE, so names starting
+  Done 2026-12-07: BRD D312 (18) (merges #369 2eeddadd, #371 7836d1eb, #373 e9d92ee3; 843 Uzbek resources in 12 modules,
+  896 rows with plural and array items, 3 of them onboarding's; 113-row library list; gate 713 suites, 4755 tests;
+  reviews; limits; follow-ups) and EC-L10N-101. Archived as `2026-12-07-add-uzbek-localization`; Purpose of
+  app-language, doctor-report and onboarding updated by hand; `openspec validate --specs --strict` exit 0, 32 passed,
+  0 failed.
+- [x] 7.7 File one S4 issue for the monthly batch: typed names sort by SQLite's ASCII-only NOCASE, so names starting
   with Ö Ğ Ş Ç (and Ä Ö Ü É) sort after "z"; the law's order needs a rule collator (EC-L10N-94). Verify: the issue
   number here.
+  Done 2026-12-07: #374, labels `bug` and `severity: S4 trivial`.
+
+## Follow-ups outside this change
+
+Lead decision 2026-12-07: the change closes now instead of staying open into 2027. These items live in tracker T98 and
+the team calendar; they are not tasks of this change and are not ticked here.
+
+- 5.3 Owner's 20-minute read on his phone with the main session, plus one reader over 50 (EC-L10N-80, EC-L10N-87;
+  D312 (9), (4) (a)). Owner: main session with the owner. Date: before 2026-12-16. Read pack:
+  `migrely-work/l10n-180/owner-read/index.html`. Changed health keys go back to medical-reviewer; notes after the cut go
+  to the next release.
+- 7.1 `qa-engineer` Go/No-Go on the 1.8.0 release SHA (design D10), verdict under `docs/qa/`. Date: 2026-12-17. It also
+  carries the walk residuals: the 1.7.0 → 1.8.0 update with "uz" picked and a reminder planned, and the "uz" pick
+  restored on 1.7.0 (EC-L10N-77, EC-L10N-96); expanded Uzbek notifications; the CSV opened in a spreadsheet
+  (EC-L10N-96); TalkBack on API 26 (U+2060, ’, the voice) and phone lists beyond ru-RU; the number and time bytes on
+  API 26.
+- 6.1 `aso-seo-specialist`: the languages line in the English and other listings names Uzbek (and D309 (8)'s PDF
+  sentence), read by medical-reviewer and legal-finance-analyst; upload and "Publish changes" are the owner's. Date:
+  from 2026-12-28, after 1.8.0 is at 100%.
+- 6.2 `aso-seo-specialist`: the site's statements of the app's languages (`/about/`, `/compare/`, `llms.txt`,
+  LANGUAGES_LIMIT). Date: from 2026-12-28, after 1.8.0 is live everywhere.
+- 7.3 `legal-finance-analyst`: read the Cabinet programme for the alphabet for any date that binds private apps
+  (D312 (4) (b)). Date: 2026-12-21.
+- 7.4 `ux-designer`: compare the Uzbek strings with the new spelling rules; changed health keys go to medical-reviewer
+  (D312 (4) (c)). Date: 2027-01-15.
+- 7.5 `android-engineer`: recheck `UzbekLetters` against CLDR 50 when it reaches Android (`UzbekLettersIcuTest` on the
+  new API level; D312 (4) (d)). Date: 2027-03-01.
+- 7.6 `team-lead`: review the handbook rule that the BRD is written with oʻ/gʻ (D312 (4)). Date: 2027-04-22.

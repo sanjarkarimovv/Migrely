@@ -117,6 +117,10 @@ ux defines the Uzbek abbreviations (for example "daq." and "soat") for the gate'
 
 ### D6. Health glossary starter (medical-reviewer decides; new alphabet, D2)
 
+Reviewed 2026-12-07 by medical-reviewer (task 1.2): `migrely-work/l10n-180/medical-glossary.md` is binding and wins over
+this starter; every health key then got its own verdict (472 keys: 466 PASS, 6 FIX applied). Not a clinician sign-off
+(T31 open).
+
 | English | Starting candidate | Rule |
 |---|---|---|
 | migraine attack | migren xuruji | never the epileptic-seizure word ("tutqanoq") |
@@ -142,11 +146,22 @@ blocking. T31 stays open.
 ### D8. Onboarding Language row
 
 ux U6 (`docs/ux/180-uzbek.md`): a full-width row at the top of step 1, between the step header and the question, with
-the globe icon (D310) and the current value, opening the designsystem language dialog already used by Settings. The pick goes through the same use case as Settings, so
-Android 13+ `LocaleManager` and Android 8–12 storage behave the same; the activity recreates, the step and answers are
-restored (onboarding state already survives recreation). New string: `onboarding_language` in six languages, because the
-onboarding module cannot read `settings_language`. Layers: no new domain logic; presentation gets the current
-language and a pick action; UI the row; app wiring passes the settings use cases to onboarding.
+the globe icon (D310) and the current value, opening the designsystem language dialog already used by Settings. The pick
+behaves as in Settings, so Android 13+ `LocaleManager` and Android 8–12 storage behave the same; the activity recreates,
+the step and answers are restored (onboarding state already survives recreation). New strings: `onboarding_language`,
+`onboarding_language_system` and `onboarding_cancel` in six languages, because the onboarding module cannot read
+Settings' strings; they carry the reviewed values of `settings_language`, `settings_language_system` and
+`settings_cancel` word for word, so they need no new review (lead, 2026-12-07). `LanguageRow` and `LanguagePickFocus`
+live in `designsystem/language/`, shared by Settings and onboarding.
+
+**Amended 2026-12-07 (lead, as built in PR #373):** onboarding does not call Settings' use cases. It has its own
+`GetAppLanguageUseCase` and `SaveAppLanguageUseCase` over the shared `AppLanguageDataSource` and
+`ScreenLanguageDataSource` (`:datasource:source`), because `docs/ARCHITECTURE.md` forbids one feature depending on
+another, and Settings reads the language inside `GetSettingsUseCase`, so it has no read use case to share. Behaviour is
+the same as Settings. Cost: about 25 lines repeated in onboarding's data layer (the tag mapper and the "same language,
+write nothing" rule), each with its own tests, uz-Arab-AF included. Layers: domain the two use cases; data the repository
+and mapper; presentation the current language (read on enter and on resume, the latest read wins) and a pick action;
+UI the row; app wiring binds the shared datasources.
 
 ### D9. PR order and cut
 
