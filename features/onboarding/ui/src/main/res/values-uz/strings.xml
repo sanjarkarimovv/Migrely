@@ -5,6 +5,9 @@
     <string name="onboarding_step">%1$d-qadam, jami %2$d</string>
     <string name="onboarding_skip">Ötkazib yuboriş</string>
     <string name="onboarding_skip_description">Bu qadamni ötkazib yuboriş</string>
+    <string name="onboarding_language">Til</string>
+    <string name="onboarding_language_system">Telefondagidek</string>
+    <string name="onboarding_cancel">Bekor qiliş</string>
     <string name="onboarding_goal_title">Migrely sizga nima uçun kerak?</string>
     <string name="onboarding_goal_doctor">Şifokorim uçun yozuv yuritiş</string>
     <string name="onboarding_goal_triggers">Migrenimni qözğatuvçi omillarni topiş</string>

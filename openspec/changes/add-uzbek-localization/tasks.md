@@ -174,12 +174,40 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
 
 ## 4. Onboarding Language row, PR 3 (independent, cuttable)
 
-- [ ] 4.1 Presentation: onboarding exposes the current language and a pick action through the existing settings use
+- [x] 4.1 Presentation: onboarding exposes the current language and a pick action through the existing settings use
   cases (design D8). Verify: `./gradlew :features:onboarding:presentation:test` green.
-- [ ] 4.2 UI and wiring: the row full width at the top of step 1 (ux U6), key `onboarding_language` in six languages,
+  - Choice (lead, 2026-12-07): onboarding has its own `GetAppLanguageUseCase` and `SaveAppLanguageUseCase` over the
+    shared `AppLanguageDataSource` and `ScreenLanguageDataSource`, not Settings' use cases. docs/ARCHITECTURE.md
+    forbids one feature depending on another, and Settings has no language read use case to share: it reads the
+    language inside `GetSettingsUseCase`. A shared module would need a new domain and data pair, plus changes to
+    Settings' repository and the 15 files that use its language model. The cost is about 25 repeated lines in
+    onboarding's data layer, namely the tag mapper and the "same language, write nothing" rule, each covered by its own
+    tests. The D8 amendment goes to product-manager through `main`.
+  - Done (f7e7b635): `:features:onboarding:{domain,data,presentation}:test` green: 8, 10 and 7 tests. New: 2 use case
+    tests, 7 repository and mapper tests (uz-Arab-AF and uz-Cyrl read as the phone's; same language writes nothing), 3
+    view model tests. The view model reads the language on enter and on resume, and the latest read wins.
+  - Review fixes: a test where an older read answers after a newer one, red with the guard removed (control c64,
+    `pr3-controls.log`). The view model comment now says the read after a rebuild comes from `onResume`.
+- [x] 4.2 UI and wiring: the row full width at the top of step 1 (ux U6), key `onboarding_language` in six languages,
   the shared dialog, focus back to the row after Cancel and
   after recreation; app wiring. Verify: `./gradlew :features:onboarding:ui:testDebugUnitTest :app:testDebugUnitTest`
   green, with tests for pick, Cancel, process death and 200% font.
+  - Done (f7e7b635): `LanguageRow` and `LanguagePickFocus` moved to `designsystem/language/`, used by Settings and
+    onboarding. Keys `onboarding_language`, `onboarding_language_system` and `onboarding_cancel` carry the reviewed
+    Settings values in six languages (lead 2026-12-07, no new wording). `OnboardingLanguageRowTest` adds 7 Robolectric
+    tests: row order and speech, no row on steps 2 to 4, Cancel, pick and focus after the rebuild, a failed pick,
+    process death, and 200% at 360 dp. `:features:onboarding:ui:testDebugUnitTest` has 18 tests, 0 failures.
+  - The goal buttons now say their words from their own node (#255). The existing TalkBack walk test failed at 200%
+    in landscape once the row moved them to the page edge.
+  - Controls (`migrely-work/l10n-180/pr3-controls.log`), all red: no read on resume (3 tests), no pick mark (1),
+    the row on step 2 too (1), no row on step 1 (7).
+  - Gate `assembleDebug test ktlintCheck detekt lint` exit 0 after the review fixes, with 0 failures: 713 suites and
+    4755 tests over `test` (1625), `testDebugUnitTest` (2112) and `testReleaseUnitTest` (1018).
+    `:app:checkReleasePermissions` exit 0, no INTERNET; the only Gradle change adds test-only dependencies.
+  - Walk on emulator-5570 (API 36, 360 dp, `migrely-work/l10n-180/walk/pr3/walk-pr3.md`): 12 of 12 scenarios pass,
+    covering 100%, 200%, landscape, keyboard Cancel and Back, pick and focus, re-pick, process death, TalkBack order,
+    the Russian-phone proxy, steps 2 to 4 and Settings. Not checked: a failed save on device, API 26, a real Russian
+    system list, light theme, RTL. Device restored: data equal.
 - [ ] 4.3 `code-reviewer`, ux-designer check of the placement, merge. Verify: PR number and merge SHA here.
 
 ## 5. Walk (android-engineer, emulator-5570)

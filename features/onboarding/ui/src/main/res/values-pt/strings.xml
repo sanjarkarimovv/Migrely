@@ -5,6 +5,9 @@
     <string name="onboarding_step">Etapa %1$d de %2$d</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_skip_description">Pular esta etapa</string>
+    <string name="onboarding_language">Idioma</string>
+    <string name="onboarding_language_system">Igual ao telefone</string>
+    <string name="onboarding_cancel">Cancelar</string>
     <string name="onboarding_goal_title">O que traz você ao Migrely?</string>
     <string name="onboarding_goal_doctor">Manter um registro para o meu médico</string>
     <string name="onboarding_goal_triggers">Descobrir o que desencadeia minhas enxaquecas</string>

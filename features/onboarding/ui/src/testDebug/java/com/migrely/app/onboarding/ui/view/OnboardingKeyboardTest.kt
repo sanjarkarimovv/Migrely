@@ -43,7 +43,8 @@ class OnboardingKeyboardTest {
                 MigrelyTheme {
                     OnboardingContents(
                         step = 0,
-                        actions = OnboardingActions({}, {}, {}, {}, {}),
+                        actions = PREVIEW_ONBOARDING_ACTIONS,
+                        language = PREVIEW_ONBOARDING_LANGUAGE,
                         reminderOffer = {},
                         messages = {}
                     )

@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,11 +37,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
+import com.migrely.app.designsystem.dialog.MigrelyChoiceDialog
 import com.migrely.app.designsystem.input.TapGuard
+import com.migrely.app.designsystem.language.LanguageRow
+import com.migrely.app.designsystem.language.OwnLanguageName
+import com.migrely.app.designsystem.language.rememberLanguagePickFocus
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
 import com.migrely.app.designsystem.layout.ownWords
@@ -53,8 +62,11 @@ import com.migrely.app.designsystem.snackbar.rememberMessageCountdown
 import com.migrely.app.designsystem.theme.MigrelyTheme
 import com.migrely.app.onboarding.presentation.model.AttackFrequencyPresentationModel
 import com.migrely.app.onboarding.presentation.model.OnboardingGoalPresentationModel
+import com.migrely.app.onboarding.presentation.model.OnboardingViewState
 import com.migrely.app.onboarding.ui.R
 import com.migrely.app.onboarding.ui.di.OnboardingDependencies
+import com.migrely.app.onboarding.ui.model.AppLanguageUiModel
+import com.migrely.app.onboarding.ui.model.OnboardingLanguageUiModel
 
 private const val STEPS = 4
 private const val GOAL = 0
@@ -73,13 +85,15 @@ data class OnboardingActions(
     val onFrequency: (AttackFrequencyPresentationModel) -> Unit,
     val onPeriodTracking: (Boolean) -> Unit,
     val onSkip: () -> Unit,
-    val onRestore: () -> Unit
+    val onRestore: () -> Unit,
+    val onLanguage: () -> Unit
 )
 
 /**
  * Onboarding (BRD ONB-F1–F3, EC-BAK-05, D77). Each step can be skipped, an answer moves straight on, and Back returns
  * to the previous step. The fourth step hosts the reminders feature's offer through [reminderOffer], which `:app`
- * fills; it calls its `onDone` once the offer is answered.
+ * fills; it calls its `onDone` once the offer is answered. Step 1 starts with the Language row, which picks Migrely's
+ * language as Settings does (BRD EC-L10N-79, ux 180-uzbek U6).
  */
 @Composable
 fun OnboardingDependencies.Onboarding(
@@ -88,12 +102,29 @@ fun OnboardingDependencies.Onboarding(
     modifier: Modifier = Modifier
 ) {
     ScreenEnterObserver { onboardingViewModel.onEnter() }
+    // Rebuilt in a language just picked, or after Android's App language page: the row reads the language again.
+    LifecycleResumeEffect(onboardingViewModel) {
+        onboardingViewModel.onResume()
+        onPauseOrDispose { }
+    }
     ViewModelObserver(navController)
+    val viewState by onboardingViewModel.viewState.collectAsState(OnboardingViewState.Loading)
+    val language = onboardingViewStateUiMapper.toUi(viewState)
     var step by rememberSaveable { mutableIntStateOf(GOAL) }
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    val languageFocus = remember { FocusRequester() }
+    val languagePickFocus = rememberLanguagePickFocus(
+        ready = step == GOAL && language != null,
+        row = languageFocus
+    )
     // When the last failure was posted, so a second one is a new message and is spoken again (BRD D178 (5)).
     var notSavedAt by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(onboardingEventPresenter) {
-        onboardingEventPresenter.notSaved.collect { notSavedAt = System.currentTimeMillis() }
+        onboardingEventPresenter.notSaved.collect {
+            // A language pick that is not kept recreates nothing: focus stays on the row (ux U6 6.3).
+            languagePickFocus.onNotApplied()
+            notSavedAt = System.currentTimeMillis()
+        }
     }
     // Stretched to "Time to take action", paused while focus holds it (BRD EC-UX-16, D182).
     val countdown = rememberMessageCountdown(
@@ -122,8 +153,10 @@ fun OnboardingDependencies.Onboarding(
                 next()
             },
             onSkip = next,
-            onRestore = onboardingViewModel::onRestoreAction
+            onRestore = onboardingViewModel::onRestoreAction,
+            onLanguage = { choosingLanguage = true }
         ),
+        language = language,
         reminderOffer = { reminderOffer(onboardingViewModel::onFinishAction) },
         messages = {
             MigrelySnackbarHost(
@@ -141,18 +174,37 @@ fun OnboardingDependencies.Onboarding(
                 )
             }
         },
-        modifier = modifier
+        modifier = modifier,
+        languageFocus = languageFocus
     )
+    if (choosingLanguage && language != null) {
+        LanguageDialog(
+            current = language.chosen,
+            onChoose = { picked ->
+                choosingLanguage = false
+                if (picked != language.chosen) languagePickFocus.onPicked()
+                onboardingViewModel.onLanguageAction(
+                    appLanguageUiToPresentationMapper.toPresentation(picked)
+                )
+            },
+            onDismiss = { choosingLanguage = false }
+        )
+    }
 }
 
-/** The steps themselves, without their view model. [step] counts from 0. */
+/**
+ * The steps themselves, without their view model. [step] counts from 0. [language] is step 1's Language row, null until
+ * it is read; [languageFocus] is the row's, so focus can come back to it.
+ */
 @Composable
 fun OnboardingContents(
     step: Int,
     actions: OnboardingActions,
+    language: OnboardingLanguageUiModel?,
     reminderOffer: @Composable () -> Unit,
     messages: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    languageFocus: FocusRequester = remember { FocusRequester() }
 ) {
     // No top bar: the message is the first stop (BRD D178 (4), ux Q2).
     MessageLayout(
@@ -161,7 +213,15 @@ fun OnboardingContents(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OnboardingSteps(step, actions, reminderOffer)
+        OnboardingSteps(step, actions, reminderOffer) {
+            LanguageRow(
+                title = stringResource(R.string.onboarding_language),
+                value = language?.shown?.label(),
+                onClick = actions.onLanguage,
+                modifier = Modifier.focusRequester(languageFocus),
+                horizontalPadding = 0.dp
+            )
+        }
     }
 }
 
@@ -169,7 +229,8 @@ fun OnboardingContents(
 private fun OnboardingSteps(
     step: Int,
     actions: OnboardingActions,
-    reminderOffer: @Composable () -> Unit
+    reminderOffer: @Composable () -> Unit,
+    languageRow: @Composable () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
         Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
@@ -185,7 +246,11 @@ private fun OnboardingSteps(
                 ) {
                     StepHeader(step = step, onSkip = actions.onSkip)
                     when (step) {
-                        GOAL -> GoalStep(actions)
+                        GOAL -> {
+                            // Before the question, so a person who cannot read it finds the globe first (ux U6).
+                            languageRow()
+                            GoalStep(actions)
+                        }
                         FREQUENCY -> FrequencyStep(actions)
                         PERIOD -> PeriodStep(actions)
                         else -> ReminderStep(reminderOffer)
@@ -254,6 +319,7 @@ private fun Body(text: String) {
     )
 }
 
+/** An answer, which says its words from its own node, so a button cut by the page's edge is still named (#255). */
 @Composable
 private fun Choice(text: String, onClick: () -> Unit) {
     OutlinedButton(
@@ -261,8 +327,15 @@ private fun Choice(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .ownWords(text)
     ) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth())
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .fillMaxWidth()
+                .wordsShownOnly()
+        )
     }
 }
 
@@ -323,13 +396,52 @@ private fun ReminderStep(reminderOffer: @Composable () -> Unit) {
     reminderOffer()
 }
 
+/** A language by its own name, in its own language for TalkBack; the phone's in the app's language. */
+@Composable
+private fun AppLanguageUiModel.label(): AnnotatedString = when (this) {
+    AppLanguageUiModel.MatchPhone -> AnnotatedString(
+        stringResource(R.string.onboarding_language_system)
+    )
+    AppLanguageUiModel.German -> OwnLanguageName.German.annotated()
+    AppLanguageUiModel.English -> OwnLanguageName.English.annotated()
+    AppLanguageUiModel.Spanish -> OwnLanguageName.Spanish.annotated()
+    AppLanguageUiModel.French -> OwnLanguageName.French.annotated()
+    AppLanguageUiModel.Uzbek -> OwnLanguageName.Uzbek.annotated()
+    AppLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese.annotated()
+}
+
+/** The same dialog as Settings › Language: the phone's, then the six by their own names; the stored choice selected. */
+@Composable
+private fun LanguageDialog(
+    current: AppLanguageUiModel,
+    onChoose: (AppLanguageUiModel) -> Unit,
+    onDismiss: () -> Unit
+) {
+    MigrelyChoiceDialog(
+        title = stringResource(R.string.onboarding_language),
+        choices = AppLanguageUiModel.entries,
+        chosen = current,
+        label = { it.label() },
+        cancelLabel = stringResource(R.string.onboarding_cancel),
+        onChoose = onChoose,
+        onDismiss = onDismiss
+    )
+}
+
+internal val PREVIEW_ONBOARDING_ACTIONS = OnboardingActions({}, {}, {}, {}, {}, {})
+internal val PREVIEW_ONBOARDING_LANGUAGE = OnboardingLanguageUiModel(
+    chosen = AppLanguageUiModel.MatchPhone,
+    shown = AppLanguageUiModel.English
+)
+
 @Preview(name = "Onboarding, step 1")
 @Composable
 private fun OnboardingGoalPreview() {
     MigrelyTheme {
         OnboardingContents(
             step = GOAL,
-            actions = OnboardingActions({}, {}, {}, {}, {}),
+            actions = PREVIEW_ONBOARDING_ACTIONS,
+            language = PREVIEW_ONBOARDING_LANGUAGE,
             reminderOffer = {},
             messages = {}
         )
@@ -342,7 +454,8 @@ private fun OnboardingPeriodPreview() {
     MigrelyTheme {
         OnboardingContents(
             step = PERIOD,
-            actions = OnboardingActions({}, {}, {}, {}, {}),
+            actions = PREVIEW_ONBOARDING_ACTIONS,
+            language = PREVIEW_ONBOARDING_LANGUAGE,
             reminderOffer = {},
             messages = {}
         )

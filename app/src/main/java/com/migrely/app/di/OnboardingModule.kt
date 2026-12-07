@@ -7,18 +7,27 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.navigation.mapper.OnboardingNavigationEventDestinationMapper
 import com.migrely.app.onboarding.data.mapper.AttackFrequencyDataMapper
 import com.migrely.app.onboarding.data.mapper.OnboardingGoalDataMapper
+import com.migrely.app.onboarding.data.repository.OnboardingLanguageRepository
 import com.migrely.app.onboarding.data.repository.OnboardingRepository
 import com.migrely.app.onboarding.domain.usecase.FinishOnboardingUseCase
+import com.migrely.app.onboarding.domain.usecase.GetAppLanguageUseCase
+import com.migrely.app.onboarding.domain.usecase.SaveAppLanguageUseCase
 import com.migrely.app.onboarding.domain.usecase.SaveAttackFrequencyUseCase
 import com.migrely.app.onboarding.domain.usecase.SaveGoalUseCase
 import com.migrely.app.onboarding.domain.usecase.SavePeriodTrackingUseCase
 import com.migrely.app.onboarding.domain.usecase.ShouldShowOnboardingUseCase
+import com.migrely.app.onboarding.presentation.mapper.AppLanguageDomainMapper
+import com.migrely.app.onboarding.presentation.mapper.AppLanguagePresentationMapper
 import com.migrely.app.onboarding.presentation.mapper.AttackFrequencyDomainMapper
 import com.migrely.app.onboarding.presentation.mapper.OnboardingGoalDomainMapper
+import com.migrely.app.onboarding.presentation.mapper.OnboardingLanguagePresentationMapper
 import com.migrely.app.onboarding.presentation.viewmodel.OnboardingViewModel
 import com.migrely.app.onboarding.ui.di.OnboardingDependencies
+import com.migrely.app.onboarding.ui.mapper.AppLanguageUiMapper
+import com.migrely.app.onboarding.ui.mapper.AppLanguageUiToPresentationMapper
 import com.migrely.app.onboarding.ui.mapper.OnboardingEventPresenter
 import com.migrely.app.onboarding.ui.mapper.OnboardingNotificationUiMapper
+import com.migrely.app.onboarding.ui.mapper.OnboardingViewStateUiMapper
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,6 +57,7 @@ internal object OnboardingModule {
     @Provides
     fun providesOnboardingDependencies(
         repository: OnboardingRepository,
+        languageRepository: OnboardingLanguageRepository,
         coroutines: CoroutineContextProvider,
         useCaseExecutor: UseCaseExecutor
     ): OnboardingDependencies {
@@ -58,11 +68,17 @@ internal object OnboardingModule {
                 SaveAttackFrequencyUseCase(repository, coroutines),
                 SavePeriodTrackingUseCase(repository, coroutines),
                 FinishOnboardingUseCase(repository, coroutines),
+                GetAppLanguageUseCase(languageRepository, coroutines),
+                SaveAppLanguageUseCase(languageRepository, coroutines),
                 OnboardingGoalDomainMapper(),
                 AttackFrequencyDomainMapper(),
+                AppLanguageDomainMapper(),
+                OnboardingLanguagePresentationMapper(AppLanguagePresentationMapper()),
                 useCaseExecutor
             ),
             onboardingEventPresenter = presenter,
+            onboardingViewStateUiMapper = OnboardingViewStateUiMapper(AppLanguageUiMapper()),
+            appLanguageUiToPresentationMapper = AppLanguageUiToPresentationMapper(),
             navigationMapper = OnboardingNavigationEventDestinationMapper(),
             notificationMapper = OnboardingNotificationUiMapper(presenter)
         )
