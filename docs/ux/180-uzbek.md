@@ -171,7 +171,7 @@ every key. A changed word is changed everywhere, never in one key only.
 | Settings | Sozlamalar | top bar, home icon label, running text | final (Android's word) |
 | History | Tarix | top bar, links | final |
 | Insights | Statistika | top bar, paywall, running text | final; as es/pt/fr "Statistics", because "tahlil" also means a lab test |
-| Doctor report | Şifokor uçun hisobot | top bar, history link, paywall | pending medical (design D6) |
+| Doctor report | Şifokor uçun hisobot | top bar, history link, paywall | medical row 23 |
 | Your data | Ma’lumotlar | Settings row, top bar | final; "Ma’lumotlaringiz" is 16 letters, over the top-bar budget (section 5) |
 | Your diary (section) | Kundalik | Settings section | final |
 | Reminders | Eslatmalar | top bar, Settings row | final |
@@ -185,7 +185,7 @@ every key. A changed word is changed everywhere, never in one key only.
 | Privacy policy | Maxfiylik siyosati | link, click label | final; legal reads the sentence around it |
 | Open-source licences | Oçiq kodli litsenziyalar | Settings row, top bar | final (Android's term in new letters) |
 | Version | Versiya | Settings row | final |
-| Warning signs | Ogohlantiruvçi belgilar | Settings row, top bar, About | pending medical; ux flag: 14 letters, at the top-bar budget |
+| Warning signs | Ogohlantiriş belgilari | Settings row, top bar, About | final ux form within 13 letters; medical confirms (4.7) |
 
 ### 4.2 Actions (buttons, menu items, click labels)
 
@@ -262,7 +262,7 @@ every key. A changed word is changed everywhere, never in one key only.
 | last 30 days / last 12 months | sönggi 30⍽kun / sönggi 12 oy | final |
 | so far | hozirça | final |
 | night / morning / afternoon / evening | tun / ertalab / kunduzi / keçqurun | final |
-| visit (doctor) | qabul; next visit: keyingi qabul | final; medical may prefer "şifokor qabuli" in full |
+| visit (doctor) | qabul; next visit: keyingi qabul | final in the app; never on the lock screen (medical row 44: "Taşrifingiz") |
 | the home sky: calm, clear, hazy, cloudy, storm, rain | tinç, oçiq, tumanli, bulutli, böron, yomğir | final; a weather image, not a health word |
 
 ### 4.5 Look and language
@@ -308,37 +308,97 @@ The whole paywall is Uzbek in every state (rule U1.10).
 | Data never leaves your phone | Never shipped alone (legal) |
 | Migrely has no internet permission | Migrely ilovasida internet ruxsati yöq ("ruxsat" here is the Android permission; it is banned only in overuse copy) |
 
-### 4.7 Health words (all pending medical; my candidates only)
+### 4.7 Health words (medical's glossary, binding)
 
-| English | Uzbek candidate | ux note |
+Source: `migrely-work/l10n-180/medical-glossary.md` (medical-reviewer, 2026-12-07, PASS as a basis; 46 rows and
+decisions (a) to (c)). It decides terms and meanings; every health key still needs its own PASS in 3.4. Spelling in the
+new letters is ux's: four of medical's working forms still hold the 1995 "sh"/"ch" and are corrected here (last
+table). Not medically reviewed by a clinician (T31).
+
+| English | Uzbek | Rule (medical row) |
 |---|---|---|
-| migraine | migren | |
-| migraine attack / attack | migren xuruji / xuruj | never the seizure word (D6) |
-| headache | boş oğriği | |
-| pain / pain level / pain-free | oğriq / oğriq darajasi / oğriqsiz | |
-| peak (pain) | eng kuçli oğriq; label form "Eng kuçlisi:" | |
-| mild / moderate / severe | yengil / örtaça / kuçli | short enough for the chips and the legend |
-| symptoms / aura | alomatlar / aura | |
-| nausea / vomiting / dizziness / neck pain | köngil aynişi / qusiş / boş aylanişi / böyin oğriği | |
-| sensitivity to light, sound, smell | yoruğlikka, tovuşga, hidga sezuvçanlik | chips: two words each |
-| possible triggers / trigger | ehtimoliy qözğatuvçilar / qözğatuvçi | 13 letters plural; avoid "-ingiz" on it (18) |
-| medication / take (medication) | dori / qabul qiliş | "içiş" assumes a tablet; triptans may be sprays or injections |
-| attack medication | xuruj uçun dori | |
-| painkiller / simple painkiller | oğriq qoldiruvçi dori / oddiy oğriq qoldiruvçi | |
-| triptan / preventive / combination | triptan / profilaktik / aralaş | |
-| dose | doza | |
-| period (menstruation) | hayz | never mixed with a date span (D6) |
-| the report's "Period" (date span) | Sanalar | not health, but must not read as "hayz"; final with medical |
-| bed rest / impact on your day | yotib qoliş / kuningizga ta’siri | |
-| doctor | şifokor | |
-| warning signs / local emergency number | ogohlantiruvçi belgilar / mahalliy tez yordam raqami | 103 or 112 only if medical adds it |
-| not a diagnosis | taşxis emas | |
-| not a medical device | tibbiy jihoz emas | legal's statutory term (Cabinet Resolution 738 of 24.11.2025); replaces D6's "tibbiy buyum"; medical reads it |
-| patterns | takrorlaniş / takrorlanişlar (14); in headlines "nima takrorlanadi" or "umumiy jihatlar" | ux and medical choose (legal report section 2). "qonuniyatlar" is rejected: it reads as "laws", as if a cause were found. The word must mean "what you logged tends to come together" |
+| migraine | migren | (1) |
+| migraine attack | migren xuruji; "xuruj" alone only off the safety screens | always "migren xuruji" in full on the warning-signs page, the safety card and the urgent list; never "tutqanoq", never "hujum" (2) |
+| seizure or fit (warning sign) | Tutqanoq tutişi yoki talvasa | never bare "xuruj", never "epilepsiya" (3) |
+| headache | boş oğriği | (4) |
+| aura / aura symptoms | aura / aura simptomlari | "bir martada 1⍽soatdan uzoq" keeps "at a time" (5) |
+| trigger / Possible triggers | qözğatuvçi omil, omillar / Ehtimoliy qözğatuvçi omillar | never bare "qözğatuvçi" (it means pathogen); Insights rows say "…bilan birga yozilgan", never "sabab", "boğliq" (6) |
+| pain level; Mild / Moderate / Severe | oğriq darajasi; Yengil / Örtaça / Kuçli | never "Oğir" (7) |
+| sudden, extremely bad pain | Tösatdan boşlangan juda kuçli oğriq | the card holds the list item word for word (8) |
+| medication | dori | (9) |
+| attack medication / kind "For an attack" | xuruj dorisi / Xuruj uçun | never "migrenga qarşi", never "yengillaştiruvçi" (10) |
+| preventive (kind) | UI "Oldini oliş uçun"; PDF "Profilaktik" | never "oldini oluvçi" (11) |
+| simple painkiller | oddiy oğriq qoldiruvçi | one term everywhere, the overuse title too (12) |
+| examples | Ibuprofen, paratsetamol, aspirin | (12a) |
+| triptan | triptan, triptanlar; examples as English | on `same-as-english.txt` (13) |
+| combination or other | **Aralaş yoki boşqa** (ux); examples "Aralaş tabletkalar, boşqa retseptli dorilar" | ux shortens medical's "Kombinatsiyalangan yoki boşqa": "Kombinatsiyalangan" is 18 letters, over the gate's 16, in a list row and the indicator; medical confirms in the key PASS (14) |
+| 15 or more migraine days / N or more | 15 va undan köp migrenli kun / N va undan köp | never "surunkali", "ortiq", "ziyod" (16, c1) |
+| Warning signs (page title, row) | **Ogohlantiriş belgilari** (ux) | medical's row 17 form "Ogohlantiruvçi" is 14 letters, over the 13-letter top-bar budget (section 5.2); "ogohlantiriş belgilari" is medical's own source wording (Uzbek Wikipedia, row 17); medical confirms in the key PASS |
+| symptom / Symptoms | simptom / Simptomlar | "belgilar" stays for the warning page only (18) |
+| emergency number | tez yordam raqami; "… tez yordam raqamiga qönğiroq qiling" | no digits, no "mahalliy", never "favqulodda"; card and page identical (19, decision a) |
+| get urgent medical advice | Keçiktirmay şifokor maslahatini oling | never "tez yordam", "shoshilinch", "darhol", "zudlik bilan" (20) |
+| Don't drive yourself to hospital | Kasalxonaga özingiz maşina haydab bormang. | then the call sentence (21) |
+| doctor / doctor report | şifokor / Şifokor uçun hisobot | never "tibbiy hisobot", "xulosa", "ma’lumotnoma" (22, 23) |
+| nausea / vomiting / dizziness / neck pain | Köngil aynişi / Qusiş / Boş aylanişi / Böyin oğriği | (24, 26, 27) |
+| sensitivity to light / sound / smell | Yoruğlikka / Tovuşga / Hidga sezgirlik | one word for all three (25) |
+| stiff neck (warning sign only) | böyin qotişi | (28) |
+| drowsy or confused | Uyquçanlik yoki es-huş çalkaşligi | (31) |
+| head injury in the last 3 months | Oxirgi 3 oy içida boş jarohati | (35) |
+| pregnant or just had a baby | homilador bölsangiz yoki yaqinda tuqqan bölsangiz | (36) |
+| period (menstruation) / period (dates) | hayz / Sanalar, şu sanalar | never "oy köriş", never bare "davr" (37, 37a) |
+| too little / too much sleep; dehydration | Uyqu yetişmasligi / Ortiqça uyqu; Suvsizlaniş | (38, 39) |
+| not a diagnosis; patient-entered data | Taşxis emas; Bemor kiritgan ma’lumotlar | (40) |
+| not a medical device | tibbiy jihoz emas | legal's statutory term, final (lead note, row 41) |
+| Did it help? and answers | Yordam berdimi? Yordam bermadi / Biroz / Ancha / Butunlay; "… yordam berdi" | same words in Insights and the PDF; never "yengillatdi", "foyda", "samarali" (42) |
+| Insights | Statistika | confirmed by ux (43) |
+| lock-screen visit title | Taşrifingiz: %1$s | the public title holds none of medical's test stems, "qabul" included; "qabul" stays inside the app only (44) |
+| talk to a doctor before a medicine change | "…dorini boşlaş, töxtatiş yoki özgartirişdan oldin şifokor bilan gaplaşing." | "oldin" is mandatory (45) |
+| PDF ICHD line | ICHD-3 8.2 dori kunlari mezoniga yetgan 30 kunlik oraliqlar | "mezon", never "çegara" (46) |
+| Doctors watch for N or more days | Şifokorlar oyiga N va undan köp kunga e’tibor berişadi | (c7) |
+| overuse bodies | "…köpaytirişi mumkin" | always the hedge "-işi mumkin" (decision b) |
+
+**Not in medical's file, still pending a key PASS (ux candidates):** take (medication) "qabul qiliş" and the attack-mode
+button "Dori qabul qilindi"; peak "eng kuçli oğriq"; pain-free "oğriqsiz"; bed rest "yotib qoliş"; impact on your day
+"kuningizga ta’siri".
+
+**Patterns: "öxşaşlik", plural "öxşaşliklar" (11), everywhere** (medical row 47; ux agrees and picks it as the one
+word). It says what the paywall already says, "what your migraines have in common" ("umumiy jihatlar" in a headline),
+and is shorter than "takrorlanişlar" (14), which is not used. Never "qonuniyat", "sabab", "boğliqlik",
+"korrelyatsiya", "xulosa", "kuzatuv".
+
+**The app never monitors (medical row 41: Resolution 738 lists monitoring as a medical-device purpose):** no app claim
+says it monitors, observes or tracks the person or the condition: never "monitoring", "nazorat qiladi", "kuzatuv",
+"kuzatadi", "kuzatib boradi". The person writes, the app counts: "yozib boriş". English "Track periods" and "Track your
+period too?" become "Hayzni ham yozib boriş" and "Hayzni ham yozib borasizmi?"; "Keep track of my medication days"
+uses "yozib boriş" too, never "kuzatiş". "Kuzatuvlar" is never a tab name.
+
+**Fixed texts from medical's addendum (rows 41, 48):**
+
+| Key | Uzbek |
+|---|---|
+| `onboarding_disclaimer` | Migrely — boş oğriği kundaligi. U taşxis qöymaydi va davolamaydi. (bare "kundalik" only if 200% forces it) |
+| `pdf_footer` | Bemor kiritgan ma’lumotlar. Taşxis emas. (exactly) |
+| `pdf_credit`, the device clause | Tibbiy jihoz emas. |
+| `settings_about_not_medical` | legal's draft, with "öxşaşliklar" in the last sentence, which stays complete |
+
+**Spelling corrections to medical's working forms (gate check 12):**
+
+| Medical's form | New letters |
+|---|---|
+| kechiktirmay | keçiktirmay |
+| es-hush | es-huş |
+| shu sanalar | şu sanalar |
+| shoshilinch (named only as banned) | şoşilinç |
+
+**Banned stems (medical decision b) are matched as prefixes**, case-insensitive, after NFC, with ’ ' ʻ treated as one
+sign, **within medical's scope** (overuse, indicator, chronic notice, the 15-or-more answer, the ICHD line; progress,
+helped and Insights for their own lists). The scan is scoped by key: a global prefix match would hit everyday words such
+as "Olib taşlaş" (stem "taşla") or "internet ruxsati" (stem "ruxsat").
 
 **Words the copy never uses (ux, on top of medical's list):** "Diqqat", "xavfli", "dahşat(li)", "falokat",
 "kafolat", "albatta", "davolaydi", "eng yaxşi", "limit", "çegara", "me’yor", "ruxsat etilgan", "surunkali",
-"tutqanoq", "tibbiy hisobot", "şifokor xulosasi", "tibbiy buyum", "umrbod", "abadiy", "qonuniyatlar", and a
+"tutqanoq", "tibbiy hisobot", "şifokor xulosasi", "tibbiy buyum", "umrbod", "abadiy", "qonuniyatlar", "kuzatuv", "nazorat qiladi", "Tahlil", "Xulosalar",
+"Topilmalar", and a
 bare "never leaves your phone" sentence. The 3.4 scan (section 8) checks them with a planted control.
 
 ---
@@ -372,21 +432,21 @@ in place to save space.
 - **Body text, summaries and messages:** the gate's 16.
 
 ### 5.3 Words of 13 to 16 letters to watch (counted with the tutuq)
-bildirişnomalar (15), ogohlantiruvçi (14), telefondagidek (14), litsenziyalar (13), qözğatuvçilar (13),
+bildirişnomalar (15), telefondagidek (14), litsenziyalar (13), qözğatuvçilar (13),
 ma’lumotlarni (13), Belgilanmagan (13), muvaffaqiyatsiz (15). Over 16, to avoid: bildirişnomalarni (17),
 qözğatuvçilaringiz (18), ogohlantiruvçilar (17), xurujlaringizning (17).
 
 ### 5.4 Screens I expect to be tightest in Uzbek (walk them at 200%, portrait and landscape)
 1. **Attack mode** (safety, 64 dp buttons): "Migren boşlandi", "Migren tugadi", the medication button
-   ("Dori qabul qilindi", pending medical).
-2. **Top-bar titles:** "Barça ma’lumotlarni öçiriş", "Oçiq kodli litsenziyalar", "Ogohlantiruvçi belgilar",
+   ("Dori qabul qilindi", pending a medical key PASS).
+2. **Top-bar titles:** "Barça ma’lumotlarni öçiriş", "Oçiq kodli litsenziyalar", "Ogohlantiriş belgilari",
    "Şifokor uçun hisobot".
 3. **Onboarding header:** "1-qadam, jami 4" next to "Ötkazib yuboriş" in one row, plus the new Language row (section
    6).
 4. **Paywall:** "Bepul sinovni boşlaş", "Xaridlarni tiklaş", the price lines with "/yil".
 5. **Reminders, notifications off:** the line with "bildirişnomalar".
-6. **"Did it help?" answers at 130%, two a row:** keep them short ("Umuman yöq", "Biroz", "Ancha", "Töliq"; pending
-   medical).
+6. **"Did it help?" answers at 130%, two a row:** keep them short ("Yordam bermadi", "Biroz", "Ancha", "Butunlay";
+   medical row 42).
 
 ---
 
