@@ -70,6 +70,7 @@ import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.architecture.ui.view.ScreenLeaveObserver
 import com.migrely.app.designsystem.dialog.MigrelyChoiceDialog
 import com.migrely.app.designsystem.format.MigrelyDateFormat
+import com.migrely.app.designsystem.format.keepDayWithMonth
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.language.OwnLanguageName
 import com.migrely.app.designsystem.layout.MigrelyInsets
@@ -564,8 +565,8 @@ private fun Covers(options: ReportOptionsUiModel) {
             } else {
                 R.string.report_covers
             },
-            LocalDate.ofEpochDay(options.fromEpochDay).format(format),
-            LocalDate.ofEpochDay(options.toEpochDay).format(format)
+            keepDayWithMonth(LocalDate.ofEpochDay(options.fromEpochDay).format(format)),
+            keepDayWithMonth(LocalDate.ofEpochDay(options.toEpochDay).format(format))
         ),
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

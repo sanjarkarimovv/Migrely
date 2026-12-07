@@ -1,6 +1,7 @@
 package com.migrely.app.history.ui.mapper
 
 import com.migrely.app.designsystem.format.capitalizeStart
+import com.migrely.app.designsystem.format.keepDayWithMonth
 import com.migrely.app.history.ui.model.HistoryTimeRangeUiModel
 import java.time.DateTimeException
 import java.time.Instant
@@ -90,8 +91,9 @@ class HistoryTimeUiFormatter(
         }
     }
 
-    private fun format(skeleton: String, date: LocalDate): String =
+    private fun format(skeleton: String, date: LocalDate): String = keepDayWithMonth(
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), skeleton), locale()).format(date)
+    )
 
     @Suppress("SwallowedException")
     private fun zoneOf(zoneId: String): ZoneId = try {

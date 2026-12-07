@@ -1,6 +1,7 @@
 package com.migrely.app.home.ui.mapper
 
 import com.migrely.app.designsystem.format.capitalizeStart
+import com.migrely.app.designsystem.format.keepDayWithMonth
 import com.migrely.app.home.ui.model.AttackTimeRangeUiModel
 import java.time.DateTimeException
 import java.time.Instant
@@ -46,8 +47,10 @@ class TimeUiFormatter(
 
     /** Today's date at the top of home, with a capital first letter (BRD D304 (5), design D3). */
     fun formatDayTitle(epochMillis: Long): String = capitalizeStart(
-        DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), "EEEEdMMMM"), locale())
-            .format(Instant.ofEpochMilli(epochMillis).atZone(deviceZone())),
+        keepDayWithMonth(
+            DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), "EEEEdMMMM"), locale())
+                .format(Instant.ofEpochMilli(epochMillis).atZone(deviceZone()))
+        ),
         locale()
     )
 
@@ -78,10 +81,10 @@ class TimeUiFormatter(
         } else {
             "dMMM"
         }
-        val day = DateTimeFormatter.ofPattern(
-            bestDateTimePattern(locale(), daySkeleton),
-            locale()
-        ).format(startDate)
+        val day = keepDayWithMonth(
+            DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), daySkeleton), locale())
+                .format(startDate)
+        )
         return "$day $time"
     }
 

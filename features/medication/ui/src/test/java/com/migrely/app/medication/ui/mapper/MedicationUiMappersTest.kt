@@ -275,4 +275,25 @@ class MedicationUiMappersTest {
             formatter.formatTime(millis("2026-10-24T14:20"), "Asia/Tokyo", now)
         )
     }
+
+    /** Uzbek's "22-okt" never ends a line on "22-" (BRD D312 (6), EC-L10N-70): a word joiner follows the hyphen. */
+    @Test
+    fun `Given Uzbek when a time is on another day then the day keeps its number with its month`() {
+        val formatter = MedicationTimeUiFormatter(
+            locale = { Locale.forLanguageTag("uz-UZ") },
+            is24HourFormat = { true },
+            deviceZone = { ZONE },
+            bestDateTimePattern = { _, skeleton ->
+                if (skeleton == "EEEdMMM") "EEE, d-MMM" else "HH:mm"
+            }
+        )
+        fun millis(local: String) =
+            LocalDateTime.parse(local).atZone(ZONE).toInstant().toEpochMilli()
+        val now = millis("2026-10-24T17:00")
+
+        assertEquals(
+            "Pay, 22-\u2060okt, 09:05",
+            formatter.formatTime(millis("2026-10-22T09:05"), "Asia/Tashkent", now)
+        )
+    }
 }

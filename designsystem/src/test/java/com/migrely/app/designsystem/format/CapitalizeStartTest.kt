@@ -33,6 +33,28 @@ class CapitalizeStartTest {
         assertEquals("Décembre 2026", format("MMMM y", "fr-FR"))
     }
 
+    /** Uzbek writes weekdays and months in lower case (BRD D312 (6), EC-L10N-70). */
+    @Test
+    fun `Given Uzbek when a weekday starts the line then it starts upper case`() {
+        assertEquals(
+            "Payshanba, 3-dekabr",
+            format("EEEE, d-MMMM", "uz-UZ", DECEMBER_2.plusDays(1))
+        )
+    }
+
+    @Test
+    fun `Given Uzbek when a month starts a title then it starts upper case`() {
+        assertEquals("Oktabr 2026", format("MMMM y", "uz-UZ", LocalDate.of(2026, 10, 1)))
+    }
+
+    @Test
+    fun `Given Uzbek with its day joined to its month then only the first letter changes`() {
+        val uzbek = Locale.forLanguageTag("uz-UZ")
+        val joined = keepDayWithMonth("payshanba, 3-dekabr")
+
+        assertEquals("P" + joined.drop(1), capitalizeStart(joined, uzbek))
+    }
+
     @Test
     fun `Given a lower-case accented letter first then it becomes its capital`() {
         assertEquals("École", capitalizeStart("école", Locale.FRANCE))

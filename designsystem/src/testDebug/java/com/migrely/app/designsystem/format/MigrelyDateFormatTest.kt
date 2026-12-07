@@ -60,4 +60,18 @@ class MigrelyDateFormatTest {
             MigrelyDateFormat.monthDay(LocalDate.of(2025, 8, 20), TODAY, Locale.US)
         )
     }
+
+    /** Uzbek writes "7-dek"; its day number never ends a line on the hyphen (BRD D312 (6), EC-L10N-70). */
+    @Test
+    fun `Given Uzbek then each form keeps the day number with its month`() {
+        val uzbek = Locale.forLanguageTag("uz-UZ")
+        val december7 = LocalDate.of(2026, 12, 7)
+        val forms = listOf(
+            MigrelyDateFormat.short(december7, TODAY, uzbek),
+            MigrelyDateFormat.spoken(december7, uzbek),
+            MigrelyDateFormat.monthDay(december7, TODAY, uzbek)
+        )
+
+        forms.forEach { assertTrue(it, "7-\u2060dek" in it) }
+    }
 }
