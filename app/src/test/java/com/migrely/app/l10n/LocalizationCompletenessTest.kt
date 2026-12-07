@@ -41,6 +41,11 @@ private val NEVER_DRAWN = setOf('\n'.code)
 
 // A reviewed character set (check 11): entries are one character each, or U+XXXX.
 private const val CHARACTER_SET = "characters.txt"
+
+// Letter pairs a language's words may not hold, and its reviewed exceptions (check 12).
+private const val BANNED_IN_WORDS = "banned-in-words.txt"
+private const val ALLOWED_WORDS = "allowed-words.txt"
+private const val L10N = "app/src/test/resources/l10n"
 private val CODE_POINT = Regex("""U\+([0-9A-F]{4,6})""")
 
 // French punctuation (check 9): a no-break space right before ? ! : ; » % and right after «, so a plain space and no
@@ -84,7 +89,11 @@ private val PLURAL_FORMS = mapOf(
  * 10. plurals have exactly their language's forms ([PLURAL_FORMS]), every form keeps the number and the other
  *    placeholders of "other", and "many" is "other" byte for byte;
  * 11. every character of a value is in its language's reviewed set `l10n/<lang>/characters.txt`, which every translated
- *    language must have (BRD D312 (4), EC-L10N-66): one form per letter, so a look-alike apostrophe fails.
+ *    language must have (BRD D312 (4), EC-L10N-66): one form per letter, so a look-alike apostrophe, a letter of
+ *    another alphabet or a decomposed letter fails. A set written before its language ships is checked against the
+ *    fonts already;
+ * 12. no word holds a letter pair on `l10n/<lang>/banned-in-words.txt`, in any case, unless the word is on
+ *    `l10n/<lang>/allowed-words.txt`: Uzbek's "sh" and "ch" are the 1995 spelling of Ş and Ç (D312 (4)).
  *
  * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
  * unescaped double quotes dropped, so an escaped soft hyphen is seen like a typed one.
@@ -106,8 +115,10 @@ class LocalizationCompletenessTest {
             listFile(language, "same-as-english.txt").map { it.substringBefore('\t') }.toSet()
         }
 
+    // Every language with a reviewed set or a translation, so a set is font-checked before its language ships.
     private val characterSets: Map<String, Set<Int>?> =
-        translatedLanguages.associateWith(::characterSet)
+        (translatedLanguages + File(root, L10N).list().orEmpty()).distinct().sorted()
+            .associateWith(::characterSet)
 
     private val fonts: Map<String, Set<Int>> = BRAND_FONTS.mapValues { (_, file) ->
         FontCmap.codePoints(File(root, "$FONTS/$file"))
@@ -286,6 +297,29 @@ class LocalizationCompletenessTest {
     }
 
     @Test
+    fun `No word holds a banned letter pair unless reviewed`() {
+        assertNoProblems(
+            translations().flatMap { translation ->
+                val language = translation.language
+                val banned = listFile(language, BANNED_IN_WORDS)
+                val allowed = listFile(language, ALLOWED_WORDS).map { it.substringBefore('\t') }
+                    .toSet()
+                translation.translated.texts().flatMap { (key, value) ->
+                    WORD.findAll(value.replace(PLACEHOLDER, " ")).map { it.value }
+                        .filter { it !in allowed }
+                        .flatMap { word ->
+                            banned.filter { word.contains(it, ignoreCase = true) }.map { pair ->
+                                "${translation.label}: $key has \"$word\" with \"$pair\" " +
+                                    "(l10n/$language/$BANNED_IN_WORDS)"
+                            }
+                        }
+                        .toList()
+                }
+            }
+        )
+    }
+
+    @Test
     fun `Plurals have their language's forms, each keeping the number`() {
         assertNoProblems(
             translations().flatMap { translation ->
@@ -376,7 +410,7 @@ class LocalizationCompletenessTest {
 
     /** [language]'s reviewed character set, or null when it has none yet. */
     private fun characterSet(language: String): Set<Int>? =
-        File(root, "app/src/test/resources/${setPath(language)}").takeIf(File::isFile)?.let {
+        File(root, "$L10N/$language/$CHARACTER_SET").takeIf(File::isFile)?.let {
             listFile(language, CHARACTER_SET).flatMap { line -> line.split(' ') }
                 .filter(String::isNotEmpty)
                 .map(::codePointOf)
@@ -401,7 +435,7 @@ class LocalizationCompletenessTest {
 
     /** A reviewed list of [language]; a language with none yet has nothing on it. */
     private fun listFile(language: String, name: String): List<String> =
-        File(root, "app/src/test/resources/l10n/$language/$name").takeIf(File::isFile)
+        File(root, "$L10N/$language/$name").takeIf(File::isFile)
             ?.readLines().orEmpty()
             .map(String::trimEnd)
             .filter { it.isNotBlank() && !it.startsWith("#") }

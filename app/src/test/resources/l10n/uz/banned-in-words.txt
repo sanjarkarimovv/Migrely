@@ -1,0 +1,5 @@
+# Letter pairs no Uzbek word may hold (BRD D312 (4)): the new alphabet writes Ş and Ç, so "sh" or "ch" in a word is the
+# 1995 spelling. Matched in any case, anywhere in a word. A brand or loan token that needs one goes on
+# allowed-words.txt, reviewed.
+sh
+ch
