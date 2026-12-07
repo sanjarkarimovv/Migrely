@@ -21,20 +21,52 @@ BRD D312, EC-L10N-63 to EC-L10N-82. Gate: `./gradlew assembleDebug test ktlintCh
 
 ## 2. Shared code, PR 1 (no Uzbek visible)
 
-- [ ] 2.1 Domain of the rule, `:app` `locale/FormattingLocaleResolver.kt`: Uzbek only in Latin or no script with a
+- [x] 2.1 Domain of the rule, `:app` `locale/FormattingLocaleResolver.kt`: Uzbek only in Latin or no script with a
   Latin likely script (design D1); `APP_LANGUAGES` unchanged in this PR. Tests: every D1 row with a test-only set
   including `uz`; a row compares the likely-script table with ICU. Verify:
   `./gradlew :app:testDebugUnitTest --tests '*FormattingLocaleResolver*'` green; red with the script check removed.
-- [ ] 2.2 `designsystem/format`: the date hyphen helper (U+2060 after a digit-hyphen before a letter, design D4) and uz
+  Done 2026-12-07 (android-engineer, 50818c83): `LanguageScript` (written script uz → Latn; likely uz → Latn,
+  uz-AF → Arab, uz-CN → Cyrl), judged on the locale as given; a picked "uz" on an AF or CN phone formats as uz-Latn-AF /
+  uz-Latn-CN. `FormattingLocaleResolverUzbekTest` 19 rows + 2, `LanguageScriptIcuTest` every ISO region against ICU on
+  API 26 and 35. Red with the script check removed (6 rows), with the uz-CN row dropped (ICU test), and with the Latin
+  pin removed (2 rows): `migrely-work/l10n-180/gate-controls.log`.
+- [x] 2.2 `designsystem/format`: the date hyphen helper (U+2060 after a digit-hyphen before a letter, design D4) and uz
   rows in `CapitalizeStartTest`; wire into the formatters that print "d-MMMM" (list them here with file:line). Verify:
   `./gradlew :designsystem:test` and the affected `:features:*:ui` tests green; en, de, es, pt, fr output unchanged.
-- [ ] 2.3 Gate, `LocalizationCompletenessTest`: character set per language and both fonts' cmaps (design D2), sets for
+  Done 2026-12-07 (ff918e55, dfea78f9, 5537947c, da3345a6):
+  `keepDayWithMonth` (internal) inside `dateForScreen(text, locale)`, which also writes Android's Uzbek dates in the new
+  letters (`UzbekLetters`, alphabet decision 2026-12-07). Wired, on screen: `designsystem/…/format/MigrelyDateFormat.kt:31`,
+  `features/home/ui/…/TimeUiFormatter.kt:50, 85`, `features/history/ui/…/HistoryTimeUiFormatter.kt:94` (and
+  `CalendarLayoutUiMapper.kt:23`, initials), `features/attack/ui/…/AttackTimeUiFormatter.kt:76`,
+  `features/medication/ui/…/MedicationTimeUiFormatter.kt:34`, `features/insights/ui/…/InsightsSections.kt:323`,
+  `features/backup/ui/…/YourDataScreen.kt:482`, `features/report/ui/…/ReportScreen.kt:568-569`,
+  `features/subscription/ui/…/SubscriptionDates.kt:19`. PDF: letters and initials through `ReportDateTimeFormatter`
+  (`app/…/di/ReportModule.kt:83-84`), no joiner. `KeepDayWithMonthIcuTest` (API 26, 35): en, de, es, pt, fr dates of a
+  year in every skeleton byte for byte unchanged. Device (emulator-5570, API 36) `KeepDayWithMonthLayoutTest` 3/3: no
+  width, no pixel, no line ending on "7-"; note Android 16 does not break there without the joiner either
+  (`migrely-work/l10n-180/break-probe-api36.log`), API 26 is on QA's list. Not covered: Material's DatePicker head and
+  weekday row (Material draws them), the time zone offset name.
+- [x] 2.3 Gate, `LocalizationCompletenessTest`: character set per language and both fonts' cmaps (design D2), sets for
   de, es, pt, fr built from today's values; plural rule per language (uz: exactly one and other); apostrophe letter
   counted inside long words. Verify: clean tree green; negative controls each red then reverted, logged in
   `migrely-work/l10n-180/gate-controls.log`: a character outside a set, a character missing from Figtree (U+02BB), an
   Uzbek "many", an Uzbek "one" without its number, a long word split by the apostrophe letter.
-- [ ] 2.4 Gate and permissions on PR 1. Verify: gate exit 0 with the test count; `./gradlew :app:checkReleasePermissions`
+  Done 2026-12-07 (748698f7, c82c3a85, d32460b1): sets for de, es, pt, fr built from today's
+  values (+ A–Z, a–z, 0–9, other case of each letter found; ux-designer reviews); `l10n/uz/characters.txt` in the new
+  alphabet, `banned-in-words.txt` (sh, ch), `allowed-words.txt` (empty). Cmaps read by `FontCmap` (cross-checked with
+  fontTools: 391 and 624 code points). Plural forms per language (uz one and other), every form keeps the number. All
+  controls in `migrely-work/l10n-180/gate-controls.log`, each red then restored (tree clean): 'é' outside de's set; U+02BB
+  in a value and in de's set (missing from both fonts); a uz fixture (values-uz = "Matn" + English placeholders) green as
+  baseline, then uz many, uz one without its number, "ma’lumotlarimizning" (19 with the tutuq; green under the old word
+  rule), no uz set, each of ʻ ‘ ' ` ō ḡ ñ ŏ õ ı ș and a decomposed ö named separately, "dushanba" / "Chorsanba", and an
+  allow-listed "Washington" green.
+- [x] 2.4 Gate and permissions on PR 1. Verify: gate exit 0 with the test count; `./gradlew :app:checkReleasePermissions`
   exit 0, no INTERNET.
+  Done 2026-12-07 on the PR 1 head: `nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt lint`
+  exit 0, BUILD SUCCESSFUL, 4646 unit tests in 695 result files (debug and release), 0 failed; `:app:checkReleasePermissions`
+  exit 0, merged release manifest without INTERNET. Instrumented on emulator-5570: `:datasource:implementation` 150/150,
+  `:designsystem` 77 with 1 failure, `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday`, which fails the
+  same on the base abe4d961 and touches no changed code (known: issue #277, S4).
 - [ ] 2.5 `code-reviewer` on PR 1, fixes, merge into `develop`. Verify: PR number and merge SHA here.
 
 ## 3. Uzbek, PR 2 (after 1.0 to 1.3)
