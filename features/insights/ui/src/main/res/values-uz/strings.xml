@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="insights_title">Statistika</string>
+    <string name="insights_back">Orqaga</string>
+    <plurals name="insights_months">
+        <item quantity="one">%d oy</item>
+        <item quantity="other">%d oy</item>
+    </plurals>
+    <string name="insights_loading">Yozuvlaringiz öqilmoqda</string>
+    <string name="insights_percent">%d%%</string>
+    <string name="insights_percent_below">&lt;%d%%</string>
+    <string name="insights_percent_above">&gt;%d%%</string>
+    <string name="insights_unavailable">Hozir yozuvlaringizni öqib bölmayapti. Birozdan keyin qayta urinib köring.</string>
+    <plurals name="insights_more_migraines">
+        <item quantity="one">Öxşaşliklarni köriş uçun yana %d ta migren kerak</item>
+        <item quantity="other">Öxşaşliklarni köriş uçun yana %d ta migren kerak</item>
+    </plurals>
+    <plurals name="insights_more_days">
+        <item quantity="one">Öxşaşliklar 30 kunlik yozuvdan keyin körinadi: yana %d kun qoldi.</item>
+        <item quantity="other">Öxşaşliklar 30 kunlik yozuvdan keyin körinadi: yana %d kun qoldi.</item>
+    </plurals>
+    <string name="insights_triggers_title">Köpinça migreningiz bilan birga yozilgan</string>
+    <plurals name="insights_trigger_share">
+        <item quantity="one">%1$s — %3$d ta migrendan %2$d tasi (%4$s)</item>
+        <item quantity="other">%1$s — %3$d ta migrendan %2$d tasi (%4$s)</item>
+    </plurals>
+    <string name="insights_no_triggers">Bu sanalarda qözğatuvçi omillar yozilmagan.</string>
+    <string name="insights_trigger_stress">Stress</string>
+    <string name="insights_trigger_too_little_sleep">Uyqu yetişmasligi</string>
+    <string name="insights_trigger_too_much_sleep">Ortiqça uyqu</string>
+    <string name="insights_trigger_skipped_meal">Ovqatlanmay qoliş</string>
+    <string name="insights_trigger_dehydration">Suvsizlaniş</string>
+    <string name="insights_trigger_alcohol">Spirtli içimlik</string>
+    <string name="insights_trigger_caffeine">Kofein</string>
+    <string name="insights_trigger_period">Hayz</string>
+    <string name="insights_trigger_weather">Ob-havo</string>
+    <string name="insights_trigger_bright_light_or_screens">Yorqin yoruğlik yoki ekran</string>
+    <string name="insights_trigger_smell">Hid</string>
+    <string name="insights_trigger_physical_effort">Jismoniy zöriqiş</string>
+    <string name="insights_trigger_travel">Safar</string>
+    <string name="insights_when_title">Migren qaçon böladi</string>
+    <string name="insights_weekdays_title">Hafta kunlari böyiça</string>
+    <string name="insights_times_title">Kun vaqtlari böyiça</string>
+    <string name="insights_count_of">%2$d tadan %1$d</string>
+    <plurals name="insights_bar_description">
+        <item quantity="one">%1$s: %3$d ta migrendan %2$d tasi</item>
+        <item quantity="other">%1$s: %3$d ta migrendan %2$d tasi</item>
+    </plurals>
+    <string name="insights_busiest_monday">Köpinça duşanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_tuesday">Köpinça seşanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_wednesday">Köpinça çorşanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_thursday">Köpinça payşanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_friday">Köpinça juma kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_saturday">Köpinça şanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_busiest_sunday">Köpinça yakşanba kunlari: %2$d tadan %1$d</string>
+    <string name="insights_no_busiest_day">Biror kun alohida ajralib turmaydi</string>
+    <string name="insights_busiest_night">Köpinça tunda: %2$d tadan %1$d</string>
+    <string name="insights_busiest_morning">Köpinça ertalab: %2$d tadan %1$d</string>
+    <string name="insights_busiest_afternoon">Köpinça kunduzi: %2$d tadan %1$d</string>
+    <string name="insights_busiest_evening">Köpinça keçqurun: %2$d tadan %1$d</string>
+    <string name="insights_no_busiest_time">Kunning biror vaqti alohida ajralib turmaydi</string>
+    <string name="insights_monday">Duşanba</string>
+    <string name="insights_tuesday">Seşanba</string>
+    <string name="insights_wednesday">Çorşanba</string>
+    <string name="insights_thursday">Payşanba</string>
+    <string name="insights_friday">Juma</string>
+    <string name="insights_saturday">Şanba</string>
+    <string name="insights_sunday">Yakşanba</string>
+    <string name="insights_night">Tun, 00–06</string>
+    <string name="insights_morning">Ertalab, 06–12</string>
+    <string name="insights_afternoon">Kunduzi, 12–18</string>
+    <string name="insights_evening">Keçqurun, 18–24</string>
+    <string name="insights_all_day_note">Kun böyi davom etgan migrenlar kun vaqtlari böyiça hisoblanmaydi.</string>
+    <string name="insights_zone_note">Har bir migren yozilgan vaqt mintaqasida hisoblanadi.</string>
+    <string name="insights_cycle_title">Hayz atrofidagi kunlar</string>
+    <plurals name="insights_cycle_share">
+        <item quantity="one">%2$d ta migrendan %1$d tasi (%3$s) hayz atrofidagi kunlarda boşlangan.</item>
+        <item quantity="other">%2$d ta migrendan %1$d tasi (%3$s) hayz atrofidagi kunlarda boşlangan.</item>
+    </plurals>
+    <plurals name="insights_cycle_months">
+        <item quantity="one">şu %d oy</item>
+        <item quantity="other">şu %d oy</item>
+    </plurals>
+    <plurals name="insights_cycle_base">
+        <item quantity="one">Bu kunlar %4$s davomidagi kunlarning %1$s qismi (%3$d kundan %2$d kun).</item>
+        <item quantity="other">Bu kunlar %4$s davomidagi kunlarning %1$s qismi (%3$d kundan %2$d kun).</item>
+    </plurals>
+    <string name="insights_cycle_text">%1$s %2$s</string>
+    <string name="insights_cycle_window">Hayz atrofidagi kunlar hayz boşlanişidan 2 kun oldin boşlanadi va uning uçinçi kunida tugaydi.</string>
+    <string name="insights_medications_title">Dorilarni qanday baholadingiz</string>
+    <plurals name="insights_helped">
+        <item quantity="one">Ança yoki butunlay yordam berdi: %2$d ta javobdan %1$d tasi (%3$s)</item>
+        <item quantity="other">Ança yoki butunlay yordam berdi: %2$d ta javobdan %1$d tasi (%3$s)</item>
+    </plurals>
+    <string name="insights_needs_answers">3 ta javob kerak (hozir %1$d ta)</string>
+    <string name="insights_no_medications">Bu sanalarda xuruj dorisi yozilmagan.</string>
+    <string name="insights_trends_title">Sönggi 12 oy</string>
+    <string name="insights_trends_note">Ustunlar har oydagi migrenli kunlarni körsatadi.</string>
+    <plurals name="insights_migraine_days">
+        <item quantity="one">%d ta migrenli kun</item>
+        <item quantity="other">%d ta migrenli kun</item>
+    </plurals>
+    <plurals name="insights_migraines">
+        <item quantity="one">%d ta migren</item>
+        <item quantity="other">%d ta migren</item>
+    </plurals>
+    <plurals name="insights_medication_days">
+        <item quantity="one">xuruj dorisi qabul qilingan %d kun</item>
+        <item quantity="other">xuruj dorisi qabul qilingan %d kun</item>
+    </plurals>
+    <plurals name="insights_bed_rest">
+        <item quantity="one">%d ta migren yotib qoliş bilan</item>
+        <item quantity="other">%d ta migren yotib qoliş bilan</item>
+    </plurals>
+    <string name="insights_month_details">%1$s, %2$s, %3$s</string>
+    <string name="insights_month_description">%1$s: %2$s, %3$s, %4$s, %5$s</string>
+</resources>

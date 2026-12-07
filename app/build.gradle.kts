@@ -106,10 +106,10 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
-    // Only Migrely's five languages, as res/xml/locales_config.xml lists them; the libraries' other languages go
+    // Only Migrely's six languages, as res/xml/locales_config.xml lists them; the libraries' other languages go
     // (BRD D310 (4), design D4).
     androidResources {
-        localeFilters += listOf("en", "de", "es", "pt", "fr")
+        localeFilters += listOf("en", "de", "es", "pt", "fr", "uz")
     }
     // Every language in every install, so a language picked in the app is never missing after a Play install
     // (EC-L10N-51): Play would otherwise install only the phone's languages.

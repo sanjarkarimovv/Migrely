@@ -40,15 +40,19 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private val TASHKENT: ZoneId = ZoneId.of("Asia/Tashkent")
-private val LANGUAGES = listOf("en", "de", "es", "pt", "fr")
+private val LANGUAGES = listOf("en", "de", "es", "pt", "fr", "uz")
 
-/** How each language quotes the credit line in the switch's summary (D304: de „…“, es and pt “…”, fr «⍽…⍽»). */
+/**
+ * How each language quotes the credit line in the switch's summary (D304: de „…“, es and pt “…”, fr «⍽…⍽»; uz «…»,
+ * ux U2).
+ */
 private val QUOTED = mapOf(
     "en" to "One small line on the last page: “%s”",
     "de" to "Eine kleine Zeile auf der letzten Seite: „%s“",
     "es" to "Una línea pequeña en la última página: “%s”",
     "pt" to "Uma linha pequena na última página: “%s”",
-    "fr" to "Une petite ligne sur la dernière page : « %s »"
+    "fr" to "Une petite ligne sur la dernière page : « %s »",
+    "uz" to "Oxirgi sahifada bitta ki\u00E7ik qator: \u00AB%s\u00BB"
 )
 
 /**
@@ -83,7 +87,7 @@ class ReportPdfLanguagesTest {
     )
 
     @Test
-    fun `The credit switch quotes the PDF's credit line exactly, in each of the 5 languages`() {
+    fun `The credit switch quotes the PDF's credit line exactly, in each of the app's languages`() {
         LANGUAGES.forEach { language ->
             val credit = pdf(language).credit!!
             val summary = in_(

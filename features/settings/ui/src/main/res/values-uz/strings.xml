@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="settings_title">Sozlamalar</string>
+    <string name="settings_back">Orqaga</string>
+    <string name="settings_cancel">Bekor qiliş</string>
+    <string name="settings_section_diary">Kundalik</string>
+    <string name="settings_section_look">Köriniş</string>
+    <string name="settings_section_help">Yordam</string>
+    <string name="settings_section_privacy">Maxfiylik va ilova haqida</string>
+    <string name="settings_reminders">Eslatmalar</string>
+    <string name="settings_reminders_summary">Kunlik eslatma va dori yordam berganini söraş</string>
+    <string name="settings_your_data">Ma’lumotlar</string>
+    <string name="settings_your_data_summary">Zaxira nusxa, Excel uçun eksport va import</string>
+    <string name="settings_track_periods">Hayzni ham yozib boriş</string>
+    <string name="settings_track_periods_summary">Hayz kunlarini boş ekranda va Tarixda belgilaş. Saqlangan belgilar har qanday holatda qoladi.</string>
+    <string name="settings_theme">Mavzu</string>
+    <string name="settings_theme_dark">Qoronği</string>
+    <string name="settings_theme_light">Yoruğ</string>
+    <string name="settings_theme_system">Telefondagidek</string>
+    <string name="settings_theme_note">Migren paytida Migrely qoronği bölib qoladi.</string>
+    <string name="settings_language">Til</string>
+    <string name="settings_language_system">Telefondagidek</string>
+    <string name="settings_warning_signs">Ogohlantiriş belgilari</string>
+    <string name="settings_warning_signs_summary">Qaçon tez yordam raqamiga qönğiroq qiliş va qaçon keçiktirmay şifokor maslahatini oliş kerak</string>
+    <string name="settings_about">Migrely haqida</string>
+    <string name="settings_about_summary">Migrely nima va nima emas</string>
+    <string name="settings_privacy">Maxfiylik</string>
+    <string name="settings_privacy_summary">Migrely nimani va qayerda saqlaydi</string>
+    <string name="settings_licences">Oçiq kodli litsenziyalar</string>
+    <string name="settings_licences_summary">Migrely yaratilgan kutubxonalar va şriftlar</string>
+    <string name="settings_version">Versiya</string>
+    <string name="settings_section_share">Ulaşiş va baholaş</string>
+    <string name="settings_share">Migrelyni ulaşiş</string>
+    <string name="settings_share_summary">Kimgadir Migrely havolasini yuboring. Yozuvlaringiz unga kirmaydi.</string>
+    <string name="settings_share_action">ulaşadigan ilovani tanlaş</string>
+    <string name="settings_rate">Migrelyni Google Play orqali baholaş</string>
+    <string name="settings_rate_summary">Ilovadan taşqarida Migrelyning dökon sahifasini oçadi</string>
+    <string name="settings_rate_action">Google Play ilovasini oçiş</string>
+    <string name="settings_share_chooser">Migrelyni ulaşiş</string>
+    <string name="settings_play_unavailable">Bu telefonda Google Play sahifasini oçadigan ilova yöq.</string>
+    <string name="settings_share_unavailable">Bu telefonda havolani ulaşiş uçun ilova yöq.</string>
+    <string name="settings_delete_all">Barça ma’lumotlarni öçiriş</string>
+    <string name="settings_delete_all_summary">Bu telefondagi har bir yozuv, sozlama va nusxa</string>
+    <string name="settings_delete_title">Barça ma’lumotlar öçirilsinmi?</string>
+    <string name="settings_delete_warning">Migrely bu telefonda saqlagan hamma narsa öçadi va buni qaytarib bölmaydi.</string>
+    <string name="settings_delete_what">Bular: har bir migren, dori va belgilangan kun, sozlamalaringiz, avtomatik nusxalar va har qanday hisobot; eslatmalar ham töxtaydi. Eksport qilgan zaxira nusxalaringiz siz saqlagan joyda qoladi.</string>
+    <string name="settings_android_backup">Migrelyning Android zaxirasi telefon keyingi safar zaxira nusxa olganda almaştiriladi, odatda bir kun içida.</string>
+    <string name="settings_delete_field">Tasdiqlaş uçun %1$s deb yozing</string>
+    <string name="settings_delete_confirm">Hammasini öçiriş</string>
+    <string name="settings_deleting">Ma’lumotlar öçirilmoqda</string>
+    <string name="settings_not_deleted">Hammasini öçirib bölmadi. Qayta urinib köring.</string>
+    <string name="settings_warning_signs_call">Boş oğriği bilan birga quyidagilardan biri bölsa, tez yordam raqamiga qönğiroq qiling:</string>
+    <string-array name="settings_warning_signs_list">
+        <item>Tösatdan boşlangan juda kuçli oğriq</item>
+        <item>Tananing yoki yuzning bir tomonida holsizlik yoki harakat qila olmaslik</item>
+        <item>Gapiriş yoki eslab qoliş qiyinlaşişi</item>
+        <item>Köriş yöqolişi, köz oldi xiralaşişi yoki narsalar ikkita körinişi</item>
+        <item>Uyquçanlik yoki es-huş çalkaşligi</item>
+        <item>Tutqanoq tutişi yoki talvasa</item>
+        <item>Juda yuqori harorat va meningit belgilari, masalan, böyin qotişi</item>
+        <item>Stakan bilan bosganda yöqolmaydigan toşma (jigarrang yoki qora terida buni köriş qiyinroq bölişi mumkin)</item>
+        <item>Oxirgi 3 oy içida boş jarohati</item>
+    </string-array>
+    <string name="settings_warning_signs_no_drive">Kasalxonaga özingiz maşina haydab bormang. Tez yordam raqamiga qönğiroq qiling.</string>
+    <string name="settings_warning_signs_urgent">Migren xuruji bölsa va quyidagilardan biri ham bölsa, keçiktirmay şifokor maslahatini oling:</string>
+    <string-array name="settings_warning_signs_urgent_list">
+        <item>72 soatdan uzoq davom etgan</item>
+        <item>Aura simptomlari bir martada 1 soatdan uzoq davom etadi</item>
+        <item>Homilador bölsangiz yoki yaqinda tuqqan bölsangiz</item>
+    </string-array>
+    <string name="settings_warning_signs_other">Sizni xavotirga solayotgan boşqa simptomlar bölsa, keçiktirmay şifokor maslahatini oling.</string>
+    <string name="settings_about_diary">Migrely — boş oğriği kundaligi. U migrenlaringizni, qabul qiladigan dorilaringizni va ularni qözğatişi mumkin bölgan omillarni yozib borişga yordam beradi. Şunda öxşaşliklarni körib, ularni şifokoringiz bilan muhokama qila olasiz.</string>
+    <string name="settings_about_not_medical">Migrely tibbiy jihoz emas. U heç qanday kasallik yoki holatga taşxis qöymaydi, uni davolamaydi va oldini olmaydi, undagi heç narsa tibbiy maslahat emas. Undagi hisoblar va öxşaşliklar faqat siz yozgan ma’lumotlardan olinadi.</string>
+    <string name="settings_about_doctor">Boş oğriqlaringiz haqida va dorini boşlaş, töxtatiş yoki özgartirişdan oldin şifokor bilan gaplaşing.</string>
+    <string name="settings_about_urgent">Boş oğriği bilan birga «Ogohlantiriş belgilari» sahifasidagi tez yordam çaqiriş kerak bölgan belgilardan biri bölsa, tez yordam raqamiga qönğiroq qiling.</string>
+    <string name="settings_privacy_offline">Migrely internetdan foydalaniş ruxsatiga ega emas, şuning uçun ilovaning özi internet orqali heç narsa yubora olmaydi. Migrelyda hisob yöq, tizimga kiriş ham kerak emas.</string>
+    <string name="settings_privacy_purchase">Premium Google Play orqali sotib olinadi; xarid vaqtida Google Play internetga ulanadi.</string>
+    <string name="settings_privacy_phone">Yozuvlaringiz şu telefonda saqlanadi. Agar Android zaxirasi yoqilgan bölsa, u yozuvlaringizni Google hisobingizga ham nusxalaşi mumkin. Android 9 va undan keyingi versiyalarda u buni faqat nusxani uçdan-uçga şifrlay olganda qiladi, buning uçun ekran qulfi kerak. Android 8 versiyasida Migrely buni talab qila olmaydi, şuning uçun nusxa uçdan-uçga şifrlanmagan bölişi mumkin. Android yangi telefonni sozlaganingizda yozuvlaringizni unga köçirişi ham mumkin.</string>
+    <string name="settings_privacy_files">Android zaxirasi va yangi telefonga köçişdan taşqari, yozuvlaringiz telefondan faqat özingiz eksport qilgan fayl orqali çiqadi: zaxira nusxa, jadval yoki şifokoringiz uçun hisobot. Bu fayl siz yuborgan joyga boradi.</string>
+    <string name="settings_privacy_delete">Sozlamalar oxiridagi «Barça ma’lumotlarni öçiriş» bandi Migrely bu telefonda saqlaydigan hamma narsani öçiradi.</string>
+    <string name="settings_licences_intro">Migrely quyidagi oçiq kodli kutubxonalar va şriftlar bilan yaratilgan.</string>
+    <string name="settings_not_saved">Saqlanmadi. Qayta urinib köring.</string>
+    <string name="settings_message_dismiss">Yopiş</string>
+    <string name="settings_privacy_policy_link">Maxfiylik siyosatini töliq öqiş (inglizça)</string>
+    <string name="settings_privacy_policy_action">maxfiylik siyosatini töliq öqiş</string>
+</resources>

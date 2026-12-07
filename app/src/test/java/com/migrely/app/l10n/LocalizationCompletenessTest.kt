@@ -30,9 +30,12 @@ private const val HEX = 16
 private val WALK_DATE = Regex("""\tseen \d{4}-\d{2}-\d{2}""")
 private const val NOT_SEEN = "not yet seen"
 
-// A number and its unit on one line (check 7): the units every language writes, and German's own.
+// A number and its unit on one line (check 7): the units every language writes, and German's and Uzbek's own.
 private const val UNITS = """min\b|h\b|%%|mg\b"""
-private val LANGUAGE_UNITS = mapOf("de" to """Min\.|Std\.|Tg\.|€""")
+private val LANGUAGE_UNITS = mapOf(
+    "de" to """Min\.|Std\.|Tg\.|€""",
+    "uz" to """daq\.|soat\b|kun\b"""
+)
 
 // The brand fonts (check 8, design D2 of add-uzbek-localization), read from their cmaps; a line feed is never drawn.
 private val BRAND_FONTS = mapOf("Figtree" to "figtree.ttf", "Fraunces" to "fraunces.ttf")

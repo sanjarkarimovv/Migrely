@@ -33,8 +33,10 @@ class FormattingLocaleResolverTest(
             arrayOf<Any?>("en-GB", "en-GB", DayOfWeek.MONDAY),
             arrayOf<Any?>("en", "en", DayOfWeek.SUNDAY),
             arrayOf<Any?>("ru-RU", "en-RU", DayOfWeek.MONDAY),
-            arrayOf<Any?>("uz-UZ", "en-UZ", DayOfWeek.MONDAY),
-            arrayOf<Any?>("uz-Latn-UZ", "en-UZ", DayOfWeek.MONDAY),
+            // Uzbek (BRD D312): Latin only; a Cyrillic phone gets English text with its own dates.
+            arrayOf<Any?>("uz-UZ", "uz-UZ", DayOfWeek.MONDAY),
+            arrayOf<Any?>("uz-Latn-UZ", "uz-Latn-UZ", DayOfWeek.MONDAY),
+            arrayOf<Any?>("uz-Cyrl-UZ", "en-UZ", DayOfWeek.MONDAY),
             arrayOf<Any?>("ja-JP", "en-JP", DayOfWeek.SUNDAY),
             // Portuguese (BRD D304): Brazilian text everywhere, each region's own dates and first day.
             arrayOf<Any?>("pt-BR", "pt-BR", DayOfWeek.SUNDAY),

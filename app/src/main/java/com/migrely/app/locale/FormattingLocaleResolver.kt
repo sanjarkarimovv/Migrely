@@ -7,7 +7,7 @@ import java.util.Locale
 private val ENGLISH: String = Locale.ENGLISH.language
 
 /** The languages Migrely's words are written in (BRD D195, D304); `res/xml/locales_config.xml` lists the same. */
-val APP_LANGUAGES = setOf(ENGLISH, "de", "es", "pt", "fr")
+val APP_LANGUAGES = setOf(ENGLISH, "de", "es", "pt", "fr", "uz")
 
 /**
  * The app's language and the locale every date and time is formatted in (BRD D117, D195), from the phone's language

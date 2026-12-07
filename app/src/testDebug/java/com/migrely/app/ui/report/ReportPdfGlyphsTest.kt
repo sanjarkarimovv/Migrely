@@ -20,7 +20,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private val LANGUAGES = listOf("en", "de", "es", "pt", "fr")
+private val LANGUAGES = listOf("en", "de", "es", "pt", "fr", "uz")
 
 /** The quantities that pick each plural form in the five languages: one, many (1,000,000) and other. */
 private val QUANTITIES = listOf(0, 1, 2, 1_000_000)

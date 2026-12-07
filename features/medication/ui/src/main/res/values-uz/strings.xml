@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="medication_navigate_back">Orqaga</string>
+    <string name="log_title">Dori qabul qilindi</string>
+    <string name="log_taken_at">Qabul qilingan vaqt</string>
+    <string name="log_manage">Dorilarni boşqariş</string>
+    <string name="log_logged">%1$s yozildi, vaqti: %2$s</string>
+    <string name="log_undo">Qaytariş</string>
+    <string name="log_done">Tayyor</string>
+    <string name="log_medication_description">Yozib qöyiş: %1$s</string>
+    <string name="log_first_title">Qabul qilgan doringizni qöşing</string>
+    <string name="log_first_body">Dozasini va boşqa dorilarni keyinroq «Dorilarim» böliminda qöşişingiz mumkin.</string>
+    <string name="log_add_and_log">Qöşiş va yozib qöyiş</string>
+    <string name="picker_title">Qaçon qabul qildingiz?</string>
+    <string name="picker_out_of_range">Hozirgaça bölgan vaqtni tanlang.</string>
+    <string name="medication_picker_next">Keyingi</string>
+    <string name="medication_picker_cancel">Bekor qiliş</string>
+    <string name="medication_picker_confirm">OK</string>
+    <string name="list_title">Dorilarim</string>
+    <string name="list_add">Dori qöşiş</string>
+    <string name="list_empty">Hali dori yöq. Migren uçun qabul qiladigan dorilaringizni qöşing, şunda ularni ikki bosişda yozib qöyasiz.</string>
+    <string name="list_remove">Olib taşlaş: %1$s</string>
+    <string name="list_item_description">%1$s. Tahrirlaş uçun oçadi.</string>
+    <string name="edit_title_add">Dori qöşiş</string>
+    <string name="edit_title_edit">Dorini tahrirlaş</string>
+    <string name="edit_name">Nomi</string>
+    <string name="edit_dose">Odatiy doza (ixtiyoriy)</string>
+    <string name="edit_dose_hint">Masalan, 400 mg</string>
+    <string name="edit_counter">%1$d/%2$d</string>
+    <string name="edit_kind">Maqsadi</string>
+    <string name="kind_acute">Xuruj uçun</string>
+    <string name="kind_preventive">Oldini oliş uçun</string>
+    <string name="edit_category">Turi</string>
+    <string name="edit_save">Saqlaş</string>
+    <string name="edit_not_found">Bu dori endi mavjud emas.</string>
+    <string name="category_simple">Oddiy oğriq qoldiruvçi</string>
+    <string name="category_simple_examples">Ibuprofen, paratsetamol, aspirin</string>
+    <string name="category_triptan">Triptan</string>
+    <string name="category_triptan_examples">Sumatriptan, rizatriptan, zolmitriptan</string>
+    <string name="category_combination">Aralaş yoki boşqa</string>
+    <string name="category_combination_examples">Aralaş tabletkalar, boşqa retseptli dorilar</string>
+    <string name="category_not_sure">Bilmayman</string>
+    <string name="problem_duplicate">%1$s allaqaçon bor.</string>
+    <string name="problem_archived_name">%1$s arxivda turibdi. Uni qaytariş uçun yangi dori sifatida qöşing.</string>
+    <string name="problem_invalid_name">Nomini kiriting.</string>
+    <string name="problem_invalid_dose">Doza 20 ta belgidan uzun bölmasin.</string>
+    <string name="message_archived">Dori olib taşlandi</string>
+    <string name="message_undo_archive_description">Dorini olib taşlaşni qaytariş</string>
+    <string name="medication_message_undone">Qaytarildi.</string>
+    <string name="message_intake_undone">Olib taşlandi. Heç narsa yozilmadi.</string>
+    <string name="message_in_future">Hozirgaça bölgan vaqtni tanlang.</string>
+    <string name="message_limit_reached">Köpi bilan 50 ta dori saqlaş mumkin. Endi qabul qilmaydigan birini olib taşlang.</string>
+    <string name="medication_message_storage_full">Saqlanmadi. Telefon xotirasi tölgan.</string>
+    <string name="medication_message_generic">Xatolik yuz berdi. Qayta urinib köring.</string>
+    <string name="medication_message_intake_kept_storage_full">Yozuv qoldi. Telefon xotirasi tölgan.</string>
+    <string name="medication_message_intake_kept_generic">Yozuv qoldi. Xatolik yuz berdi. Qayta urinib köring.</string>
+    <string name="medication_snackbar_undo">Qaytariş</string>
+    <string name="medication_snackbar_dismiss">Yopiş</string>
+    <string name="prompt_effect_title">%1$s qançalik yordam berdi?</string>
+    <string name="prompt_effect_taken">Qabul qilingan vaqt: %1$s</string>
+    <string name="prompt_effect_taken_dose">Qabul qilingan vaqt: %1$s · %2$s</string>
+    <string name="prompt_effect_taken_dose_spoken">Qabul qilingan vaqt: %1$s, %2$s</string>
+    <string name="prompt_effect_skip">Bu dori haqida söramaslik</string>
+    <string name="effect_not_at_all">Yordam bermadi</string>
+    <string name="effect_a_little">Biroz</string>
+    <string name="effect_a_lot">Ança</string>
+    <string name="effect_completely">Butunlay</string>
+    <plurals name="overuse_title_simple">
+        <item quantity="one">Oddiy oğriq qoldiruvçilar sönggi 30 kunning %1$d kunida</item>
+        <item quantity="other">Oddiy oğriq qoldiruvçilar sönggi 30 kunning %1$d kunida</item>
+    </plurals>
+    <plurals name="overuse_title_triptan">
+        <item quantity="one">Triptanlar sönggi 30 kunning %1$d kunida</item>
+        <item quantity="other">Triptanlar sönggi 30 kunning %1$d kunida</item>
+    </plurals>
+    <plurals name="overuse_title_other">
+        <item quantity="one">Aralaş yoki boşqa dorilar sönggi 30 kunning %1$d kunida</item>
+        <item quantity="other">Aralaş yoki boşqa dorilar sönggi 30 kunning %1$d kunida</item>
+    </plurals>
+    <plurals name="overuse_title_multiple">
+        <item quantity="one">Xuruj dorilari sönggi 30 kunning %1$d kunida</item>
+        <item quantity="other">Xuruj dorilari sönggi 30 kunning %1$d kunida</item>
+    </plurals>
+    <string name="overuse_body_soft">Ularni tez-tez qabul qiliş boş oğriqlarini köpaytirişi mumkin. Bunga e’tibor beriş arziydi.</string>
+    <string name="overuse_body_doctor">Ularni şunça tez-tez qabul qiliş boş oğriqlarini köpaytirişi mumkin. Bu haqda şifokoringiz bilan gaplaşiş arziydi.</string>
+    <string name="overuse_got_it">Tuşunarli</string>
+    <string name="indicator_title">Sönggi 30 kun</string>
+    <plurals name="indicator_row_simple">
+        <item quantity="one">Oddiy oğriq qoldiruvçilar: %1$d kun</item>
+        <item quantity="other">Oddiy oğriq qoldiruvçilar: %1$d kun</item>
+    </plurals>
+    <plurals name="indicator_row_triptan">
+        <item quantity="one">Triptanlar: %1$d kun</item>
+        <item quantity="other">Triptanlar: %1$d kun</item>
+    </plurals>
+    <plurals name="indicator_row_other">
+        <item quantity="one">Aralaş yoki boşqa: %1$d kun</item>
+        <item quantity="other">Aralaş yoki boşqa: %1$d kun</item>
+    </plurals>
+    <plurals name="indicator_row_multiple">
+        <item quantity="one">Barça xuruj dorilari: %1$d kun</item>
+        <item quantity="other">Barça xuruj dorilari: %1$d kun</item>
+    </plurals>
+    <string name="indicator_row_reached">%1$s. Şifokorlar oyiga %2$d va undan köp kunga e’tibor berişadi.</string>
+    <string name="indicator_reached">Dorini oyma-oy şunça tez-tez qabul qiliş boş oğriqlarini köpaytirişi mumkin. Bu haqda şifokoringiz bilan gaplaşiş arziydi.</string>
+</resources>
