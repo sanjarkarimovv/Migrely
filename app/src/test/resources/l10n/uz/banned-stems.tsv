@@ -1,0 +1,137 @@
+# Words Uzbek values must not hold, by key (BRD D312 (17), EC-L10N-98, design D11). Read by LocalizationCompletenessTest.
+# Values and patterns are folded: NFC, every apostrophe sign as ’, lower case. keys and except are comma-separated globs
+# over the gate's text keys (an array item is key[index], a plural form key[quantity]); "-" is none.
+# kind: stem (a word starts with it), word (a whole word), phrase (anywhere), regex (folded already), must (must hold it).
+group	keys	except	kind	pattern	source
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	limit	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	çegara	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	çeklov	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	çeklan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	maksimum	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	maksimal	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	ortiq	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	haddan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	me’yor	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	norma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	oşib	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	oşdi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	oşma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	oşgan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	ostida	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	doirasida	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	yetdingiz	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	yetildi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	erişdingiz	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	erişildi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	xavf	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	zararsiz	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	bezarar	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	ruxsat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	joiz	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	maqbul	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	taşxis	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	surunkali	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	abuzus	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	suiiste’mol	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	qaramlik	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	tobelik	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	giyohvand	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	rikoşet	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	qaytma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	kasallik	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	töxtat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	içmang	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	kamaytir	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	tanaffus	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	taşla	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	çekla	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	kerak	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	lozim	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	şart	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	zarur	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	majbur	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	tavsiya	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	yöriqnoma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	stem	qöllanma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	eng köpi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	köpi bilan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	yöl qöyil	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	qabul qilmang	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	dam bering	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	voz keç	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	bas qil	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	juda köp	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	haddan taşqari	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	örganib qol	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	phrase	dori boş oğriği	medical glossary (b), verdicts 2026-12-07 (3)
+medical-overuse	overuse_title*,overuse_body*,indicator_*,chronic_notice,onboarding_frequency_fifteen_or_more,pdf_ichd_spans,pdf_fifteen_days	-	regex	\d+\s*\p{L}*gaça(?![\p{L}’])	medical glossary (b), verdicts 2026-12-07 (3)
+medical-progress	progress_*	-	stem	yaxşilan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-progress	progress_*	-	stem	yaxşiroq	medical glossary (b), verdicts 2026-12-07 (3)
+medical-progress	progress_*	-	stem	muvaffaqiyat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-progress	progress_*	-	stem	faqat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-progress	progress_*	-	stem	atigi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	yengillat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	yengillaş	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	davola	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	samara	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	sabab	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	qözğatadi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	qözğatgan	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	stem	boğliq	medical glossary (b), verdicts 2026-12-07 (3)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	regex	(?<![\p{L}’])foyda(?!lan)	medical glossary (b), verdicts 2026-12-07 (3); foydalan- (to use) is not foyda (benefit)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	regex	(?<![\p{L}’])şifo(?![\p{L}’])	medical glossary (b), verdicts 2026-12-07 (3); foydalan- (to use) is not foyda (benefit)
+medical-helped	medication_effect*,medication_helped*,effect_*,insights_*,subscription_*,pdf_col_helped	-	regex	keltirib çiqar	medical glossary (b), verdicts 2026-12-07 (3); foydalan- (to use) is not foyda (benefit)
+medical-global	*	-	stem	surunkali	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	qonuniyat	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	hujum	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	favqulodda	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	şoşilinç	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	shoshilinch	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	ma’lumotnoma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	mahalliy	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	tahlil	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	stem	xulosa	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	subscription_message_nothing_to_restore,subscription_note_nothing	stem	topilma	medical glossary (b), verdicts 2026-12-07 (3); except: "xaridlar topilmadi" is the verb "were not found", not the noun "finding" (engineer, 2026-12-07, sent to medical-reviewer)
+medical-global	*	-	phrase	tibbiy hisobot	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	phrase	tibbiy buyum	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	phrase	oy köriş	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	phrase	hayz davri	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	phrase	migrenga qarşi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	phrase	oldini oluvçi	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	word	davr	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	*	-	word	oğir	medical glossary (b), verdicts 2026-12-07 (3)
+medical-placement	*	onboarding_disclaimer,settings_about_not_medical,report_about,pdf_footer	stem	taşxis	medical glossary (b), verdicts 2026-12-07 (3)
+medical-placement	*	settings_warning_signs_list[5]	phrase	tutqanoq	medical glossary (b), verdicts 2026-12-07 (3)
+medical-placement	*	trigger_too_much_sleep,insights_trigger_too_much_sleep	phrase	ortiq	medical glossary (b), verdicts 2026-12-07 (3)
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	tez yordam	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	şoşilinç	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	hozir	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	darhol	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	bugun	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-urgent	settings_warning_signs_urgent*,settings_warning_signs_other,long_check_body	-	phrase	zudlik	medical glossary (b), verdicts 2026-12-07 (3); D171 urgent tier
+medical-lockscreen	notification_visit_title	-	phrase	şifokor	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	vraç	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	doktor	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	klinika	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	kasalxona	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	qabul	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	migren	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	oğri	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	dori	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	xuruj	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-lockscreen	notification_visit_title	-	phrase	premium	medical glossary (b), verdicts 2026-12-07 (3); lock screen
+medical-emergency	safety_body,settings_warning_signs_call,settings_warning_signs_no_drive,settings_about_urgent	-	must	tez yordam raqam	medical glossary (b), verdicts 2026-12-07 (3); D171 emergency tier
+medical-seizure	settings_warning_signs_list[5]	-	phrase	xuruj	medical glossary (b), verdicts 2026-12-07 (3)
+monitoring	*	-	stem	monitor	BRD D312 (17); no text says the app monitors health; legal on Resolution 738 pending
+monitoring	*	-	stem	kuzat	BRD D312 (17); no text says the app monitors health; legal on Resolution 738 pending
+monitoring	*	-	stem	nazorat	BRD D312 (17); no text says the app monitors health; legal on Resolution 738 pending
+insights-never	insights_*	-	stem	qonuniyat	Insights never-list (D195), edge sweep 2026-12-07 item 8
+insights-never	insights_*	-	stem	sabab	Insights never-list (D195), edge sweep 2026-12-07 item 8
+insights-never	insights_*	-	stem	boğliqlik	Insights never-list (D195), edge sweep 2026-12-07 item 8
+insights-never	insights_*	-	stem	korrelyatsiya	Insights never-list (D195), edge sweep 2026-12-07 item 8
+insights-never	insights_*	-	stem	xulosa	Insights never-list (D195), edge sweep 2026-12-07 item 8
+insights-never	insights_*	-	stem	taşxis	Insights never-list (D195), edge sweep 2026-12-07 item 8
+legal-lifetime	subscription_*	-	stem	umrbod	legal-finance-analyst: no lifetime or ownership words
+legal-lifetime	subscription_*	-	stem	abadiy	legal-finance-analyst: no lifetime or ownership words
+legal-lifetime	subscription_*	-	stem	mangu	legal-finance-analyst: no lifetime or ownership words
+legal-lifetime	subscription_*	-	stem	egasi	legal-finance-analyst: no lifetime or ownership words

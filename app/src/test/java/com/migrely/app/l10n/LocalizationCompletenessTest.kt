@@ -51,6 +51,9 @@ private const val ALLOWED_WORDS = "allowed-words.txt"
 
 // Characters a language writes only inside a word, between two letters (check 13).
 private const val BETWEEN_LETTERS = "between-letters.txt"
+
+// Words a language's values may not hold, by key: medical's, the monitoring ban, legal's (check 14).
+private const val BANNED_STEMS = "banned-stems.tsv"
 private const val CONTEXT_SHOWN = 12
 private const val L10N = "app/src/test/resources/l10n"
 private val CODE_POINT = Regex("""U\+([0-9A-F]{4,6})""")
@@ -102,7 +105,10 @@ private val PLURAL_FORMS = mapOf(
  * 12. no word holds a letter pair on `l10n/<lang>/banned-in-words.txt`, in any case, unless the word is on
  *    `l10n/<lang>/allowed-words.txt`: Uzbek's "sh" and "ch" are the 1995 spelling of Ş and Ç (D312 (4));
  * 13. a character on `l10n/<lang>/between-letters.txt` stands only between two letters: Uzbek's tutuq ’ is a letter
- *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85).
+ *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85);
+ * 14. no value breaks a rule of `l10n/<lang>/banned-stems.tsv` ([StemRule]): Uzbek's medical stems by key, the
+ *    monitoring words everywhere, legal's lifetime words in subscription texts, and the emergency number where it must
+ *    be (BRD D312 (17), EC-L10N-98).
  *
  * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
  * unescaped double quotes dropped, so an escaped soft hyphen is seen like a typed one.
@@ -300,6 +306,21 @@ class LocalizationCompletenessTest {
                             .takeIf { missing.isNotEmpty() },
                         "$label has an ASCII apostrophe (’ U+2019)".takeIf { '\'' in value }
                     )
+                }
+            }
+        )
+    }
+
+    @Test
+    fun `No value holds a banned stem of its key`() {
+        assertNoProblems(
+            translations().flatMap { translation ->
+                val rules = StemRule.parse(listFile(translation.language, BANNED_STEMS))
+                translation.translated.texts().flatMap { (key, value) ->
+                    rules.filter { it.appliesTo(key) && it.breaks(value) }.map { rule ->
+                        "${translation.label}: $key breaks ${rule.group} ${rule.kind} " +
+                            "\"${rule.pattern}\" (${rule.source}): $value"
+                    }
                 }
             }
         )
