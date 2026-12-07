@@ -25,8 +25,8 @@ private const val DAYS_IN_A_YEAR = 365L
 
 /**
  * [keepDayWithMonth] on the dates Android's own data writes (BRD D312 (6), design D4), on the oldest and the newest
- * Android the tests run: English, German, Spanish, Portuguese and French dates are returned byte for byte, and Uzbek's
- * "d-MMMM" is the case it exists for. Patterns come from ICU's own generator, which `DateFormat.getBestDateTimePattern`
+ * Android the tests run: English (en-PK and en-BZ write "dd-MMM-y"), German, Spanish, Portuguese and French dates are
+ * returned byte for byte, and Uzbek's "d-MMMM" is the case it exists for. Patterns come from ICU's own generator, which `DateFormat.getBestDateTimePattern`
  * asks on a phone: Robolectric replaces that call on API 26 with one that returns an unknown locale's skeleton as it is.
  * The localized styles (Your data, the report's period, Premium's dates) come from java.time, the JDK's data here.
  */
@@ -56,11 +56,12 @@ class KeepDayWithMonthIcuTest {
     @Test
     fun `Given the shipped languages then every date is byte for byte as before`() {
         val tags = listOf(
-            "en-US", "en-GB", "en-RU", "en", "de-DE", "de-AT", "de-CH",
+            "en-US", "en-GB", "en-RU", "en", "en-PK", "en-BZ", "en-IN", "de-DE", "de-AT", "de-CH",
             "es-ES", "es-MX", "pt-BR", "pt-PT", "fr-FR", "fr-CA"
         )
         val changed = tags.flatMap { tag ->
-            datesOf(tag).filter { keepDayWithMonth(it) != it }.map { "$tag: $it" }
+            val locale = Locale.forLanguageTag(tag)
+            datesOf(tag).filter { keepDayWithMonth(it, locale) != it }.map { "$tag: $it" }
         }
 
         assertEquals(emptyList<String>(), changed.distinct().take(MAX_SHOWN))
@@ -73,7 +74,7 @@ class KeepDayWithMonthIcuTest {
             .format(LocalDate.of(2026, 12, 7))
 
         assertTrue(day, DAY_HYPHEN_LETTER.containsMatchIn(day))
-        assertTrue(keepDayWithMonth(day), "-\u2060" in keepDayWithMonth(day))
+        assertTrue(day, "-\u2060" in keepDayWithMonth(day, locale))
     }
 
     private companion object {

@@ -123,6 +123,23 @@ class RangeHeadlineTest {
         ).assertExists()
     }
 
+    /**
+     * Material writes Uzbek dates in the 1995 letters ("payshanba"); the headline shows and says them in the new ones,
+     * with the day kept with its month, as every other screen (D312 (4), (6); code review of PR 1).
+     */
+    @Test
+    @Config(qualifiers = "uz-w360dp-h640dp-port-xxhdpi")
+    fun `Given Uzbek dates then the headline shows and says them in the new letters`() {
+        show(ENGLISH, LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 8))
+
+        val headline = rule.onNode(hasContentDescription("Start date, ", substring = true))
+            .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+        assertTrue(headline, "pay\u015Fanba" in headline.lowercase() && "se\u015Fanba" in headline.lowercase())
+        assertTrue(headline, OLD_LETTERS.find(headline) == null)
+        rule.onNode(hasText("3-\u2060dek", substring = true), useUnmergedTree = true).assertExists()
+        rule.onNode(hasText("8-\u2060dek", substring = true), useUnmergedTree = true).assertExists()
+    }
+
     /** D181 (2), #217: TalkBack says a merged node's Text after its description, so the shown words are hidden. */
     @Test
     fun `Given the headline then TalkBack hears only its one name`() {
@@ -138,6 +155,7 @@ class RangeHeadlineTest {
 
     private companion object {
         const val NBSP = '\u00A0'
+        val OLD_LETTERS = Regex("[sScC][hH]")
         const val NONE_CHOSEN = "Startdatum, nicht gewählt, Enddatum, nicht gewählt"
         val GERMAN = DateRangePickerLabels(
             title = "Zeitraum wählen",

@@ -45,6 +45,10 @@ private const val CHARACTER_SET = "characters.txt"
 // Letter pairs a language's words may not hold, and its reviewed exceptions (check 12).
 private const val BANNED_IN_WORDS = "banned-in-words.txt"
 private const val ALLOWED_WORDS = "allowed-words.txt"
+
+// Characters a language writes only inside a word, between two letters (check 13).
+private const val BETWEEN_LETTERS = "between-letters.txt"
+private const val CONTEXT_SHOWN = 12
 private const val L10N = "app/src/test/resources/l10n"
 private val CODE_POINT = Regex("""U\+([0-9A-F]{4,6})""")
 
@@ -93,7 +97,9 @@ private val PLURAL_FORMS = mapOf(
  *    another alphabet or a decomposed letter fails. A set written before its language ships is checked against the
  *    fonts already;
  * 12. no word holds a letter pair on `l10n/<lang>/banned-in-words.txt`, in any case, unless the word is on
- *    `l10n/<lang>/allowed-words.txt`: Uzbek's "sh" and "ch" are the 1995 spelling of Ş and Ç (D312 (4)).
+ *    `l10n/<lang>/allowed-words.txt`: Uzbek's "sh" and "ch" are the 1995 spelling of Ş and Ç (D312 (4));
+ * 13. a character on `l10n/<lang>/between-letters.txt` stands only between two letters: Uzbek's tutuq ’ is a letter
+ *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85).
  *
  * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
  * unescaped double quotes dropped, so an escaped soft hyphen is seen like a typed one.
@@ -320,6 +326,26 @@ class LocalizationCompletenessTest {
     }
 
     @Test
+    fun `A character kept for inside words stands only between two letters`() {
+        assertNoProblems(
+            translations().flatMap { translation ->
+                val inside = listFile(translation.language, BETWEEN_LETTERS).map(::codePointOf).toSet()
+                translation.translated.texts().flatMap { (key, value) ->
+                    val text = value.replace(PLACEHOLDER, " ")
+                    notBetweenLetters(text, inside).map { (codePoint, at) ->
+                        val around = text.substring(
+                            (at - CONTEXT_SHOWN).coerceAtLeast(0),
+                            (at + CONTEXT_SHOWN).coerceAtMost(text.length)
+                        )
+                        "${translation.label}: $key has ${shown(codePoint)} not between two letters in " +
+                            "\"$around\" (l10n/${translation.language}/$BETWEEN_LETTERS)"
+                    }
+                }
+            }
+        )
+    }
+
+    @Test
     fun `Plurals have their language's forms, each keeping the number`() {
         assertNoProblems(
             translations().flatMap { translation ->
@@ -540,6 +566,16 @@ private fun codePointOf(entry: String): Int =
     CODE_POINT.matchEntire(entry)?.groupValues?.get(1)?.toInt(HEX)
         ?: entry.codePoints().toArray().singleOrNull()
         ?: error("\"$entry\" in $CHARACTER_SET is neither one character nor U+XXXX")
+
+/** Each character of [inside] in [text] without a letter right before and right after it, with its index. */
+internal fun notBetweenLetters(text: String, inside: Set<Int>): List<Pair<Int, Int>> {
+    val points = text.codePoints().toArray()
+    val starts = points.runningFold(0) { at, codePoint -> at + Character.charCount(codePoint) }
+    fun isLetter(index: Int) = points.getOrNull(index)?.let(Character::isLetter) == true
+    return points.indices
+        .filter { points[it] in inside && !(isLetter(it - 1) && isLetter(it + 1)) }
+        .map { points[it] to starts[it] }
+}
 
 /** "'ʻ' U+02BB", so a message shows the character and its code point. */
 private fun shown(codePoint: Int): String =

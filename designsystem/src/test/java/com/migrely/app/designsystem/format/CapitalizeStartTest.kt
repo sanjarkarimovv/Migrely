@@ -50,7 +50,7 @@ class CapitalizeStartTest {
     @Test
     fun `Given Uzbek with its day joined to its month then only the first letter changes`() {
         val uzbek = Locale.forLanguageTag("uz-UZ")
-        val joined = keepDayWithMonth("payshanba, 3-dekabr")
+        val joined = keepDayWithMonth("payshanba, 3-dekabr", uzbek)
 
         assertEquals("P" + joined.drop(1), capitalizeStart(joined, uzbek))
     }

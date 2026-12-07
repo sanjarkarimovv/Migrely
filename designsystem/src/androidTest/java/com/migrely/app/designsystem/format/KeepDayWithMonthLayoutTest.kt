@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.migrely.app.designsystem.theme.MigrelyTheme
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -100,7 +101,7 @@ class KeepDayWithMonthLayoutTest {
 
     @Test
     fun givenAnyWidthWhereEachWordFitsThenTheJoinedDateNeverEndsALineOnItsDay() {
-        val joined = keepDayWithMonth(DATE)
+        val joined = keepDayWithMonth(DATE, Locale.forLanguageTag("uz-UZ"))
         styles.forEach { (name, style) ->
             assertEquals(name, emptyList<Int>(), widthsSplittingDayFromMonth(joined, style))
         }
@@ -116,7 +117,7 @@ class KeepDayWithMonthLayoutTest {
 
     @Test
     fun givenTheJoinerThenNothingMoreIsDrawn() {
-        val joined = keepDayWithMonth(DATE)
+        val joined = keepDayWithMonth(DATE, Locale.forLanguageTag("uz-UZ"))
         styles.forEach { (name, style) ->
             val plain = layout(DATE, style)
             val withJoiner = layout(joined, style)

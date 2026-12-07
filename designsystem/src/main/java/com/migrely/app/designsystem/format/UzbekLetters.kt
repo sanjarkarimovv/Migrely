@@ -4,7 +4,7 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 
-private const val UZBEK = "uz"
+internal const val UZBEK = "uz"
 
 // The 1995 alphabet's digraphs and apostrophe letters, as Android's date data still writes them: sh, ch, and o or g
 // followed by ʻ (U+02BB), ‘ (U+2018) or ' (U+0027).
@@ -55,4 +55,4 @@ object UzbekLetters {
  * month name passes through it.
  */
 fun dateForScreen(text: String, locale: Locale): String =
-    keepDayWithMonth(UzbekLetters.of(text, locale))
+    keepDayWithMonth(UzbekLetters.of(text, locale), locale)
