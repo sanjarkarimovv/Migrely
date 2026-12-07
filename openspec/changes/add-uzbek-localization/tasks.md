@@ -208,7 +208,13 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
     covering 100%, 200%, landscape, keyboard Cancel and Back, pick and focus, re-pick, process death, TalkBack order,
     the Russian-phone proxy, steps 2 to 4 and Settings. Not checked: a failed save on device, API 26, a real Russian
     system list, light theme, RTL. Device restored: data equal.
-- [ ] 4.3 `code-reviewer`, ux-designer check of the placement, merge. Verify: PR number and merge SHA here.
+- [x] 4.3 `code-reviewer`, ux-designer check of the placement, merge. Verify: PR number and merge SHA here.
+  - Done: code-reviewer says merge, with no S1, S2 or S3; its two requested fixes are in 70bab13f. The ux placement
+    check passes, and its #370 fixes are recorded on the issue for the S4 batch. qa-engineer gives GO on e745c22e
+    (`migrely-work/l10n-180/qa/pr3/`). PR #373 merged into develop as merge commit
+    e9d92ee3b133d7a01f1441239ef1b18e7c76cdfd.
+  - Open item: after a pick, TalkBack speaking "Til, Özbekça" is unproven with the keyboard harness, and Settings ›
+    Language behaves the same. QA files one S3 issue for both, for the monthly batch.
 
 ## 5. Walk (android-engineer, emulator-5570)
 
