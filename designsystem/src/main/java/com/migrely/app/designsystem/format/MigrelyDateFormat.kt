@@ -26,7 +26,8 @@ object MigrelyDateFormat {
     fun monthDay(date: LocalDate, today: LocalDate, locale: Locale): String =
         format(date, if (date.year == today.year) MONTH_DAY else MONTH_DAY_WITH_YEAR, locale)
 
-    private fun format(date: LocalDate, skeleton: String, locale: Locale): String = date.format(
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-    )
+    private fun format(date: LocalDate, skeleton: String, locale: Locale): String {
+        val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
+        return dateForScreen(date.format(DateTimeFormatter.ofPattern(pattern, locale)), locale)
+    }
 }

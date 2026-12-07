@@ -1,0 +1,2 @@
+# Words exempt from banned-in-words.txt, each reviewed by ux-designer: a brand or a loan token written as its owner
+# writes it ("word<TAB>why"). Empty until an Uzbek value needs one.

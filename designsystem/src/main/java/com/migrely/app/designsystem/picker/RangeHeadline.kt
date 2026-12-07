@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.migrely.app.designsystem.format.dateForScreen
 import com.migrely.app.designsystem.layout.ownWords
 import com.migrely.app.designsystem.layout.wordsShownOnly
 
@@ -38,10 +39,14 @@ internal fun RangeHeadline(
     color: Color = DatePickerDefaults.colors().headlineContentColor
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    fun shown(millis: Long?, placeholder: String) =
-        unbroken(dateFormatter.formatDate(millis, locale) ?: placeholder)
-    fun spoken(millis: Long?) =
-        dateFormatter.formatDate(millis, locale, forContentDescription = true) ?: labels.notChosen
+
+    // Material's dates, as every screen's: Uzbek's new letters, the day kept with its month (D312 (4), (6)).
+    fun date(millis: Long?, forContentDescription: Boolean) =
+        dateFormatter.formatDate(millis, locale, forContentDescription)?.let {
+            dateForScreen(it, locale)
+        }
+    fun shown(millis: Long?, placeholder: String) = unbroken(date(millis, false) ?: placeholder)
+    fun spoken(millis: Long?) = date(millis, true) ?: labels.notChosen
     val description = String.format(
         locale,
         labels.headlineDescription,

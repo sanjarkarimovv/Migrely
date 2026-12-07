@@ -89,4 +89,25 @@ class ReportDateTimeFormatterTest {
         )
         assertEquals(Locale.forLanguageTag("es-ES") to "yMMMM", asked.last())
     }
+
+    /** The app's letters reach every date of the PDF, and its weekday initials too (BRD D312 (4)). */
+    @Test
+    fun `Given the app's letters then every formatted text and initial goes through them`() {
+        val lettered = ReportDateTimeFormatter(
+            is24HourFormat = { is24Hour },
+            letters = { text, locale -> "${locale.language}:$text" },
+            weekdayInitial = { day, _ -> day.name.take(2) },
+            bestDateTimePattern = { _, skeleton -> patterns.getValue(skeleton) }
+        )
+
+        assertEquals("En:October de 2026", lettered.formatMonth(YearMonth.of(2026, 10), Locale.US))
+        assertEquals("en:20 Oct 2026", lettered.formatDate(LocalDate.of(2026, 10, 20), Locale.US))
+        assertEquals("en:2:30\u00A0PM", lettered.formatTime(AFTERNOON, Locale.US))
+        assertEquals("WE", lettered.formatWeekdayInitial(DayOfWeek.WEDNESDAY, Locale.US))
+    }
+
+    @Test
+    fun `Given no letters then Android's own initial`() {
+        assertEquals("W", classUnderTest.formatWeekdayInitial(DayOfWeek.WEDNESDAY, Locale.US))
+    }
 }

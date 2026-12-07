@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.migrely.app.designsystem.format.capitalizedStart
+import com.migrely.app.designsystem.format.dateForScreen
 import com.migrely.app.insights.ui.R
 import com.migrely.app.insights.ui.model.InsightsCycleUiModel
 import com.migrely.app.insights.ui.model.InsightsMedicationUiModel
@@ -318,6 +319,9 @@ private fun percentText(percent: InsightsPercentUiModel): String = when (percent
 @Composable
 private fun monthName(year: Int, month: Int): String {
     val locale = LocalConfiguration.current.locales[0]
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMy"), locale)
-        .format(YearMonth.of(year, month))
+    val pattern = DateFormat.getBestDateTimePattern(locale, "MMMMy")
+    return dateForScreen(
+        DateTimeFormatter.ofPattern(pattern, locale).format(YearMonth.of(year, month)),
+        locale
+    )
 }

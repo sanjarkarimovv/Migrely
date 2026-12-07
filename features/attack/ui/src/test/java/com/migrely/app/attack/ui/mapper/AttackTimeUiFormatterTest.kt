@@ -104,4 +104,31 @@ class AttackTimeUiFormatterTest {
             formatter(deviceZone = "Europe/Berlin").formatDate(LocalDate.parse("2026-12-02"))
         )
     }
+
+    /** Uzbek's "23-oktabr" never ends a line on "23-" (BRD D312 (6), EC-L10N-70): a word joiner follows the hyphen. */
+    @Test
+    fun `Given Uzbek then every date keeps its day number with its month`() {
+        val uzbek = AttackTimeUiFormatter(
+            locale = { Locale.forLanguageTag("uz-UZ") },
+            is24HourFormat = { true },
+            deviceZone = { ZoneId.of("Asia/Tashkent") },
+            bestDateTimePattern = { _, skeleton ->
+                // Android's own Uzbek patterns (ICU 75).
+                when (skeleton) {
+                    "Hm" -> "HH:mm"
+                    "EEE" -> "EEE"
+                    "dMMM" -> "d-MMM"
+                    "EEEdMMM" -> "EEE, d-MMM"
+                    "EEEdMMMM" -> "EEE, d-MMMM"
+                    else -> "EEEE, d-MMMM"
+                }
+            }
+        )
+
+        assertEquals("Juma, 23-\u2060oktabr", uzbek.formatDay(START, "Asia/Tashkent"))
+        assertEquals("Jum, 23-\u2060okt, 14:05", uzbek.formatDateTime(START, "Asia/Tashkent"))
+        assertEquals("Jum, 23-\u2060oktabr", uzbek.formatDate(LocalDate.of(2026, 10, 23)))
+        // Saturday: Android writes "Shan", the new alphabet "\u015Ean" (D312 (4)).
+        assertEquals("\u015Ean, 24-\u2060oktabr", uzbek.formatDate(LocalDate.of(2026, 10, 24)))
+    }
 }

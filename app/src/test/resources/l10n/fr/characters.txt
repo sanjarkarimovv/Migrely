@@ -1,0 +1,11 @@
+# French (values-fr): every character a value may hold (BRD D312 (4), change add-uzbek-localization
+# design D2). Built 2026-12-07 from today's values, plus A-Z, a-z, 0-9 and the other case of each letter found;
+# ux-designer reviews it. Each entry is one character, or U+XXXX for a space, a control or "#". Every entry
+# must also be in both brand fonts (a line feed, U+000A, is never drawn).
+A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+a b c d e f g h i j k l m n o p q r s t u v w x y z
+À Ç È É Ê Î Ô Ù Û Œ
+à ç è é ê î ô ù û œ
+0 1 2 3 4 5 6 7 8 9
+$ % ( ) + , - . / : ; < > ? « · » – — ’
+U+000A U+0020 U+00A0

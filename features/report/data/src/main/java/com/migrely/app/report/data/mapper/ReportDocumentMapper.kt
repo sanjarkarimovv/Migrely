@@ -26,7 +26,6 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.TextStyle
 import java.util.Locale
 
 /** At most this many pages; a longer attacks table keeps its latest rows, and the notes theirs (EC-REP-02, D84). */
@@ -185,7 +184,7 @@ class ReportDocumentMapper(private val reportDateTimeFormatter: ReportDateTimeFo
         private fun heatMap(report: ReportDomainModel, firstDay: DayOfWeek) =
             ReportBlockDataModel.HeatMap(
                 weekdays = (0 until DAYS_PER_WEEK).map {
-                    firstDay.plus(it.toLong()).getDisplayName(TextStyle.NARROW, locale)
+                    reportDateTimeFormatter.formatWeekdayInitial(firstDay.plus(it.toLong()), locale)
                 },
                 months = report.months.map { month ->
                     ReportHeatMonthDataModel(
