@@ -28,6 +28,6 @@ object MigrelyDateFormat {
 
     private fun format(date: LocalDate, skeleton: String, locale: Locale): String {
         val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
-        return keepDayWithMonth(date.format(DateTimeFormatter.ofPattern(pattern, locale)))
+        return dateForScreen(date.format(DateTimeFormatter.ofPattern(pattern, locale)), locale)
     }
 }

@@ -73,5 +73,8 @@ class MigrelyDateFormatTest {
         )
 
         forms.forEach { assertTrue(it, "7-\u2060dek" in it) }
+        // Monday: Android writes "Dush" and "dushanba", the new alphabet "Du\u015F" (D312 (4)).
+        assertTrue(forms[0], forms[0].startsWith("Du\u015F"))
+        assertTrue(forms[1], forms[1].lowercase(uzbek).startsWith("du\u015Fanba"))
     }
 }
