@@ -120,10 +120,11 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
   fails on an old letter outside a reviewed exception list; the completeness check treats the file as overrides.
   Verify: gate green; control: delete one override, gate red naming it; on device a switch that is off is read "Öçiq"
   (EC-L10N-89).
-  Done 2026-12-07 (4414a79e): 113 overrides from ux's `uz_new`; LibraryUzbekStringsTest over the merged release
-  values-uz: 0 old-letter library strings, one reviewed exception (`abc_menu_shift_shortcut_label`); control c25
-  (one override removed) red naming it. Device: the installed debug APK holds `state_off` uz "Öçiq" (aapt2 on the
-  pulled base.apk); TalkBack reading it is left to the walk (5.2), uiautomator shows no state description.
+  Done 2026-12-07 (4414a79e): 112 overridden values in 111 resources plus 1 keep, from ux's `uz_new`;
+  LibraryUzbekStringsTest over the merged release values-uz: 0 old-letter library strings, one reviewed exception
+  (`abc_menu_shift_shortcut_label`); control c25 (one override removed) red naming it. Device: the installed debug
+  APK holds `state_off` uz "Öçiq" (aapt2 on the pulled base.apk); TalkBack reading it is left to the walk (5.2),
+  uiautomator shows no state description.
 - [x] 3.9 Duplicate check (design D11): a pure check-key function in domain (NFC, apostrophe signs as one; for the uz
   app also ö/ğ/ş/ç = oʻ/gʻ/sh/ch, İ/ı = i, apostrophes dropped), used by `AddCustomTagUseCase` and
   `SaveMedicationUseCase` after the exact lookup; stored `name` and `name_key` untouched. Tests: every EC-L10N-91 row,
@@ -154,7 +155,7 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
 - [x] 3.13 Gate stem scans (design D11): `l10n/uz/banned-stems.tsv` from medical-glossary decision (b) and its other
   keys, the monitoring words in every value, legal's lifetime words in subscription keys; reviewed exceptions. Verify:
   gate green on the Uzbek values; one planted stem per group red then reverted, logged (EC-L10N-98).
-  Done 2026-12-07 (5e450233): `l10n/uz/banned-stems.tsv`, 132 rules in 12 groups, gate check 14 (StemRule,
+  Done 2026-12-07 (5e450233): `l10n/uz/banned-stems.tsv`, 133 rules in 12 groups, gate check 14 (StemRule,
   BannedStemsTest 6); 0 hits on the shipped values with one reviewed exception ("xaridlar topilmadi" in two
   subscription keys, only that verb form, lead decision 2026-12-07, 8ba58beb). One planted value per group,
   c34-c45, all red naming the group; c46 "Topilmalar" in an Insights key and c47 in an excepted key both red
