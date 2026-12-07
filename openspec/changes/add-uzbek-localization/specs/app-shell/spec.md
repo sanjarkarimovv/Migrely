@@ -103,7 +103,21 @@ read as before (BRD EC-L10N-34, EC-L10N-70, D304 (5), D312 (6)).
 - **THEN** the screen shows "payşanba", "çorşanba", "Duş", "Çor" and the initials Ç and Ş, months are unchanged, a
   second conversion changes nothing, and other languages are byte for byte unchanged (EC-L10N-83)
 
+#### Scenario: Uzbek numbers and the 12-hour clock
+- **WHEN** an Uzbek phone formats 1234.5 and, with the 12-hour setting, 14:30, on Android 8.0 and Android 16
+- **THEN** the bytes are recorded: a no-break space U+00A0 groups the number; a U+202F before "TK" shows as a system
+  space, never an empty box (EC-L10N-93)
+
+#### Scenario: A city away from home
+- **WHEN** the app is Uzbek and an attack logged in Tashkent's zone is shown on a phone in another zone
+- **THEN** the label reads "(Tashkent)" from the zone's id, as in every language, untouched by the converter; a
+  localised city name is later (EC-L10N-100)
+
 #### Scenario: Android's date picker
 - **WHEN** the date picker opens in Uzbek
 - **THEN** Migrely's own headline is in the new letters, and an old letter in the weekday row, month header or a time
   zone name that Android draws is recorded as S4 (EC-L10N-86)
+
+#### Scenario: A capital new letter
+- **WHEN** an Uzbek date that opens a line starts with ç, ş, ğ, ö or i, also on a phone whose language is Turkish
+- **THEN** it starts with Ç, Ş, Ğ, Ö or I, never the Turkish İ (EC-L10N-95)

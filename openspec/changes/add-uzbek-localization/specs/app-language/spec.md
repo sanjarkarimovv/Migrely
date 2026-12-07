@@ -272,6 +272,11 @@ alphabet of Law OʻRQ-1184: a–z, A–Z, Ö ö, Ğ ğ, Ş ş, Ç ç in NFC, the
 - **WHEN** an Uzbek title in Fraunces and an Uzbek label in Figtree show Ö, Ğ, Ş, Ç, their small letters and ’
 - **THEN** each is drawn in that font, with no fallback glyph and no empty box (EC-L10N-66)
 
+#### Scenario: A sign the fonts lack in typed text
+- **WHEN** a typed trigger holds U+02BB and a note holds U+02BC, on Android 8.0 and Android 16
+- **THEN** Android draws them from a system font in chips, History, Attack details and the PDF, with no empty box, and
+  the gate is not involved because the text is the user's (EC-L10N-93)
+
 #### Scenario: A character that comes from Android's date data
 - **WHEN** after the old-to-new conversion a date, weekday or zone name formatted by Android still holds a character
   outside the Uzbek set
@@ -307,13 +312,18 @@ EC-L10N-68, EC-L10N-70, D181, D312 (5), (6)).
 
 ### Requirement: Uzbek health and safety words say what the English says
 Every Uzbek health or safety sentence SHALL carry the meaning of its English source and add no claim, time frame or
-number. The emergency line SHALL keep the shape "your local emergency number"; a number such as 103 or 112 SHALL appear
-only if `medical-reviewer` adds it. `medical-reviewer` SHALL pass every such key before release, and a key changed later
+number. The emergency line SHALL say "tez yordam raqami" with no digits and no "mahalliy"; "Not a medical device"
+SHALL be "tibbiy jihoz emas". `medical-reviewer` SHALL pass every such key before release, and a key changed later
 SHALL pass again (BRD EC-L10N-80, D95, D171, D309 (6), D312 (8), (9)).
 
 #### Scenario: Warning signs in Uzbek
 - **WHEN** the app is Uzbek and the Warning signs page is opened
-- **THEN** it lists the same emergency and urgent signs as English, in the same order, with the same two tiers
+- **THEN** it lists the same emergency and urgent signs as English, in the same order, with the same two tiers, and
+  says "… tez yordam raqamiga qönğiroq qiling" without 103 or 112
+
+#### Scenario: Not a medical device in Uzbek
+- **WHEN** Settings › About or onboarding says what Migrely is not
+- **THEN** it uses "tibbiy jihoz emas" and "Taşxis" forms, never "tibbiy buyum"
 
 #### Scenario: A migraine and a seizure
 - **WHEN** an Uzbek string names a migraine attack
@@ -378,24 +388,58 @@ When the phone has no Uzbek text-to-speech voice, the voice TalkBack uses SHALL 
 - **WHEN** the phone is in Uzbek and TalkBack moves through home, attack mode and Log medication
 - **THEN** every control's name, state and hint is the Uzbek text, and none is English
 
+#### Scenario: Marks and the joiner read aloud
+- **WHEN** TalkBack reads "Özbekça" in the Language list, "ma’lumot" and a date "7-dekabr" on API 26 and 36
+- **THEN** "Özbekça" carries a `LocaleSpan` uz, ’ is read as part of the word and never as "apostrophe", the joiner is
+  silent, and what TalkBack actually says is recorded (EC-L10N-97)
+
 #### Scenario: No Uzbek voice
 - **WHEN** Google's text-to-speech has no Uzbek voice, as its TalkBack language list showed on 2026-12-07
 - **THEN** QA records which voice reads the Uzbek text, and the BRD keeps it as a known limit (EC-L10N-72)
 
-### Requirement: Uzbek in typed names and after an update
-Names typed in either Uzbek alphabet SHALL be saved and shown as typed; two spellings SHALL make two names, as "Cafe" and
-"Café" do. "DELETE" SHALL stay ASCII. Updating from 1.7.x on an Uzbek phone SHALL show Uzbek at the first opening
-with entries, settings, the PDF language pick and planned reminders unchanged and no migration (BRD EC-L10N-75,
-EC-L10N-77, D304 (6), D312 (14)).
+### Requirement: Uzbek in typed names, exports and updates
+Typed names SHALL be saved and shown as typed. The duplicate check SHALL compare a check key, never rewrite a name or
+its stored key: apostrophe signs count as one in every language; in the Uzbek app ö, ğ, ş, ç also equal oʻ, gʻ, sh, ch
+and apostrophes drop. The converter SHALL never touch typed text. CSV and JSON SHALL keep Uzbek letters, and an update
+SHALL need no migration (BRD EC-L10N-75, EC-L10N-77, EC-L10N-91, EC-L10N-92, EC-L10N-94, EC-L10N-96, D312 (14), (17)).
 
-#### Scenario: Two spellings
-- **WHEN** the person has the trigger "O'zbek choyi" in the old spelling and adds "Özbek çoyi"
-- **THEN** they are two triggers, each shown as typed; folding the two spellings is a later decision (EC-L10N-75)
+#### Scenario: Two spellings in the Uzbek app
+- **WHEN** the app is Uzbek, the trigger "Oʻzbek choyi" exists, and the person adds "Özbek çoyi", "O'zbek choyi",
+  "Ozbek choyi", the same words with Gboard's U+02BB, or a pasted decomposed form
+- **THEN** the existing trigger is selected, its name unchanged, and no new trigger is made (EC-L10N-75, EC-L10N-91)
 
-#### Scenario: A decomposed name typed
-- **WHEN** a keyboard sends "Özbek" with a combining diaeresis
-- **THEN** it is saved and shown as typed, and may be a second name beside the precomposed one, as in D304 (6)
-  (EC-L10N-84)
+#### Scenario: A medication typed in the other spelling
+- **WHEN** the app is Uzbek, the medication "Og'riq dori" exists and the person saves
+  "Oğriq dori"
+- **THEN** the existing name is reported as a duplicate, as an exact match is
+
+#### Scenario: German keeps its letters apart
+- **WHEN** the app is German, "schön" exists and the person adds "schon", or adds "Bob’s" where "Bob's" exists
+- **THEN** "schon" is a second trigger, and "Bob’s" selects "Bob's", because only apostrophe signs fold outside Uzbek
+
+#### Scenario: No rewrite and no migration
+- **WHEN** 1.8.0 opens a diary with "O'zbek choyi" and "Özbek çoyi" made before it, or imports them from a JSON file
+- **THEN** both stay as two names with their stored keys, a recorded limit (EC-L10N-91)
+
+#### Scenario: The converter leaves typed words alone
+- **WHEN** a note, a trigger and a medication name hold "Shokolad", "Choy" and "o'z" and show in a History row,
+  Attack details, a notification and the PDF in Uzbek
+- **THEN** each shows exactly as typed, and only formatted dates are converted (EC-L10N-92)
+
+#### Scenario: Names starting with a new letter
+- **WHEN** custom triggers "Şamol", "Anor" and "Zarb" are listed
+- **THEN** "Şamol" may stand after "Zarb", because the list sorts by SQLite's ASCII-only NOCASE, as German Ä Ö Ü do; a
+  recorded S4 limit (EC-L10N-94)
+
+#### Scenario: Export and backup
+- **WHEN** the CSV is opened in a spreadsheet and the JSON is exported and imported with names holding Ö Ğ Ş Ç ’,
+  U+02BB and a decomposed ö
+- **THEN** the CSV shows the letters (UTF-8 with a BOM, ";" on an Uzbek system) and the JSON keeps every name byte for
+  byte (EC-L10N-96)
+
+#### Scenario: Restored on an older version
+- **WHEN** Android's backup restores the "uz" pick to Migrely 1.7.0
+- **THEN** 1.7.0 reads it as "Match the phone" and no PDF pick, shows English and does not crash (EC-L10N-96)
 
 #### Scenario: The delete keyword in Uzbek
 - **WHEN** the app is Uzbek and the person opens Delete all data
@@ -433,3 +477,54 @@ Uzbek on every install (BRD EC-L10N-81, EC-L10N-82, D309 (8), D310 (4), D312 (12
 #### Scenario: Permissions of the 1.8.0 build
 - **WHEN** `./gradlew :app:checkReleasePermissions` runs on this change
 - **THEN** it passes with the same permissions as 1.7.0, and the merged manifest has no INTERNET
+
+### Requirement: Words from Android and libraries in Uzbek
+Text Android or a library puts on an Uzbek screen SHALL be in the new letters where Migrely can supply it: dates pass
+the converter, and library strings with old letters SHALL be overridden in the app's `values-uz`. The gate SHALL fail on
+an old letter in the merged release `values-uz`. What Migrely cannot reach SHALL be recorded as a limit (BRD
+EC-L10N-86, EC-L10N-88, EC-L10N-89, EC-L10N-90, D312 (17)).
+
+#### Scenario: A switch read by TalkBack
+- **WHEN** the app is Uzbek and TalkBack focuses a switch that is off, or a snackbar's dismiss action
+- **THEN** it says "Öçiq" or the new-letter dismiss word from the app's override, not the library's "Oʻchiq"
+  (EC-L10N-89)
+
+#### Scenario: A library upgrade adds an old-letter string
+- **WHEN** a dependency update brings a new values-uz string written with sh, ch or oʻ
+- **THEN** the gate fails on the merged release resources and names it, until it is overridden or listed as reviewed
+  (EC-L10N-89)
+
+#### Scenario: The old-letter scan
+- **WHEN** QA dumps every Uzbek screen state and removes the user's own text
+- **THEN** no sh, ch, oʻ or gʻ (with any apostrophe) remains, and a planted old-letter string is found (EC-L10N-88)
+
+#### Scenario: Screens Migrely does not draw
+- **WHEN** the notification permission dialog, the share sheet, Google Play's purchase or review sheet, Android's App
+  language page or TalkBack's own frame shows in Uzbek
+- **THEN** it may use the 1995 letters; this is recorded as a limit, not a defect (EC-L10N-90)
+
+### Requirement: Uzbek banned words in the gate
+The gate SHALL scan Uzbek values for banned stems by key scope: medical-reviewer's overuse, diagnosis and claim stems,
+the monitoring words in every value, and legal's lifetime words in subscription keys. It SHALL match after NFC, with
+apostrophe signs as one and case ignored, at the start of a word, allow only reviewed exceptions, and have a planted
+control per group (BRD EC-L10N-98, D151, D312 (8), (17)).
+
+#### Scenario: A limit word in an overuse key
+- **WHEN** an Uzbek overuse or indicator value holds "çegara", "me'yori" written with any apostrophe, or "15 kungaça"
+- **THEN** the gate fails and names the key, the stem and its source (EC-L10N-98)
+
+#### Scenario: Monitoring anywhere
+- **WHEN** any Uzbek value says "kuzatuv", "nazorat qiladi" or "kuzatib boradi"
+- **THEN** the gate fails
+
+#### Scenario: Lifetime in a subscription key
+- **WHEN** an Uzbek subscription value holds "umrbod", "abadiy" or "mangu"
+- **THEN** the gate fails
+
+#### Scenario: A reviewed exception
+- **WHEN** an overuse value holds "va undan köp", or `settings_about_doctor` holds "Töxtatiş"
+- **THEN** the gate passes, because both are on the reviewed list
+
+#### Scenario: Each scan can fail
+- **WHEN** a test plants one banned stem per group in a copy of the Uzbek values
+- **THEN** each group's scan fails, and passes again without it

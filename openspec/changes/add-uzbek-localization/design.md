@@ -126,8 +126,8 @@ ux defines the Uzbek abbreviations (for example "daq." and "soat") for the gate'
 | doctor report | Şifokor uçun hisobot | never "tibbiy hisobot" or "şifokor xulosasi" (D309 (6)) |
 | period (menstruation) / this period (dates) | hayz / shu sanalar | never mixed |
 | 15 or more migraine days | 15 kun va undan köp | never "surunkali" |
-| Not a diagnosis / Not a medical device | Tashxis emas / tibbiy buyum emas | legal and medical settle the second |
-| your local emergency number | mahalliy tez yordam raqami | 103 or 112 only if medical adds it |
+| Not a diagnosis / Not a medical device | Taşxis emas / tibbiy jihoz emas | decided: legal, Resolution 738 (not "tibbiy buyum") |
+| your local emergency number | tez yordam raqami | decided (medical (a), lead): no digits, no "mahalliy" |
 | overuse banned words | çegara, xavfsiz, ruxsat etilgan, me’yor, maksimum, limit | medical completes the list |
 
 ### D7. Reviews and the owner's read
@@ -141,11 +141,11 @@ blocking. T31 stays open.
 
 ### D8. Onboarding Language row
 
-On step 1, above the disclaimer or where ux places it: a row with the globe icon (D310) and the current value, opening
-the designsystem language dialog already used by Settings. The pick goes through the same use case as Settings, so
+ux U6 (`docs/ux/180-uzbek.md`): a full-width row at the top of step 1, between the step header and the question, with
+the globe icon (D310) and the current value, opening the designsystem language dialog already used by Settings. The pick goes through the same use case as Settings, so
 Android 13+ `LocaleManager` and Android 8–12 storage behave the same; the activity recreates, the step and answers are
-restored (onboarding state already survives recreation). New strings: the row's label only if Settings' key cannot be
-shared across modules; then one key in six languages. Layers: no new domain logic; presentation gets the current
+restored (onboarding state already survives recreation). New string: `onboarding_language` in six languages, because the
+onboarding module cannot read `settings_language`. Layers: no new domain logic; presentation gets the current
 language and a pick action; UI the row; app wiring passes the settings use cases to onboarding.
 
 ### D9. PR order and cut
@@ -166,6 +166,22 @@ The diff reaches every screen's text in Uzbek, the resolver, the gate, the picke
 scanner in Uzbek on every state with a control; safety paths, attack mode, paywall and PDF at 200% portrait and
 landscape; one short API 26 walk in Uzbek; uz-Cyrl-UZ and ru-RU phones (EC-L10N-64, 65); onboarding row; TalkBack voice
 recorded; `:app:checkReleasePermissions`; bundle size against 1.7.0.
+
+### D11. New-alphabet edge sweep (BRD D312 (17))
+
+Full evidence with file:line: `reports/2026-12-07-t98-uzbek-edge-sweep.md`.
+
+| Path | Decision | Where |
+|---|---|---|
+| Library strings (M3, AndroidX) in 1995 spelling: 111 of 222 | override all in `app/src/main/res/values-uz/library_overrides.xml`, text from `UzbekLetters.of`, ux reviews, `tools:ignore="PrivateResource"`; gate over the merged release values-uz | task 3.8 |
+| Duplicate check | after the exact `name_key` lookup, compare check keys of the new and every existing name of that kind (active and archived); NFC and apostrophe signs as one everywhere; in the uz app also ö/ğ/ş/ç = oʻ/gʻ/sh/ch, İ/ı = i, apostrophes dropped; never rewrite, no migration; the app language comes from the same resolved locale as the screens | `AddCustomTagUseCase`, `SaveMedicationUseCase` (domain; a pure `NameCheckKey` in domain with tests); task 3.9 |
+| Converter and typed text | `UzbekLetters.of` only on formatter output; guard test lists its callers | task 3.10 |
+| Case mapping | already right (titlecase/uppercase with the uz locale); add rows | task 3.11 |
+| CSV / JSON | already UTF-8 (CSV with BOM); add a round-trip test | task 3.12 |
+| Banned stems | `l10n/uz/banned-stems.tsv` (key glob, stem, source) + one gate test, planted control per group | task 3.13 |
+| Device checks | glyph fallback for U+02BB/U+02BC in typed text, U+00A0/U+202F bytes, CSV in a spreadsheet, TalkBack marks, old-letter scanner | task 5.4 |
+| Sorting | later: SQLite NOCASE is ASCII-only, as for de/es/pt/fr today; the law's order needs a rule collator | task 7.7 (S4 issue) |
+| System UI, DatePicker weekday names, zone city labels | limits | EC-L10N-86, 90, 100 |
 
 ## Risks / Trade-offs
 

@@ -67,3 +67,8 @@ Uzbek's set and the no-break space (BRD D309 (5), D312 (4), EC-REP-19, EC-REP-20
 - **THEN** every fixed word is Uzbek, dates and times use the Uzbek locale, columns stay inside the page, no word is cut,
   every character of the Uzbek set has a glyph in `Typeface.DEFAULT` and its bold, weekdays are in the new letters
   ("payşanba"), and the note stays as typed (EC-L10N-74, EC-L10N-83)
+
+#### Scenario: An Uzbek PDF from another app language, and the reverse
+- **WHEN** the app is German and the report language is Uzbek, then the app is Uzbek and the report language English
+- **THEN** the first PDF's weekdays are in the new letters, and the second is English with nothing converted
+  (EC-L10N-99)
