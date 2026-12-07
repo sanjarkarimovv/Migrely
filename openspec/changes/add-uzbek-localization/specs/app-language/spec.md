@@ -1,0 +1,404 @@
+# app-language
+
+## MODIFIED Requirements
+
+### Requirement: The app's languages
+The app SHALL show every word of its own in English, German, Spanish, Portuguese, French or Latin Uzbek on every screen,
+dialog, message, notification and content description; the shared message's text and subject SHALL stay English. The
+static shortcut SHALL follow where Android picks the language. Typed words SHALL stay as typed. No other language or
+script and no right-to-left layout SHALL be added (BRD EC-L10N-01, EC-L10N-22, EC-L10N-25, EC-L10N-63, D195, D304,
+D312).
+
+#### Scenario: A phone in German
+- **WHEN** the phone's language is German (Germany) and Migrely is opened
+- **THEN** home, attack mode, History, Insights, Settings, the paywall and every other screen show German words
+
+#### Scenario: A phone in Spanish, Portuguese or French
+- **WHEN** the phone's language is Spanish (Mexico), Portuguese (Brazil) or French (France) and Migrely is opened
+- **THEN** home, attack mode, History, Insights, Settings, the paywall, Warning signs and every other screen show words in
+  that language, and none is English
+
+#### Scenario: The launcher shortcut with German first
+- **WHEN** the phone's list is German (Germany), Spanish (Spain), Portuguese (Brazil) or French (France) alone and the
+  app icon is long-pressed
+- **THEN** the shortcut label is in that language
+
+#### Scenario: The launcher shortcut after another language
+- **WHEN** the phone's list is Turkish (Turkey) then German (Germany) or Spanish (Spain), or Russian (Russia) then
+  German (Germany)
+- **THEN** the app is in the second language and the static shortcut label may be English, because Android picks it from
+  every language its libraries ship; this is recorded as a known limit, not a pass (seen in 8.2 on 2026-11-23 for
+  `[tr-TR, de-DE]`)
+
+#### Scenario: Sharing Migrely from the German app
+- **WHEN** the app is German, Spanish, Portuguese or French and the person taps "Share Migrely"
+- **THEN** the chooser title, the row and any message are in the app's language, while the shared text and subject stay
+  English, one message in one language (D195 (20) (a))
+
+#### Scenario: The person's own words
+- **WHEN** the app is in German or Spanish and a migraine has a note, a trigger and a medication typed in English
+- **THEN** they show exactly as typed
+
+#### Scenario: A phone in another language
+- **WHEN** the phone's language is Russian, Italian or Hebrew with none of English, German, Spanish, Portuguese, French
+  or Uzbek in its list
+- **THEN** the app is English, dates follow D117 and the layout stays left to right, as before
+
+#### Scenario: A phone in Uzbek
+- **WHEN** the phone's language is Uzbek (Uzbekistan) in Latin script, on Android 8 or Android 16
+- **THEN** home, attack mode, History, Insights, Settings, the paywall, Warning signs, notifications, channel names and the
+  static shortcut show Uzbek words, and none is English (EC-L10N-63)
+
+### Requirement: One rule picks the app's language
+The app's language SHALL be the first in the phone's list that the app supports (en, de, es, pt, fr, uz; Uzbek only in
+Latin or no script). When not English, the formatting locale SHALL be that locale, region kept; one with no region SHALL
+take country and first weekday from the next listed locale that has one; else D117 applies. Screens, notifications and
+channel names SHALL follow it (BRD EC-L10N-04, EC-L10N-31, EC-L10N-62, EC-L10N-64, D117, D195, D304, D310, D312).
+
+#### Scenario: German first
+- **WHEN** the phone's list is German (Germany), German (Austria) or German (Switzerland) alone
+- **THEN** the app is German, with dates in that locale
+
+#### Scenario: German after an unsupported language
+- **WHEN** the phone's list is Russian (Russia), then German (Germany)
+- **THEN** the app is German, with dates in German (Germany)
+
+#### Scenario: English before German
+- **WHEN** the phone's list is Russian (Russia), English (United States), then German (Germany) or French (France)
+- **THEN** the app is English with dates in English (Russia), as before, and its notifications are English too
+
+#### Scenario: English with a German region
+- **WHEN** the phone's language is English (Germany)
+- **THEN** the app is English with dates in English (Germany), as before
+
+#### Scenario: Spanish with its region
+- **WHEN** the phone's list is Spanish (Mexico) alone
+- **THEN** the app is Spanish, its dates and numbers are Mexican, and a decimal reads like "2.5"
+
+#### Scenario: Portuguese of Portugal
+- **WHEN** the phone's list is Portuguese (Portugal) alone
+- **THEN** the app shows the Brazilian Portuguese text with dates and numbers of Portugal
+
+#### Scenario: French of Canada
+- **WHEN** the phone's list is French (Canada) alone
+- **THEN** the app shows the French text with dates and numbers of Canada
+
+#### Scenario: An unsupported language first
+- **WHEN** the phone's list is Catalan (Spain), then Spanish (Spain)
+- **THEN** the app is Spanish with dates of Spain, because Catalan is not supported
+
+#### Scenario: A first language with no region
+- **WHEN** the phone's list is French with no region, then English (United States), and "Match the phone" is chosen
+- **THEN** the app is French with the formats of fr-US, and the week starts on Sunday (EC-L10N-62)
+
+#### Scenario: Uzbek in Latin script
+- **WHEN** the phone's list is uz, uz-UZ or uz-Latn-UZ alone
+- **THEN** the app is Uzbek, dates read like "7-dekabr", a decimal reads "2,5", the week starts on Monday and the 12- or
+  24-hour form is the phone's (EC-L10N-63)
+
+#### Scenario: Uzbek in Cyrillic or Arabic script
+- **WHEN** the phone's list is uz-Cyrl-UZ, uz-Arab-AF or uz-AF alone, or uz-Cyrl-UZ then German (Germany)
+- **THEN** Uzbek is skipped as Android's resources skip it: the first list is English with dates in English (Uzbekistan
+  or Afghanistan), the second is German, and no screen shows English words with Cyrillic dates (EC-L10N-64)
+
+#### Scenario: A phone in Russian in Uzbekistan
+- **WHEN** the phone's list is Russian (Russia) alone, then Russian (Russia) and Uzbek (Uzbekistan), then Russian
+  (Russia), English (United States) and Uzbek (Uzbekistan)
+- **THEN** the app is English (en-RU), Uzbek, and English, in that order; Russian is not added (EC-L10N-65)
+
+### Requirement: The system's app language on Android 13 and newer
+On Android 13 and newer the app SHALL offer English, Deutsch, Español, Português, Français and Uzbek in the system's "App
+language" setting, and that choice SHALL win over the phone's language. It SHALL be the same choice as Settings ›
+Language. On Android 8 to 12 the app SHALL follow the phone's language unless a language was chosen in Settings (BRD
+EC-L10N-05, EC-L10N-31, D195, D304, D310, D312).
+
+#### Scenario: German for Migrely on an English phone
+- **WHEN** on Android 13 or newer the phone is in English and Deutsch or Español is chosen for Migrely in the system
+  settings
+- **THEN** Migrely is in that language and other apps stay English
+
+#### Scenario: English for Migrely on a German phone
+- **WHEN** on Android 13 or newer the phone is in German or French and English is chosen for Migrely
+- **THEN** Migrely is English, with dates in that English locale
+
+#### Scenario: The list offered
+- **WHEN** the system's "App language" page for Migrely is opened
+- **THEN** it lists English, Deutsch, Español, Português, Français and Uzbek, by Android's own names, and no other
+  language
+
+#### Scenario: Android 8 to 12
+- **WHEN** the phone runs Android 8 to 12 in German or Portuguese and Settings › Language is "Match the phone"
+- **THEN** Migrely is in that language, and switching the phone to English switches Migrely to English
+
+#### Scenario: The system setting shows in Settings
+- **WHEN** Español was chosen in the system's "App language" page and Migrely's Settings is opened
+- **THEN** the Language row says Español (EC-L10N-48)
+
+### Requirement: Plurals follow each language's rules
+Every plural SHALL have "one", "many" and "other" values in Spanish, Portuguese and French, "many" equal to
+"other", and only "one" and "other" in Uzbek. Its "one" value SHALL keep the number and read correctly for 0 and 1 where the language puts 0 there. Android's own plural rules for the formatting locale SHALL
+choose the form (BRD EC-L10N-33, EC-L10N-69, D304 (8), D312 (5)).
+
+#### Scenario: Zero days in French
+- **WHEN** the app is French and a count of days is 0
+- **THEN** the "one" form is shown and reads correctly, such as "0 jour"
+
+#### Scenario: Zero in Portuguese on a phone of Portugal
+- **WHEN** the app is Portuguese on a phone in Portuguese (Portugal) and a count is 0
+- **THEN** Android picks the "other" form, and it reads correctly
+
+#### Scenario: A many value that differs
+- **WHEN** a Portuguese "many" value is not byte for byte its "other" value
+- **THEN** the gate fails
+
+#### Scenario: Many on an old phone
+- **WHEN** a count would take "many" and the phone's plural rules do not know "many"
+- **THEN** Android shows "other", which reads correctly
+
+#### Scenario: Counts in Uzbek
+- **WHEN** the app is Uzbek and a count of days is 0, 1, 3 or 21
+- **THEN** it reads "0 kun", "1 kun", "3 kun" and "21 kun": the noun stays singular after a number, and the "one" form
+  shows the number too (EC-L10N-69)
+
+#### Scenario: An Uzbek plural with another form
+- **WHEN** an Uzbek plural has a "few" or "many" value, or lacks "one" or "other", or its "one" drops the number
+- **THEN** the gate fails and names the plural (EC-L10N-69)
+
+### Requirement: Each language ships whole or not at all
+A language SHALL enter a release only when every string has its value, `ux-designer` passed its copy,
+`medical-reviewer` passed every health and safety key and `legal-finance-analyst` passed every subscription and privacy
+key. Uzbek's PDF texts SHALL ship with it or not at all. A language without them SHALL leave the release whole, its folders,
+`locales_config`, `APP_LANGUAGES` and `localeFilters` entries and list names, while the others ship (BRD EC-L10N-37,
+EC-L10N-76, D304 (4), D312 (13)).
+
+#### Scenario: Medical review misses the cut
+- **WHEN** on 2026-12-30 one French safety key still has no `medical-reviewer` PASS, and Spanish and Portuguese have all
+  their passes
+- **THEN** 1.5.0 ships Spanish and Portuguese, French is absent from the APK and the system's language list, its listing
+  is not published, and French goes to the next growth release
+
+#### Scenario: Never English safety text in a translated app
+- **WHEN** a build would show a Spanish screen with an English Warning signs line, because one key has no Spanish value
+- **THEN** the gate fails, so no such build is made
+
+#### Scenario: A language removed late
+- **WHEN** a language is taken out of a release branch
+- **THEN** one commit removes its folders, its `locales_config` line and its `APP_LANGUAGES` code, and the gate passes
+  with the remaining languages
+
+#### Scenario: Uzbek misses the 1.8.0 cut
+- **WHEN** at the 1.8.0 cut one Uzbek safety key still has no `medical-reviewer` PASS
+- **THEN** one commit removes Uzbek with its PDF texts and its names in Settings › Language and "PDF language", the
+  listing's languages line is not changed, Uzbek goes to the next weekly release, and the onboarding Language row may
+  still ship (EC-L10N-76)
+
+### Requirement: Choosing the language in Settings
+Settings › Language SHALL open a single choice of "Match the phone" and English, Deutsch, Español, Français, Oʻzbekcha and
+Português (Brasil), each name in its own language and marked with its own language for screen readers. A pick SHALL apply at once and keep the screen's
+state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC-L10N-47, EC-L10N-50, EC-L10N-52, EC-L10N-73, D312).
+
+#### Scenario: German on Android 13 or newer
+- **WHEN** the user picks Deutsch
+- **THEN** Migrely recreates in German, the system's "App language" page for Migrely shows Deutsch, and Settings stays
+  open (EC-L10N-47)
+
+#### Scenario: Back to the phone's language
+- **WHEN** the user picks "Match the phone" on a French phone
+- **THEN** Migrely follows the phone again and is French (EC-L10N-50)
+
+#### Scenario: Focus after the change
+- **WHEN** a TalkBack or keyboard user picks Deutsch
+- **THEN** after the recreation focus is on the Language row, which says Deutsch; Cancel in the dialog changes nothing
+
+#### Scenario: Found in a language one cannot read
+- **WHEN** the app is in a language the person cannot read
+- **THEN** the Language row is found by its globe icon under Theme, and every option is written in its own language
+
+#### Scenario: During an attack
+- **WHEN** an attack is in progress and the user picks Español
+- **THEN** attack mode comes back in Spanish with the same start, pain, medications and running timer (EC-L10N-52)
+
+#### Scenario: Accessible list
+- **WHEN** TalkBack, a keyboard, 200% font, landscape or Android 8.0 is used
+- **THEN** each name carries a `LocaleSpan` of its own language, and the language it is spoken in depends on the screen
+  reader (TalkBack 16 uses the app's voice, a known limit); "selected" is on the current one, the list scrolls, no name
+  is cut, and Tab and Enter pick (EC-L10N-59)
+
+#### Scenario: A pick that cannot be saved
+- **WHEN** on Android 8 to 12 storage is full when the user picks a language, or the user taps twice quickly
+- **THEN** "Couldn't save" shows and the language stays; a double tap makes one change (EC-L10N-60)
+
+#### Scenario: Uzbek on a phone in Russian
+- **WHEN** on a phone in Russian (Russia) with Android 10 or Android 14 the user picks Oʻzbekcha
+- **THEN** Migrely is Uzbek with the formats of uz-RU, its week starting on Monday, and stays Uzbek after a process death
+  (EC-L10N-65)
+
+#### Scenario: Where Uzbek stands in the list
+- **WHEN** the Language dialog opens in any app language
+- **THEN** Oʻzbekcha stands after Français and before Português (Brasil), written as the alphabet decision spells it and
+  marked as Uzbek for screen readers (EC-L10N-73)
+
+## ADDED Requirements
+
+### Requirement: Every character is in its language's set and the brand fonts
+Each translated language SHALL have one reviewed character set. Every character of every value in that language SHALL be
+in its set and in the cmap of both Fraunces and Figtree, or the gate SHALL fail and name the key, the character and its
+code point. Uzbek's set SHALL follow the alphabet decision (D312 (4)) and hold one apostrophe form per letter, never a
+look-alike (BRD EC-L10N-66, EC-L10N-67, D304 (9), D312 (4)).
+
+#### Scenario: A look-alike apostrophe in Uzbek
+- **WHEN** an Uzbek value writes the oʻ or gʻ letter or the tutuq belgisi with an apostrophe-like character the alphabet
+  decision did not choose, such as a plain `'`, an escaped `\'`, a backtick, ´ or ′
+- **THEN** the gate fails and names the key, the character and its code point (EC-L10N-66)
+
+#### Scenario: A letter the brand fonts lack
+- **WHEN** a value of any language holds a character that Fraunces or Figtree does not map, such as U+02BB in Figtree
+- **THEN** the gate fails, whether or not Android could draw it from a system font
+
+#### Scenario: Drawn in the brand fonts
+- **WHEN** an Uzbek title in Fraunces and an Uzbek label in Figtree show every letter of the Uzbek set
+- **THEN** each is drawn in that font, with no fallback glyph and no empty box (EC-L10N-66)
+
+#### Scenario: A character that comes from Android's date data
+- **WHEN** a date, month or weekday name formatted by Android holds a character outside the Uzbek set
+- **THEN** Android draws it from a system font and never as an empty box, and the walk records it as S4 (EC-L10N-67)
+
+#### Scenario: The gate can fail
+- **WHEN** a test adds one character outside the set to one Uzbek value
+- **THEN** the gate fails, and passes again once it is removed
+
+### Requirement: Uzbek fits at the largest font
+Uzbek SHALL keep the no-break rule (D181) at 200% font on a 360 dp phone, portrait and landscape. A word over 16
+characters, its apostrophe letters counted inside it, SHALL be on Uzbek's reviewed list with the date it was seen in
+place. A date SHALL not break after the hyphen of its day number. A failure only Uzbek has SHALL block the merge (BRD
+EC-L10N-68, EC-L10N-70, D181, D312 (5), (6)).
+
+#### Scenario: A long Uzbek word
+- **WHEN** an Uzbek value holds an 18-character word such as "koʻrsatilmaganligi" that is not on the list
+- **THEN** the gate counts its apostrophe letter as part of the word, fails, and the word joins the list only after it
+  was seen whole at 200% on 360 dp (EC-L10N-68)
+
+#### Scenario: Attack mode at 200% in Uzbek
+- **WHEN** the app is Uzbek at 200% font on a 360 dp phone, portrait and landscape, in attack mode
+- **THEN** every button keeps whole words and its 64 or 72 dp target, and none is cut or ellipsized
+
+#### Scenario: A date in a narrow place
+- **WHEN** home's date "Payshanba, 7-dekabr" wraps at 200% font
+- **THEN** "7-dekabr" stays on one line and never breaks after "7-" (EC-L10N-70)
+
+#### Scenario: A failure only Uzbek has
+- **WHEN** a layout fails in Uzbek and passes in English at the same settings
+- **THEN** the change does not merge until it is fixed, by shorter copy first and never by smaller type
+
+### Requirement: Uzbek health and safety words say what the English says
+Every Uzbek health or safety sentence SHALL carry the meaning of its English source and add no claim, time frame or
+number. The emergency line SHALL keep the shape "your local emergency number"; a number such as 103 or 112 SHALL appear
+only if `medical-reviewer` adds it. `medical-reviewer` SHALL pass every such key before release, and a key changed later
+SHALL pass again (BRD EC-L10N-80, D95, D171, D309 (6), D312 (8), (9)).
+
+#### Scenario: Warning signs in Uzbek
+- **WHEN** the app is Uzbek and the Warning signs page is opened
+- **THEN** it lists the same emergency and urgent signs as English, in the same order, with the same two tiers
+
+#### Scenario: A migraine and a seizure
+- **WHEN** an Uzbek string names a migraine attack
+- **THEN** it uses the glossary's attack word, never the word for an epileptic seizure
+
+#### Scenario: Overuse wording is not a limit
+- **WHEN** the overuse indicator or its explanation shows in Uzbek
+- **THEN** it holds none of Uzbek's banned words, such as "chegara", "xavfsiz", "ruxsat etilgan", "meʼyor",
+  "maksimum" or "limit", and never "surunkali" for 15 or more days
+
+#### Scenario: The report is for a doctor
+- **WHEN** Uzbek text names the PDF report
+- **THEN** it is a report for the doctor ("Shifokor uchun hisobot" or the glossary's choice), never "tibbiy hisobot" or a
+  doctor's conclusion
+
+#### Scenario: A change after the owner's read
+- **WHEN** after the owner's 20-minute read ux-designer changes a health or safety key
+- **THEN** that key needs a new `medical-reviewer` PASS before release, and a note that arrives after the cut goes to
+  the next release (EC-L10N-80)
+
+#### Scenario: Clinician review still open
+- **WHEN** Uzbek ships without a clinician who speaks it (T31)
+- **THEN** the BRD records it as a limit, and no screen, listing or page calls the text medically reviewed
+
+### Requirement: Uzbek subscription words match English
+The Uzbek paywall, trial, renewal, cancellation and privacy words SHALL carry the meaning of the English ones, checked by
+`legal-finance-analyst`. Prices, currency and periods SHALL come from Google Play, Google's sheets SHALL show in Google's
+language, and a payment that fails SHALL show the existing state (BRD EC-L10N-78, D304 (7), D312 (11)).
+
+#### Scenario: The paywall in Uzbek
+- **WHEN** the app is Uzbek and the paywall opens with products loaded
+- **THEN** its words are Uzbek, prices and periods are the ones Google returns, in UZS or USD as Google gives them, and
+  renewal and cancellation words match English
+
+#### Scenario: A card Google Play does not take
+- **WHEN** a user in Uzbekistan has only a local card that Google Play does not accept and taps buy
+- **THEN** Google's sheet handles the payment, the app adds no text to it, and a purchase not completed shows the
+  existing "not completed" state with Premium unchanged (EC-L10N-78)
+
+#### Scenario: A pending purchase in Uzbek
+- **WHEN** the purchase is pending
+- **THEN** the existing pending state shows in Uzbek and Premium is not granted until Google confirms it
+
+### Requirement: TalkBack in Uzbek
+Every Uzbek content description, state and action label SHALL be in Uzbek and read naturally inside TalkBack's frame.
+When the phone has no Uzbek text-to-speech voice, the voice TalkBack uses SHALL be recorded as a known limit, not a pass
+(BRD EC-L10N-72, D312 (10)).
+
+#### Scenario: An Uzbek phone with TalkBack
+- **WHEN** the phone is in Uzbek and TalkBack moves through home, attack mode and Log medication
+- **THEN** every control's name, state and hint is the Uzbek text, and none is English
+
+#### Scenario: No Uzbek voice
+- **WHEN** Google's text-to-speech has no Uzbek voice, as its TalkBack language list showed on 2026-12-07
+- **THEN** QA records which voice reads the Uzbek text, and the BRD keeps it as a known limit (EC-L10N-72)
+
+### Requirement: Uzbek in typed names and after an update
+Names typed with any apostrophe SHALL be saved and shown as typed; two apostrophe forms SHALL make two names, as "Cafe"
+and "Café" do. "DELETE" SHALL stay ASCII. Updating from 1.7.x on an Uzbek phone SHALL show Uzbek at the first opening
+with entries, settings, the PDF language pick and planned reminders unchanged and no migration (BRD EC-L10N-75,
+EC-L10N-77, D304 (6), D312 (14)).
+
+#### Scenario: Two apostrophes
+- **WHEN** the person has the trigger "O'zbek choyi" typed with a plain apostrophe and adds the same words with the
+  alphabet's apostrophe letter
+- **THEN** they are two triggers, each shown as typed (EC-L10N-75)
+
+#### Scenario: The delete keyword in Uzbek
+- **WHEN** the app is Uzbek and the person opens Delete all data
+- **THEN** the keyword is still "DELETE", the Uzbek label says so, and typing it on an Uzbek keyboard works
+
+#### Scenario: Update on an Uzbek phone
+- **WHEN** a phone in Uzbek (Uzbekistan) with "PDF language" English and a reminder planned updates from 1.7.x
+- **THEN** the first opening is Uzbek, entries are unchanged, the PDF language stays English and the reminder fires in
+  Uzbek (EC-L10N-77)
+
+### Requirement: Uzbek outside the app follows the app
+No Uzbek store listing SHALL be made, as Google Play has no Uzbek listing language. The existing listings' languages
+line SHALL name Uzbek only once 1.8.0 reaches every user, after `medical-reviewer` and `legal-finance-analyst` read it.
+No Russian listing SHALL be made while the app has no Russian. No permission SHALL be added, and the bundle SHALL carry
+Uzbek on every install (BRD EC-L10N-81, EC-L10N-82, D309 (8), D310 (4), D312 (12)).
+
+#### Scenario: An Uzbek phone in the store
+- **WHEN** a phone in Uzbek or in Russian opens Migrely's Play page
+- **THEN** it sees the default English listing, and no `listing-uz.md` or Russian listing exists (EC-L10N-81)
+
+#### Scenario: The languages line before 1.8.0 reaches everyone
+- **WHEN** 1.8.0 is not yet at 100% on Google Play
+- **THEN** no listing, site page or Play Console text says the app speaks Uzbek
+
+#### Scenario: Every install carries Uzbek
+- **WHEN** the release bundle is built and installed from it on an English-only phone, then Oʻzbekcha is picked
+- **THEN** every Uzbek string is there, and `bundletool get-size total` growth against 1.7.0 is recorded and stays under
+  the 1 MB ceiling of D310 (4) (EC-L10N-82)
+
+#### Scenario: Cyrillic library strings
+- **WHEN** the merged resources of the release hold `b+uz+Cyrl` folders from libraries
+- **THEN** it is recorded, and on a Cyrillic Uzbek phone only those library labels may show in Cyrillic, an S4 limit
+  (EC-L10N-82)
+
+#### Scenario: Permissions of the 1.8.0 build
+- **WHEN** `./gradlew :app:checkReleasePermissions` runs on this change
+- **THEN** it passes with the same permissions as 1.7.0, and the merged manifest has no INTERNET
