@@ -35,16 +35,18 @@ BRD D312, EC-L10N-63 to EC-L10N-87. Gate: `./gradlew assembleDebug test ktlintCh
 - [x] 2.2 `designsystem/format`: the date hyphen helper (U+2060 after a digit-hyphen before a letter, design D4) and uz
   rows in `CapitalizeStartTest`; wire into the formatters that print "d-MMMM" (list them here with file:line). Verify:
   `./gradlew :designsystem:test` and the affected `:features:*:ui` tests green; en, de, es, pt, fr output unchanged.
-  Done 2026-12-07 (ff918e55, dfea78f9, 5537947c, da3345a6):
+  Done 2026-12-07 (ff918e55, dfea78f9, 5537947c, da3345a6, review fixes 7414a51c):
   `keepDayWithMonth` (internal) inside `dateForScreen(text, locale)`, which also writes Android's Uzbek dates in the new
   letters (`UzbekLetters`, alphabet decision 2026-12-07). Wired, on screen: `designsystem/…/format/MigrelyDateFormat.kt:31`,
   `features/home/ui/…/TimeUiFormatter.kt:50, 85`, `features/history/ui/…/HistoryTimeUiFormatter.kt:94` (and
   `CalendarLayoutUiMapper.kt:23`, initials), `features/attack/ui/…/AttackTimeUiFormatter.kt:76`,
   `features/medication/ui/…/MedicationTimeUiFormatter.kt:34`, `features/insights/ui/…/InsightsSections.kt:323`,
   `features/backup/ui/…/YourDataScreen.kt:482`, `features/report/ui/…/ReportScreen.kt:568-569`,
-  `features/subscription/ui/…/SubscriptionDates.kt:19`. PDF: letters and initials through `ReportDateTimeFormatter`
-  (`app/…/di/ReportModule.kt:83-84`), no joiner. `KeepDayWithMonthIcuTest` (API 26, 35): en, de, es, pt, fr dates of a
-  year in every skeleton byte for byte unchanged. Device (emulator-5570, API 36) `KeepDayWithMonthLayoutTest` 3/3: no
+  `features/subscription/ui/…/SubscriptionDates.kt:19`, the range picker's headline, shown and spoken
+  (`designsystem/…/picker/RangeHeadline.kt:44`, Uzbek case in `RangeHeadlineTest`). The joiner is Uzbek only
+  (review: en-PK and en-BZ write "dd-MMM-y"). PDF: letters and initials through `ReportDateTimeFormatter`
+  (`app/…/di/ReportModule.kt:83-84`), no joiner. `KeepDayWithMonthIcuTest` (API 26, 35): en (en-PK, en-BZ, en-IN
+  included), de, es, pt, fr dates of a year in every skeleton byte for byte unchanged; red with the Uzbek guard removed. Device (emulator-5570, API 36) `KeepDayWithMonthLayoutTest` 3/3: no
   width, no pixel, no line ending on "7-"; note Android 16 does not break there without the joiner either
   (`migrely-work/l10n-180/break-probe-api36.log`), API 26 is on QA's list. Not covered: Material's DatePicker head and
   weekday row (Material draws them), the time zone offset name.
@@ -61,7 +63,9 @@ BRD D312, EC-L10N-63 to EC-L10N-87. Gate: `./gradlew assembleDebug test ktlintCh
   in a value and in de's set (missing from both fonts); a uz fixture (values-uz = "Matn" + English placeholders) green as
   baseline, then uz many, uz one without its number, "ma’lumotlarimizning" (19 with the tutuq; green under the old word
   rule), no uz set, each of ʻ ‘ ' ` ō ḡ ñ ŏ õ ı ș and a decomposed ö named separately, "dushanba" / "Chorsanba", and an
-  allow-listed "Washington" green.
+  allow-listed "Washington" green. Check 13 (review fix): a character on `l10n/<lang>/between-letters.txt` (uz: the
+  tutuq ’) only between two letters (EC-L10N-85); red for a leading ’, a trailing ’ and ’ as quotation marks, each
+  named; green for "ma’lumot" and "San’at" (`NotBetweenLettersTest` 5).
 - [x] 2.4 Gate and permissions on PR 1. Verify: gate exit 0 with the test count; `./gradlew :app:checkReleasePermissions`
   exit 0, no INTERNET.
   Done 2026-12-07 on the PR 1 head: `nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt lint`
@@ -114,6 +118,9 @@ BRD D312, EC-L10N-63 to EC-L10N-87. Gate: `./gradlew assembleDebug test ktlintCh
   Verify: `migrely-work/l10n-180/walk/walk.md` with one row per EC-L10N-63 to EC-L10N-82 that a device can show.
 - [ ] 5.2 Phone lists uz-Cyrl-UZ, uz-Cyrl-UZ then de-DE, ru-RU, ru-RU then uz-UZ; pick Uzbek on ru-RU on API 26 and 36;
   TalkBack voice recorded; update from 1.7.0 on an Uzbek phone with a reminder planned. Verify: rows in `walk.md`.
+  From PR 1 review (lead, 2026-12-07): include how TalkBack reads the word joiner U+2060 in "7-dekabr" (no pause,
+  no "hyphen" said twice) and the tutuq ’ in words such as "ma’lumot" (read as part of the word, not "apostrophe"),
+  on API 26 and 36.
 - [ ] 5.3 Owner's 20-minute read (main session, owner present, phone `14634fa97d7c`), plus one reader over 50 the owner
   finds, on Warning signs, the safety cards and attack mode (EC-L10N-87); notes to ux-designer; changed health keys
   re-passed by medical-reviewer; a safety sentence the reader cannot read unaided goes to team-lead as a finding.
