@@ -3,8 +3,8 @@
 ## Purpose
 Defines the report a patient shares with their doctor: the period it covers, what it holds and how it counts, how a
 large period is handled, how an all-day migraine shows, the language it is printed in (English, German, Spanish,
-Portuguese (Brazil) or French, the app's language until the patient picks another), and how the file is made and shared
-without any permission (BRD REP-F1–F4, EC-REP-01–03, D81–D85, D308, D309).
+Portuguese (Brazil), French or Uzbek, the app's language until the patient picks another), and how the file is made and
+shared without any permission (BRD REP-F1–F4, EC-REP-01–03, D81–D85, D308, D309, D312).
 
 ## Requirements
 
@@ -288,10 +288,10 @@ with "All day" for the start and "All day" for the duration, instead of times an
 - **THEN** the summary counts 2 migraines, and the all-day row shows its date, "All day" and "All day"
 
 ### Requirement: PDF language
-The report screen SHALL offer "PDF language": English, Deutsch, Español, Português (Brasil) and Français, each in its
-own language. Until the user picks one, the PDF SHALL be in the app's language; a pick SHALL persist across app language
+The report screen SHALL offer "PDF language": English, Deutsch, Español, Français, Özbekça and Português (Brasil), each
+in its own language. Until the user picks one, the PDF SHALL be in the app's language; a pick SHALL persist across app language
 changes until changed. The pick SHALL travel with Android's backup, stay out of the JSON export and be removed by "Delete
-all data". Premium rules SHALL NOT change (BRD D309 (1), EC-REP-15, EC-REP-21).
+all data". Premium rules SHALL NOT change (BRD D309 (1), D312 (1), EC-REP-15, EC-REP-21, EC-L10N-73).
 
 #### Scenario: Default
 - **WHEN** a Premium user with the app in Spanish opens the report screen for the first time
@@ -329,6 +329,11 @@ all data". Premium rules SHALL NOT change (BRD D309 (1), EC-REP-15, EC-REP-21).
 - **THEN** the control is read with its name and value, each language name in its own language, reached with Tab, and
   shown whole (EC-REP-19, EC-REP-22)
 
+#### Scenario: Default in Uzbek
+- **WHEN** a Premium user with the app in Uzbek opens the report screen for the first time
+- **THEN** "PDF language" shows Özbekça after Français, the PDF is Uzbek, and English can still be picked
+  (EC-L10N-73)
+
 ### Requirement: The PDF speaks the report language
 Every fixed text in the PDF SHALL be in the report language: titles, headers, labels, built-in symptoms, triggers,
 locations, impacts, medication kinds, effect answers, pain bands, summaries, empty-period lines, page numbers, "All day",
@@ -364,8 +369,8 @@ the week SHALL be the phone's, and no time SHALL break inside (BRD D309 (2), EC-
 
 ### Requirement: Every report language fits
 For each report language the PDF SHALL wrap fixed text at word boundaries, cut no word, keep every table column inside the
-page and count pages right. The PDF font SHALL draw every letter of every fixed text, including ß, ñ, ç, ã, õ, œ, « », „ “
-and the no-break space (BRD D309 (5), EC-REP-19, EC-REP-20).
+page and count pages right. The PDF font SHALL draw every letter of every fixed text, including ß, ñ, ç, ã, õ, œ, « », „ “,
+Uzbek's set and the no-break space (BRD D309 (5), D312 (4), EC-REP-19, EC-REP-20, EC-L10N-74).
 
 #### Scenario: German in the narrow columns
 - **WHEN** a German report holds the longest labels in the medication table
@@ -374,6 +379,17 @@ and the no-break space (BRD D309 (5), EC-REP-19, EC-REP-20).
 #### Scenario: Every letter has a glyph
 - **WHEN** each fixed text of each language is checked against the PDF font
 - **THEN** every character has a glyph, and a missing one fails the build (EC-REP-20)
+
+#### Scenario: An Uzbek report
+- **WHEN** the report language is Uzbek and the period holds the longest labels, an all-day migraine and a typed note
+- **THEN** every fixed word is Uzbek, dates and times use the Uzbek locale, columns stay inside the page, no word is cut,
+  every character of the Uzbek set has a glyph in `Typeface.DEFAULT` and its bold, weekdays are in the new letters
+  ("payşanba"), and the note stays as typed (EC-L10N-74, EC-L10N-83)
+
+#### Scenario: An Uzbek PDF from another app language, and the reverse
+- **WHEN** the app is German and the report language is Uzbek, then the app is Uzbek and the report language English
+- **THEN** the first PDF's weekdays are in the new letters, and the second is English with nothing converted
+  (EC-L10N-99)
 
 ### Requirement: The four languages ship together
 The translated PDF SHALL ship only when every fixed text has a medical-reviewer PASS in German, Spanish, Portuguese and
