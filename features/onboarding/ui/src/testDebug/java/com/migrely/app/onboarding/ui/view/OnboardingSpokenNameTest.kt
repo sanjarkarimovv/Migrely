@@ -36,7 +36,8 @@ class OnboardingSpokenNameTest {
                 MigrelyTheme {
                     OnboardingContents(
                         step = step,
-                        actions = OnboardingActions({}, {}, {}, {}, {}),
+                        actions = PREVIEW_ONBOARDING_ACTIONS,
+                        language = PREVIEW_ONBOARDING_LANGUAGE,
                         reminderOffer = {},
                         messages = {}
                     )

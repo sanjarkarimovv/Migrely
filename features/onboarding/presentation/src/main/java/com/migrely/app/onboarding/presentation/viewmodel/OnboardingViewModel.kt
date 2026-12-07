@@ -4,11 +4,16 @@ import com.migrely.app.architecture.domain.UseCaseExecutor
 import com.migrely.app.architecture.presentation.viewmodel.BaseViewModel
 import com.migrely.app.onboarding.domain.model.OnboardingWriteResultDomainModel
 import com.migrely.app.onboarding.domain.usecase.FinishOnboardingUseCase
+import com.migrely.app.onboarding.domain.usecase.GetAppLanguageUseCase
+import com.migrely.app.onboarding.domain.usecase.SaveAppLanguageUseCase
 import com.migrely.app.onboarding.domain.usecase.SaveAttackFrequencyUseCase
 import com.migrely.app.onboarding.domain.usecase.SaveGoalUseCase
 import com.migrely.app.onboarding.domain.usecase.SavePeriodTrackingUseCase
+import com.migrely.app.onboarding.presentation.mapper.AppLanguageDomainMapper
 import com.migrely.app.onboarding.presentation.mapper.AttackFrequencyDomainMapper
 import com.migrely.app.onboarding.presentation.mapper.OnboardingGoalDomainMapper
+import com.migrely.app.onboarding.presentation.mapper.OnboardingLanguagePresentationMapper
+import com.migrely.app.onboarding.presentation.model.AppLanguagePresentationModel
 import com.migrely.app.onboarding.presentation.model.AttackFrequencyPresentationModel
 import com.migrely.app.onboarding.presentation.model.OnboardingGoalPresentationModel
 import com.migrely.app.onboarding.presentation.model.OnboardingPresentationNotification
@@ -17,18 +22,40 @@ import com.migrely.app.onboarding.presentation.navigation.OnboardingPresentation
 
 /**
  * Onboarding (BRD ONB-F1–F3, D76–D79). The UI keeps the step and moves on as soon as an answer is chosen; the view
- * model saves it. A failed save is reported and never holds the user back, and finishing always leads home.
+ * model saves it. A failed save is reported and never holds the user back, and finishing always leads home. Step 1's
+ * Language row picks Migrely's language as Settings does (BRD EC-L10N-79, ux 180-uzbek U6). The one thing kept is the
+ * number of the latest language read, so an older read that answers last never shows.
  */
+@Suppress("LongParameterList")
 class OnboardingViewModel(
     private val saveGoalUseCase: SaveGoalUseCase,
     private val saveAttackFrequencyUseCase: SaveAttackFrequencyUseCase,
     private val savePeriodTrackingUseCase: SavePeriodTrackingUseCase,
     private val finishOnboardingUseCase: FinishOnboardingUseCase,
+    private val getAppLanguageUseCase: GetAppLanguageUseCase,
+    private val saveAppLanguageUseCase: SaveAppLanguageUseCase,
     private val onboardingGoalDomainMapper: OnboardingGoalDomainMapper,
     private val attackFrequencyDomainMapper: AttackFrequencyDomainMapper,
+    private val appLanguageDomainMapper: AppLanguageDomainMapper,
+    private val onboardingLanguagePresentationMapper: OnboardingLanguagePresentationMapper,
     useCaseExecutor: UseCaseExecutor
 ) : BaseViewModel<OnboardingViewState, OnboardingPresentationNotification>(useCaseExecutor) {
-    fun onEnter() = updateViewState(OnboardingViewState.Ready)
+    /** The number of the latest language read; reads are made and answered on the main thread. */
+    private var latestRead = 0
+
+    /** A pick that is kept brings the screens back in the new language, which enters again and reads it. */
+    fun onEnter() = readLanguage()
+
+    /** The screen shows again, rebuilt after a pick or a rotation, or back from Android's App language page. */
+    fun onResume() = readLanguage()
+
+    fun onLanguageAction(language: AppLanguagePresentationModel) = saveAppLanguageUseCase(
+        value = appLanguageDomainMapper.toDomain(language),
+        onResult = { result ->
+            reportSave(result)
+            readLanguage()
+        }
+    )
 
     fun onGoalAction(goal: OnboardingGoalPresentationModel) =
         saveGoalUseCase(value = onboardingGoalDomainMapper.toDomain(goal), onResult = ::reportSave)
@@ -49,6 +76,21 @@ class OnboardingViewModel(
 
     fun onRestoreAction() =
         emitNavigationEvent(OnboardingPresentationNavigationEvent.OnRestoreBackup)
+
+    private fun readLanguage() {
+        val read = ++latestRead
+        getAppLanguageUseCase(
+            onResult = { language ->
+                if (read == latestRead) {
+                    updateViewState(
+                        OnboardingViewState.Ready(
+                            onboardingLanguagePresentationMapper.toPresentation(language)
+                        )
+                    )
+                }
+            }
+        )
+    }
 
     private fun reportSave(result: OnboardingWriteResultDomainModel) {
         when (result) {

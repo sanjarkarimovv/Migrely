@@ -19,7 +19,8 @@ internal val onboardingScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             OnboardingContents(
                 step = 0,
-                actions = OnboardingActions({}, {}, {}, {}, {}),
+                actions = PREVIEW_ONBOARDING_ACTIONS,
+                language = PREVIEW_ONBOARDING_LANGUAGE,
                 reminderOffer = {},
                 messages = {}
             )
@@ -29,7 +30,8 @@ internal val onboardingScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             OnboardingContents(
                 step = 1,
-                actions = OnboardingActions({}, {}, {}, {}, {}),
+                actions = PREVIEW_ONBOARDING_ACTIONS,
+                language = PREVIEW_ONBOARDING_LANGUAGE,
                 reminderOffer = {},
                 messages = {}
             )
@@ -39,7 +41,8 @@ internal val onboardingScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             OnboardingContents(
                 step = 2,
-                actions = OnboardingActions({}, {}, {}, {}, {}),
+                actions = PREVIEW_ONBOARDING_ACTIONS,
+                language = PREVIEW_ONBOARDING_LANGUAGE,
                 reminderOffer = {},
                 messages = {}
             )
@@ -49,7 +52,8 @@ internal val onboardingScreens: Map<String, @Composable () -> Unit> = mapOf(
         MigrelyTheme {
             OnboardingContents(
                 step = 3,
-                actions = OnboardingActions({}, {}, {}, {}, {}),
+                actions = PREVIEW_ONBOARDING_ACTIONS,
+                language = PREVIEW_ONBOARDING_LANGUAGE,
                 reminderOffer = {},
                 messages = {}
             )

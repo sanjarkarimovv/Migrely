@@ -3,6 +3,9 @@
     <string name="onboarding_step">Step %1$d of %2$d</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_skip_description">Skip this step</string>
+    <string name="onboarding_language">Language</string>
+    <string name="onboarding_language_system">Match the phone</string>
+    <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_goal_title">What brings you to Migrely?</string>
     <string name="onboarding_goal_doctor">Keep a record for my doctor</string>
     <string name="onboarding_goal_triggers">Find what triggers my migraines</string>
