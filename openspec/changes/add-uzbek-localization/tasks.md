@@ -79,50 +79,86 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
 
 ## 3. Uzbek, PR 2 (after 1.0 to 1.3)
 
-- [ ] 3.1 Domain and presentation: `AppLanguageDomainModel.Uzbek`, `ReportLanguageDomainModel.Uzbek` and their
+- [x] 3.1 Domain and presentation: `AppLanguageDomainModel.Uzbek`, `ReportLanguageDomainModel.Uzbek` and their
   presentation models and mappers (exhaustive `when`). Verify: `./gradlew :features:settings:domain:test
   :features:settings:presentation:test :features:report:domain:test :features:report:presentation:test` green.
-- [ ] 3.2 Data: the settings and report language data mappers map `uz` both ways; an unknown stored tag still maps to
+  Done 2026-12-07 (510c4dc9): Uzbek in the four domain and presentation enums, mappers exhaustive; gate exit 0, 4731 unit tests, 0 failed (`migrely-work/l10n-180/gate-pr2-2.log`).
+- [x] 3.2 Data: the settings and report language data mappers map `uz` both ways; an unknown stored tag still maps to
   "Match the phone" or the app language. Verify: `./gradlew :features:settings:data:test :features:report:data:test`
   green.
-- [ ] 3.3 UI: `OwnLanguageName.Uzbek("uz", <name per 1.0>)` between French and Portuguese; Settings and "PDF language"
+  Done 2026-12-07 (510c4dc9): `uz` both ways; uz-Cyrl-UZ, uz-Arab and unknown tags map to Match the phone
+  (AppLanguageMappersTest); the report locale is pinned to Latin (`LanguageScript.pinned`).
+- [x] 3.3 UI: `OwnLanguageName.Uzbek("uz", <name per 1.0>)` between French and Portuguese; Settings and "PDF language"
   show it with a `LocaleSpan` uz. Verify: `./gradlew :designsystem:test :features:settings:ui:testDebugUnitTest
   :features:report:ui:testDebugUnitTest` green; order test covers the six names.
-- [ ] 3.4 Strings: `values-uz/strings.xml` in `:app` and the 11 feature `ui` modules from the reviewed glossaries;
+  Done 2026-12-07 (510c4dc9): `OwnLanguageName.Uzbek("uz", "Özbekça")`, between French and Portuguese;
+  ReportLanguageRowTest orders the six names; MigrelyChoiceDialogTest scrolls to the seventh row.
+- [x] 3.4 Strings: `values-uz/strings.xml` in `:app` and the 11 feature `ui` modules from the reviewed glossaries;
   `same-as-english.txt`, `long-words.txt`, `allowed-words.txt` entries reviewed by ux-designer; the quotation-mark pair
   added to `l10n/uz/characters.txt`; plurals one and other. Verify: gate green;
   `<string` count per module equals English minus not-translatable (table in `migrely-work/l10n-180/uz/count-table.md`).
-- [ ] 3.5 App wiring: `uz` in `APP_LANGUAGES`, `locales_config.xml`, `localeFilters`; `ReportPdfGlyphsTest` and the
+  Done 2026-12-07 (8eb9e219): 12 `values-uz/strings.xml` from strings.tsv (893 rows, `uz` column, sha256
+  d5a5580b38bf0e3a); counts equal in all 12 modules (`migrely-work/l10n-180/uz/count-table.md`); « » in
+  characters.txt, ICHD in allowed-words.txt, 7 same-as-english entries, uz units. SafetyCopyParityTest on
+  medical's rule (a) (b7f938f2), controls c22-c24 red.
+- [x] 3.5 App wiring: `uz` in `APP_LANGUAGES`, `locales_config.xml`, `localeFilters`; `ReportPdfGlyphsTest` and the
   report fitting tests add `uz`. Verify: `./gradlew :app:testDebugUnitTest` green; `bundletool get-size total` on the
   release bundle against 1.7.0 recorded, growth under 1 MB; merged resources checked for `b+uz+Cyrl` and the result
   recorded (EC-L10N-82).
+  Done 2026-12-07 (8eb9e219, 2ec8e2b9): wiring and PDF tests with uz. Release bundle download size
+  (`bundletool get-size total`): 1.7.0 2,992,689-3,024,494 B, PR 2 3,012,577-3,042,991 B, +18,497 B max (develop's
+  other changes since 1.7.0 included). Locales in the bundle: de, es, fr, pt, uz; no `b+uz+Cyrl` in merged
+  resources or the bundle (EC-L10N-82). The bundle comparison found `values-uz/bools.xml` missing (the CSV row
+  would not say the file stays English): added, with a YourDataCsvLanguageTest row and gate check 15, both red
+  without the file.
 - [ ] 3.6 Review packets: ux-designer every value; medical-reviewer every health and safety key, with the banned-word
   scan (0 hits, planted control red); legal-finance-analyst every subscription and privacy key. Verify: PASS per key
   with dates in the packet; changes applied and re-passed.
-- [ ] 3.8 Library overrides (design D11): generate `app/src/main/res/values-uz/library_overrides.xml` from the merged
+- [x] 3.8 Library overrides (design D11): generate `app/src/main/res/values-uz/library_overrides.xml` from the merged
   release `values-uz` (every library string with sh, ch or o/g + an apostrophe sign, text through `UzbekLetters.of`),
   ux-designer reviews the list; a gate check over `app/build/intermediates/merged-not-compiled-resources/release/values-uz`
   fails on an old letter outside a reviewed exception list; the completeness check treats the file as overrides.
   Verify: gate green; control: delete one override, gate red naming it; on device a switch that is off is read "Öçiq"
   (EC-L10N-89).
-- [ ] 3.9 Duplicate check (design D11): a pure check-key function in domain (NFC, apostrophe signs as one; for the uz
+  Done 2026-12-07 (4414a79e): 113 overrides from ux's `uz_new`; LibraryUzbekStringsTest over the merged release
+  values-uz: 0 old-letter library strings, one reviewed exception (`abc_menu_shift_shortcut_label`); control c25
+  (one override removed) red naming it. Device: the installed debug APK holds `state_off` uz "Öçiq" (aapt2 on the
+  pulled base.apk); TalkBack reading it is left to the walk (5.2), uiautomator shows no state description.
+- [x] 3.9 Duplicate check (design D11): a pure check-key function in domain (NFC, apostrophe signs as one; for the uz
   app also ö/ğ/ş/ç = oʻ/gʻ/sh/ch, İ/ı = i, apostrophes dropped), used by `AddCustomTagUseCase` and
   `SaveMedicationUseCase` after the exact lookup; stored `name` and `name_key` untouched. Tests: every EC-L10N-91 row,
   "schön"/"schon" apart in German, "Bob's"/"Bob’s" equal in English, archived match. Verify:
   `./gradlew :features:attack:domain:test :features:medication:domain:test` green; red with the uz folding removed.
-- [ ] 3.10 Converter and typed text: tests that a note, a tag and a medication name with "Shokolad", "Choy", "o'z",
+  Done 2026-12-07 (4c774f0d, UI test fakes 8ba58beb): `:features:names:domain` NameCheckKey; AddCustomTagUseCaseTest 14, SaveMedication
+  UseCaseTest 23, NameCheckKeyTest 8, rules repositories and data tests green; DAO tests on emulator-5570 (24).
+  Controls: c26 uz folding removed red (8 tests), c27 folding in every language red (schön/schon).
+- [x] 3.10 Converter and typed text: tests that a note, a tag and a medication name with "Shokolad", "Choy", "o'z",
   "oʻz" come out unchanged in a History row, Attack details, a notification and the PDF; a guard test that only
   `designsystem/format` and `ReportDateTimeFormatter` call `UzbekLetters.of`; PDF tests for uz report from a German app
   (new letters) and en report from the uz app (untouched). Verify: the named tests green; red if a caller is added
   (EC-L10N-92, EC-L10N-99).
-- [ ] 3.11 `CapitalizeStartTest`: uz dates opening with ç, ş, ğ, ö and i, and a Turkish-phone row with the uz app giving
+  Done 2026-12-07 (3c0530c5): UzbekConverterCallersTest with `l10n/uz/converter-callers.txt` (12 reviewed
+  callers); ReportPdfLanguagesTest uz-from-German and en-from-uz; AttackTypedTextUzbekTest ("Şanba" beside
+  "Shokolad", "Choy", "o'z", "oʻz"). History rows and notifications carry no typed text. Controls: c28 a new
+  caller red naming it, c29 a chip through the converter red, c30 PDF without Uzbek initials red. `letters` alone
+  changes nothing in today's PDF patterns (logged).
+- [x] 3.11 `CapitalizeStartTest`: uz dates opening with ç, ş, ğ, ö and i, and a Turkish-phone row with the uz app giving
   "I". Verify: `./gradlew :designsystem:test` green (EC-L10N-95).
-- [ ] 3.12 JSON and CSV round trip with names holding Ö Ğ Ş Ç ’, U+02BB and an NFD ö: JSON bytes equal after import, CSV
+  Done 2026-12-07 (1546abde): rows for ç, ş, i dates, ğ and ö text, and uz-TR with a tr-TR default giving
+  "Iyun"; `:designsystem:test` green; control c31 (default locale's capital) red.
+- [x] 3.12 JSON and CSV round trip with names holding Ö Ğ Ş Ç ’, U+02BB and an NFD ö: JSON bytes equal after import, CSV
   starts with the BOM. Verify: `./gradlew :datasource:implementation:testDebugUnitTest :features:backup:data:test`
   green (EC-L10N-96).
-- [ ] 3.13 Gate stem scans (design D11): `l10n/uz/banned-stems.tsv` from medical-glossary decision (b) and its other
+  Done 2026-12-07 (9e56b17a): JSON encode, decode, encode gives the same UTF-8 bytes with Ö Ğ Ş Ç ’, U+02BB and
+  NFD ö; CSV holds them after the BOM. Controls c32 (JSON NFC) and c33 (CSV note NFC) red.
+- [x] 3.13 Gate stem scans (design D11): `l10n/uz/banned-stems.tsv` from medical-glossary decision (b) and its other
   keys, the monitoring words in every value, legal's lifetime words in subscription keys; reviewed exceptions. Verify:
   gate green on the Uzbek values; one planted stem per group red then reverted, logged (EC-L10N-98).
+  Done 2026-12-07 (5e450233): `l10n/uz/banned-stems.tsv`, 132 rules in 12 groups, gate check 14 (StemRule,
+  BannedStemsTest 6); 0 hits on the shipped values with one reviewed exception ("xaridlar topilmadi" in two
+  subscription keys, only that verb form, lead decision 2026-12-07, 8ba58beb). One planted value per group,
+  c34-c45, all red naming the group; c46 "Topilmalar" in an Insights key and c47 in an excepted key both red
+  (`migrely-work/l10n-180/gate-controls.log`).
 - [ ] 3.7 Gate and permissions on PR 2. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0.
 
 ## 4. Onboarding Language row, PR 3 (independent, cuttable)
