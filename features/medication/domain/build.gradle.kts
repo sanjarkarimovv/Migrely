@@ -18,7 +18,7 @@ dependencies {
     implementation(projects.architecture.domain)
     implementation(projects.coroutine)
     implementation(projects.features.attackdays.domain)
-    implementation(projects.features.names.domain)
+    api(projects.features.names.domain)
 
     testImplementation(libs.test.junit)
     testImplementation(libs.test.mockito.kotlin)

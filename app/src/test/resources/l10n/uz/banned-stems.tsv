@@ -91,7 +91,8 @@ medical-global	*	-	stem	ma’lumotnoma	medical glossary (b), verdicts 2026-12-07
 medical-global	*	-	stem	mahalliy	medical glossary (b), verdicts 2026-12-07 (3)
 medical-global	*	-	stem	tahlil	medical glossary (b), verdicts 2026-12-07 (3)
 medical-global	*	-	stem	xulosa	medical glossary (b), verdicts 2026-12-07 (3)
-medical-global	*	subscription_message_nothing_to_restore,subscription_note_nothing	stem	topilma	medical glossary (b), verdicts 2026-12-07 (3); except: "xaridlar topilmadi" is the verb "were not found", not the noun "finding" (engineer, 2026-12-07, sent to medical-reviewer)
+medical-global	*	subscription_message_nothing_to_restore,subscription_note_nothing	stem	topilma	medical glossary (b), verdicts 2026-12-07 (3)
+medical-global	subscription_message_nothing_to_restore,subscription_note_nothing	-	regex	(?<![\p{L}’])topilma(?!di(?![\p{L}’]))	medical glossary (b); lead decision 2026-12-07: only "topilmadi" (the verb "were not found") is allowed, in these two keys
 medical-global	*	-	phrase	tibbiy hisobot	medical glossary (b), verdicts 2026-12-07 (3)
 medical-global	*	-	phrase	tibbiy buyum	medical glossary (b), verdicts 2026-12-07 (3)
 medical-global	*	-	phrase	oy köriş	medical glossary (b), verdicts 2026-12-07 (3)
