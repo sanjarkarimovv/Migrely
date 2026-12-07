@@ -17,9 +17,10 @@ import org.robolectric.annotation.Config
 private val OLD_WORDS = listOf("worst", "emergency services")
 
 /**
- * Languages whose card says the sign in another word order, so the page's words are not a part of its sentence:
- * German's "wenn es extrem starke Schmerzen sind, die plötzlich eingesetzt haben" puts "sind" inside the sign. The
- * German wording predates this check; whether it should match word for word is medical-reviewer's call.
+ * TEMPORARY, MUST NOT SHIP (T98 PR 2 is blocked on it, lead 2026-12-07): German's card says "wenn es extrem starke
+ * Schmerzen sind, die plötzlich eingesetzt haben", so the page's first sign is not word for word in its sentence.
+ * medical-reviewer decides between a German-specific required phrase and a rewritten German safety_body; this
+ * exemption is then removed and the verdict implemented.
  */
 private val SAID_IN_ITS_OWN_ORDER = setOf("de")
 
