@@ -21,7 +21,10 @@ class KeepDayWithMonthTest {
     @Test
     fun `Given an Uzbek date from the locale's data then its day keeps its month`() {
         val uzbek = Locale.forLanguageTag("uz-UZ")
-        val text = DateTimeFormatter.ofPattern("EEEE, d-MMMM", uzbek).format(LocalDate.of(2026, 12, 3))
+        val text = DateTimeFormatter.ofPattern(
+            "EEEE, d-MMMM",
+            uzbek
+        ).format(LocalDate.of(2026, 12, 3))
 
         assertEquals("payshanba, 3-${JOINER}dekabr", keepDayWithMonth(text))
     }

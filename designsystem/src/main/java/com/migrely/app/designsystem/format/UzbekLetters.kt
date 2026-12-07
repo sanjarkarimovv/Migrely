@@ -31,23 +31,22 @@ object UzbekLetters {
      * [text] with sh, ch, oʻ and gʻ (with ʻ, ‘ or ') written as Ş, Ç, Ö and Ğ, keeping the first letter's case, when
      * [locale] is Uzbek; any other locale's text is returned as it is. Applying it twice changes nothing more.
      */
-    fun of(text: String, locale: Locale): String =
-        if (locale.language != UZBEK) {
-            text
-        } else {
-            text.replace(OLD_LETTERS) { match -> NEW_LETTERS.getValue(match.value.first()) }
-        }
+    fun of(text: String, locale: Locale): String = if (locale.language != UZBEK) {
+        text
+    } else {
+        text.replace(OLD_LETTERS) { match -> NEW_LETTERS.getValue(match.value.first()) }
+    }
 
     /**
      * A weekday's one-letter initial for a calendar's head. In Uzbek it is the first letter of the new spelling of its
      * full name, so Wednesday ("Çorşanba") reads Ç and Saturday ("Şanba") Ş, where Android's own initials say C and S.
      */
-    fun initial(day: DayOfWeek, locale: Locale): String =
-        if (locale.language != UZBEK) {
-            day.getDisplayName(TextStyle.NARROW, locale)
-        } else {
-            of(day.getDisplayName(TextStyle.FULL_STANDALONE, locale), locale).take(1).uppercase(locale)
-        }
+    fun initial(day: DayOfWeek, locale: Locale): String = if (locale.language != UZBEK) {
+        day.getDisplayName(TextStyle.NARROW, locale)
+    } else {
+        val name = day.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+        of(name, locale).take(1).uppercase(locale)
+    }
 }
 
 /**
@@ -55,4 +54,5 @@ object UzbekLetters {
  * number kept with its month ([keepDayWithMonth]). Every formatter whose output can hold a weekday, a day number or a
  * month name passes through it.
  */
-fun dateForScreen(text: String, locale: Locale): String = keepDayWithMonth(UzbekLetters.of(text, locale))
+fun dateForScreen(text: String, locale: Locale): String =
+    keepDayWithMonth(UzbekLetters.of(text, locale))

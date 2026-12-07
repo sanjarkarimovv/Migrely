@@ -46,8 +46,13 @@ class UzbekLettersIcuTest {
 
         assertEquals(
             listOf(
-                "yakşanba", "duşanba", "seşanba", "çorşanba",
-                "payşanba", "juma", "şanba"
+                "yakşanba",
+                "duşanba",
+                "seşanba",
+                "çorşanba",
+                "payşanba",
+                "juma",
+                "şanba"
             ),
             wide.map { UzbekLetters.of(it, UZBEK).lowercase(UZBEK) }
         )

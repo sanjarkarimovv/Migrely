@@ -17,7 +17,8 @@ import org.robolectric.annotation.Config
 
 /** Every skeleton the app's formatters ask Android for (MigrelyDateFormat and the features' formatters). */
 private val SKELETONS = listOf(
-    "EEEMMMd", "EEEMMMdy", "EEEEMMMMdy", "MMMd", "MMMdy", "EEEEdMMMM", "EEEdMMM", "EEEdMMMM", "dMMM", "MMMMy", "EEE"
+    "EEEMMMd", "EEEMMMdy", "EEEEMMMMdy", "MMMd", "MMMdy", "EEEEdMMMM",
+    "EEEdMMM", "EEEdMMMM", "dMMM", "MMMMy", "EEE"
 )
 private val FIRST_DAY: LocalDate = LocalDate.of(2026, 1, 1)
 private const val DAYS_IN_A_YEAR = 365L
@@ -55,8 +56,8 @@ class KeepDayWithMonthIcuTest {
     @Test
     fun `Given the shipped languages then every date is byte for byte as before`() {
         val tags = listOf(
-            "en-US", "en-GB", "en-RU", "en", "de-DE", "de-AT", "de-CH", "es-ES", "es-MX", "pt-BR", "pt-PT",
-            "fr-FR", "fr-CA"
+            "en-US", "en-GB", "en-RU", "en", "de-DE", "de-AT", "de-CH",
+            "es-ES", "es-MX", "pt-BR", "pt-PT", "fr-FR", "fr-CA"
         )
         val changed = tags.flatMap { tag ->
             datesOf(tag).filter { keepDayWithMonth(it) != it }.map { "$tag: $it" }

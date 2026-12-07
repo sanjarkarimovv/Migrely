@@ -14,4 +14,5 @@ private val DAY_NUMBER_HYPHEN = Regex("""(?<=\p{Nd})-(?=\p{L})""")
  * A text with no such hyphen is returned as it is, so every English, German, Spanish, Portuguese and French date
  * reads byte for byte as before; a text already joined is not joined twice.
  */
-internal fun keepDayWithMonth(text: String): String = text.replace(DAY_NUMBER_HYPHEN, "-$WORD_JOINER")
+internal fun keepDayWithMonth(text: String): String =
+    text.replace(DAY_NUMBER_HYPHEN, "-$WORD_JOINER")

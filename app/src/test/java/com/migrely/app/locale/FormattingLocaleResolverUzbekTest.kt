@@ -86,9 +86,8 @@ class FormattingLocaleResolverUzbekNamesTest {
 
     @Test
     fun `Given the shipped languages then Uzbek is not spoken yet`() {
-        assertEquals(
-            "en-UZ",
-            FormattingLocaleResolver().resolve(listOf(Locale.forLanguageTag("uz-UZ"))).toLanguageTag()
-        )
+        val resolved = FormattingLocaleResolver().resolve(listOf(Locale.forLanguageTag("uz-UZ")))
+
+        assertEquals("en-UZ", resolved.toLanguageTag())
     }
 }

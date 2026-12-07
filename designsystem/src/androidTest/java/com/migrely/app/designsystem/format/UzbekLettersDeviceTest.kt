@@ -41,8 +41,13 @@ class UzbekLettersDeviceTest {
     fun givenTheFullWeekdaysThenTheyReadInTheNewAlphabet() {
         assertEquals(
             listOf(
-                "duşanba", "seşanba", "çorşanba", "payşanba", "juma",
-                "şanba", "yakşanba"
+                "duşanba",
+                "seşanba",
+                "çorşanba",
+                "payşanba",
+                "juma",
+                "şanba",
+                "yakşanba"
             ),
             WEEK.map { shown(it, "EEEE").lowercase(UZBEK) }
         )
