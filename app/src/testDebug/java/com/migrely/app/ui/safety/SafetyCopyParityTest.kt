@@ -17,12 +17,13 @@ import org.robolectric.annotation.Config
 private val OLD_WORDS = listOf("worst", "emergency services")
 
 /**
- * TEMPORARY, MUST NOT SHIP (T98 PR 2 is blocked on it, lead 2026-12-07): German's card says "wenn es extrem starke
- * Schmerzen sind, die plötzlich eingesetzt haben", so the page's first sign is not word for word in its sentence.
- * medical-reviewer decides between a German-specific required phrase and a rewritten German safety_body; this
- * exemption is then removed and the verdict implemented.
+ * German's card says the sign with "sind" inside it, as German word order needs (medical-reviewer, 2026-12-07,
+ * option (a)): the card must hold this phrase, and the phrase without " sind" must be the page's first sign, so the
+ * card stays tied to the page if the sign changes.
  */
-private val SAID_IN_ITS_OWN_ORDER = setOf("de")
+private const val GERMAN_CARD_SIGN = "extrem starke schmerzen sind, die plötzlich eingesetzt haben"
+private const val GERMAN_VERB = " sind"
+private const val GERMAN = "de"
 
 /**
  * The first-10 safety card and the Warning signs page name the same sign in the same words
@@ -41,15 +42,24 @@ class SafetyCopyParityTest {
         }
     ).resources
 
+    /** Both sides in lower case by the root rule, so a German noun such as "Schmerzen" matches (medical, 2026-12-07). */
     @Test
     fun `In every app language the card's sentence contains the page's first emergency sign`() {
-        val missing = (APP_LANGUAGES - SAID_IN_ITS_OWN_ORDER).sorted().mapNotNull { language ->
+        val missing = APP_LANGUAGES.sorted().flatMap { language ->
             val resources = resources(language)
-            val locale = Locale.forLanguageTag(language)
-            val sentence = resources.getString(AttackR.string.safety_body)
+            val card = resources.getString(AttackR.string.safety_body).lowercase(Locale.ROOT)
             val sign = resources.getStringArray(SettingsR.array.settings_warning_signs_list).first()
-                .lowercase(locale)
-            "$language: \"$sentence\" should contain \"$sign\"".takeUnless { sign in sentence }
+                .lowercase(Locale.ROOT)
+            if (language == GERMAN) {
+                listOfNotNull(
+                    "de: \"$card\" should contain \"$GERMAN_CARD_SIGN\""
+                        .takeUnless { GERMAN_CARD_SIGN in card },
+                    "de: the card's phrase without \"$GERMAN_VERB\" should be the page's sign \"$sign\""
+                        .takeUnless { GERMAN_CARD_SIGN.replace(GERMAN_VERB, "") == sign }
+                )
+            } else {
+                listOfNotNull("$language: \"$card\" should contain \"$sign\"".takeUnless { sign in card })
+            }
         }
 
         assertEquals(emptyList<String>(), missing)
