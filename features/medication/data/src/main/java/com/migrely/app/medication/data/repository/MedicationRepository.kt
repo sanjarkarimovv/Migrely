@@ -28,6 +28,7 @@ import com.migrely.app.medication.domain.repository.DeleteIntakeRepository
 import com.migrely.app.medication.domain.repository.FindAttackAtRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
 import com.migrely.app.medication.domain.repository.GetActiveMedicationsRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAttackRepository
 import com.migrely.app.medication.domain.repository.GetCurrentTimeRepository
 import com.migrely.app.medication.domain.repository.GetMedicationRepository
@@ -51,6 +52,7 @@ class MedicationRepository(
     private val linkedAttackDomainMapper: LinkedAttackDomainMapper
 ) : GetCurrentTimeRepository,
     GetActiveMedicationsRepository,
+    GetAllMedicationsRepository,
     GetMedicationRepository,
     FindMedicationByNameRepository,
     CountActiveMedicationsRepository,
@@ -67,6 +69,14 @@ class MedicationRepository(
     override fun activeMedications(): MedicationsResultDomainModel = try {
         MedicationsResultDomainModel.Loaded(
             medicationDataSource.activeMedications().map(medicationDomainMapper::toDomain)
+        )
+    } catch (_: DataException) {
+        MedicationsResultDomainModel.Failed
+    }
+
+    override fun allMedications(): MedicationsResultDomainModel = try {
+        MedicationsResultDomainModel.Loaded(
+            medicationDataSource.medications().map(medicationDomainMapper::toDomain)
         )
     } catch (_: DataException) {
         MedicationsResultDomainModel.Failed

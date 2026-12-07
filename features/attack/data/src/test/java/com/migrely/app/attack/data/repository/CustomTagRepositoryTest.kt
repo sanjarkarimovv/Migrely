@@ -56,6 +56,24 @@ class CustomTagRepositoryTest {
     }
 
     @Test
+    fun `When listing every trigger for the duplicate check then archived ones too, or failed`() {
+        given(tagDataSource.customTags(CustomTagKindDataModel.Trigger)).willReturn(listOf(dataTag))
+
+        assertEquals(
+            CustomTagsResultDomainModel.Loaded(listOf(domainTag)),
+            classUnderTest.customTags(TagKindDomainModel.Trigger)
+        )
+
+        whenever(tagDataSource.customTags(CustomTagKindDataModel.Trigger)).doThrow(
+            DatabaseDataException(RuntimeException())
+        )
+        assertEquals(
+            CustomTagsResultDomainModel.Failed,
+            classUnderTest.customTags(TagKindDomainModel.Trigger)
+        )
+    }
+
+    @Test
     fun `Given no match when looking up a name then none`() {
         assertEquals(
             CustomTagLookupResultDomainModel.None,

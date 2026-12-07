@@ -16,6 +16,7 @@ import com.migrely.app.attack.data.mapper.TagKindDataMapper
 import com.migrely.app.attack.data.repository.AttackDetailsRepository
 import com.migrely.app.attack.data.repository.CustomTagRepository
 import com.migrely.app.attack.data.repository.SafetyCardRepository
+import com.migrely.app.attack.data.repository.TagNameRulesRepository
 import com.migrely.app.attack.domain.repository.AddIntensityPointRepository
 import com.migrely.app.attack.domain.repository.CountActiveCustomTagsRepository
 import com.migrely.app.attack.domain.repository.CreateCustomTagRepository
@@ -25,7 +26,9 @@ import com.migrely.app.attack.domain.repository.FindOverlappingAttacksRepository
 import com.migrely.app.attack.domain.repository.GetActiveCustomTagsRepository
 import com.migrely.app.attack.domain.repository.GetAttackDetailsRepository
 import com.migrely.app.attack.domain.repository.GetCurrentTimeRepository
+import com.migrely.app.attack.domain.repository.GetCustomTagsOfKindRepository
 import com.migrely.app.attack.domain.repository.GetMaximumRecordedRepository
+import com.migrely.app.attack.domain.repository.GetTagNameRulesRepository
 import com.migrely.app.attack.domain.repository.MarkSafetyCardShownRepository
 import com.migrely.app.attack.domain.repository.MergeAttacksRepository
 import com.migrely.app.attack.domain.repository.PurgeExpiredDeletionsRepository
@@ -42,6 +45,7 @@ import com.migrely.app.attack.domain.repository.UpdateAttackNoteRepository
 import com.migrely.app.attack.domain.repository.UpdateAttackTimesRepository
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.clock.datasource.ClockDataSource
+import com.migrely.app.datasource.language.datasource.ScreenLanguageDataSource
 import com.migrely.app.datasource.medication.datasource.MedicationDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
@@ -184,6 +188,16 @@ internal object AttackDataModule {
     @Provides
     fun providesFindCustomTagRepository(repository: CustomTagRepository): FindCustomTagRepository =
         repository
+
+    @Provides
+    fun providesGetCustomTagsOfKindRepository(
+        repository: CustomTagRepository
+    ): GetCustomTagsOfKindRepository = repository
+
+    @Provides
+    fun providesGetTagNameRulesRepository(
+        screenLanguageDataSource: ScreenLanguageDataSource
+    ): GetTagNameRulesRepository = TagNameRulesRepository(screenLanguageDataSource)
 
     @Provides
     fun providesCountActiveCustomTagsRepository(

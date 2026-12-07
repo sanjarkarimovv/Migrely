@@ -94,6 +94,14 @@ class MedicationDaoTest {
     }
 
     @Test
+    fun givenAnArchivedMedication_whenListingAll_thenItIsIncluded() {
+        classUnderTest.insert(medication("i", "Ibuprofen"))
+        classUnderTest.insert(medication("p", "Paracetamol", archived = true))
+
+        assertEquals(setOf("i", "p"), classUnderTest.all().map { it.id }.toSet())
+    }
+
+    @Test
     fun givenAnArchivedMedication_whenUpdating_thenItStaysArchivedWithTheNewFields() {
         classUnderTest.insert(medication("p", "Paracetamol", archived = true))
 

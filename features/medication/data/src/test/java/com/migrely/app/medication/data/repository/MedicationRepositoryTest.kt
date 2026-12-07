@@ -92,6 +92,16 @@ class MedicationRepositoryTest {
     }
 
     @Test
+    fun `When listing every medication for the duplicate check then mapped, or failed`() {
+        given(medicationDataSource.medications()).willReturn(listOf(DATA))
+        val loaded = MedicationsResultDomainModel.Loaded(listOf(DOMAIN))
+        assertEquals(loaded, classUnderTest.allMedications())
+
+        whenever(medicationDataSource.medications()).thenThrow(DatabaseDataException())
+        assertEquals(MedicationsResultDomainModel.Failed, classUnderTest.allMedications())
+    }
+
+    @Test
     fun `When looking up medications then found, not found or failed`() {
         given(medicationDataSource.medication("m")).willReturn(DATA)
         given(medicationDataSource.medicationByNameKey("x")).willReturn(null)

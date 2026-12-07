@@ -12,6 +12,7 @@ import com.migrely.app.attack.domain.repository.CountActiveCustomTagsRepository
 import com.migrely.app.attack.domain.repository.CreateCustomTagRepository
 import com.migrely.app.attack.domain.repository.FindCustomTagRepository
 import com.migrely.app.attack.domain.repository.GetActiveCustomTagsRepository
+import com.migrely.app.attack.domain.repository.GetCustomTagsOfKindRepository
 import com.migrely.app.attack.domain.repository.SetCustomTagArchivedRepository
 import com.migrely.app.datasource.exception.DataException
 import com.migrely.app.datasource.exception.StorageFullDataException
@@ -23,6 +24,7 @@ class CustomTagRepository(
     private val customTagDomainMapper: CustomTagDomainMapper,
     private val tagKindDataMapper: TagKindDataMapper
 ) : GetActiveCustomTagsRepository,
+    GetCustomTagsOfKindRepository,
     FindCustomTagRepository,
     CountActiveCustomTagsRepository,
     CreateCustomTagRepository,
@@ -32,6 +34,16 @@ class CustomTagRepository(
             tagDataSource.activeCustomTags(tagKindDataMapper.toData(kind)).map(
                 customTagDomainMapper::toDomain
             )
+        )
+    } catch (_: DataException) {
+        CustomTagsResultDomainModel.Failed
+    }
+
+    override fun customTags(kind: TagKindDomainModel): CustomTagsResultDomainModel = try {
+        CustomTagsResultDomainModel.Loaded(
+            tagDataSource.customTags(
+                tagKindDataMapper.toData(kind)
+            ).map(customTagDomainMapper::toDomain)
         )
     } catch (_: DataException) {
         CustomTagsResultDomainModel.Failed

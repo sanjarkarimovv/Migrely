@@ -178,6 +178,7 @@ dependencies {
     implementation(projects.features.attack.ui)
     implementation(projects.features.attack.presentation)
     implementation(projects.features.attack.domain)
+    implementation(projects.features.names.domain)
     implementation(projects.features.attack.data)
     implementation(projects.features.history.ui)
     implementation(projects.features.history.presentation)

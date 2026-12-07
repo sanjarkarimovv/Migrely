@@ -27,6 +27,9 @@ interface MedicationDao {
     )
     fun activeByLastUse(): List<MedicationLocalModel>
 
+    @Query("SELECT * FROM medication")
+    fun all(): List<MedicationLocalModel>
+
     @Query("SELECT * FROM medication WHERE id = :medicationId")
     fun byId(medicationId: String): MedicationLocalModel?
 

@@ -12,6 +12,9 @@ interface TagDao {
     )
     fun activeByKind(kind: String): List<CustomTagLocalModel>
 
+    @Query("SELECT * FROM custom_tag WHERE kind = :kind")
+    fun byKind(kind: String): List<CustomTagLocalModel>
+
     @Query("SELECT * FROM custom_tag WHERE id IN (:ids)")
     fun byIds(ids: List<String>): List<CustomTagLocalModel>
 

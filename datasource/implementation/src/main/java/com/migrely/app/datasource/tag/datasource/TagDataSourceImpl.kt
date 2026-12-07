@@ -31,6 +31,12 @@ class TagDataSourceImpl(
             database { tagDao.byIds(ids.toList()).mapNotNull(customTagLocalMapper::toData) }
         }
 
+    override fun customTags(kind: CustomTagKindDataModel): List<CustomTagDataModel> = database {
+        tagDao.byKind(
+            customTagLocalMapper.toLocalKind(kind)
+        ).mapNotNull(customTagLocalMapper::toData)
+    }
+
     override fun customTagByNameKey(
         kind: CustomTagKindDataModel,
         nameKey: String

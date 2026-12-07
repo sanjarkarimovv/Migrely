@@ -13,6 +13,9 @@ interface TagDataSource {
 
     fun customTags(ids: Collection<String>): List<CustomTagDataModel>
 
+    /** Every tag of [kind], archived ones included, in no particular order. */
+    fun customTags(kind: CustomTagKindDataModel): List<CustomTagDataModel>
+
     /** The tag whose name, trimmed and lower-cased, is [nameKey]; archived tags included. */
     fun customTagByNameKey(kind: CustomTagKindDataModel, nameKey: String): CustomTagDataModel?
 
