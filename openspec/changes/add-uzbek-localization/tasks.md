@@ -111,9 +111,14 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
   resources or the bundle (EC-L10N-82). The bundle comparison found `values-uz/bools.xml` missing (the CSV row
   would not say the file stays English): added, with a YourDataCsvLanguageTest row and gate check 15, both red
   without the file.
-- [ ] 3.6 Review packets: ux-designer every value; medical-reviewer every health and safety key, with the banned-word
+- [x] 3.6 Review packets: ux-designer every value; medical-reviewer every health and safety key, with the banned-word
   scan (0 hits, planted control red); legal-finance-analyst every subscription and privacy key. Verify: PASS per key
   with dates in the packet; changes applied and re-passed.
+  Done 2026-12-07: ux self-check over 893 rows, 0 findings, its control passing; library list 113 rows, 0 problems.
+  medical-reviewer: 472 rows, 466 PASS and 6 FIX, each applied word for word (`today_pain_free_subtitle` PASS); the
+  scoped banned-stem scan re-run on the shipped values (all 472 equal to the glossary) flags 0, and with plants 15 of
+  15. legal-finance-analyst: 119 rows, 115 PASS and 4 FIX, each applied word for word. code-reviewer compared the
+  values-uz XML with the glossary: 893 of 893 equal (re-read of d8052863..2d00cd15, no new defect).
 - [x] 3.8 Library overrides (design D11): generate `app/src/main/res/values-uz/library_overrides.xml` from the merged
   release `values-uz` (every library string with sh, ch or o/g + an apostrophe sign, text through `UzbekLetters.of`),
   ux-designer reviews the list; a gate check over `app/build/intermediates/merged-not-compiled-resources/release/values-uz`
@@ -160,7 +165,12 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
   subscription keys, only that verb form, lead decision 2026-12-07, 8ba58beb). One planted value per group,
   c34-c45, all red naming the group; c46 "Topilmalar" in an Insights key and c47 in an excepted key both red
   (`migrely-work/l10n-180/gate-controls.log`).
-- [ ] 3.7 Gate and permissions on PR 2. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0.
+- [x] 3.7 Gate and permissions on PR 2. Verify: gate exit 0 with the test count; `:app:checkReleasePermissions` exit 0.
+  Done 2026-12-07 on 2d00cd15: `assembleDebug test ktlintCheck detekt lint` exit 0, 4736 unit test results with 0
+  failures (after the review fixes, with gate check 16); `:app:checkReleasePermissions --rerun` exit 0. The merged
+  release manifest has no INTERNET. Its six permissions are POST_NOTIFICATIONS, ACCESS_NETWORK_STATE, BILLING, WAKE_LOCK,
+  RECEIVE_BOOT_COMPLETED and the app's own receiver permission. Against develop, the branch changes no manifest and
+  adds no library (only the JVM module `:features:names:domain`).
 
 ## 4. Onboarding Language row, PR 3 (independent, cuttable)
 
