@@ -16,8 +16,7 @@ records only what differs for Uzbek (BRD D312).
 
 - **Uzbek in Latin script (D312 (1)):** `values-uz` in `:app` and the 11 feature `ui` modules, about 840 entries
   including the PDF texts: screens, notifications, channel names, content descriptions, the shortcut label, the paywall,
-  subscription and in-app privacy words. "Oʻzbekcha" joins Settings › Language and "PDF language" (the spelling is a
-  placeholder until the alphabet decision). The doctor PDF gets its 6th language and is Uzbek by default in the Uzbek
+  subscription and in-app privacy words. "Özbekça" joins Settings › Language and "PDF language". The doctor PDF gets its 6th language and is Uzbek by default in the Uzbek
   app.
 - **The language rule knows scripts (D312 (2)):** `APP_LANGUAGES`, `locales_config` and `localeFilters` add `uz`.
   Uzbek counts only in Latin script or with no script, as Android's own resource matching does, so a Cyrillic or Arabic
@@ -25,10 +24,12 @@ records only what differs for Uzbek (BRD D312).
 - **Phones in Russian (D312 (3)):** a Russian phone stays English, as before; Russian is not added. A "Language" row
   with a globe icon on the first onboarding step opens the D310 choice, so a new user from an Uzbek ad can switch at
   once. Separate PR, cuttable to the next week without holding Uzbek.
-- **One character set per language (D312 (4)):** the gate gets a reviewed character set per language and checks every
-  character against it and against both brand fonts' cmaps. Which apostrophe or letters Uzbek uses is **open**: the
-  owner says the Uzbek Latin alphabet was officially changed recently, and team-lead's research decides the set today.
-  No Uzbek string is written before that decision.
+- **The new Uzbek alphabet (D312 (4)):** at the owner's request, Uzbek uses the alphabet of Law OʻRQ-1184 (signed
+  2026-10-21, in force 2027-04-22): Ö, Ğ, Ş, Ç in NFC and the tutuq ’ (U+2019). Android's own Uzbek dates are still in
+  the 1995 alphabet, so an idempotent converter rewrites them for screens and the PDF. The gate gets a reviewed
+  character set per language, checks every character against it and both brand fonts' cmaps, and rejects the old
+  apostrophe letters, "sh"/"ch" inside words and decomposed letters. A reader over 50 joins the owner's read; the
+  Cabinet programme and the new spelling rules trigger rechecks.
 - **Plurals and dates (D312 (5), (6)):** Uzbek plurals have only "one" and "other", the noun singular after a number.
   Dates in uz: lower-case month and weekday names, capitalised at the start of a line (D304 (5)); "7-dekabr" never
   breaks after its hyphen; "2,5"; week from Monday; 12 or 24 hours from the phone.
@@ -38,7 +39,7 @@ records only what differs for Uzbek (BRD D312).
 - **Outside the app (D312 (11), (12)):** no Uzbek listing, because Google Play has no Uzbek listing language; the
   existing listings' languages line names Uzbek once 1.8.0 reaches every user. No Russian listing. Payment facts and an
   open owner item on Uzbekistan pricing are recorded in the BRD; no price is set here.
-- **Records:** BRD D312, EC-L10N-63 to EC-L10N-82, section 13 row 72, section 16 item 9.
+- **Records:** BRD D312, EC-L10N-63 to EC-L10N-87, section 13 row 72, section 16 item 9.
 
 ## Out of scope
 
@@ -47,8 +48,8 @@ records only what differs for Uzbek (BRD D312).
 - An Uzbek store listing or Uzbek screenshots (Play cannot hold one); a `/uz/` site page for informational searches
   ("migren belgilari"); site statement updates before 1.8.0 is live everywhere.
 - A price change or a lower Uzbekistan price (owner's money decision, open item); any change to Premium rules.
-- Adding glyphs to the brand fonts, unless the alphabet decision requires it (then it becomes a task here or its own
-  change, decided with D312 (4)).
+- Adding glyphs to the brand fonts (not needed: both draw Ö Ğ Ş Ç ’; mapping U+02BC in Figtree is a later, optional
+  change). Folding old and new spellings of typed tag names (a later product-manager decision; no search in 1.8.0).
 - Translated CSV, shared message text, privacy policy page, JSON export; iOS.
 - Any change to data, Room schema, backup format, permissions, navigation or the "DELETE" keyword.
 - Layout failures English shares at the same settings: issues, unless on a safety path (D195 (10)).
@@ -83,4 +84,4 @@ None.
   `l10n/uz/long-words.txt`; `ReportPdfGlyphsTest` and the report fitting tests add `uz`.
 - **Docs:** `docs/BRD.md`; `docs/ux/180-uzbek.md` (ux-designer); reviews under `reports/` or `migrely-work/l10n-180/`.
 - **No change:** permissions (`:app:checkReleasePermissions`), network, SDKs, data formats, backup, Free and Premium.
-- **BRD ids:** D312, EC-L10N-63 to EC-L10N-82; reuses D117, D181, D195, D304, D309, D310.
+- **BRD ids:** D312, EC-L10N-63 to EC-L10N-87; reuses D117, D181, D195, D304, D309, D310.

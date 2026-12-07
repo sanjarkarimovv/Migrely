@@ -9,8 +9,8 @@ row SHALL be reachable by TalkBack and keyboard and whole at 200% font and lands
 D312 (3)).
 
 #### Scenario: A phone in Russian
-- **WHEN** a new user on a phone in Russian (Russia) sees step 1 in English and picks Oʻzbekcha from the Language row
-- **THEN** step 1 shows again in Uzbek, Settings › Language says Oʻzbekcha, and onboarding goes on from step 1
+- **WHEN** a new user on a phone in Russian (Russia) sees step 1 in English and picks Özbekça from the Language row
+- **THEN** step 1 shows again in Uzbek, Settings › Language says Özbekça, and onboarding goes on from step 1
   (EC-L10N-65, EC-L10N-79)
 
 #### Scenario: Cancel

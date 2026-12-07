@@ -63,7 +63,7 @@ language is English, else English with the phone's country, or plain English. Th
 
 #### Scenario: A phone in Uzbek (Uzbekistan)
 - **WHEN** the phone's locale is Uzbek (Uzbekistan) with the 24-hour setting, on Android 8.0 and on Android 16
-- **THEN** month and weekday names are Uzbek, such as "dekabr" and "payshanba", never "M12" or English, History's weeks
+- **THEN** month and weekday names are Uzbek, such as "dekabr" and "payşanba", never "M12" or English, History's weeks
   start on Monday, times read like "14:30", a decimal reads "2,5" and a grouped number "1 234" with no empty box
   (EC-L10N-71)
 
@@ -94,5 +94,16 @@ read as before (BRD EC-L10N-34, EC-L10N-70, D304 (5), D312 (6)).
 
 #### Scenario: Home's date in Uzbek
 - **WHEN** the app is Uzbek and home shows today's date at the top
-- **THEN** it reads "Payshanba, 7-dekabr", not "payshanba, 7-dekabr", and a date inside an Uzbek sentence keeps
+- **THEN** it reads "Payşanba, 7-dekabr", not "payşanba, 7-dekabr", and a date inside an Uzbek sentence keeps
   "dekabr" in lower case (EC-L10N-70)
+
+#### Scenario: Android's old Uzbek letters
+- **WHEN** Android's date data writes "payshanba", "chorshanba", "Dush" or "Chor", or the calendar's initials C and S,
+  on Android 8.0 and Android 16
+- **THEN** the screen shows "payşanba", "çorşanba", "Duş", "Çor" and the initials Ç and Ş, months are unchanged, a
+  second conversion changes nothing, and other languages are byte for byte unchanged (EC-L10N-83)
+
+#### Scenario: Android's date picker
+- **WHEN** the date picker opens in Uzbek
+- **THEN** Migrely's own headline is in the new letters, and an old letter in the weekday row, month header or a time
+  zone name that Android draws is recorded as S4 (EC-L10N-86)

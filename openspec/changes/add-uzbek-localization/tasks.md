@@ -1,15 +1,17 @@
 # Tasks
 
-BRD D312, EC-L10N-63 to EC-L10N-82. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint` (under load:
+BRD D312, EC-L10N-63 to EC-L10N-87. Gate: `./gradlew assembleDebug test ktlintCheck detekt lint` (under load:
 `nice -n 19 ./gradlew --max-workers=2 …`, with `set -o pipefail`). Evidence outside the repo goes to
 `migrely-work/l10n-180/`. Order follows design D9.
 
 ## 1. Decisions before any Uzbek string (no code)
 
-- [ ] 1.0 `team-lead`: the alphabet decision (law, letters, effective date, real use, font and keyboard support) and
+- [x] 1.0 `team-lead`: the alphabet decision (law, letters, effective date, real use, font and keyboard support) and
   the Uzbek character set; `product-manager` writes it into BRD D312 (4) and design D2, including any font task.
-  Verify: `git show origin/develop:docs/BRD.md | grep -c 'OCHIQ, alifbo'` is 0 after the update, and design D2 names
-  the set.
+  Verify: `grep -c 'OCHIQ, alifbo' docs/BRD.md` is 0 after the update, and design D2 names the set.
+  Done 2026-12-07: Law OʻRQ-1184 alphabet (Ö Ğ Ş Ç, tutuq ’ U+2019, "Özbekça"), research in
+  `reports/Lotin alifbosi islohoti 2026.md`; no font task (both fonts draw the set). Written into D312 (4), design D2,
+  EC-L10N-83 to EC-L10N-87. The gate files and the converter were already built in PR 1 (2.2, 2.3).
 - [ ] 1.1 `ux-designer`: `docs/ux/180-uzbek.md` with the voice (PM recommends "siz"), the quotation-mark pair, units,
   the UI glossary, the long-word approach and the onboarding Language row's place and states (design D5, D8). Verify:
   the file exists on the branch and lists each item.
@@ -81,7 +83,8 @@ BRD D312, EC-L10N-63 to EC-L10N-82. Gate: `./gradlew assembleDebug test ktlintCh
   show it with a `LocaleSpan` uz. Verify: `./gradlew :designsystem:test :features:settings:ui:testDebugUnitTest
   :features:report:ui:testDebugUnitTest` green; order test covers the six names.
 - [ ] 3.4 Strings: `values-uz/strings.xml` in `:app` and the 11 feature `ui` modules from the reviewed glossaries;
-  `l10n/uz/characters.txt`, `same-as-english.txt`, `long-words.txt`; plurals one and other. Verify: gate green;
+  `same-as-english.txt`, `long-words.txt`, `allowed-words.txt` entries reviewed by ux-designer; the quotation-mark pair
+  added to `l10n/uz/characters.txt`; plurals one and other. Verify: gate green;
   `<string` count per module equals English minus not-translatable (table in `migrely-work/l10n-180/uz/count-table.md`).
 - [ ] 3.5 App wiring: `uz` in `APP_LANGUAGES`, `locales_config.xml`, `localeFilters`; `ReportPdfGlyphsTest` and the
   report fitting tests add `uz`. Verify: `./gradlew :app:testDebugUnitTest` green; `bundletool get-size total` on the
@@ -105,12 +108,16 @@ BRD D312, EC-L10N-63 to EC-L10N-82. Gate: `./gradlew assembleDebug test ktlintCh
 
 - [ ] 5.1 Uzbek walk at 200% font, 360 dp, portrait and landscape: home, attack mode, Log medication, History, Insights,
   Settings, Language and PDF language dialogs, Warning signs, paywall, Your data, Reminders, onboarding with its row,
-  the PDF opened; dates at line start and "7-dekabr" not split; no fallback glyph; notifications expanded; channel names.
+  the PDF opened; dates at line start and "7-dekabr" not split; weekdays in the new letters on screen and in the PDF
+  (EC-L10N-83); the date picker's weekday row and month header recorded (EC-L10N-86); no fallback glyph; notifications
+  expanded; channel names.
   Verify: `migrely-work/l10n-180/walk/walk.md` with one row per EC-L10N-63 to EC-L10N-82 that a device can show.
 - [ ] 5.2 Phone lists uz-Cyrl-UZ, uz-Cyrl-UZ then de-DE, ru-RU, ru-RU then uz-UZ; pick Uzbek on ru-RU on API 26 and 36;
   TalkBack voice recorded; update from 1.7.0 on an Uzbek phone with a reminder planned. Verify: rows in `walk.md`.
-- [ ] 5.3 Owner's 20-minute read (main session, owner present, phone `14634fa97d7c`), notes to ux-designer; changed
-  health keys re-passed by medical-reviewer. Non-blocking. Verify: notes file and the applied changes listed here.
+- [ ] 5.3 Owner's 20-minute read (main session, owner present, phone `14634fa97d7c`), plus one reader over 50 the owner
+  finds, on Warning signs, the safety cards and attack mode (EC-L10N-87); notes to ux-designer; changed health keys
+  re-passed by medical-reviewer; a safety sentence the reader cannot read unaided goes to team-lead as a finding.
+  Non-blocking. Verify: notes file and the applied changes listed here.
 
 ## 6. Outside the app
 
@@ -125,3 +132,12 @@ BRD D312, EC-L10N-63 to EC-L10N-82. Gate: `./gradlew assembleDebug test ktlintCh
 - [ ] 7.1 `qa-engineer` Go/No-Go on the release SHA (design D10). Verify: verdict file under `docs/qa/`.
 - [ ] 7.2 BRD D312 "as built" (merge SHAs, counts, reviews, limits); archive with `openspec archive
   add-uzbek-localization --yes`, Purpose checked by hand. Verify: `openspec validate --specs --strict` passes.
+- [ ] 7.3 `legal-finance-analyst`: read the Cabinet programme for the alphabet when adopted (about 2026-12-21) for any
+  date that binds private apps (D312 (4) (b)). Verify: a dated note under `reports/` and a D312 line if it changes
+  anything.
+- [ ] 7.4 `ux-designer`: when the new spelling rules appear (January 2027), compare the Uzbek strings with them; changed
+  health keys go to `medical-reviewer` (D312 (4) (c)). Verify: a dated comparison and the re-pass list.
+- [ ] 7.5 `android-engineer`: when CLDR 50 reaches Android, recheck `UzbekLetters` against the new ICU data (D312 (4)
+  (d)). Verify: `UzbekLettersIcuTest` on the new API level.
+- [ ] 7.6 `team-lead`: on 2027-04-22 review the handbook rule that the BRD is written with oʻ/gʻ (D312 (4)). Verify: a
+  handbook or BRD line with the outcome.

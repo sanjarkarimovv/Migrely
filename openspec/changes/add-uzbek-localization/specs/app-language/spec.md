@@ -193,7 +193,7 @@ EC-L10N-76, D304 (4), D312 (13)).
   still ship (EC-L10N-76)
 
 ### Requirement: Choosing the language in Settings
-Settings › Language SHALL open a single choice of "Match the phone" and English, Deutsch, Español, Français, Oʻzbekcha and
+Settings › Language SHALL open a single choice of "Match the phone" and English, Deutsch, Español, Français, Özbekça and
 Português (Brasil), each name in its own language and marked with its own language for screen readers. A pick SHALL apply at once and keep the screen's
 state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC-L10N-47, EC-L10N-50, EC-L10N-52, EC-L10N-73, D312).
 
@@ -229,38 +229,52 @@ state. "Match the phone" SHALL follow the phone as before (BRD D310 (1), (5), EC
 - **THEN** "Couldn't save" shows and the language stays; a double tap makes one change (EC-L10N-60)
 
 #### Scenario: Uzbek on a phone in Russian
-- **WHEN** on a phone in Russian (Russia) with Android 10 or Android 14 the user picks Oʻzbekcha
+- **WHEN** on a phone in Russian (Russia) with Android 10 or Android 14 the user picks Özbekça
 - **THEN** Migrely is Uzbek with the formats of uz-RU, its week starting on Monday, and stays Uzbek after a process death
   (EC-L10N-65)
 
 #### Scenario: Where Uzbek stands in the list
 - **WHEN** the Language dialog opens in any app language
-- **THEN** Oʻzbekcha stands after Français and before Português (Brasil), written as the alphabet decision spells it and
-  marked as Uzbek for screen readers (EC-L10N-73)
+- **THEN** Özbekça stands after Français and before Português (Brasil), and marked as Uzbek for screen readers (EC-L10N-73)
 
 ## ADDED Requirements
 
 ### Requirement: Every character is in its language's set and the brand fonts
-Each translated language SHALL have one reviewed character set. Every character of every value in that language SHALL be
-in its set and in the cmap of both Fraunces and Figtree, or the gate SHALL fail and name the key, the character and its
-code point. Uzbek's set SHALL follow the alphabet decision (D312 (4)) and hold one apostrophe form per letter, never a
-look-alike (BRD EC-L10N-66, EC-L10N-67, D304 (9), D312 (4)).
+Each translated language SHALL have one reviewed character set, and every character of its values SHALL be in that set
+and in both Fraunces and Figtree, or the gate SHALL fail naming key, character and code point. Uzbek SHALL use the
+alphabet of Law OʻRQ-1184: a–z, A–Z, Ö ö, Ğ ğ, Ş ş, Ç ç in NFC, the tutuq ’ (U+2019) only between letters, no "sh" or
+"ch" in a word outside a reviewed list (BRD EC-L10N-66, EC-L10N-67, EC-L10N-84, EC-L10N-85, D304 (9), D312 (4)).
 
-#### Scenario: A look-alike apostrophe in Uzbek
-- **WHEN** an Uzbek value writes the oʻ or gʻ letter or the tutuq belgisi with an apostrophe-like character the alphabet
-  decision did not choose, such as a plain `'`, an escaped `\'`, a backtick, ´ or ′
+#### Scenario: An old or look-alike letter in Uzbek
+- **WHEN** an Uzbek value holds ʻ (U+02BB), ‘ (U+2018), a plain `'` or a backtick between letters, or ō, ḡ, ñ, ŏ, õ, ı,
+  ș or Ș
 - **THEN** the gate fails and names the key, the character and its code point (EC-L10N-66)
 
+#### Scenario: The 1995 digraphs
+- **WHEN** an Uzbek value writes "dushanba" or "Chorsanba"
+- **THEN** the gate fails; a brand or foreign word such as "Washington" passes only from the reviewed allow list
+  (EC-L10N-84)
+
+#### Scenario: A decomposed letter
+- **WHEN** an Uzbek value writes ö as o followed by U+0308, or ş as s followed by U+0327
+- **THEN** the gate fails, because values are NFC (EC-L10N-84)
+
+#### Scenario: The tutuq
+- **WHEN** an Uzbek value writes "ma’lumot" with U+2019, or uses ’ as a closing quotation mark, or writes ʼ (U+02BC)
+- **THEN** the first passes and counts ’ inside the word; the second and third fail, the third because Figtree lacks
+  U+02BC (EC-L10N-85)
+
 #### Scenario: A letter the brand fonts lack
-- **WHEN** a value of any language holds a character that Fraunces or Figtree does not map, such as U+02BB in Figtree
+- **WHEN** a value of any language holds a character that Fraunces or Figtree does not map, such as U+02BB
 - **THEN** the gate fails, whether or not Android could draw it from a system font
 
 #### Scenario: Drawn in the brand fonts
-- **WHEN** an Uzbek title in Fraunces and an Uzbek label in Figtree show every letter of the Uzbek set
+- **WHEN** an Uzbek title in Fraunces and an Uzbek label in Figtree show Ö, Ğ, Ş, Ç, their small letters and ’
 - **THEN** each is drawn in that font, with no fallback glyph and no empty box (EC-L10N-66)
 
 #### Scenario: A character that comes from Android's date data
-- **WHEN** a date, month or weekday name formatted by Android holds a character outside the Uzbek set
+- **WHEN** after the old-to-new conversion a date, weekday or zone name formatted by Android still holds a character
+  outside the Uzbek set
 - **THEN** Android draws it from a system font and never as an empty box, and the walk records it as S4 (EC-L10N-67)
 
 #### Scenario: The gate can fail
@@ -274,8 +288,9 @@ place. A date SHALL not break after the hyphen of its day number. A failure only
 EC-L10N-68, EC-L10N-70, D181, D312 (5), (6)).
 
 #### Scenario: A long Uzbek word
-- **WHEN** an Uzbek value holds an 18-character word such as "koʻrsatilmaganligi" that is not on the list
-- **THEN** the gate counts its apostrophe letter as part of the word, fails, and the word joins the list only after it
+- **WHEN** an Uzbek value holds an 18-character word such as "ma’lumotlarimizning" with its tutuq, 19
+  characters, that is not on the list
+- **THEN** the gate counts the tutuq as part of the word, fails, and the word joins the list only after it
   was seen whole at 200% on 360 dp (EC-L10N-68)
 
 #### Scenario: Attack mode at 200% in Uzbek
@@ -306,18 +321,30 @@ SHALL pass again (BRD EC-L10N-80, D95, D171, D309 (6), D312 (8), (9)).
 
 #### Scenario: Overuse wording is not a limit
 - **WHEN** the overuse indicator or its explanation shows in Uzbek
-- **THEN** it holds none of Uzbek's banned words, such as "chegara", "xavfsiz", "ruxsat etilgan", "meʼyor",
+- **THEN** it holds none of Uzbek's banned words, such as "çegara", "xavfsiz", "ruxsat etilgan", "me’yor",
   "maksimum" or "limit", and never "surunkali" for 15 or more days
 
 #### Scenario: The report is for a doctor
 - **WHEN** Uzbek text names the PDF report
-- **THEN** it is a report for the doctor ("Shifokor uchun hisobot" or the glossary's choice), never "tibbiy hisobot" or a
+- **THEN** it is a report for the doctor ("Şifokor uçun hisobot" or the glossary's choice), never "tibbiy hisobot" or a
   doctor's conclusion
 
 #### Scenario: A change after the owner's read
 - **WHEN** after the owner's 20-minute read ux-designer changes a health or safety key
 - **THEN** that key needs a new `medical-reviewer` PASS before release, and a note that arrives after the cut goes to
   the next release (EC-L10N-80)
+
+#### Scenario: A reader over 50
+- **WHEN** a reader over 50 reads Warning signs and attack mode in the new alphabet and cannot read a safety sentence
+  unaided
+- **THEN** it goes to team-lead as a finding, and the way back is the script that writes ö, ğ, ş, ç as oʻ, gʻ, sh, ch
+  (EC-L10N-87)
+
+#### Scenario: The alphabet's rules move
+- **WHEN** the Cabinet programme is adopted (about 2026-12-21), the new spelling rules appear (January 2027) or CLDR 50
+  reaches Android
+- **THEN** legal-finance-analyst, ux-designer or android-engineer rechecks in turn, and only changed health keys go back
+  to `medical-reviewer` (EC-L10N-87)
 
 #### Scenario: Clinician review still open
 - **WHEN** Uzbek ships without a clinician who speaks it (T31)
@@ -356,15 +383,19 @@ When the phone has no Uzbek text-to-speech voice, the voice TalkBack uses SHALL 
 - **THEN** QA records which voice reads the Uzbek text, and the BRD keeps it as a known limit (EC-L10N-72)
 
 ### Requirement: Uzbek in typed names and after an update
-Names typed with any apostrophe SHALL be saved and shown as typed; two apostrophe forms SHALL make two names, as "Cafe"
-and "Café" do. "DELETE" SHALL stay ASCII. Updating from 1.7.x on an Uzbek phone SHALL show Uzbek at the first opening
+Names typed in either Uzbek alphabet SHALL be saved and shown as typed; two spellings SHALL make two names, as "Cafe" and
+"Café" do. "DELETE" SHALL stay ASCII. Updating from 1.7.x on an Uzbek phone SHALL show Uzbek at the first opening
 with entries, settings, the PDF language pick and planned reminders unchanged and no migration (BRD EC-L10N-75,
 EC-L10N-77, D304 (6), D312 (14)).
 
-#### Scenario: Two apostrophes
-- **WHEN** the person has the trigger "O'zbek choyi" typed with a plain apostrophe and adds the same words with the
-  alphabet's apostrophe letter
-- **THEN** they are two triggers, each shown as typed (EC-L10N-75)
+#### Scenario: Two spellings
+- **WHEN** the person has the trigger "O'zbek choyi" in the old spelling and adds "Özbek çoyi"
+- **THEN** they are two triggers, each shown as typed; folding the two spellings is a later decision (EC-L10N-75)
+
+#### Scenario: A decomposed name typed
+- **WHEN** a keyboard sends "Özbek" with a combining diaeresis
+- **THEN** it is saved and shown as typed, and may be a second name beside the precomposed one, as in D304 (6)
+  (EC-L10N-84)
 
 #### Scenario: The delete keyword in Uzbek
 - **WHEN** the app is Uzbek and the person opens Delete all data
@@ -390,7 +421,7 @@ Uzbek on every install (BRD EC-L10N-81, EC-L10N-82, D309 (8), D310 (4), D312 (12
 - **THEN** no listing, site page or Play Console text says the app speaks Uzbek
 
 #### Scenario: Every install carries Uzbek
-- **WHEN** the release bundle is built and installed from it on an English-only phone, then Oʻzbekcha is picked
+- **WHEN** the release bundle is built and installed from it on an English-only phone, then Özbekça is picked
 - **THEN** every Uzbek string is there, and `bundletool get-size total` growth against 1.7.0 is recorded and stays under
   the 1 MB ceiling of D310 (4) (EC-L10N-82)
 

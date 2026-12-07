@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: PDF language
-The report screen SHALL offer "PDF language": English, Deutsch, Español, Français, Oʻzbekcha and Português (Brasil), each
+The report screen SHALL offer "PDF language": English, Deutsch, Español, Français, Özbekça and Português (Brasil), each
 in its own language. Until the user picks one, the PDF SHALL be in the app's language; a pick SHALL persist across app language
 changes until changed. The pick SHALL travel with Android's backup, stay out of the JSON export and be removed by "Delete
 all data". Premium rules SHALL NOT change (BRD D309 (1), D312 (1), EC-REP-15, EC-REP-21, EC-L10N-73).
@@ -46,7 +46,7 @@ all data". Premium rules SHALL NOT change (BRD D309 (1), D312 (1), EC-REP-15, EC
 
 #### Scenario: Default in Uzbek
 - **WHEN** a Premium user with the app in Uzbek opens the report screen for the first time
-- **THEN** "PDF language" shows Oʻzbekcha after Français, the PDF is Uzbek, and English can still be picked
+- **THEN** "PDF language" shows Özbekça after Français, the PDF is Uzbek, and English can still be picked
   (EC-L10N-73)
 
 ### Requirement: Every report language fits
@@ -65,5 +65,5 @@ Uzbek's set and the no-break space (BRD D309 (5), D312 (4), EC-REP-19, EC-REP-20
 #### Scenario: An Uzbek report
 - **WHEN** the report language is Uzbek and the period holds the longest labels, an all-day migraine and a typed note
 - **THEN** every fixed word is Uzbek, dates and times use the Uzbek locale, columns stay inside the page, no word is cut,
-  every character of the Uzbek set has a glyph in `Typeface.DEFAULT` and its bold, and the note stays as typed
-  (EC-L10N-74)
+  every character of the Uzbek set has a glyph in `Typeface.DEFAULT` and its bold, weekdays are in the new letters
+  ("payşanba"), and the note stays as typed (EC-L10N-74, EC-L10N-83)

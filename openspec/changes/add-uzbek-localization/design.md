@@ -27,7 +27,7 @@ a way for a new user on a Russian phone to switch at first start; a gate that ke
 set its fonts can draw.
 
 **Non-Goals:** Cyrillic or Arabic Uzbek, Russian, an Uzbek listing, a `/uz/` site page, pricing, iOS, font edits not
-required by the alphabet decision.
+required by the alphabet decision (none: both fonts draw Ö Ğ Ş Ç ’).
 
 ## Decisions
 
@@ -54,28 +54,43 @@ Latin. The likely-script rule must match Android's: `uz` and `uz-UZ` are Latin, 
 Reason: notifications and channel names use the resolver's context (D195); if it said "Uzbek" where Android's resources
 say "English", a Cyrillic phone would read English words with Cyrillic dates.
 
-### D2. Character sets and fonts (open for Uzbek)
+### D2. Character sets, the new alphabet and the converter (decided 2026-12-07)
 
-The gate gets one reviewed set per translated language, `app/src/test/resources/l10n/<lang>/characters.txt` (or beside
-today's `l10n/<lang>/` lists): every code point allowed in that language's values. For de, es, pt and fr the engineer
-builds the set from today's values, so the gate stays green; ux-designer reviews it. Every code point of every
-translated value must be in its set and in the cmap of both brand fonts, read in the JVM test with
-`java.awt.Font.createFont(Font.TRUETYPE_FONT, file).canDisplay(codePoint)` or a small cmap reader. Messages name the
-language, key, character and `U+XXXX`.
+The gate holds one reviewed set per translated language in `app/src/test/resources/l10n/<lang>/characters.txt`. Every
+code point of every translated value must be in its set and in the cmap of both brand fonts (`FontCmap`, cross-checked
+with fontTools). Messages name the language, key, character and `U+XXXX`. Built in PR 1 (188e466c).
 
-Uzbek's set waits for the alphabet decision (BRD D312 (4), team-lead, 2026-12-07). The inputs are in the Context table.
-Three outcomes and what each costs:
+**Uzbek alphabet (team-lead decision, owner's request; `reports/Lotin alifbosi islohoti 2026.md`):** the UI uses the
+alphabet of Law OʻRQ-1184 (signed 2026-10-21, in force 2027-04-22, lex.uz/uz/docs/8548754).
 
-| Outcome | Strings | Fonts | Gate |
+| Letter | Code points | Replaces (1995) | Note |
 |---|---|---|---|
-| Apostrophe letters drawn with ‘ (U+2018) and ’ (U+2019) | as Android writes most Uzbek | no change | set holds ‘ ’, not ' ʻ ʼ |
-| Official ʻ (U+02BB) and ʼ (U+02BC) | correct Unicode letters, word navigation keeps the word | add cmap entries in both fonts mapping U+02BB to the existing ‘ glyph (and U+02BC in Figtree to ’); OFL allows it, no Reserved Font Name; record the change in the licence notes | set holds ʻ ʼ |
-| A new alphabet with letters such as Ş, Ç, Ñ, Ó, Ğ (both fonts have them) or Ǵ, Ŏ (missing in one or both) | per the decision | glyphs needed only for missing letters | set holds the new letters |
+| Ö ö | U+00D6, U+00F6 | Oʻ oʻ | precomposed (NFC) |
+| Ğ ğ | U+011E, U+011F | Gʻ gʻ | precomposed |
+| Ş ş | U+015E, U+015F | Sh sh | cedilla, never U+0218/U+0219 |
+| Ç ç | U+00C7, U+00E7 | Ch ch | |
+| tutuq ’ | U+2019 | ʼ | the law's U+02BC is missing in Figtree; a later swap is mechanical once Figtree maps it |
+| ng | n + g | ng | stays two letters |
+| other letters | a–z, A–Z | | no ı |
 
-Whatever the outcome: one form per letter, no look-alike, every character in both fonts, `ReportPdfGlyphsTest` covers
-it for the PDF, and the walk shows no fallback glyph. Long-word counting treats the chosen apostrophe letter as part of
-the word, because Android does not break a line inside it (UAX #14 QU class for ‘ ’; letters for ʻ ʼ). The engineer
-confirms on device that a word with it does not break at 200%.
+The picker name is "Özbekça". Gate files: `l10n/uz/characters.txt` (the set; the quotation-mark pair joins after task
+1.1), `banned-in-words.txt` (sh, ch, any case, inside a word), `allowed-words.txt` (brand and foreign words, reviewed by
+ux-designer). Rejected in uz values: U+02BB, U+2018, U+0027 and the backtick between letters; ō ḡ ñ ŏ õ ı ș Ș; NFD forms;
+U+02BC (font). The tutuq counts inside a word for the long-word rule.
+
+**Converter:** Android's ICU still writes the 1995 alphabet ("dushanba", "chorshanba", "Dush", "Chor", initials C and
+S) and API 26 never gets new data, so `UzbekLetters.of` rewrites oʻ and gʻ (with ʻ, ‘ or '), sh and ch for an Uzbek
+locale, idempotent, months untouched; `UzbekLetters.initial` gives Ç and Ş for calendar heads. `dateForScreen` runs it
+with the day-month joiner (D4) for every screen date; the PDF runs it through `ReportDateTimeFormatter`. Tested: 7
+weekdays full and short, 12 months, a double application, ICU on API 26 and 35, and other languages byte for byte. Not
+covered: Material's date picker weekday row and month header, and time zone names, which Android draws (EC-L10N-86,
+recorded as S4). Recheck the converter when CLDR 50 reaches Android.
+
+**Conditions (D312 (4)):** a reader over 50 joins the owner's read (task 5.3); legal-finance-analyst reads the Cabinet
+programme when adopted (about 2026-12-21); ux-designer compares strings with the new spelling rules (January 2027),
+changed health keys go to medical-reviewer. Folding old and new spellings of typed tag names is a later
+product-manager decision: 1.8.0 has no search box, and a new key needs a migration for every language. The BRD keeps
+the handbook's oʻ/gʻ until team-lead reviews the rule on 2027-04-22.
 
 ### D3. Plurals
 
@@ -85,7 +100,7 @@ Lint's `MissingQuantity` and `UnusedQuantity` stay as they are.
 
 ### D4. Dates and numbers
 
-ICU uz data: "d-MMMM" gives "7-dekabr", weekday "payshanba", decimal comma, grouping U+00A0, week from Monday in UZ.
+ICU uz data: "d-MMMM" gives "7-dekabr", weekday "payshanba" (shown "payşanba" after D2's converter), decimal comma, grouping U+00A0, week from Monday in UZ.
 `capitalizeStart` (D304 (5)) already capitalises by locale; add uz rows to its tests. A date never breaks after the
 hyphen of its day number: the formatters that output a digit, "-", then a letter insert U+2060 WORD JOINER after the
 hyphen (default-ignorable, not drawn, prohibits a break), applied in one helper in `designsystem/format`, only when a
@@ -96,24 +111,24 @@ record why. API 26 (ICU 58) and API 36 are walked in Uzbek for month names (no "
 ### D5. Voice and copy (ux-designer owns)
 
 PM recommendation for ux: "siz" (polite), sentences in "-ing/-ingiz" forms ("Tanlang", "xurujingiz"), buttons and menu
-items as action nouns ("Saqlash", "Bekor qilish"), as Android's own Uzbek does. Uzbek has no grammatical gender. ux
+items as action nouns ("Saqlaş", "Bekor qiliş"), as Android's own Uzbek does. Uzbek has no grammatical gender. ux
 picks one quotation-mark pair (“ ” or « », both in the fonts); it goes into the set and no other pair is used. Units:
 ux defines the Uzbek abbreviations (for example "daq." and "soat") for the gate's number-and-unit check.
 
-### D6. Health glossary starter (medical-reviewer decides; spellings follow D2)
+### D6. Health glossary starter (medical-reviewer decides; new alphabet, D2)
 
 | English | Starting candidate | Rule |
 |---|---|---|
 | migraine attack | migren xuruji | never the epileptic-seizure word ("tutqanoq") |
-| headache | bosh ogʻrigʻi | |
+| headache | boş oğriği | |
 | aura | aura | |
-| painkiller / triptan | ogʻriq qoldiruvchi dori / triptan | kinds as the app names them |
-| doctor report | Shifokor uchun hisobot | never "tibbiy hisobot" or "shifokor xulosasi" (D309 (6)) |
+| painkiller / triptan | oğriq qoldiruvçi dori / triptan | kinds as the app names them |
+| doctor report | Şifokor uçun hisobot | never "tibbiy hisobot" or "şifokor xulosasi" (D309 (6)) |
 | period (menstruation) / this period (dates) | hayz / shu sanalar | never mixed |
-| 15 or more migraine days | 15 kun va undan koʻp | never "surunkali" |
+| 15 or more migraine days | 15 kun va undan köp | never "surunkali" |
 | Not a diagnosis / Not a medical device | Tashxis emas / tibbiy buyum emas | legal and medical settle the second |
 | your local emergency number | mahalliy tez yordam raqami | 103 or 112 only if medical adds it |
-| overuse banned words | chegara, xavfsiz, ruxsat etilgan, meʼyor, maksimum, limit | medical completes the list |
+| overuse banned words | çegara, xavfsiz, ruxsat etilgan, me’yor, maksimum, limit | medical completes the list |
 
 ### D7. Reviews and the owner's read
 
@@ -141,7 +156,7 @@ language and a pick action; UI the row; app wiring passes the settings use cases
 | 2 `feature/uz-strings` | enums and mappers (settings, report), `OwnLanguageName`, `values-uz` ×12, uz lists, `APP_LANGUAGES`, `locales_config`, `localeFilters`, PDF tests | Uzbek |
 | 3 `feature/onboarding-language-row` | onboarding row in six languages | the row |
 
-PR 2 waits for the alphabet decision and tasks 1.1 to 1.3. Uzbek is whole or absent at the 1.8.0 cut (team-lead sets the
+PR 2 waits for tasks 1.1 to 1.3 (the alphabet is decided). Uzbek is whole or absent at the 1.8.0 cut (team-lead sets the
 time in `tracker/tasks.js`); if absent, one commit removes it and it moves a week. PR 3 is independent. The branch
 `feature/add-uzbek-localization` holds the plan; the engineer may cut PR branches from it or work on it.
 
@@ -154,7 +169,9 @@ recorded; `:app:checkReleasePermissions`; bundle size against 1.7.0.
 
 ## Risks / Trade-offs
 
-- **The alphabet decision lands late** → PR 2 cannot start; Uzbek moves a week. PR 1 and PR 3 proceed.
+- **Older readers and the 1995 alphabet** → the new letters are law but not yet in force, and Android, keyboards and
+  most apps still use the old ones; a reader over 50 checks the safety screens; the way back is a script.
+- **The law's rules move** (Cabinet programme, spelling rules) → rechecks in D2; only changed health keys re-pass.
 - **The chosen alphabet needs glyphs the fonts lack** → a font task (cmap or glyph work) joins PR 1; if it is more than
   cmap entries, team-lead decides between a week's delay and a substitute character.
 - **Long agglutinative words** → many long-word entries and shorter copy; walk time grows; Uzbek-only failures block.
