@@ -68,7 +68,7 @@ import com.migrely.app.backup.ui.model.ShownYourDataMessageUiModel
 import com.migrely.app.backup.ui.model.YourDataEventUiModel
 import com.migrely.app.backup.ui.model.YourDataMessageUiModel
 import com.migrely.app.designsystem.dialog.MigrelyAlertDialog
-import com.migrely.app.designsystem.format.keepDayWithMonth
+import com.migrely.app.designsystem.format.dateForScreen
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
@@ -479,11 +479,12 @@ private fun RestoreDialog(
 private fun AutomaticCopyUiModel.madeAtText(): String {
     val locale = LocalConfiguration.current.locales[0]
     return remember(madeAtEpochMillis, locale) {
-        keepDayWithMonth(
+        dateForScreen(
             DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
                 .withLocale(locale)
                 .withZone(ZoneId.systemDefault())
-                .format(Instant.ofEpochMilli(madeAtEpochMillis))
+                .format(Instant.ofEpochMilli(madeAtEpochMillis)),
+            locale
         )
     }
 }

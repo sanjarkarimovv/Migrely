@@ -70,7 +70,7 @@ import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.architecture.ui.view.ScreenLeaveObserver
 import com.migrely.app.designsystem.dialog.MigrelyChoiceDialog
 import com.migrely.app.designsystem.format.MigrelyDateFormat
-import com.migrely.app.designsystem.format.keepDayWithMonth
+import com.migrely.app.designsystem.format.dateForScreen
 import com.migrely.app.designsystem.icon.MigrelyIcons
 import com.migrely.app.designsystem.language.OwnLanguageName
 import com.migrely.app.designsystem.layout.MigrelyInsets
@@ -556,8 +556,8 @@ private fun SinceVisitChip(
 @Composable
 private fun Covers(options: ReportOptionsUiModel) {
     // The activity's formatting locale, English with the phone's region (BRD D117).
-    val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-        .withLocale(LocalConfiguration.current.locales[0])
+    val locale = LocalConfiguration.current.locales[0]
+    val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     Text(
         stringResource(
             if (options.period is ReportPeriodUiModel.SinceLastVisit) {
@@ -565,8 +565,8 @@ private fun Covers(options: ReportOptionsUiModel) {
             } else {
                 R.string.report_covers
             },
-            keepDayWithMonth(LocalDate.ofEpochDay(options.fromEpochDay).format(format)),
-            keepDayWithMonth(LocalDate.ofEpochDay(options.toEpochDay).format(format))
+            dateForScreen(LocalDate.ofEpochDay(options.fromEpochDay).format(format), locale),
+            dateForScreen(LocalDate.ofEpochDay(options.toEpochDay).format(format), locale)
         ),
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }

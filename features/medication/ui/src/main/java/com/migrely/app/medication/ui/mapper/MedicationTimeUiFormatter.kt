@@ -1,6 +1,6 @@
 package com.migrely.app.medication.ui.mapper
 
-import com.migrely.app.designsystem.format.keepDayWithMonth
+import com.migrely.app.designsystem.format.dateForScreen
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.ZoneId
@@ -31,9 +31,10 @@ class MedicationTimeUiFormatter(
         val text = if (at.toLocalDate() == today) {
             time
         } else {
-            val day = keepDayWithMonth(
+            val day = dateForScreen(
                 DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), "EEEdMMM"), locale())
-                    .format(at)
+                    .format(at),
+                locale()
             )
             "$day, $time"
         }

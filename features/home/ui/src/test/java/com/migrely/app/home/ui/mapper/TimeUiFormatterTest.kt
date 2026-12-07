@@ -196,6 +196,11 @@ class TimeUiFormatterTest {
         val now = Instant.parse("2026-11-23T09:05:00Z").toEpochMilli()
 
         assertEquals("Juma, 23-\u2060oktabr", uzbek.formatDayTitle(START_MILLIS))
+        // A Wednesday: Android writes "chorshanba", the new alphabet "\u00E7or\u015Fanba" (D312 (4)).
+        assertEquals(
+            "\u00C7or\u015Fanba, 21-\u2060oktabr",
+            uzbek.formatDayTitle(START_MILLIS - 2 * DAY)
+        )
         assertEquals(
             "23-\u2060okt 14:05",
             uzbek.formatStartTime(START_MILLIS, "Asia/Tashkent", now)

@@ -11,6 +11,7 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSourceImpl
+import com.migrely.app.designsystem.format.UzbekLetters
 import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.locale.ResourceReportStringsFactory
 import com.migrely.app.locale.SystemLocale
@@ -79,6 +80,8 @@ internal object ReportModule {
         ReportDocumentMapper(
             ReportDateTimeFormatter(
                 is24HourFormat = { DateFormat.is24HourFormat(context) },
+                letters = UzbekLetters::of,
+                weekdayInitial = UzbekLetters::initial,
                 bestDateTimePattern = { locale, skeleton ->
                     DateFormat.getBestDateTimePattern(locale, skeleton)
                 }

@@ -1,7 +1,7 @@
 package com.migrely.app.attack.ui.mapper
 
 import com.migrely.app.designsystem.format.capitalizeStart
-import com.migrely.app.designsystem.format.keepDayWithMonth
+import com.migrely.app.designsystem.format.dateForScreen
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
@@ -73,7 +73,7 @@ class AttackTimeUiFormatter(
 
     /** A day by [skeleton], its number kept with its month (BRD D312 (6)). */
     private fun dateText(skeleton: String, day: TemporalAccessor): String =
-        keepDayWithMonth(pattern(skeleton).format(day))
+        dateForScreen(pattern(skeleton).format(day), locale())
 
     private fun withCity(text: String, zone: ZoneId): String =
         if (zone.normalized() == deviceZone().normalized()) text else "$text (${zone.city()})"

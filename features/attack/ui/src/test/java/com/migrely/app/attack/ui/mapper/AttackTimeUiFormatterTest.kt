@@ -128,5 +128,7 @@ class AttackTimeUiFormatterTest {
         assertEquals("Juma, 23-\u2060oktabr", uzbek.formatDay(START, "Asia/Tashkent"))
         assertEquals("Jum, 23-\u2060okt, 14:05", uzbek.formatDateTime(START, "Asia/Tashkent"))
         assertEquals("Jum, 23-\u2060oktabr", uzbek.formatDate(LocalDate.of(2026, 10, 23)))
+        // Saturday: Android writes "Shan", the new alphabet "\u015Ean" (D312 (4)).
+        assertEquals("\u015Ean, 24-\u2060oktabr", uzbek.formatDate(LocalDate.of(2026, 10, 24)))
     }
 }
