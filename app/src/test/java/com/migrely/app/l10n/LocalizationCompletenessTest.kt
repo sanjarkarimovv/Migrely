@@ -108,7 +108,9 @@ private val PLURAL_FORMS = mapOf(
  *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85);
  * 14. no value breaks a rule of `l10n/<lang>/banned-stems.tsv` ([StemRule]): Uzbek's medical stems by key, the
  *    monitoring words everywhere, legal's lifetime words in subscription texts, and the emergency number where it must
- *    be (BRD D312 (17), EC-L10N-98).
+ *    be (BRD D312 (17), EC-L10N-98);
+ * 15. a file of a module's `values/` that one language gives its own copy of, every language does: `bools.xml` says the
+ *    CSV stays English, and a language without it would say nothing (D309, EC-REP-25).
  *
  * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
  * unescaped double quotes dropped, so an escaped soft hyphen is seen like a typed one.
@@ -306,6 +308,25 @@ class LocalizationCompletenessTest {
                             .takeIf { missing.isNotEmpty() },
                         "$label has an ASCII apostrophe (’ U+2019)".takeIf { '\'' in value }
                     )
+                }
+            }
+        )
+    }
+
+    @Test
+    fun `A default file one language overrides, every language overrides`() {
+        assertNoProblems(
+            englishFiles.map(::resFolder).flatMap { res ->
+                val defaults = File(res, "values").list().orEmpty().toSet()
+                val overridden = translatedLanguages.associateWith { language ->
+                    File(res, "values-$language").list().orEmpty().toSet() intersect defaults
+                }
+                val everyOne = overridden.values.flatten().toSet()
+                overridden.flatMap { (language, files) ->
+                    (everyOne - files).map {
+                        "[$language] ${res.relativeTo(root).path}/values-$language lacks $it, " +
+                            "which another language overrides"
+                    }
                 }
             }
         )

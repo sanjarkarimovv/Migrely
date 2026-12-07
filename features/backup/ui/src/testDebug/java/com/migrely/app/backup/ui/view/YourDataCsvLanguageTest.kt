@@ -21,6 +21,9 @@ private const val GERMAN =
 private const val FRENCH =
     "Une ligne par migraine, à lire ou à partager. Le fichier est en anglais, " +
         "sauf ce que vous avez saisi."
+private const val UZBEK =
+    "Har bir migren u\u00E7un bitta qator, \u00F6qi\u015F yoki ula\u015Fi\u015F u\u00E7un. " +
+        "Fayl inglizça, siz yozgan matnlardan ta\u015Fqari."
 
 /** The CSV row says the file stays English in any app language but English (BRD D309, EC-REP-25). */
 @RunWith(RobolectricTestRunner::class)
@@ -65,6 +68,14 @@ class YourDataCsvLanguageTest {
         show()
 
         rule.onNodeWithText(FRENCH, substring = true).performScrollTo()
+    }
+
+    @Test
+    @Config(qualifiers = "uz-w360dp-h640dp")
+    fun `In Uzbek the row says the file stays English`() {
+        show()
+
+        rule.onNodeWithText(UZBEK, substring = true).performScrollTo()
     }
 
     /** A phone language Migrely lacks shows English, so the English summary stays. */
