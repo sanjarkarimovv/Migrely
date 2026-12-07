@@ -89,7 +89,7 @@
     <string name="pdf_all_day_start">kun böyi</string>
     <string name="pdf_all_day_duration">Kun böyi</string>
     <string name="pdf_began_before">, bu sanalardan oldin boşlangan</string>
-    <string name="pdf_zone_unknown"> (%1$s, UTC böyiça körsatilgan)</string>
+    <string name="pdf_zone_unknown">\u0020(%1$s, UTC böyiça körsatilgan)</string>
     <string name="pdf_in_progress">Davom etmoqda</string>
     <string name="pdf_minutes">%1$d daq.</string>
     <string name="pdf_hours_minutes">%1$d soat %2$d daq.</string>
