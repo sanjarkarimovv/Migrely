@@ -105,6 +105,13 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // LibraryUzbekStringsTest reads the release build's merged Uzbek values (design D11 of add-uzbek-localization).
+        unitTests.all { test ->
+            test.dependsOn("mergeReleaseResources")
+            val merged = layout.buildDirectory
+                .dir("intermediates/merged-not-compiled-resources/release")
+            test.inputs.dir(merged).withPropertyName("mergedReleaseResources")
+        }
     }
     // Only Migrely's six languages, as res/xml/locales_config.xml lists them; the libraries' other languages go
     // (BRD D310 (4), design D4).

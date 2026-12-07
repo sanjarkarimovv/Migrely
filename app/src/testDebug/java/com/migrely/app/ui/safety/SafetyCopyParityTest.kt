@@ -58,7 +58,8 @@ class SafetyCopyParityTest {
                         .takeUnless { GERMAN_CARD_SIGN.replace(GERMAN_VERB, "") == sign }
                 )
             } else {
-                listOfNotNull("$language: \"$card\" should contain \"$sign\"".takeUnless { sign in card })
+                val problem = "$language: \"$card\" should contain \"$sign\""
+                listOfNotNull(problem.takeUnless { sign in card })
             }
         }
 
