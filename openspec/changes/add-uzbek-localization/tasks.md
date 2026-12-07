@@ -73,7 +73,9 @@ BRD D312, EC-L10N-63 to EC-L10N-87. Gate: `./gradlew assembleDebug test ktlintCh
   exit 0, merged release manifest without INTERNET. Instrumented on emulator-5570: `:datasource:implementation` 150/150,
   `:designsystem` 77 with 1 failure, `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday`, which fails the
   same on the base abe4d961 and touches no changed code (known: issue #277, S4).
-- [ ] 2.5 `code-reviewer` on PR 1, fixes, merge into `develop`. Verify: PR number and merge SHA here.
+- [x] 2.5 `code-reviewer` on PR 1, fixes, merge into `develop`. Verify: PR number and merge SHA here.
+  Done 2026-12-07: code-reviewer verdict merge (no S1–S3; four S4 lead decisions fixed, see 2.2, 2.3, 5.2). PR #369,
+  merge commit 2eeddadd into `develop`; gate on the merged head exit 0, 4663 unit tests, 0 failed.
 
 ## 3. Uzbek, PR 2 (after 1.0 to 1.3)
 
