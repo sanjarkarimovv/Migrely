@@ -2,6 +2,7 @@ package com.migrely.app.di
 
 import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.clock.datasource.ClockDataSource
+import com.migrely.app.datasource.language.datasource.ScreenLanguageDataSource
 import com.migrely.app.datasource.medication.datasource.MedicationDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
@@ -15,6 +16,7 @@ import com.migrely.app.medication.data.mapper.OveruseDataMapper
 import com.migrely.app.medication.data.mapper.OveruseNoticeDomainMapper
 import com.migrely.app.medication.data.mapper.PendingEffectQuestionDomainMapper
 import com.migrely.app.medication.data.mapper.ZoneDomainMapper
+import com.migrely.app.medication.data.repository.MedicationNameRulesRepository
 import com.migrely.app.medication.data.repository.MedicationPromptRepository
 import com.migrely.app.medication.data.repository.MedicationRepository
 import com.migrely.app.medication.data.repository.SafetyCardRepository
@@ -28,8 +30,10 @@ import com.migrely.app.medication.domain.repository.FindAttackAtRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
 import com.migrely.app.medication.domain.repository.GetActiveMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAcuteIntakesRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAttackRepository
 import com.migrely.app.medication.domain.repository.GetCurrentTimeRepository
+import com.migrely.app.medication.domain.repository.GetMedicationNameRulesRepository
 import com.migrely.app.medication.domain.repository.GetMedicationRepository
 import com.migrely.app.medication.domain.repository.GetOveruseNoticesRepository
 import com.migrely.app.medication.domain.repository.GetPendingEffectQuestionOfRepository
@@ -130,6 +134,16 @@ internal object MedicationDataModule {
     fun providesFindMedicationByNameRepository(
         repository: MedicationRepository
     ): FindMedicationByNameRepository = repository
+
+    @Provides
+    fun providesGetAllMedicationsRepository(
+        repository: MedicationRepository
+    ): GetAllMedicationsRepository = repository
+
+    @Provides
+    fun providesGetMedicationNameRulesRepository(
+        screenLanguageDataSource: ScreenLanguageDataSource
+    ): GetMedicationNameRulesRepository = MedicationNameRulesRepository(screenLanguageDataSource)
 
     @Provides
     fun providesCountActiveMedicationsRepository(

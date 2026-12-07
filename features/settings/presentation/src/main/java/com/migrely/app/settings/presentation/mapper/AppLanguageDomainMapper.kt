@@ -11,5 +11,6 @@ class AppLanguageDomainMapper {
         AppLanguagePresentationModel.Spanish -> AppLanguageDomainModel.Spanish
         AppLanguagePresentationModel.Portuguese -> AppLanguageDomainModel.Portuguese
         AppLanguagePresentationModel.French -> AppLanguageDomainModel.French
+        AppLanguagePresentationModel.Uzbek -> AppLanguageDomainModel.Uzbek
     }
 }

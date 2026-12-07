@@ -35,6 +35,18 @@ internal object LanguageScript {
         }
     }
 
+    /**
+     * [locale] with its likely script made explicit, for a language written in more than one: a per-app "uz-AF" from
+     * adb or Android's App language page is Arabic Uzbek, which Android's resources skip, so Settings must not show it
+     * as Özbekça over English screens (PR 2 review). Any other locale is returned as it is.
+     */
+    fun withLikelyScript(locale: Locale): Locale =
+        if (locale.language in WRITTEN && locale.script.isEmpty()) {
+            Locale.Builder().setLocale(locale).setScript(scriptOf(locale)).build()
+        } else {
+            locale
+        }
+
     /** The script given in [locale], else its likely one; empty for a language the table does not know. */
     fun scriptOf(locale: Locale): String = locale.script.ifEmpty {
         LIKELY["${locale.language}-${locale.country}"] ?: LIKELY[locale.language].orEmpty()

@@ -516,6 +516,7 @@ internal fun AppLanguageUiModel.label(): AnnotatedString = when (this) {
     AppLanguageUiModel.English -> OwnLanguageName.English.annotated()
     AppLanguageUiModel.Spanish -> OwnLanguageName.Spanish.annotated()
     AppLanguageUiModel.French -> OwnLanguageName.French.annotated()
+    AppLanguageUiModel.Uzbek -> OwnLanguageName.Uzbek.annotated()
     AppLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese.annotated()
 }
 

@@ -26,6 +26,7 @@ import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.given
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -165,6 +166,21 @@ class SettingsRepositoryTest {
         classUnderTest.setAppLanguage(AppLanguageDomainModel.German)
 
         verify(appLanguageDataSource).setAppLanguage("de")
+    }
+
+    /**
+     * Uzbek in another script, which Android's resources skip, reads as the phone's in Settings, so picking Özbekça
+     * writes the Latin "uz" (change add-uzbek-localization D1, PR 2 review).
+     */
+    @Test
+    fun `Given the system holds Uzbek in another script then picking Uzbek writes uz`() {
+        listOf("uz-Arab-AF", "uz-Cyrl-UZ").forEach { current ->
+            given(appLanguageDataSource.appLanguage()).willReturn(current)
+
+            classUnderTest.setAppLanguage(AppLanguageDomainModel.Uzbek)
+        }
+
+        verify(appLanguageDataSource, times(2)).setAppLanguage("uz")
     }
 
     @Test

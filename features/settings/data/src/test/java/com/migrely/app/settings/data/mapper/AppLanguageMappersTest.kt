@@ -21,7 +21,8 @@ class AppLanguageMappersTest(
             arrayOf("de", AppLanguageDomainModel.German),
             arrayOf("es", AppLanguageDomainModel.Spanish),
             arrayOf("pt", AppLanguageDomainModel.Portuguese),
-            arrayOf("fr", AppLanguageDomainModel.French)
+            arrayOf("fr", AppLanguageDomainModel.French),
+            arrayOf("uz", AppLanguageDomainModel.Uzbek)
         )
     }
 
@@ -40,7 +41,9 @@ class AppLanguageDomainMapperTest {
             "pt-BR" to AppLanguageDomainModel.Portuguese,
             "de-AT" to AppLanguageDomainModel.German,
             "en-GB" to AppLanguageDomainModel.English,
-            "fr-CA" to AppLanguageDomainModel.French
+            "fr-CA" to AppLanguageDomainModel.French,
+            "uz-UZ" to AppLanguageDomainModel.Uzbek,
+            "uz-Latn-AF" to AppLanguageDomainModel.Uzbek
         ).forEach { (tag, language) ->
             assertEquals(tag, language, AppLanguageDomainMapper().toDomain(tag))
         }
@@ -49,7 +52,7 @@ class AppLanguageDomainMapperTest {
     /** Only adb can set one; the app then follows the phone's rule for it (D195), so the row says so. */
     @Test
     fun `Given a language Migrely does not speak then the phone's`() {
-        listOf("ru", "uz-Latn-UZ", "", "x-private").forEach { tag ->
+        listOf("ru", "uz-Cyrl-UZ", "uz-Arab", "de-Cyrl", "", "x-private").forEach { tag ->
             assertEquals(
                 tag,
                 AppLanguageDomainModel.MatchPhone,

@@ -14,10 +14,11 @@ class ReportLocaleResolver {
         if (language == appLocale.language) {
             appLocale
         } else {
-            Locale.Builder()
-                .setLanguage(language)
-                .setRegion(phoneLocale.country)
-                .build()
-                .withFirstDay(WeekFields.of(phoneLocale).firstDayOfWeek)
+            LanguageScript.pinned(
+                Locale.Builder()
+                    .setLanguage(language)
+                    .setRegion(phoneLocale.country)
+                    .build()
+            ).withFirstDay(WeekFields.of(phoneLocale).firstDayOfWeek)
         }
 }

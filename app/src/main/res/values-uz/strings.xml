@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="shortcut_start_attack">Migren boşlandi</string>
+    <string name="shortcut_start_attack_long">Migren boşlanganini yozib qöyiş</string>
+    <string name="notification_channel_daily">Kunlik eslatma</string>
+    <string name="notification_channel_effect">Yordam berdimi?</string>
+    <string name="notification_daily_title">Bugun qanday ötdi?</string>
+    <string name="notification_daily_text">Oğriqsiz kunni belgilang yoki migrenni yozib qöying.</string>
+    <string name="notification_daily_pain_free">Oğriqsiz kun</string>
+    <string name="notification_daily_log">Migrenni yozib qöyiş</string>
+    <string name="notification_attack_logged">Belgilanmadi. Bugungi kunni köriş uçun Migrelyni oçing.</string>
+    <string name="notification_effect_title">Yordam berdimi?</string>
+    <string name="notification_effect_text">Migrelyda javob beriş uçun bosing.</string>
+    <string name="notification_public_title">Eslatma</string>
+    <string name="notification_channel_visit">Şifokor qabuli</string>
+    <string name="notification_channel_visit_description">Keyingi qabuldan ikki kun oldin eslatma</string>
+    <string name="notification_visit_title">Taşrifingiz: %1$s</string>
+    <string name="notification_visit_text">Olib boriş uçun hisobot tayyorlang.</string>
+</resources>

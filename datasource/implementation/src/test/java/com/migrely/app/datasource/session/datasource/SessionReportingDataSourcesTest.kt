@@ -102,6 +102,7 @@ class SessionReportingDataSourcesTest {
     )
     private val medicationOthers: Map<String, () -> Unit> = mapOf(
         "activeMedications" to { medications.activeMedications() },
+        "medications" to { medications.medications() },
         "medication" to { medications.medication("m") },
         "medicationByNameKey" to { medications.medicationByNameKey("k") },
         "activeMedicationCount" to { medications.activeMedicationCount() },

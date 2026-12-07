@@ -275,6 +275,40 @@ class AttacksCsvMapperTest {
         )
     }
 
+    /** Uzbek names in any letters go into the CSV as typed, after the byte-order mark (EC-L10N-96). */
+    @Test
+    fun `Given Uzbek names in any letters then the CSV holds them as typed`() {
+        val symptom = "\u00D6zbek \u00C7oyi, \u011Eo\u015Ft"
+        val note = "O\u02BBzbek\u2019cha, O\u0308zbek"
+        val csv = classUnderTest.toCsv(
+            records(
+                attacks = listOf(
+                    attack(
+                        "a",
+                        START,
+                        START.plusSeconds(600),
+                        tags = listOf(AttackTagDataModel.CustomSymptom("s")),
+                        note = note
+                    )
+                ),
+                customTags = listOf(
+                    BackupCustomTagDataModel(
+                        "s",
+                        CustomTagKindDataModel.Symptom,
+                        symptom,
+                        false,
+                        START
+                    )
+                )
+            ),
+            ';'
+        )
+
+        assertTrue(csv.startsWith(BOM))
+        assertTrue(csv, csv.contains(symptom))
+        assertTrue(csv, csv.contains(note))
+    }
+
     @Test
     fun `Given no attacks then only the header`() {
         assertEquals(1, lines(classUnderTest.toCsv(records(emptyList()), ',')).size)

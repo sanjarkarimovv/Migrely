@@ -7,5 +7,6 @@ enum class AppLanguageUiModel {
     English,
     Spanish,
     French,
+    Uzbek,
     Portuguese
 }

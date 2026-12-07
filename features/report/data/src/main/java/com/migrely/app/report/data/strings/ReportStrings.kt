@@ -20,7 +20,7 @@ interface ReportStrings {
     fun tag(tag: ReportBuiltInTagDomainModel): String
 }
 
-/** Makes the words of a PDF in a language, by its tag ("en", "de", "es", "pt" or "fr"). */
+/** Makes the words of a PDF in a language, by its tag ("en", "de", "es", "pt", "fr" or "uz"). */
 fun interface ReportStringsFactory {
     fun create(languageTag: String): ReportStrings
 }

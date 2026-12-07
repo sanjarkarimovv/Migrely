@@ -10,5 +10,6 @@ class ReportLanguageDomainMapper {
         ReportLanguagePresentationModel.Spanish -> ReportLanguageDomainModel.Spanish
         ReportLanguagePresentationModel.Portuguese -> ReportLanguageDomainModel.Portuguese
         ReportLanguagePresentationModel.French -> ReportLanguageDomainModel.French
+        ReportLanguagePresentationModel.Uzbek -> ReportLanguageDomainModel.Uzbek
     }
 }

@@ -27,6 +27,10 @@ interface MedicationDao {
     )
     fun activeByLastUse(): List<MedicationLocalModel>
 
+    /** Every medication, archived too, by id: the duplicate check takes the first match, the same one each time. */
+    @Query("SELECT * FROM medication ORDER BY id")
+    fun all(): List<MedicationLocalModel>
+
     @Query("SELECT * FROM medication WHERE id = :medicationId")
     fun byId(medicationId: String): MedicationLocalModel?
 

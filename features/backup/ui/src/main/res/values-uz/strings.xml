@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="your_data_title">Ma’lumotlar</string>
+    <string name="your_data_back">Orqaga</string>
+    <string name="your_data_export_backup">Zaxira nusxani eksport qiliş (JSON)</string>
+    <string name="your_data_export_backup_summary">Siz yozgan hamma narsa, şu yoki yangi telefonda tiklaş uçun</string>
+    <string name="your_data_export_csv">Excel uçun eksport qiliş (CSV)</string>
+    <string name="your_data_export_csv_summary">Har bir migren uçun bitta qator, öqiş yoki ulaşiş uçun</string>
+    <string name="your_data_export_csv_summary_in_english">Har bir migren uçun bitta qator, öqiş yoki ulaşiş uçun. Fayl inglizça, siz yozgan matnlardan taşqari.</string>
+    <string name="your_data_import">Zaxira nusxani import qiliş</string>
+    <string name="your_data_import_summary">Migrely zaxira faylidan</string>
+    <string name="your_data_restore_copy">%1$s nusxasini tiklaş</string>
+    <string name="your_data_restore_copy_summary">Yozuvlaringiz oxirgi marta almaştirilişidan oldin şu telefonda saqlangan</string>
+    <string name="your_data_restore_title">%1$s nusxasi tiklansinmi?</string>
+    <string name="your_data_restore_replaces">U hozir şu telefondagi ma’lumotlarni almaştiradi. Avval bu yerdagilarning nusxasi saqlanadi, şunda qaytib ötişingiz mumkin.</string>
+    <string name="your_data_restore">Tiklaş</string>
+    <plurals name="your_data_restored">
+        <item quantity="one">Nusxa tiklandi: %d ta migren.</item>
+        <item quantity="other">Nusxa tiklandi: %d ta migren.</item>
+    </plurals>
+    <string name="your_data_note">Migrely internetdan foydalaniş ruxsatiga ega emas. Yozuvlaringiz şu telefonda, yoqilgan bölsa Android zaxirasida, yangi telefonga köçirişda va siz eksport qilgan har qanday faylda saqlanadi.</string>
+    <string name="your_data_working">Fayl tayyorlanmoqda</string>
+    <string name="your_data_confirm_title">Bu zaxira nusxa import qilinsinmi?</string>
+    <string name="your_data_confirm_holds">Unda: %1$s, %2$s va %3$s.</string>
+    <plurals name="your_data_migraines">
+        <item quantity="one">%d ta migren</item>
+        <item quantity="other">%d ta migren</item>
+    </plurals>
+    <plurals name="your_data_medications">
+        <item quantity="one">%d ta dori</item>
+        <item quantity="other">%d ta dori</item>
+    </plurals>
+    <plurals name="your_data_marked_days">
+        <item quantity="one">%d ta belgilangan kun</item>
+        <item quantity="other">%d ta belgilangan kun</item>
+    </plurals>
+    <string name="your_data_confirm_choice">Bu telefonda allaqaçon yozuvlar bor.\n\n«Qöşiş» ularni saqlab, yangilarini qöşadi.\n\n«Almaştiriş» ularni zaxira nusxadagilar bilan almaştiradi. Avval bu yerdagilarning nusxasi saqlanadi.</string>
+    <string name="your_data_add">Qöşiş</string>
+    <string name="your_data_replace">Almaştiriş</string>
+    <string name="your_data_import_confirm">Import qiliş</string>
+    <string name="your_data_cancel">Bekor qiliş</string>
+    <string name="your_data_backup_saved">Zaxira nusxa saqlandi.</string>
+    <string name="your_data_csv_saved">Excel uçun saqlandi.</string>
+    <plurals name="your_data_replaced">
+        <item quantity="one">Zaxira nusxa import qilindi: %d ta migren.</item>
+        <item quantity="other">Zaxira nusxa import qilindi: %d ta migren.</item>
+    </plurals>
+    <plurals name="your_data_added">
+        <item quantity="one">Qöşildi: %d ta migren.</item>
+        <item quantity="other">Qöşildi: %d ta migren.</item>
+    </plurals>
+    <plurals name="your_data_already_here">
+        <item quantity="one">%d tasi allaqaçon bor edi.</item>
+        <item quantity="other">%d tasi allaqaçon bor edi.</item>
+    </plurals>
+    <string name="your_data_added_others">Boşqa yozuvlar qöşildi. Undagi har bir migren allaqaçon bor edi.</string>
+    <string name="your_data_added_new_entries">Yangi yozuvlar qöşildi.</string>
+    <string name="your_data_nothing_new">Yangi narsa yöq: undagi hamma narsa allaqaçon bor.</string>
+    <string name="your_data_not_a_backup">Bu fayl Migrely zaxira nusxasi emas. Heç narsa özgarmadi.</string>
+    <string name="your_data_newer">Bu faylni oçiş uçun Migrelyni yangilang.</string>
+    <string name="your_data_storage_full">Telefon xotirasi tölgan. Biroz joy böşatib, qayta urinib köring.</string>
+    <string name="your_data_something_went_wrong">Xatolik yuz berdi. Heç narsa özgarmadi.</string>
+    <string name="your_data_no_file_picker">Bu telefonda fayl tanlaş uçun ilova yöq.</string>
+    <string name="your_data_message_dismiss">Yopiş</string>
+</resources>

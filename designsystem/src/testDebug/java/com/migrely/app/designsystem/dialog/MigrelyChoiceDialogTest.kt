@@ -40,6 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val MATCH_PHONE = "Match the phone"
+private const val UZBEK = "\u00D6zbek\u00E7a"
 
 /**
  * The one choice dialog of Theme, Language and PDF language (ux 170-language section 1, BRD D310, EC-L10N-59,
@@ -87,11 +88,19 @@ class MigrelyChoiceDialogTest {
             node.config[SemanticsProperties.Text].joinToString { it.text }
         }
         assertEquals(
-            listOf(MATCH_PHONE, "Deutsch", "English", "Español", "Français", "Português (Brasil)"),
+            listOf(
+                MATCH_PHONE,
+                "Deutsch",
+                "English",
+                "Español",
+                "Français",
+                UZBEK,
+                "Português (Brasil)"
+            ),
             shown
         )
         row("English").assertIsSelected()
-        listOf(MATCH_PHONE, "Deutsch", "Español", "Français", "Português (Brasil)").forEach {
+        listOf(MATCH_PHONE, "Deutsch", "Español", "Français", UZBEK, "Português (Brasil)").forEach {
             row(it).assertIsNotSelected()
         }
     }
@@ -117,12 +126,14 @@ class MigrelyChoiceDialogTest {
             "English" to "en",
             "Español" to "es",
             "Français" to "fr",
+            UZBEK to "uz",
             "Português (Brasil)" to "pt-BR",
             MATCH_PHONE to null
         )
 
         expected.forEach { (name, tag) ->
-            val rowNode = row(name).fetchSemanticsNode()
+            // Six languages and the phone's fill more than the dialog shows; a row off screen has no view node.
+            val rowNode = row(name).performScrollTo().fetchSemanticsNode()
             val textId = rule.onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode().id
             var text: CharSequence? = null
             var spoken = ""
@@ -197,6 +208,7 @@ class MigrelyChoiceDialogTest {
             "English",
             "Español",
             "Français",
+            UZBEK,
             "Português (Brasil)"
         ).forEach { name ->
             val layouts = mutableListOf<TextLayoutResult>()

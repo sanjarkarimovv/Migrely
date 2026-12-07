@@ -36,13 +36,14 @@ data class CreateReportRequestDomainModel(
     val language: ReportLanguageDomainModel
 )
 
-/** The languages a PDF can be made in, the app's five (BRD D309 (1)). */
+/** The languages a PDF can be made in, the app's six (BRD D309 (1)). */
 enum class ReportLanguageDomainModel {
     English,
     German,
     Spanish,
     Portuguese,
-    French
+    French,
+    Uzbek
 }
 
 /**

@@ -36,6 +36,10 @@ class MedicationDataSourceImpl(
         medicationDao.activeByLastUse().map(medicationLocalMapper::toData)
     }
 
+    override fun medications(): List<MedicationDataModel> = database {
+        medicationDao.all().map(medicationLocalMapper::toData)
+    }
+
     override fun medication(medicationId: String): MedicationDataModel? = database {
         medicationDao.byId(medicationId)?.let(medicationLocalMapper::toData)
     }

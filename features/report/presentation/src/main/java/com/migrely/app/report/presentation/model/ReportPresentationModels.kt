@@ -37,7 +37,8 @@ enum class ReportLanguagePresentationModel {
     German,
     Spanish,
     Portuguese,
-    French
+    French,
+    Uzbek
 }
 
 sealed interface ReportViewState {

@@ -601,7 +601,7 @@ private fun LanguageRow(language: ReportLanguageUiModel, enabled: Boolean, onCli
     }
 }
 
-/** The five languages by their own names; the one shown again changes nothing (BRD D309 (1)). */
+/** The six languages by their own names; the one shown again changes nothing (BRD D309 (1)). */
 @Composable
 internal fun ReportLanguageDialog(
     current: ReportLanguageUiModel,
@@ -624,6 +624,7 @@ private fun ReportLanguageUiModel.ownName() = when (this) {
     ReportLanguageUiModel.English -> OwnLanguageName.English
     ReportLanguageUiModel.Spanish -> OwnLanguageName.Spanish
     ReportLanguageUiModel.French -> OwnLanguageName.French
+    ReportLanguageUiModel.Uzbek -> OwnLanguageName.Uzbek
     ReportLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese
 }
 

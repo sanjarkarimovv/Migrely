@@ -1,0 +1,10 @@
+# Uzbek values that are rightly the same as English (design D6 check 4, ux docs/ux/180-uzbek.md). One whole string
+# value per line, then a tab and why; ux-designer reviewed this list (task 3.4). A value is not a word: "OK" here
+# allows only a string that is exactly "OK".
+Migrely Premium	brand and tier name
+Premium	product tier name
+OK	button word Uzbek phones show in English
+Aura	medical term, the same word in Uzbek
+Triptan	medicine class, the same word in Uzbek
+Stress	trigger name, the same word in Uzbek
+Sumatriptan, rizatriptan, zolmitriptan	medicine names (INN), the same in Uzbek

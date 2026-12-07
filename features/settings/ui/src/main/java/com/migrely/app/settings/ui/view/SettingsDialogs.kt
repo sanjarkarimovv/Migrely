@@ -30,7 +30,7 @@ internal fun ThemeDialog(
 }
 
 /**
- * Match the phone, then the five languages by their own names (BRD D310, ux 170-language section 1). A pick applies at
+ * Match the phone, then the six languages by their own names (BRD D310, ux 170-language section 1). A pick applies at
  * once and closes the dialog; picking the current one changes nothing.
  */
 @Composable

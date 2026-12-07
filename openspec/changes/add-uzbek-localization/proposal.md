@@ -30,6 +30,11 @@ records only what differs for Uzbek (BRD D312).
   character set per language, checks every character against it and both brand fonts' cmaps, and rejects the old
   apostrophe letters, "sh"/"ch" inside words and decomposed letters. A reader over 50 joins the owner's read; the
   Cabinet programme and the new spelling rules trigger rechecks.
+- **New-alphabet edge cases (D312 (17)):** library strings that Material3 and AndroidX ship in the 1995 spelling are
+  overridden in the app's `values-uz`, with a gate over the merged resources; the duplicate check of typed tags and
+  medication names compares a folded key (apostrophe signs everywhere, Uzbek letters in the Uzbek app) and never
+  rewrites what was typed; the gate scans Uzbek values for medical's banned stems, the monitoring words and legal's
+  lifetime words. Sorting by the new alphabet's order is later.
 - **Plurals and dates (D312 (5), (6)):** Uzbek plurals have only "one" and "other", the noun singular after a number.
   Dates in uz: lower-case month and weekday names, capitalised at the start of a line (D304 (5)); "7-dekabr" never
   breaks after its hyphen; "2,5"; week from Monday; 12 or 24 hours from the phone.
@@ -39,7 +44,7 @@ records only what differs for Uzbek (BRD D312).
 - **Outside the app (D312 (11), (12)):** no Uzbek listing, because Google Play has no Uzbek listing language; the
   existing listings' languages line names Uzbek once 1.8.0 reaches every user. No Russian listing. Payment facts and an
   open owner item on Uzbekistan pricing are recorded in the BRD; no price is set here.
-- **Records:** BRD D312, EC-L10N-63 to EC-L10N-87, section 13 row 72, section 16 item 9.
+- **Records:** BRD D312, EC-L10N-63 to EC-L10N-100, section 13 row 72, section 16 item 9.
 
 ## Out of scope
 
@@ -78,10 +83,12 @@ None.
   `res/xml/locales_config.xml`, `app/build.gradle.kts` `localeFilters`; `designsystem/language/OwnLanguageName.kt`;
   the app-language models and mappers in `features/settings/{domain,presentation,data,ui}`; the report-language models
   and mappers in `features/report/{domain,presentation,data,ui}`; the date formatters that print "d-MMMM" (no break
-  after the hyphen); `features/onboarding/ui` (Language row) and its wiring; `values-uz` in 12 modules.
+  after the hyphen); `features/onboarding/ui` (Language row, key `onboarding_language`) and its wiring; `values-uz` in 12 modules;
+  `app/src/main/res/values-uz/library_overrides.xml`; the duplicate check in `features/attack/domain`
+  (`AddCustomTagUseCase`) and `features/medication/domain` (`SaveMedicationUseCase`).
 - **Gate:** `app/src/test/.../l10n/LocalizationCompletenessTest.kt` (character sets and font cmaps per language, Uzbek
   plural rule, apostrophe letters inside long words), `l10n/<lang>/characters.txt`, `l10n/uz/same-as-english.txt`,
   `l10n/uz/long-words.txt`; `ReportPdfGlyphsTest` and the report fitting tests add `uz`.
 - **Docs:** `docs/BRD.md`; `docs/ux/180-uzbek.md` (ux-designer); reviews under `reports/` or `migrely-work/l10n-180/`.
 - **No change:** permissions (`:app:checkReleasePermissions`), network, SDKs, data formats, backup, Free and Premium.
-- **BRD ids:** D312, EC-L10N-63 to EC-L10N-87; reuses D117, D181, D195, D304, D309, D310.
+- **BRD ids:** D312, EC-L10N-63 to EC-L10N-100; reuses D117, D181, D195, D304, D309, D310.

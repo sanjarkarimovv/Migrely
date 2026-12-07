@@ -10,6 +10,7 @@ class ReportLanguageDataMapper {
         ReportLanguageDomainModel.Spanish -> SPANISH
         ReportLanguageDomainModel.Portuguese -> PORTUGUESE
         ReportLanguageDomainModel.French -> FRENCH
+        ReportLanguageDomainModel.Uzbek -> UZBEK
     }
 
     /** Null for a tag this version does not make PDFs in, so it reads as no pick. */
@@ -19,6 +20,7 @@ class ReportLanguageDataMapper {
         SPANISH -> ReportLanguageDomainModel.Spanish
         PORTUGUESE -> ReportLanguageDomainModel.Portuguese
         FRENCH -> ReportLanguageDomainModel.French
+        UZBEK -> ReportLanguageDomainModel.Uzbek
         else -> null
     }
 
@@ -28,5 +30,6 @@ class ReportLanguageDataMapper {
         const val SPANISH = "es"
         const val PORTUGUESE = "pt"
         const val FRENCH = "fr"
+        const val UZBEK = "uz"
     }
 }

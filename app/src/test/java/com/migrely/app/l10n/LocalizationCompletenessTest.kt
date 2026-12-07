@@ -25,14 +25,20 @@ private val MAIN_RES = "src${File.separator}main${File.separator}res"
 private val INVISIBLE_BREAKS = Regex("[\u00AD\u200B\u200C\u200D\u2060\uFEFF]")
 private val ESCAPE = Regex("""\\(u[0-9a-fA-F]{4}|.)""")
 private val UNESCAPED_QUOTE = Regex("""(?<!\\)"""")
+
+/** The whitespace aapt2 drops at a value's ends; a no-break space is text. */
+private val XML_SPACE = setOf(' ', '\t', '\n', '\r')
 private const val UNICODE_ESCAPE_LENGTH = 5
 private const val HEX = 16
 private val WALK_DATE = Regex("""\tseen \d{4}-\d{2}-\d{2}""")
 private const val NOT_SEEN = "not yet seen"
 
-// A number and its unit on one line (check 7): the units every language writes, and German's own.
+// A number and its unit on one line (check 7): the units every language writes, and German's and Uzbek's own.
 private const val UNITS = """min\b|h\b|%%|mg\b"""
-private val LANGUAGE_UNITS = mapOf("de" to """Min\.|Std\.|Tg\.|€""")
+private val LANGUAGE_UNITS = mapOf(
+    "de" to """Min\.|Std\.|Tg\.|€""",
+    "uz" to """daq\.|soat\b|kun\b"""
+)
 
 // The brand fonts (check 8, design D2 of add-uzbek-localization), read from their cmaps; a line feed is never drawn.
 private val BRAND_FONTS = mapOf("Figtree" to "figtree.ttf", "Fraunces" to "fraunces.ttf")
@@ -48,6 +54,9 @@ private const val ALLOWED_WORDS = "allowed-words.txt"
 
 // Characters a language writes only inside a word, between two letters (check 13).
 private const val BETWEEN_LETTERS = "between-letters.txt"
+
+// Words a language's values may not hold, by key: medical's, the monitoring ban, legal's (check 14).
+private const val BANNED_STEMS = "banned-stems.tsv"
 private const val CONTEXT_SHOWN = 12
 private const val L10N = "app/src/test/resources/l10n"
 private val CODE_POINT = Regex("""U\+([0-9A-F]{4,6})""")
@@ -99,10 +108,18 @@ private val PLURAL_FORMS = mapOf(
  * 12. no word holds a letter pair on `l10n/<lang>/banned-in-words.txt`, in any case, unless the word is on
  *    `l10n/<lang>/allowed-words.txt`: Uzbek's "sh" and "ch" are the 1995 spelling of Ş and Ç (D312 (4));
  * 13. a character on `l10n/<lang>/between-letters.txt` stands only between two letters: Uzbek's tutuq ’ is a letter
- *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85).
+ *    mark inside a word ("ma’lumot"), never a quotation mark or a word's first or last character (EC-L10N-85);
+ * 14. no value breaks a rule of `l10n/<lang>/banned-stems.tsv` ([StemRule]): Uzbek's medical stems by key, the
+ *    monitoring words everywhere, legal's lifetime words in subscription texts, and the emergency number where it must
+ *    be (BRD D312 (17), EC-L10N-98);
+ * 15. a file of a module's `values/` that one language gives its own copy of, every language does: `bools.xml` says the
+ *    CSV stays English, and a language without it would say nothing (D309, EC-REP-25);
+ * 16. a translated value starts and ends with the same spaces, tabs and line feeds as English: " (%1$s, …)" written
+ *    with a plain space loses it in aapt2 and glues the text to what comes before it (PR 2 review).
  *
- * Values are read as aapt2 compiles them: Android's escapes (`\uXXXX`, `\n`, `\'`, `\"`, `\@`, `\?`) are decoded and
- * unescaped double quotes dropped, so an escaped soft hyphen is seen like a typed one.
+ * Values are read as aapt2 compiles them: plain whitespace at either end is dropped, Android's escapes (`\uXXXX`, `\n`,
+ * `\'`, `\"`, `\@`, `\?`) are decoded and unescaped double quotes dropped, so an escaped soft hyphen is seen like a
+ * typed one and an escaped space at an end is kept.
  */
 class LocalizationCompletenessTest {
     private val root: File = generateSequence(File("").absoluteFile) { it.parentFile }
@@ -297,6 +314,58 @@ class LocalizationCompletenessTest {
                             .takeIf { missing.isNotEmpty() },
                         "$label has an ASCII apostrophe (’ U+2019)".takeIf { '\'' in value }
                     )
+                }
+            }
+        )
+    }
+
+    @Test
+    fun `A default file one language overrides, every language overrides`() {
+        assertNoProblems(
+            englishFiles.map(::resFolder).flatMap { res ->
+                val defaults = File(res, "values").list().orEmpty().toSet()
+                val overridden = translatedLanguages.associateWith { language ->
+                    File(res, "values-$language").list().orEmpty().toSet() intersect defaults
+                }
+                val everyOne = overridden.values.flatten().toSet()
+                overridden.flatMap { (language, files) ->
+                    (everyOne - files).map {
+                        "[$language] ${res.relativeTo(root).path}/values-$language lacks $it, " +
+                            "which another language overrides"
+                    }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun `A translation keeps the whitespace English has at either end`() {
+        assertNoProblems(
+            translations().flatMap { translation ->
+                val sources = translation.english.texts()
+                translation.translated.texts().mapNotNull { (key, value) ->
+                    val source = sources[key] ?: return@mapNotNull null
+                    if (edges(value) == edges(source)) {
+                        null
+                    } else {
+                        "${translation.label}: $key has ${edges(value)} at its ends, English " +
+                            "${edges(source)}: \"$value\""
+                    }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun `No value holds a banned stem of its key`() {
+        assertNoProblems(
+            translations().flatMap { translation ->
+                val rules = StemRule.parse(listFile(translation.language, BANNED_STEMS))
+                translation.translated.texts().flatMap { (key, value) ->
+                    rules.filter { it.appliesTo(key) && it.breaks(value) }.map { rule ->
+                        "${translation.label}: $key breaks ${rule.group} ${rule.kind} " +
+                            "\"${rule.pattern}\" (${rule.source}): $value"
+                    }
                 }
             }
         )
@@ -552,9 +621,12 @@ class LocalizationCompletenessTest {
     }
 }
 
-/** A value as aapt2 compiles it: unescaped double quotes dropped, escapes decoded. */
+/**
+ * A value as aapt2 compiles it: plain whitespace at either end dropped (an escaped `\u0020` stays), unescaped double
+ * quotes dropped, escapes decoded.
+ */
 private fun decoded(raw: String): String =
-    ESCAPE.replace(raw.replace(UNESCAPED_QUOTE, "")) { match ->
+    ESCAPE.replace(raw.trim { it in XML_SPACE }.replace(UNESCAPED_QUOTE, "")) { match ->
         val escaped = match.groupValues[1]
         when {
             escaped.length == UNICODE_ESCAPE_LENGTH ->
@@ -579,6 +651,15 @@ internal fun notBetweenLetters(text: String, inside: Set<Int>): List<Pair<Int, I
     return points.indices
         .filter { points[it] in inside && !(isLetter(it - 1) && isLetter(it + 1)) }
         .map { points[it] to starts[it] }
+}
+
+/**
+ * The spaces, tabs and line feeds a value starts and ends with, as code points, so a message shows what differs. A
+ * no-break space is text, as French puts one before ";" (check 9).
+ */
+private fun edges(value: String): Pair<String, String> {
+    fun hex(part: String) = part.map { "U+%04X".format(it.code) }.joinToString(" ")
+    return hex(value.takeWhile { it in XML_SPACE }) to hex(value.takeLastWhile { it in XML_SPACE })
 }
 
 /** "'ʻ' U+02BB", so a message shows the character and its code point. */

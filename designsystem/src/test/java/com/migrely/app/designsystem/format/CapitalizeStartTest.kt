@@ -55,6 +55,42 @@ class CapitalizeStartTest {
         assertEquals("P" + joined.drop(1), capitalizeStart(joined, uzbek))
     }
 
+    /** A screen date in the new letters (EC-L10N-95): the converter, then the capital. */
+    private fun uzbekLine(pattern: String, date: LocalDate, tag: String = "uz-UZ"): String {
+        val locale = Locale.forLanguageTag(tag)
+        val screen =
+            dateForScreen(DateTimeFormatter.ofPattern(pattern, locale).format(date), locale)
+        return capitalizeStart(screen, locale)
+    }
+
+    @Test
+    fun `Given Uzbek dates in the new letters opening with ç, ş and i then their capitals`() {
+        assertEquals("\u00C7or\u015Fanba, 2-\u2060dekabr", uzbekLine("EEEE, d-MMMM", DECEMBER_2))
+        val saturday = DECEMBER_2.plusDays(3)
+        assertEquals("\u015Eanba, 5-\u2060dekabr", uzbekLine("EEEE, d-MMMM", saturday))
+        assertEquals("Iyun 2026", uzbekLine("MMMM y", LocalDate.of(2026, 6, 1)))
+    }
+
+    @Test
+    fun `Given Uzbek text opening with ğ or ö then their capitals`() {
+        val uzbek = Locale.forLanguageTag("uz-UZ")
+
+        assertEquals("\u011Ei\u015Ft", capitalizeStart("\u011Fi\u015Ft", uzbek))
+        assertEquals("\u00D6\u00E7iq", capitalizeStart("\u00F6\u00E7iq", uzbek))
+    }
+
+    /** Uzbek's capital of i is I, never Turkish İ, on a Turkish phone too (uz-TR, the phone's default Turkish). */
+    @Test
+    fun `Given the Uzbek app on a Turkish phone then i starts as I`() {
+        val phone = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+        try {
+            assertEquals("Iyun 2026", uzbekLine("MMMM y", LocalDate.of(2026, 6, 1), "uz-TR"))
+        } finally {
+            Locale.setDefault(phone)
+        }
+    }
+
     @Test
     fun `Given a lower-case accented letter first then it becomes its capital`() {
         assertEquals("École", capitalizeStart("école", Locale.FRANCE))

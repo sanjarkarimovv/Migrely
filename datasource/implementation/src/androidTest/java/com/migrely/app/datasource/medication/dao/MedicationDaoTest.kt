@@ -94,6 +94,14 @@ class MedicationDaoTest {
     }
 
     @Test
+    fun givenAnArchivedMedication_whenListingAll_thenItIsIncludedInIdOrder() {
+        classUnderTest.insert(medication("p", "Paracetamol", archived = true))
+        classUnderTest.insert(medication("i", "Ibuprofen"))
+
+        assertEquals(listOf("i", "p"), classUnderTest.all().map { it.id })
+    }
+
+    @Test
     fun givenAnArchivedMedication_whenUpdating_thenItStaysArchivedWithTheNewFields() {
         classUnderTest.insert(medication("p", "Paracetamol", archived = true))
 

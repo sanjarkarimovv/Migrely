@@ -11,5 +11,6 @@ class AppLanguageUiToPresentationMapper {
         AppLanguageUiModel.Spanish -> AppLanguagePresentationModel.Spanish
         AppLanguageUiModel.Portuguese -> AppLanguagePresentationModel.Portuguese
         AppLanguageUiModel.French -> AppLanguagePresentationModel.French
+        AppLanguageUiModel.Uzbek -> AppLanguagePresentationModel.Uzbek
     }
 }
