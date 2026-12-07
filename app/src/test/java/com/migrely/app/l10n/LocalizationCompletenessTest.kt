@@ -243,7 +243,7 @@ class LocalizationCompletenessTest {
             (strings.texts() + strings.untranslatableTexts).flatMap { (key, value) ->
                 value.codePoints().toArray().distinct().mapNotNull { codePoint ->
                     lackingFonts(codePoint)?.let {
-                        "$label: $key has ${shown(codePoint)}, which $it lacks"
+                        "$label: $key has ${shown(codePoint)}, missing from $it"
                     }
                 }
             }
@@ -251,7 +251,7 @@ class LocalizationCompletenessTest {
         val sets = characterSets.flatMap { (language, set) ->
             set.orEmpty().mapNotNull { codePoint ->
                 lackingFonts(codePoint)?.let {
-                    "[$language] ${setPath(language)} holds ${shown(codePoint)}, which $it lacks"
+                    "[$language] ${setPath(language)} holds ${shown(codePoint)}, missing from $it"
                 }
             }
         }
