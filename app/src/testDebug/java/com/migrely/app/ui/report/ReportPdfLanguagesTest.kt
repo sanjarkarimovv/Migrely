@@ -3,12 +3,11 @@ package com.migrely.app.ui.report
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
-import android.text.format.DateFormat
 import com.migrely.app.datasource.report.model.ReportBlockDataModel
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
+import com.migrely.app.di.reportDateTimeFormatter
 import com.migrely.app.locale.ResourceReportStringsFactory
-import com.migrely.app.report.data.mapper.ReportDateTimeFormatter
 import com.migrely.app.report.data.mapper.ReportDocumentMapper
 import com.migrely.app.report.data.strings.ReportText
 import com.migrely.app.report.domain.model.ReportAttackDomainModel
@@ -68,11 +67,7 @@ class ReportPdfLanguagesTest {
     private var phoneLocale: Locale = Locale.US
     private var is24Hour = false
     private val factory = ResourceReportStringsFactory(context, { appLocale }, { phoneLocale })
-    private val mapper = ReportDocumentMapper(
-        ReportDateTimeFormatter({ is24Hour }) { locale, skeleton ->
-            DateFormat.getBestDateTimePattern(locale, skeleton)
-        }
-    )
+    private val mapper = ReportDocumentMapper(reportDateTimeFormatter { is24Hour })
 
     private fun pdf(
         language: String,
@@ -148,6 +143,49 @@ class ReportPdfLanguagesTest {
             listOf(listOf("20. Okt. 2026", "Took ibuprofen")),
             document.blocks.filterIsInstance<ReportBlockDataModel.Table>().last().rows
         )
+    }
+
+    /**
+     * EC-L10N-99: an Uzbek PDF from a German app has Android's words in the new letters, and an English PDF from the
+     * Uzbek app has none of them; typed names and notes stay as typed in both (EC-L10N-92).
+     */
+    @Test
+    fun `Given an Uzbek PDF from a German app then new letters, typed text as typed`() {
+        appLocale = Locale.GERMANY
+
+        val document = pdf("uz", typedReport())
+
+        val weekdays = document.blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single().weekdays
+        assertTrue(weekdays.toString(), weekdays.containsAll(listOf("\u00C7", "\u015E")))
+        assertFalse(
+            weekdays.toString(),
+            weekdays.any {
+                it.startsWith("Ch") || it.startsWith("Sh")
+            }
+        )
+        assertTypedTextAsTyped(document)
+    }
+
+    @Test
+    fun `Given an English PDF from the Uzbek app then no new letters, typed text as typed`() {
+        appLocale = Locale.forLanguageTag("uz-UZ")
+
+        val document = pdf("en", typedReport())
+
+        val heatMap = document.blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single()
+        assertEquals(setOf("M", "T", "W", "F", "S"), heatMap.weekdays.toSet())
+        assertFalse(
+            document.toString(),
+            document.toString().contains(
+                Regex("[\u00D6\u00F6\u011E\u011F\u015E\u015F\u00C7\u00E7]")
+            )
+        )
+        assertTypedTextAsTyped(document)
+    }
+
+    private fun assertTypedTextAsTyped(document: ReportDocumentDataModel) {
+        val text = document.toString()
+        TYPED.forEach { assertTrue(it, text.contains(it)) }
     }
 
     @Test
@@ -233,6 +271,23 @@ private fun report() = ReportDomainModel(
     notes = listOf(ReportNoteDomainModel(LocalDate.of(2026, 10, 20), "Took ibuprofen", 0)),
     includeCredit = true,
     language = ReportLanguageDomainModel.English
+)
+
+/** Typed text in the 1995 letters (sh, ch, o' and oʻ) that no converter may touch (EC-L10N-92). */
+private val TYPED = listOf("Shokolad", "Choy", "o'z", "o\u02BBz", "Shifo 200 mg")
+
+private fun typedReport() = report().copy(
+    medications = report().medications.map { it.copy(name = "Shifo 200 mg") },
+    notes = listOf(
+        ReportNoteDomainModel(LocalDate.of(2026, 10, 20), "o'z uyimda, o\u02BBz vaqtida", 0)
+    ),
+    attacks = report().attacks.map {
+        it.copy(
+            symptoms = listOf(ReportTagDomainModel.Typed("Choy")),
+            triggers = listOf(ReportTagDomainModel.Typed("Shokolad")),
+            medications = listOf("Shifo 200 mg")
+        )
+    }
 )
 
 private fun attack(start: Instant, end: Instant) = ReportAttackDomainModel(

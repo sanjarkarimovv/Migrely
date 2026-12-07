@@ -1,0 +1,15 @@
+# Source files that may call Uzbek's letter converter (UzbekLetters.of / .initial / dateForScreen), each with what it
+# passes. Only Android's own date text may pass, never a typed name, note or dose (BRD D312 (4), EC-L10N-92).
+# A new caller makes UzbekConverterCallersTest red until it is reviewed and listed here.
+designsystem/src/main/java/com/migrely/app/designsystem/format/MigrelyDateFormat.kt	Android's date pattern output
+designsystem/src/main/java/com/migrely/app/designsystem/picker/RangeHeadline.kt	the date picker's own date text
+features/attack/ui/src/main/java/com/migrely/app/attack/ui/mapper/AttackTimeUiFormatter.kt	Android's date pattern output; the city is added after
+features/backup/ui/src/main/java/com/migrely/app/backup/ui/view/YourDataScreen.kt	Android's date pattern output
+features/history/ui/src/main/java/com/migrely/app/history/ui/mapper/CalendarLayoutUiMapper.kt	weekday initials
+features/history/ui/src/main/java/com/migrely/app/history/ui/mapper/HistoryTimeUiFormatter.kt	Android's date pattern output; the city is added after
+features/home/ui/src/main/java/com/migrely/app/home/ui/mapper/TimeUiFormatter.kt	Android's date pattern output; the city is added after
+features/insights/ui/src/main/java/com/migrely/app/insights/ui/view/InsightsSections.kt	Android's date pattern output
+features/medication/ui/src/main/java/com/migrely/app/medication/ui/mapper/MedicationTimeUiFormatter.kt	Android's date pattern output
+features/report/ui/src/main/java/com/migrely/app/report/ui/view/ReportScreen.kt	Android's date pattern output
+features/subscription/ui/src/main/java/com/migrely/app/subscription/ui/view/SubscriptionDates.kt	Android's date pattern output
+app/src/main/java/com/migrely/app/di/ReportModule.kt	the PDF's ReportDateTimeFormatter: Android's date pattern output and weekday initials
