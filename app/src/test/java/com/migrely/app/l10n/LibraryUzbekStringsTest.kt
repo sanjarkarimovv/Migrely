@@ -13,8 +13,8 @@ private const val MERGED_UZBEK =
 private const val OVERRIDES = "app/src/main/res/values-uz/library_overrides.xml"
 private const val EXCEPTIONS = "app/src/test/resources/l10n/uz/library-exceptions.txt"
 
-// The 1995 spelling: sh or ch, or o or g with an apostrophe sign (the sweep's rule, design D11).
-private val OLD_LETTERS = Regex("""[SsCc][Hh]|[OoGg][ʻ‘'’`]""")
+// The 1995 spelling: sh or ch, or o or g with an apostrophe sign, U+02BC included (the sweep's rule, design D11).
+private val OLD_LETTERS = Regex("""[SsCc][Hh]|[OoGg][ʻ‘'’`ʼ]""")
 
 /**
  * Android and its libraries ship Uzbek in the 1995 spelling ("Oʻchiq", "Yopish"), and an app resource of the same name

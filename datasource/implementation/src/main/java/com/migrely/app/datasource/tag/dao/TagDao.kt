@@ -12,7 +12,8 @@ interface TagDao {
     )
     fun activeByKind(kind: String): List<CustomTagLocalModel>
 
-    @Query("SELECT * FROM custom_tag WHERE kind = :kind")
+    /** Every tag of [kind], archived too, by id: the duplicate check takes the first match, the same one each time. */
+    @Query("SELECT * FROM custom_tag WHERE kind = :kind ORDER BY id")
     fun byKind(kind: String): List<CustomTagLocalModel>
 
     @Query("SELECT * FROM custom_tag WHERE id IN (:ids)")
