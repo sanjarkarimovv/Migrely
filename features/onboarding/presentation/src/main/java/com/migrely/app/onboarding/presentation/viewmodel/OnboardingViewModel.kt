@@ -43,10 +43,13 @@ class OnboardingViewModel(
     /** The number of the latest language read; reads are made and answered on the main thread. */
     private var latestRead = 0
 
-    /** A pick that is kept brings the screens back in the new language, which enters again and reads it. */
+    /** The first time onboarding shows. Its "entered" mark is saved, so a rebuild does not enter again. */
     fun onEnter() = readLanguage()
 
-    /** The screen shows again, rebuilt after a pick or a rotation, or back from Android's App language page. */
+    /**
+     * The screen shows again: rebuilt in a language just picked, after a rotation or a process death, or back from
+     * Android's App language page. This read is what shows the new language after a pick.
+     */
     fun onResume() = readLanguage()
 
     fun onLanguageAction(language: AppLanguagePresentationModel) = saveAppLanguageUseCase(

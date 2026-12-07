@@ -25,13 +25,18 @@ import com.migrely.app.onboarding.presentation.model.OnboardingPresentationNotif
 import com.migrely.app.onboarding.presentation.model.OnboardingViewState
 import com.migrely.app.onboarding.presentation.navigation.OnboardingPresentationNavigationEvent
 import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.BDDMockito.willAnswer
 import org.mockito.Mock
 import org.mockito.junit.MockitoJUnitRunner
 import org.mockito.kotlin.any
@@ -97,6 +102,48 @@ class OnboardingViewModelTest :
             state.await()
         )
     }
+
+    /** A read made before a pick, answering after the read the rebuild made, must not show the old language. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `Given an older language read answers after a newer one then only the newer one shows`() =
+        runTest {
+            val answers = mutableListOf<(OnboardingLanguageDomainModel) -> Unit>()
+            willAnswer { answers += it.getArgument<(OnboardingLanguageDomainModel) -> Unit>(1) }
+                .given(useCaseExecutor)
+                .execute(useCase = eq(getAppLanguageUseCase), onResult = any(), onException = any())
+            val states = mutableListOf<OnboardingViewState>()
+            val collector = launch(start = UNDISPATCHED) { classUnderTest.viewState.toList(states) }
+
+            classUnderTest.onEnter()
+            classUnderTest.onResume()
+            answers[1](
+                OnboardingLanguageDomainModel(
+                    AppLanguageDomainModel.Uzbek,
+                    AppLanguageDomainModel.Uzbek
+                )
+            )
+            answers[0](
+                OnboardingLanguageDomainModel(
+                    AppLanguageDomainModel.MatchPhone,
+                    AppLanguageDomainModel.English
+                )
+            )
+            runCurrent()
+            collector.cancel()
+
+            assertEquals(
+                listOf(
+                    OnboardingViewState.Ready(
+                        OnboardingLanguagePresentationModel(
+                            chosen = AppLanguagePresentationModel.Uzbek,
+                            shown = AppLanguagePresentationModel.Uzbek
+                        )
+                    )
+                ),
+                states
+            )
+        }
 
     @Test
     fun `When a language is picked then it is saved`() {

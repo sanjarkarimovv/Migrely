@@ -186,6 +186,8 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
   - Done (f7e7b635): `:features:onboarding:{domain,data,presentation}:test` green: 8, 10 and 7 tests. New: 2 use case
     tests, 7 repository and mapper tests (uz-Arab-AF and uz-Cyrl read as the phone's; same language writes nothing), 3
     view model tests. The view model reads the language on enter and on resume, and the latest read wins.
+  - Review fixes: a test where an older read answers after a newer one, red with the guard removed (control c64,
+    `pr3-controls.log`). The view model comment now says the read after a rebuild comes from `onResume`.
 - [x] 4.2 UI and wiring: the row full width at the top of step 1 (ux U6), key `onboarding_language` in six languages,
   the shared dialog, focus back to the row after Cancel and
   after recreation; app wiring. Verify: `./gradlew :features:onboarding:ui:testDebugUnitTest :app:testDebugUnitTest`
@@ -199,7 +201,8 @@ BRD D312, EC-L10N-63 to EC-L10N-100. Gate: `./gradlew assembleDebug test ktlintC
     in landscape once the row moved them to the page edge.
   - Controls (`migrely-work/l10n-180/pr3-controls.log`), all red: no read on resume (3 tests), no pick mark (1),
     the row on step 2 too (1), no row on step 1 (7).
-  - Gate `assembleDebug test ktlintCheck detekt lint` exit 0: 542 suites, 3736 tests, 0 failures.
+  - Gate `assembleDebug test ktlintCheck detekt lint` exit 0 after the review fixes, with 0 failures: 713 suites and
+    4755 tests over `test` (1625), `testDebugUnitTest` (2112) and `testReleaseUnitTest` (1018).
     `:app:checkReleasePermissions` exit 0, no INTERNET; the only Gradle change adds test-only dependencies.
   - Walk on emulator-5570 (API 36, 360 dp, `migrely-work/l10n-180/walk/pr3/walk-pr3.md`): 12 of 12 scenarios pass,
     covering 100%, 200%, landscape, keyboard Cancel and Back, pick and focus, re-pick, process death, TalkBack order,
