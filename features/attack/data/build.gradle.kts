@@ -16,6 +16,7 @@ detekt {
 
 dependencies {
     implementation(projects.features.attack.domain)
+    implementation(projects.features.names.domain)
     implementation(projects.architecture.domain)
 
     implementation(projects.datasource.source)

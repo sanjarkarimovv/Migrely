@@ -48,7 +48,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -65,7 +64,9 @@ import androidx.navigation.NavController
 import com.migrely.app.architecture.ui.view.ScreenEnterObserver
 import com.migrely.app.architecture.ui.view.ScreenLeaveObserver
 import com.migrely.app.designsystem.icon.MigrelyIcons
+import com.migrely.app.designsystem.language.LanguageRow
 import com.migrely.app.designsystem.language.OwnLanguageName
+import com.migrely.app.designsystem.language.rememberLanguagePickFocus
 import com.migrely.app.designsystem.layout.MigrelyInsets
 import com.migrely.app.designsystem.layout.PageScroll
 import com.migrely.app.designsystem.layout.ownWords
@@ -365,14 +366,11 @@ private fun SettingsItems(
             onClick = actions.onTheme,
             opensScreen = false
         )
-        // The globe and the language's own name let a person who cannot read the screen find it (D310, ux section 1).
-        LinkRow(
+        LanguageRow(
             title = stringResource(R.string.settings_language),
-            summary = settings.language.label(),
+            value = settings.language.label(),
             onClick = actions.onLanguage,
-            modifier = Modifier.focusRequester(languageFocus),
-            opensScreen = false,
-            icon = MigrelyIcons.Language
+            modifier = Modifier.focusRequester(languageFocus)
         )
     }
     SectionHeader(stringResource(R.string.settings_section_help))
@@ -516,6 +514,7 @@ internal fun AppLanguageUiModel.label(): AnnotatedString = when (this) {
     AppLanguageUiModel.English -> OwnLanguageName.English.annotated()
     AppLanguageUiModel.Spanish -> OwnLanguageName.Spanish.annotated()
     AppLanguageUiModel.French -> OwnLanguageName.French.annotated()
+    AppLanguageUiModel.Uzbek -> OwnLanguageName.Uzbek.annotated()
     AppLanguageUiModel.Portuguese -> OwnLanguageName.Portuguese.annotated()
 }
 
@@ -558,7 +557,7 @@ private fun SwitchRow(
     ) {
         RowTexts(
             title,
-            AnnotatedString(summary),
+            summary,
             MaterialTheme.colorScheme.onSurface,
             Modifier.weight(1f)
         )
@@ -570,6 +569,10 @@ private fun SwitchRow(
     }
 }
 
+/**
+ * A row that opens a screen, with a chevron, or a dialog or another app, without one. [onClickLabel] names the action
+ * for TalkBack ("Double-tap to …"); null keeps the system's words. The Language row is [LanguageRow].
+ */
 @Composable
 private fun LinkRow(
     title: String,
@@ -580,32 +583,6 @@ private fun LinkRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     onClickLabel: String? = null,
     enabled: Boolean = true
-) = LinkRow(
-    title = title,
-    summary = AnnotatedString(summary),
-    onClick = onClick,
-    modifier = modifier,
-    opensScreen = opensScreen,
-    titleColor = titleColor,
-    onClickLabel = onClickLabel,
-    enabled = enabled
-)
-
-/**
- * A row that opens a screen, with a chevron, or a dialog or another app, without one. [onClickLabel] names the action
- * for TalkBack ("Double-tap to …"); null keeps the system's words. [icon] leads the row when given; the title says it.
- */
-@Composable
-private fun LinkRow(
-    title: String,
-    summary: AnnotatedString,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    opensScreen: Boolean = true,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    onClickLabel: String? = null,
-    enabled: Boolean = true,
-    icon: ImageVector? = null
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -621,14 +598,6 @@ private fun LinkRow(
             .ownWords(title)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        if (icon != null) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 16.dp)
-            )
-        }
         RowTexts(title, summary, titleColor, Modifier.weight(1f))
         if (opensScreen) {
             Icon(
@@ -654,7 +623,7 @@ private fun ValueRow(title: String, value: String) {
     ) {
         RowTexts(
             title,
-            AnnotatedString(value),
+            value,
             MaterialTheme.colorScheme.onSurface,
             Modifier.weight(1f)
         )
@@ -662,12 +631,7 @@ private fun ValueRow(title: String, value: String) {
 }
 
 @Composable
-private fun RowTexts(
-    title: String,
-    summary: AnnotatedString,
-    titleColor: Color,
-    modifier: Modifier
-) {
+private fun RowTexts(title: String, summary: String, titleColor: Color, modifier: Modifier) {
     Column(modifier) {
         // The row says both from its own node (#255).
         Text(

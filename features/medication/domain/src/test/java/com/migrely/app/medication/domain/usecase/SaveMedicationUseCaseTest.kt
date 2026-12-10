@@ -7,14 +7,18 @@ import com.migrely.app.medication.domain.model.MedicationDomainModel
 import com.migrely.app.medication.domain.model.MedicationKindDomainModel
 import com.migrely.app.medication.domain.model.MedicationLookupResultDomainModel
 import com.migrely.app.medication.domain.model.MedicationWriteResultDomainModel
+import com.migrely.app.medication.domain.model.MedicationsResultDomainModel
 import com.migrely.app.medication.domain.model.SaveMedicationRequestDomainModel
 import com.migrely.app.medication.domain.model.SaveMedicationResultDomainModel
 import com.migrely.app.medication.domain.model.WriteResultDomainModel
 import com.migrely.app.medication.domain.repository.CountActiveMedicationsRepository
 import com.migrely.app.medication.domain.repository.CreateMedicationRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
+import com.migrely.app.medication.domain.repository.GetMedicationNameRulesRepository
 import com.migrely.app.medication.domain.repository.SetMedicationArchivedRepository
 import com.migrely.app.medication.domain.repository.UpdateMedicationRepository
+import com.migrely.app.names.domain.NameRules
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -33,6 +37,8 @@ private fun medication(id: String = "m", name: String = "Ibuprofen", archived: B
 
 class SaveMedicationUseCaseTest {
     private val findMedicationByNameRepository: FindMedicationByNameRepository = mock()
+    private val getAllMedicationsRepository: GetAllMedicationsRepository = mock()
+    private val getMedicationNameRulesRepository: GetMedicationNameRulesRepository = mock()
     private val countActiveMedicationsRepository: CountActiveMedicationsRepository = mock()
     private val createMedicationRepository: CreateMedicationRepository = mock()
     private val updateMedicationRepository: UpdateMedicationRepository = mock()
@@ -43,6 +49,8 @@ class SaveMedicationUseCaseTest {
     fun setUp() {
         classUnderTest = SaveMedicationUseCase(
             findMedicationByNameRepository,
+            getAllMedicationsRepository,
+            getMedicationNameRulesRepository,
             countActiveMedicationsRepository,
             createMedicationRepository,
             updateMedicationRepository,
@@ -53,6 +61,9 @@ class SaveMedicationUseCaseTest {
             .willReturn(MedicationLookupResultDomainModel.NotFound)
         given(countActiveMedicationsRepository.activeMedicationCount())
             .willReturn(ActiveCountResultDomainModel.Counted(3))
+        given(getAllMedicationsRepository.allMedications())
+            .willReturn(MedicationsResultDomainModel.Loaded(emptyList()))
+        given(getMedicationNameRulesRepository.nameRules()).willReturn(NameRules.Plain)
         given(
             createMedicationRepository.createMedication(
                 any(),
@@ -73,6 +84,12 @@ class SaveMedicationUseCaseTest {
                 anyOrNull()
             )
         ).willReturn(MedicationWriteResultDomainModel.Done(medication()))
+    }
+
+    private fun givenStored(rules: NameRules, vararg medications: MedicationDomainModel) {
+        given(getMedicationNameRulesRepository.nameRules()).willReturn(rules)
+        given(getAllMedicationsRepository.allMedications())
+            .willReturn(MedicationsResultDomainModel.Loaded(medications.toList()))
     }
 
     private fun request(
@@ -293,5 +310,77 @@ class SaveMedicationUseCaseTest {
             SaveMedicationResultDomainModel.StorageFull,
             classUnderTest.executeInBackground(request())
         )
+    }
+
+    /** EC-L10N-91: another spelling of a stored name is that name; the typed text is never stored or rewritten. */
+    @Test
+    fun `Given the Uzbek app and a stored name when adding another spelling then duplicate`() {
+        val stored = medication(id = "tea", name = "O\u02BBzbek choyi")
+        givenStored(NameRules.Uzbek, medication(id = "x"), stored)
+
+        val spellings =
+            listOf("\u00D6zbek \u00E7oyi", "O'zbek choyi", "Ozbek choyi", "O\u0308zbek \u00E7oyi")
+        spellings.forEach {
+            assertEquals(
+                it,
+                SaveMedicationResultDomainModel.Duplicate("O\u02BBzbek choyi"),
+                classUnderTest.executeInBackground(request(name = it))
+            )
+        }
+        verify(createMedicationRepository, never())
+            .createMedication(any(), any(), any(), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `Given the Uzbek app and an archived other spelling when adding then brings it back`() {
+        val archived = medication(id = "old", name = "Choy", archived = true)
+        givenStored(NameRules.Uzbek, archived)
+        given(setMedicationArchivedRepository.setMedicationArchived("old", false))
+            .willReturn(WriteResultDomainModel.Done)
+
+        val actual = classUnderTest.executeInBackground(request(name = "\u00C7oy"))
+
+        val restored = archived.copy(archived = false)
+        assertEquals(SaveMedicationResultDomainModel.Restored(restored), actual)
+    }
+
+    @Test
+    fun `Given the Uzbek app when renaming to its own other spelling then it is saved`() {
+        givenStored(NameRules.Uzbek, medication(id = "m", name = "Choy"))
+
+        classUnderTest.executeInBackground(request(name = "\u00C7oy", id = "m"))
+
+        verify(updateMedicationRepository)
+            .updateMedication("m", "\u00C7oy", "\u00E7oy", ACUTE, SIMPLE, "400 mg")
+    }
+
+    @Test
+    fun `Given the Uzbek app when renaming to another's other spelling then duplicate`() {
+        val other = medication(id = "o", name = "\u00C7oy")
+        givenStored(NameRules.Uzbek, medication(id = "m", name = "Choy"), other)
+
+        val actual = classUnderTest.executeInBackground(request(name = "CHOY", id = "m"))
+
+        assertEquals(SaveMedicationResultDomainModel.Duplicate("\u00C7oy"), actual)
+    }
+
+    @Test
+    fun `Given German then schon is a new medication beside schön`() {
+        givenStored(NameRules.Plain, medication(id = "s", name = "sch\u00F6n"))
+
+        classUnderTest.executeInBackground(request(name = "schon"))
+
+        verify(createMedicationRepository)
+            .createMedication("schon", "schon", ACUTE, SIMPLE, "400 mg")
+    }
+
+    @Test
+    fun `Given the medications cannot be read for the check when adding then failed`() {
+        given(getAllMedicationsRepository.allMedications())
+            .willReturn(MedicationsResultDomainModel.Failed)
+
+        val actual = classUnderTest.executeInBackground(request())
+
+        assertEquals(SaveMedicationResultDomainModel.Failed, actual)
     }
 }

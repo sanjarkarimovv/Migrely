@@ -23,10 +23,13 @@ import com.migrely.app.medication.domain.model.MedicationDomainModel
 import com.migrely.app.medication.domain.model.MedicationKindDomainModel
 import com.migrely.app.medication.domain.model.MedicationLookupResultDomainModel
 import com.migrely.app.medication.domain.model.MedicationWriteResultDomainModel
+import com.migrely.app.medication.domain.model.MedicationsResultDomainModel
 import com.migrely.app.medication.domain.model.WriteResultDomainModel
 import com.migrely.app.medication.domain.repository.CountActiveMedicationsRepository
 import com.migrely.app.medication.domain.repository.CreateMedicationRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
+import com.migrely.app.medication.domain.repository.GetMedicationNameRulesRepository
 import com.migrely.app.medication.domain.repository.GetMedicationRepository
 import com.migrely.app.medication.domain.repository.SetMedicationArchivedRepository
 import com.migrely.app.medication.domain.repository.UpdateMedicationRepository
@@ -47,6 +50,7 @@ import com.migrely.app.medication.ui.mapper.MedicationMessageBehaviourUiMapper
 import com.migrely.app.medication.ui.mapper.MedicationUiMapper
 import com.migrely.app.medication.ui.mapper.SaveProblemUiMapper
 import com.migrely.app.medication.ui.notification.MedicationEventPresenter
+import com.migrely.app.names.domain.NameRules
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -355,7 +359,9 @@ private class FakeMedications :
     CountActiveMedicationsRepository,
     CreateMedicationRepository,
     UpdateMedicationRepository,
-    SetMedicationArchivedRepository {
+    SetMedicationArchivedRepository,
+    GetAllMedicationsRepository,
+    GetMedicationNameRulesRepository {
     private val rows = mapOf(
         ALPHA to medication(ALPHA, ALPHA_NAME),
         BETA to medication(BETA, BETA_NAME)
@@ -376,6 +382,10 @@ private class FakeMedications :
         return rows[medicationId]?.let(MedicationLookupResultDomainModel::Found)
             ?: MedicationLookupResultDomainModel.NotFound
     }
+
+    override fun allMedications() = MedicationsResultDomainModel.Loaded(rows.values.toList())
+
+    override fun nameRules() = NameRules.Plain
 
     override fun medicationByNameKey(nameKey: String) =
         rows.values.firstOrNull { it.name.lowercase() == nameKey }
@@ -422,6 +432,8 @@ private fun editMedicationDependencies(repository: FakeMedications): EditMedicat
         editMedicationViewModel = EditMedicationViewModel(
             GetMedicationUseCase(repository, TestContexts),
             SaveMedicationUseCase(
+                repository,
+                repository,
                 repository,
                 repository,
                 repository,

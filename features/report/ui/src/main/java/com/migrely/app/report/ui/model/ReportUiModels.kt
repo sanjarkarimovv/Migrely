@@ -42,6 +42,7 @@ enum class ReportLanguageUiModel {
     English,
     Spanish,
     French,
+    Uzbek,
     Portuguese
 }
 

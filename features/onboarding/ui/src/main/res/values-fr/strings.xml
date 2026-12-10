@@ -5,6 +5,9 @@
     <string name="onboarding_step">Étape %1$d sur %2$d</string>
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_skip_description">Passer cette étape</string>
+    <string name="onboarding_language">Langue</string>
+    <string name="onboarding_language_system">Comme le téléphone</string>
+    <string name="onboarding_cancel">Annuler</string>
     <string name="onboarding_goal_title">Qu’attendez-vous de Migrely ?</string>
     <string name="onboarding_goal_doctor">Tenir un journal pour mon médecin</string>
     <string name="onboarding_goal_triggers">Trouver ce qui déclenche mes migraines</string>

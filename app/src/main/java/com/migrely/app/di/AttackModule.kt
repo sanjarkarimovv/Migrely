@@ -10,7 +10,9 @@ import com.migrely.app.attack.domain.repository.FindOverlappingAttacksRepository
 import com.migrely.app.attack.domain.repository.GetActiveCustomTagsRepository
 import com.migrely.app.attack.domain.repository.GetAttackDetailsRepository
 import com.migrely.app.attack.domain.repository.GetCurrentTimeRepository
+import com.migrely.app.attack.domain.repository.GetCustomTagsOfKindRepository
 import com.migrely.app.attack.domain.repository.GetMaximumRecordedRepository
+import com.migrely.app.attack.domain.repository.GetTagNameRulesRepository
 import com.migrely.app.attack.domain.repository.MarkSafetyCardShownRepository
 import com.migrely.app.attack.domain.repository.MergeAttacksRepository
 import com.migrely.app.attack.domain.repository.PurgeExpiredDeletionsRepository
@@ -197,6 +199,8 @@ internal object AttackModule {
     @Provides
     fun providesAddCustomTagUseCase(
         findCustomTagRepository: FindCustomTagRepository,
+        getCustomTagsOfKindRepository: GetCustomTagsOfKindRepository,
+        getTagNameRulesRepository: GetTagNameRulesRepository,
         countActiveCustomTagsRepository: CountActiveCustomTagsRepository,
         createCustomTagRepository: CreateCustomTagRepository,
         setCustomTagArchivedRepository: SetCustomTagArchivedRepository,
@@ -204,6 +208,8 @@ internal object AttackModule {
         coroutineContextProvider: CoroutineContextProvider
     ) = AddCustomTagUseCase(
         findCustomTagRepository,
+        getCustomTagsOfKindRepository,
+        getTagNameRulesRepository,
         countActiveCustomTagsRepository,
         createCustomTagRepository,
         setCustomTagArchivedRepository,

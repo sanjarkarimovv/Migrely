@@ -28,4 +28,13 @@ class CalendarLayoutUiMapperTest {
         // 1 June 2026 is a Monday.
         assertEquals(0, CalendarLayoutUiMapper { Locale.UK }.toUi(2026, 6).leadingEmptyDays)
     }
+
+    /** Uzbek's initials follow the new letters (BRD D312 (4)): Wednesday is \u00C7, Saturday \u015E. */
+    @Test
+    fun `Given Uzbek when laying out then the initials are in the new letters`() {
+        assertEquals(
+            listOf("D", "S", "\u00C7", "P", "J", "\u015E", "Y"),
+            CalendarLayoutUiMapper { Locale.forLanguageTag("uz-UZ") }.toUi(2026, 10).weekdayInitials
+        )
+    }
 }

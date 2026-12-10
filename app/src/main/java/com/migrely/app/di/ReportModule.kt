@@ -11,6 +11,7 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSourceImpl
+import com.migrely.app.designsystem.format.UzbekLetters
 import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.locale.ResourceReportStringsFactory
 import com.migrely.app.locale.SystemLocale
@@ -76,14 +77,7 @@ internal object ReportModule {
         preferencesDataSource,
         unsavedMarksDataSource,
         ReportRecordsDomainMapper(),
-        ReportDocumentMapper(
-            ReportDateTimeFormatter(
-                is24HourFormat = { DateFormat.is24HourFormat(context) },
-                bestDateTimePattern = { locale, skeleton ->
-                    DateFormat.getBestDateTimePattern(locale, skeleton)
-                }
-            )
-        ),
+        ReportDocumentMapper(reportDateTimeFormatter { DateFormat.is24HourFormat(context) }),
         ReportLanguageDataMapper(),
         ResourceReportStringsFactory(
             context,
@@ -133,3 +127,16 @@ internal object ReportModule {
         )
     }
 }
+
+/**
+ * The PDF's dates as the app makes them: Android's patterns for the report's locale, then the language's own letters
+ * (BRD D312 (4)). Only Android's text passes the converter, never a typed name or note (EC-L10N-92, EC-L10N-99).
+ */
+internal fun reportDateTimeFormatter(is24HourFormat: () -> Boolean) = ReportDateTimeFormatter(
+    is24HourFormat = is24HourFormat,
+    letters = UzbekLetters::of,
+    weekdayInitial = UzbekLetters::initial,
+    bestDateTimePattern = { locale, skeleton ->
+        DateFormat.getBestDateTimePattern(locale, skeleton)
+    }
+)

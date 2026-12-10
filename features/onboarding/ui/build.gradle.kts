@@ -75,6 +75,10 @@ dependencies {
     testDebugImplementation(libs.test.compose.ui.junit4)
     testDebugImplementation(libs.test.robolectric)
     testDebugImplementation(projects.architecture.uiTest)
+    // The Language row's test runs the real view model over fake repositories.
+    testDebugImplementation(projects.features.onboarding.domain)
+    testDebugImplementation(projects.architecture.domain)
+    testDebugImplementation(projects.coroutine)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.test.mockito.kotlin)
     testImplementation(libs.test.kotlinx.coroutines)

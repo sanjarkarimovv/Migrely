@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="history_title">Tarix</string>
+    <string name="history_navigate_back">Orqaga</string>
+    <string name="previous_month">Oldingi oy</string>
+    <string name="next_month">Keyingi oy</string>
+    <string name="month_card_open">%1$s. Tarixni oçadi.</string>
+    <string name="legend_mild">Yengil</string>
+    <string name="legend_moderate">Örtaça</string>
+    <string name="legend_severe">Kuçli</string>
+    <string name="history_legend_medication_only">Faqat xuruj dorisi</string>
+    <string name="legend_not_logged">Yozilmagan</string>
+    <string name="legend_pain_free">Oğriqsiz</string>
+    <string name="legend_period">Hayz</string>
+    <string name="day_today">Bugun, %1$s</string>
+    <string name="day_chosen">Tanlangan</string>
+    <string name="day_nothing_logged">%1$s: heç narsa yozilmagan.</string>
+    <string name="history_day_medication_only">%1$s: xuruj dorisi qabul qilingan, migren yozilmagan.</string>
+    <string name="history_day_with_attack_medication">%1$s Xuruj dorisi qabul qilingan.</string>
+    <string name="day_pain_free">%1$s: oğriqsiz.</string>
+    <string name="day_with_period">%1$s Hayz.</string>
+    <string name="day_future_with_period">%1$s: hayz.</string>
+    <string name="day_in_progress">%1$s: yomğir. Migren davom etmoqda.</string>
+    <string name="day_attacks">%1$s: %2$s. %3$s. Eng yuqori oğriq: %4$s.</string>
+    <plurals name="day_attack_count">
+        <item quantity="one">%d ta migren</item>
+        <item quantity="other">%d ta migren</item>
+    </plurals>
+    <string name="history_sky_hazy">tumanli</string>
+    <string name="history_sky_cloudy">bulutli</string>
+    <string name="history_sky_storm">böron</string>
+    <string name="summary_title_so_far">%1$s, hozirça</string>
+    <string name="stat_migraines">Boşlangan migrenlar</string>
+    <string name="stat_migraine_days">Migrenli kunlar</string>
+    <string name="stat_pain_free_days">Oğriqsiz kunlar</string>
+    <string name="stat_average_peak">Eng yuqori oğriq, örtaça hisobda</string>
+    <string name="stat_attack_medication_days">Xuruj dorisi qabul qilingan kunlar</string>
+    <string name="stat_description">%1$s: %2$s</string>
+    <string name="stat_no_peak_description">oğriq darajasi yozilmagan</string>
+    <string name="chronic_notice">%1$s: 15 va undan köp migrenli kun. Bu köp. Bu haqda şifokoringiz bilan gaplaşing.</string>
+    <plurals name="progress_fewer_than_month">
+        <item quantity="one">Migrenli kunlar %2$s bilan soliştirganda %1$d ta kam</item>
+        <item quantity="other">Migrenli kunlar %2$s bilan soliştirganda %1$d ta kam</item>
+    </plurals>
+    <plurals name="progress_fewer_this_time">
+        <item quantity="one">Migrenli kunlar ötgan oyning şu vaqti bilan soliştirganda %1$d ta kam</item>
+        <item quantity="other">Migrenli kunlar ötgan oyning şu vaqti bilan soliştirganda %1$d ta kam</item>
+    </plurals>
+    <plurals name="progress_more_than_month">
+        <item quantity="one">Migrenli kunlar %2$s bilan soliştirganda %1$d ta köp</item>
+        <item quantity="other">Migrenli kunlar %2$s bilan soliştirganda %1$d ta köp</item>
+    </plurals>
+    <plurals name="progress_more_this_time">
+        <item quantity="one">Migrenli kunlar ötgan oyning şu vaqti bilan soliştirganda %1$d ta köp</item>
+        <item quantity="other">Migrenli kunlar ötgan oyning şu vaqti bilan soliştirganda %1$d ta köp</item>
+    </plurals>
+    <string name="progress_same_month">Migrenli kunlar %1$s bilan teng</string>
+    <string name="progress_same_this_time">Migrenli kunlar ötgan oyning şu vaqti bilan teng</string>
+    <string name="peak_mild">yengil</string>
+    <string name="peak_moderate">örtaça</string>
+    <string name="peak_severe">kuçli</string>
+    <string name="peak_not_recorded">yozilmagan</string>
+    <plurals name="month_attack_count">
+        <item quantity="one">%2$s: %1$d ta migren</item>
+        <item quantity="other">%2$s: %1$d ta migren</item>
+    </plurals>
+    <string name="month_no_attacks">%1$s: migren yozilmagan</string>
+    <string name="day_no_attacks">Bu kunda migren yozilmagan.</string>
+    <string name="show_all_month">Butun oyni körsatiş: %1$s</string>
+    <string name="history_add_past_attack">Ötgan migrenni qöşiş</string>
+    <string name="attack_range">%1$s – %2$s</string>
+    <string name="attack_in_progress">Davom etmoqda</string>
+    <string name="attack_peak">%1$d/10</string>
+    <string name="attack_peak_not_recorded">Yozilmagan</string>
+    <string name="attack_description">Boşlanişi %1$s, tugaşi %2$s, %3$s. Tafsilotlarini oçadi.</string>
+    <string name="attack_in_progress_description">%1$s, davom etmoqda, %2$s. Tafsilotlarini oçadi.</string>
+    <string name="attack_all_day_row">%1$s · Kun böyi</string>
+    <string name="attack_all_day_description">%1$s, kun böyi, %2$s. Tafsilotlarini oçadi.</string>
+    <string name="attack_peak_spoken">eng yuqori oğriq 10 balldan %1$d</string>
+    <string name="attack_peak_not_recorded_spoken">eng yuqori oğriq yozilmagan</string>
+    <string name="empty_title">Hali migren yozilmagan</string>
+    <string name="empty_body">Yozgan har bir kuningiz eng kuçli oğriğiga qarab kiçik osmonga aylanadi: tumanli, bulutli yoki böron. Butun oyingiz bir qaraşda, siz va şifokoringiz uçun.</string>
+    <string name="log_first_attack">Birinçi migreningizni yozib qöyiş</string>
+    <string name="history_snackbar_attack_deleted">Migren öçirildi</string>
+    <string name="history_snackbar_undo">Qaytariş</string>
+    <string name="history_snackbar_undo_delete_description">Öçirişni qaytariş</string>
+    <string name="history_snackbar_dismiss">Yopiş</string>
+    <string name="history_message_undone">Qaytarildi.</string>
+    <string name="history_message_undo_not_possible">Endi buni qaytarib bölmaydi.</string>
+    <string name="history_message_generic">Xatolik yuz berdi. Qayta urinib köring.</string>
+    <string name="mark_period">Hayz</string>
+    <string name="mark_pain_free">Oğriqsiz kun</string>
+    <string name="mark_pain_free_blocked">Bu kunda migren yozilgan.</string>
+    <string name="message_attack_logged_on_day">Bu kunda migren yozilgan, şuning uçun u oğriqsiz bölolmaydi.</string>
+    <string name="history_message_saved">Saqlandi.</string>
+    <string name="history_message_storage_full">Saqlanmadi. Telefon xotirasi tölgan.</string>
+    <string name="history_doctor_report">Şifokor uçun hisobot</string>
+    <string name="history_insights">Statistika</string>
+</resources>

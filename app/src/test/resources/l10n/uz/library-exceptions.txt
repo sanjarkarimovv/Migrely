@@ -1,0 +1,4 @@
+# Library strings in values-uz that keep "sh", "ch" or an o/g + apostrophe on purpose, each reviewed by ux-designer
+# ("name<TAB>why"). Every other library string with an old letter needs a line in
+# app/src/main/res/values-uz/library_overrides.xml (EC-L10N-89, design D11).
+abc_menu_shift_shortcut_label	"Shift+" is the name of a keyboard key, written as the key is labelled (ux, 2026-12-07)

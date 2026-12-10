@@ -16,8 +16,10 @@ import com.migrely.app.medication.domain.repository.FindAttackAtRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
 import com.migrely.app.medication.domain.repository.GetActiveMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAcuteIntakesRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAttackRepository
 import com.migrely.app.medication.domain.repository.GetCurrentTimeRepository
+import com.migrely.app.medication.domain.repository.GetMedicationNameRulesRepository
 import com.migrely.app.medication.domain.repository.GetMedicationRepository
 import com.migrely.app.medication.domain.repository.GetOveruseNoticesRepository
 import com.migrely.app.medication.domain.repository.GetPendingEffectQuestionOfRepository
@@ -79,6 +81,8 @@ internal object MedicationModule {
     @Provides
     fun providesSaveMedicationUseCase(
         findMedicationByNameRepository: FindMedicationByNameRepository,
+        getAllMedicationsRepository: GetAllMedicationsRepository,
+        getMedicationNameRulesRepository: GetMedicationNameRulesRepository,
         countActiveMedicationsRepository: CountActiveMedicationsRepository,
         createMedicationRepository: CreateMedicationRepository,
         updateMedicationRepository: UpdateMedicationRepository,
@@ -86,6 +90,8 @@ internal object MedicationModule {
         coroutineContextProvider: CoroutineContextProvider
     ) = SaveMedicationUseCase(
         findMedicationByNameRepository,
+        getAllMedicationsRepository,
+        getMedicationNameRulesRepository,
         countActiveMedicationsRepository,
         createMedicationRepository,
         updateMedicationRepository,

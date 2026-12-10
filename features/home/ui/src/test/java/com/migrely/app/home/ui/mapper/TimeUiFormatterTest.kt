@@ -173,6 +173,39 @@ class TimeUiFormatterTest {
 
         assertEquals(AttackTimeRangeUiModel("08:00", "09:00 (Tashkent)"), actual)
     }
+
+    /** Uzbek's "23-oktabr" never ends a line on "23-" (BRD D312 (6), EC-L10N-70): a word joiner follows the hyphen. */
+    @Test
+    fun `Given Uzbek then the day title and an older start keep the day with its month`() {
+        val uzbek = TimeUiFormatter(
+            locale = { Locale.forLanguageTag("uz-UZ") },
+            is24HourFormat = { true },
+            deviceZone = { ZoneId.of("Asia/Tashkent") },
+            bestDateTimePattern = { _, skeleton ->
+                // Android's own Uzbek patterns (ICU 75).
+                when (skeleton) {
+                    "Hm" -> "HH:mm"
+                    "EEE" -> "EEE"
+                    "dMMM" -> "d-MMM"
+                    "EEEdMMM" -> "EEE, d-MMM"
+                    "EEEdMMMM" -> "EEE, d-MMMM"
+                    else -> "EEEE, d-MMMM"
+                }
+            }
+        )
+        val now = Instant.parse("2026-11-23T09:05:00Z").toEpochMilli()
+
+        assertEquals("Juma, 23-\u2060oktabr", uzbek.formatDayTitle(START_MILLIS))
+        // A Wednesday: Android writes "chorshanba", the new alphabet "\u00E7or\u015Fanba" (D312 (4)).
+        assertEquals(
+            "\u00C7or\u015Fanba, 21-\u2060oktabr",
+            uzbek.formatDayTitle(START_MILLIS - 2 * DAY)
+        )
+        assertEquals(
+            "23-\u2060okt 14:05",
+            uzbek.formatStartTime(START_MILLIS, "Asia/Tashkent", now)
+        )
+    }
 }
 
 private const val HOUR = 3_600_000L

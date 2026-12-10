@@ -59,8 +59,8 @@ android {
         applicationId = "com.migrely.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 20
-        versionName = "1.7.0"
+        versionCode = 21
+        versionName = "1.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PLAY_LICENSE_KEY", "\"$playLicenseKey\"")
@@ -105,11 +105,18 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // LibraryUzbekStringsTest reads the release build's merged Uzbek values (design D11 of add-uzbek-localization).
+        unitTests.all { test ->
+            test.dependsOn("mergeReleaseResources")
+            val merged = layout.buildDirectory
+                .dir("intermediates/merged-not-compiled-resources/release")
+            test.inputs.dir(merged).withPropertyName("mergedReleaseResources")
+        }
     }
-    // Only Migrely's five languages, as res/xml/locales_config.xml lists them; the libraries' other languages go
+    // Only Migrely's six languages, as res/xml/locales_config.xml lists them; the libraries' other languages go
     // (BRD D310 (4), design D4).
     androidResources {
-        localeFilters += listOf("en", "de", "es", "pt", "fr")
+        localeFilters += listOf("en", "de", "es", "pt", "fr", "uz")
     }
     // Every language in every install, so a language picked in the app is never missing after a Play install
     // (EC-L10N-51): Play would otherwise install only the phone's languages.
@@ -171,6 +178,7 @@ dependencies {
     implementation(projects.features.attack.ui)
     implementation(projects.features.attack.presentation)
     implementation(projects.features.attack.domain)
+    implementation(projects.features.names.domain)
     implementation(projects.features.attack.data)
     implementation(projects.features.history.ui)
     implementation(projects.features.history.presentation)

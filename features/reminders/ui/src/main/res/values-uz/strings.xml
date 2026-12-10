@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="reminders_title">Eslatmalar</string>
+    <string name="reminders_back">Orqaga</string>
+    <string name="reminders_daily_title">Kunlik eslatma</string>
+    <string name="reminders_daily_summary">Kuniga bir marta «Bugun qanday ötdi?» deb söraydi, şunda oğriqsiz kunni belgilay olasiz</string>
+    <string name="reminders_daily_time">Vaqt</string>
+    <string name="reminders_daily_time_description">Eslatma vaqti: %1$s. Özgartiriş.</string>
+    <string name="reminders_effect_title">Dori yordam berganini söraş</string>
+    <string name="reminders_effect_summary">Xuruj uçun dorini yozib qöyganingizdan ikki soat keyin</string>
+    <string name="reminders_notifications_off">Migrely uçun bildirişnomalar öçiq, şuning uçun eslatmalar kelmaydi.</string>
+    <string name="reminders_open_settings">Sozlamalarni oçiş</string>
+    <string name="reminders_unavailable">Hozir eslatmalarni körsatib bölmaydi.</string>
+    <string name="reminders_picker_title">Eslatma vaqti</string>
+    <string name="reminders_picker_ok">OK</string>
+    <string name="reminders_picker_cancel">Bekor qiliş</string>
+    <string name="reminders_message_saved">Saqlandi.</string>
+    <string name="reminders_message_storage_full">Saqlanmadi. Telefon xotirasi tölgan.</string>
+    <string name="reminders_message_something_went_wrong">Xatolik yuz berdi. Qayta urinib köring.</string>
+    <string name="reminders_message_dismiss">Yopiş</string>
+    <string name="reminders_offer_turn_on">Yoqiş (%1$s)</string>
+    <string name="reminders_offer_not_now">Hozir emas</string>
+    <string name="reminders_visit_title">Şifokor qabuli</string>
+    <string name="reminders_visit_summary">Ikki kun oldin eslatadi, şunda şifokor uçun hisobot tayyorlay olasiz</string>
+    <string name="reminders_visit_next">Keyingi qabul</string>
+    <string name="reminders_visit_not_set">Belgilanmagan</string>
+    <string name="reminders_visit_description">Keyingi qabul: %1$s. Özgartiriş.</string>
+    <string name="reminders_visit_description_not_set">Keyingi qabul belgilanmagan. Sanani belgilaş.</string>
+    <string name="reminders_visit_remove">Olib taşlaş</string>
+    <string name="reminders_visit_remove_description">Keyingi qabulni olib taşlaş</string>
+    <string name="reminders_visit_home_only">Bu eslatma faqat boş ekranda körinadi.</string>
+    <string name="reminders_visit_channel_off">«Şifokor qabuli» bildirişnomalari öçiq, şuning uçun bu eslatma faqat boş ekranda körinadi.</string>
+    <string name="reminders_open_settings_description">Bildirişnoma sozlamalarini oçiş</string>
+    <string name="reminders_message_visit_removed">Qabul olib taşlandi</string>
+    <string name="reminders_snackbar_undo">Qaytariş</string>
+    <string name="reminders_snackbar_undo_visit_description">Qabulni olib taşlaşni qaytariş</string>
+    <string name="reminders_message_undone">Qaytarildi.</string>
+    <string name="reminders_visit_picker_title">Keyingi qabul</string>
+    <string name="reminders_visit_picker_none">Kunni tanlang</string>
+    <string name="reminders_visit_picker_done">Tayyor</string>
+    <string name="reminders_visit_picker_cancel">Bekor qiliş</string>
+    <string name="reminders_visit_card_text">Şifokor qabulingiz: %1$s.</string>
+    <string name="reminders_visit_card_report">Hisobot tayyorlaş</string>
+    <string name="reminders_visit_card_close_description">Qabul eslatmasini yopiş</string>
+</resources>

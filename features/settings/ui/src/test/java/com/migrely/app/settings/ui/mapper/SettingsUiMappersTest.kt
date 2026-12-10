@@ -100,7 +100,8 @@ class AppLanguageUiMappersTest(
             arrayOf(AppLanguagePresentationModel.German, AppLanguageUiModel.German),
             arrayOf(AppLanguagePresentationModel.Spanish, AppLanguageUiModel.Spanish),
             arrayOf(AppLanguagePresentationModel.Portuguese, AppLanguageUiModel.Portuguese),
-            arrayOf(AppLanguagePresentationModel.French, AppLanguageUiModel.French)
+            arrayOf(AppLanguagePresentationModel.French, AppLanguageUiModel.French),
+            arrayOf(AppLanguagePresentationModel.Uzbek, AppLanguageUiModel.Uzbek)
         )
     }
 

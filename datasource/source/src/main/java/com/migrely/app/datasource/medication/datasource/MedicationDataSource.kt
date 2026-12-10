@@ -24,6 +24,9 @@ interface MedicationDataSource {
     /** Active medications, most recently taken first, then by name. */
     fun activeMedications(): List<MedicationDataModel>
 
+    /** Every medication, archived ones included, in no particular order. */
+    fun medications(): List<MedicationDataModel>
+
     fun medication(medicationId: String): MedicationDataModel?
 
     /** The medication, archived ones included, whose trimmed lower-case name is [nameKey]. */

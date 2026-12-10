@@ -1,6 +1,7 @@
 package com.migrely.app.datasource.backupfile.datasource
 
 import com.migrely.app.datasource.attack.mapper.AttackTagLocalMapper
+import com.migrely.app.datasource.backup.model.BackupCustomTagDataModel
 import com.migrely.app.datasource.backup.model.BackupRecordsDataModel
 import com.migrely.app.datasource.backupfile.RECORDS
 import com.migrely.app.datasource.backupfile.mapper.BackupFileMapper
@@ -9,8 +10,10 @@ import com.migrely.app.datasource.backupfile.model.BackupDecodedDataModel
 import com.migrely.app.datasource.backupfile.validator.BackupRecordsValidator
 import com.migrely.app.datasource.medication.mapper.MedicationLocalMapper
 import com.migrely.app.datasource.tag.mapper.CustomTagLocalMapper
+import com.migrely.app.datasource.tag.model.CustomTagKindDataModel
 import java.io.File
 import java.time.Instant
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -53,6 +56,38 @@ class BackupFileDataSourceImplTest {
         assertFalse(text.contains("reminded"))
         assertTrue(text.contains("\"exportedAt\":\"2026-10-25T08:00:00Z\""))
         assertEquals(BackupDecodedDataModel.Records(RECORDS, 7), classUnderTest.decode(text))
+    }
+
+    /**
+     * Names in the new Uzbek letters, the 1995 sign U+02BB, ’ and an NFD ö (o + U+0308) come back as typed: decoded
+     * equal, and encoded again to the same UTF-8 bytes, so nothing normalises or rewrites them (EC-L10N-96).
+     */
+    @Test
+    fun `Given Uzbek names in any letters when written and read back then the same bytes`() {
+        val made = Instant.parse("2026-10-20T04:00:00Z")
+        val names = listOf(
+            "\u00D6zbek \u00C7oyi",
+            "\u011Eo\u015Ft",
+            "Ça\u2019y",
+            "O\u02BBzbek",
+            "O\u0308zbek"
+        )
+        val records = RECORDS.copy(
+            customTags = names.mapIndexed { index, name ->
+                val kind = CustomTagKindDataModel.Trigger
+                BackupCustomTagDataModel("u$index", kind, name, false, made)
+            },
+            medications = RECORDS.medications.map { it.copy(name = it.name + " " + names.last()) }
+        )
+
+        val bytes = classUnderTest.encode(records, EXPORTED_AT).toByteArray(Charsets.UTF_8)
+        val decoded = classUnderTest.decode(String(bytes, Charsets.UTF_8))
+
+        assertEquals(BackupDecodedDataModel.Records(records, 7), decoded)
+        val read = (decoded as BackupDecodedDataModel.Records).records
+        val again = classUnderTest.encode(read, EXPORTED_AT)
+        assertArrayEquals(bytes, again.toByteArray(Charsets.UTF_8))
+        assertTrue(String(bytes, Charsets.UTF_8).contains("O\u0308zbek"))
     }
 
     @Test

@@ -19,7 +19,6 @@ import com.migrely.app.settings.domain.repository.GetThemeRepository
 import com.migrely.app.settings.domain.repository.SetAppLanguageRepository
 import com.migrely.app.settings.domain.repository.SetPeriodTrackingRepository
 import com.migrely.app.settings.domain.repository.SetThemeRepository
-import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -66,13 +65,14 @@ class SettingsRepository(
     /**
      * Nothing is written when the language is already this one, so a second tap of a double tap, or the current
      * language picked again, changes nothing and recreates nothing (EC-L10N-60). The language is compared, not the
-     * whole tag: Android's App language page stores a region ("es-ES"), which picking Español again keeps (D304). A
-     * tag set by adb that Migrely does not speak reads as the phone's, and "Match the phone" then clears it.
+     * whole tag, as Settings reads it: Android's App language page stores a region ("es-ES"), which picking Español
+     * again keeps (D304). A tag set by adb that Migrely does not speak, or Uzbek in another script ("uz-Arab-AF"),
+     * reads as the phone's: "Match the phone" then clears it, and Özbekça writes "uz" (add-uzbek-localization D1).
      */
     override fun setAppLanguage(language: AppLanguageDomainModel): SettingsWriteResultDomainModel {
         val tag = appLanguageDataMapper.toData(language)
         val current = appLanguageDataSource.appLanguage()
-        val sameLanguage = current?.let { Locale.forLanguageTag(it).language } == tag
+        val sameLanguage = tag != null && appLanguageDomainMapper.toDomain(current) == language
         return if (current == tag || sameLanguage) {
             SettingsWriteResultDomainModel.Done
         } else {

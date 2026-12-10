@@ -1,0 +1,5 @@
+# Characters an Uzbek value may hold only between two letters (EC-L10N-85, BRD D312 (4)): the tutuq ’ (U+2019) marks
+# a glottal stop or a long vowel inside a word, as in "ma’lumot" or "san’at". As a quotation mark, or first or last in
+# a word, it is wrong; Uzbek's quotation marks are their own pair (docs/ux/180-uzbek.md). A placeholder counts as no
+# letter. Each entry is one character, or U+XXXX.
+’

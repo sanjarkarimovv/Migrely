@@ -1,0 +1,3 @@
+# Words exempt from banned-in-words.txt, each reviewed by ux-designer: a brand or a loan token written as its owner
+# writes it ("word<TAB>why").
+ICHD	the classification's own abbreviation (International Classification of Headache Disorders), as the doctor reads it

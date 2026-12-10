@@ -1,6 +1,7 @@
 package com.migrely.app.attack.ui.mapper
 
 import com.migrely.app.designsystem.format.capitalizeStart
+import com.migrely.app.designsystem.format.dateForScreen
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
@@ -8,6 +9,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
 /**
@@ -35,7 +37,7 @@ class AttackTimeUiFormatter(
         val zone = zoneOf(zoneId)
         val time = Instant.ofEpochMilli(epochMillis).atZone(zone)
         return withCity(
-            "${pattern("EEEdMMM").format(time)}, ${pattern(clockSkeleton()).format(time)}",
+            "${dateText("EEEdMMM", time)}, ${pattern(clockSkeleton()).format(time)}",
             zone
         )
     }
@@ -56,11 +58,11 @@ class AttackTimeUiFormatter(
     }
 
     /** "Wed 2 December", the date of an all-day migraine (BRD D308). */
-    fun formatDate(date: LocalDate): String = pattern("EEEdMMMM").format(date)
+    fun formatDate(date: LocalDate): String = dateText("EEEdMMMM", date)
 
     /** "Friday, 23 October" for the day the attack started, under the title, capitalised (D3). */
     fun formatDay(epochMillis: Long, zoneId: String): String = capitalizeStart(
-        pattern("EEEEdMMMM").format(Instant.ofEpochMilli(epochMillis).atZone(zoneOf(zoneId))),
+        dateText("EEEEdMMMM", Instant.ofEpochMilli(epochMillis).atZone(zoneOf(zoneId))),
         locale()
     )
 
@@ -68,6 +70,10 @@ class AttackTimeUiFormatter(
 
     private fun pattern(skeleton: String) =
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale(), skeleton), locale())
+
+    /** A day by [skeleton], its number kept with its month (BRD D312 (6)). */
+    private fun dateText(skeleton: String, day: TemporalAccessor): String =
+        dateForScreen(pattern(skeleton).format(day), locale())
 
     private fun withCity(text: String, zone: ZoneId): String =
         if (zone.normalized() == deviceZone().normalized()) text else "$text (${zone.city()})"

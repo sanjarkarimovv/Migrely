@@ -55,6 +55,24 @@ class TagDaoTest {
         assertEquals("1", classUnderTest.byNameKey("SYMPTOM", "jaw pain")?.id)
     }
 
+    /** The duplicate check compares every name of a kind, archived ones too (design D11 of add-uzbek-localization). */
+    @Test
+    fun givenTagsOfBothKinds_whenListingAKind_thenEveryTagOfItArchivedIncludedInIdOrder() {
+        // Inserted, and keyed by name, in the order opposite to the ids'.
+        classUnderTest.insert(tag("2", "TRIGGER", "O\u02BBzbek choyi"))
+        classUnderTest.insert(tag("1", "TRIGGER", "Shokolad"))
+        classUnderTest.insert(tag("3", "SYMPTOM", "Jaw pain"))
+        classUnderTest.setArchived("1", true)
+
+        assertEquals(listOf("1", "2"), classUnderTest.byKind("TRIGGER").map { it.id })
+        assertEquals(
+            "O\u02BBzbek choyi",
+            classUnderTest.byKind("TRIGGER").first {
+                it.id == "2"
+            }.name
+        )
+    }
+
     private fun tag(id: String, kind: String, name: String) = CustomTagLocalModel(
         id,
         kind,

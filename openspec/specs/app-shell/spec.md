@@ -81,10 +81,9 @@ screen, its scroll position and any message on screen SHALL be kept (BRD EC-TIM-
 
 ### Requirement: Dates and times in the app's language
 Every name a date or time shows, months, weekdays and AM or PM, SHALL be in the app's language. In German, Spanish,
-Portuguese or French, dates SHALL use the chosen locale, its region kept; in English, the phone's locale when its
-language is English, otherwise English with the phone's country, or plain English with none.
-The first day of the week and the 12- or 24-hour setting SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08,
-EC-L10N-31, EC-TIM-05, D117, D195, D304).
+Portuguese, French or Uzbek, dates SHALL use the chosen locale, region kept; in English, the phone's locale when its
+language is English, else English with the phone's country, or plain English. The first day of the week and the 12- or
+24-hour setting SHALL come from the phone (BRD EC-L10N-03, EC-L10N-08, EC-L10N-71, EC-TIM-05, D117, D195, D304, D312).
 
 #### Scenario: A phone in Russian
 - **WHEN** the phone's locale is Russian (Russia) with the 24-hour setting
@@ -138,6 +137,12 @@ EC-L10N-31, EC-TIM-05, D117, D195, D304).
 #### Scenario: A phone in French (Canada)
 - **WHEN** the phone's locale is French (Canada)
 - **THEN** month and weekday names are French, the order and the time format are Canada's, and a decimal reads like "2,5"
+
+#### Scenario: A phone in Uzbek (Uzbekistan)
+- **WHEN** the phone's locale is Uzbek (Uzbekistan) with the 24-hour setting, on Android 8.0 and on Android 16
+- **THEN** month and weekday names are Uzbek, such as "dekabr" and "payşanba", never "M12" or English, History's weeks
+  start on Monday, times read like "14:30", a decimal reads "2,5" and a grouped number "1 234" with no empty box
+  (EC-L10N-71)
 
 ### Requirement: Only the current screen navigates
 A navigation event SHALL navigate only while the screen observing it is the current back-stack entry, compared by entry
@@ -2144,7 +2149,7 @@ EC-L10N-29, D181, D195 (19)).
 ### Requirement: A date that starts a line starts with a capital
 A formatted date or month that starts a line, a title, a heading or a button SHALL start with a capital letter, by the
 rule of the app's language. A date inside a sentence SHALL keep the case its language gives it. English and German SHALL
-read as before (BRD EC-L10N-34, D304 (5)).
+read as before (BRD EC-L10N-34, EC-L10N-70, D304 (5), D312 (6)).
 
 #### Scenario: Home's date in Spanish
 - **WHEN** the app is Spanish and home shows today's date at the top
@@ -2165,6 +2170,36 @@ read as before (BRD EC-L10N-34, D304 (5)).
 #### Scenario: TalkBack reads the date
 - **WHEN** TalkBack focuses home's date in French
 - **THEN** it reads the same words as shown, once
+
+#### Scenario: Home's date in Uzbek
+- **WHEN** the app is Uzbek and home shows today's date at the top
+- **THEN** it reads "Payşanba, 7-dekabr", not "payşanba, 7-dekabr", and a date inside an Uzbek sentence keeps
+  "dekabr" in lower case (EC-L10N-70)
+
+#### Scenario: Android's old Uzbek letters
+- **WHEN** Android's date data writes "payshanba", "chorshanba", "Dush" or "Chor", or the calendar's initials C and S,
+  on Android 8.0 and Android 16
+- **THEN** the screen shows "payşanba", "çorşanba", "Duş", "Çor" and the initials Ç and Ş, months are unchanged, a
+  second conversion changes nothing, and other languages are byte for byte unchanged (EC-L10N-83)
+
+#### Scenario: Uzbek numbers and the 12-hour clock
+- **WHEN** an Uzbek phone formats 1234.5 and, with the 12-hour setting, 14:30, on Android 8.0 and Android 16
+- **THEN** the bytes are recorded: a no-break space U+00A0 groups the number; a U+202F before "TK" shows as a system
+  space, never an empty box (EC-L10N-93)
+
+#### Scenario: A city away from home
+- **WHEN** the app is Uzbek and an attack logged in Tashkent's zone is shown on a phone in another zone
+- **THEN** the label reads "(Tashkent)" from the zone's id, as in every language, untouched by the converter; a
+  localised city name is later (EC-L10N-100)
+
+#### Scenario: Android's date picker
+- **WHEN** the date picker opens in Uzbek
+- **THEN** Migrely's own headline is in the new letters, and an old letter in the weekday row, month header or a time
+  zone name that Android draws is recorded as S4 (EC-L10N-86)
+
+#### Scenario: A capital new letter
+- **WHEN** an Uzbek date that opens a line starts with ç, ş, ğ, ö or i, also on a phone whose language is Turkish
+- **THEN** it starts with Ç, Ş, Ğ, Ö or I, never the Turkish İ (EC-L10N-95)
 
 ### Requirement: Edge-to-edge on every Android version
 The app SHALL draw edge to edge on every supported Android version, by `enableEdgeToEdge` below Android 15 and by the

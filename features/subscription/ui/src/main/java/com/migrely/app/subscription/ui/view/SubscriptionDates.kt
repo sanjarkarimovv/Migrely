@@ -2,6 +2,7 @@ package com.migrely.app.subscription.ui.view
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
+import com.migrely.app.designsystem.format.dateForScreen
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -15,7 +16,10 @@ import java.time.format.FormatStyle
 @Composable
 internal fun longDate(epochMillis: Long): String {
     val locale = LocalConfiguration.current.locales[0]
-    return DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-        .withLocale(locale)
-        .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
+    return dateForScreen(
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+            .withLocale(locale)
+            .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())),
+        locale
+    )
 }

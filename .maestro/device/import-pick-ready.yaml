@@ -21,5 +21,5 @@ appId: com.migrely.app
 - inputText: "${FILE}"
 - pressKey: Enter
 - extendedWaitUntil:
-    visible: ".*JSON document|[0-9.]+ k?B"
+    visible: ".*JSON document|[0-9.]+ [kM]?B"
     timeout: 10000

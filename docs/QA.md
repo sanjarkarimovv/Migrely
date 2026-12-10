@@ -177,7 +177,10 @@ app's own screens. QA taps through them (`subflows/buy.yaml`, `device/premium-bu
 - **Release builds have no simulated store:** `qa/release_apk.py <release.apk> <debug.apk>` checks that, with the debug
   APK as a control.
 - **The entitlement cache:** `qa/backup_rules.py <apk> migrely_entitlement.xml` reads the backup rules from the APK and
-  checks that every rule leaves the cache out (D115).
+  checks that every rule leaves the cache out (D115). It reads every configuration of both rule ids: the default
+  `backup_rules`, its `xml-v28` copy for Android 9 to 11, and the data extraction rules (#352). A full-backup file
+  that Android 8 reads (no qualifier, or one below v28) may carry only `domain` and `path`: a third attribute makes
+  Android 8 reject the whole file (#349). The negative controls are in the #352 pull request.
 - **Only on a phone:** a real purchase, Play's grace-period message and a backup to a new phone. They are checked on
   the internal testing track (see the Go/No-Go record).
 

@@ -23,8 +23,10 @@ import com.migrely.app.medication.domain.repository.DeleteIntakeRepository
 import com.migrely.app.medication.domain.repository.FindAttackAtRepository
 import com.migrely.app.medication.domain.repository.FindMedicationByNameRepository
 import com.migrely.app.medication.domain.repository.GetActiveMedicationsRepository
+import com.migrely.app.medication.domain.repository.GetAllMedicationsRepository
 import com.migrely.app.medication.domain.repository.GetAttackRepository
 import com.migrely.app.medication.domain.repository.GetCurrentTimeRepository
+import com.migrely.app.medication.domain.repository.GetMedicationNameRulesRepository
 import com.migrely.app.medication.domain.repository.GetMedicationRepository
 import com.migrely.app.medication.domain.repository.ScheduleEffectQuestionRepository
 import com.migrely.app.medication.domain.repository.SetMedicationArchivedRepository
@@ -58,6 +60,7 @@ import com.migrely.app.medication.ui.mapper.MedicationUiMapper
 import com.migrely.app.medication.ui.mapper.MedicationUiToPresentationMapper
 import com.migrely.app.medication.ui.mapper.SaveProblemUiMapper
 import com.migrely.app.medication.ui.notification.MedicationEventPresenter
+import com.migrely.app.names.domain.NameRules
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -104,7 +107,9 @@ internal class FakeDiary(vararg medications: MedicationDomainModel) :
     CountActiveMedicationsRepository,
     CreateMedicationRepository,
     UpdateMedicationRepository,
-    SetMedicationArchivedRepository {
+    SetMedicationArchivedRepository,
+    GetAllMedicationsRepository,
+    GetMedicationNameRulesRepository {
     val medications = CopyOnWriteArrayList(medications.toList())
     val intakes = CopyOnWriteArrayList<String>()
     val addCalls = CopyOnWriteArrayList<String>()
@@ -159,6 +164,10 @@ internal class FakeDiary(vararg medications: MedicationDomainModel) :
     override fun scheduleEffectQuestion(intakeId: String, at: Instant) = Unit
 
     override fun cancelEffectQuestion(intakeId: String) = Unit
+
+    override fun allMedications() = MedicationsResultDomainModel.Loaded(medications.toList())
+
+    override fun nameRules() = NameRules.Plain
 
     override fun medicationByNameKey(nameKey: String): MedicationLookupResultDomainModel {
         lookups += nameKey
@@ -228,7 +237,7 @@ internal fun logMedicationDependencies(
             GetMedicationLogUseCase(diary, diary, diary, LogTestContexts),
             LogIntakeUseCase(diary, diary, diary, diary, diary, LogTestContexts),
             UndoIntakeUseCase(diary, diary, LogTestContexts),
-            SaveMedicationUseCase(diary, diary, diary, diary, diary, LogTestContexts),
+            SaveMedicationUseCase(diary, diary, diary, diary, diary, diary, diary, LogTestContexts),
             MedicationLogPresentationMapper(MedicationPresentationMapper()),
             MedicationDomainMapper(),
             IntakePresentationMapper(),
@@ -259,7 +268,7 @@ internal fun editMedicationDependencies(diary: FakeDiary): EditMedicationDepende
     return EditMedicationDependencies(
         editMedicationViewModel = EditMedicationViewModel(
             GetMedicationUseCase(diary, LogTestContexts),
-            SaveMedicationUseCase(diary, diary, diary, diary, diary, LogTestContexts),
+            SaveMedicationUseCase(diary, diary, diary, diary, diary, diary, diary, LogTestContexts),
             MedicationPresentationMapper(),
             MedicationDomainMapper(),
             SaveProblemPresentationMapper(),

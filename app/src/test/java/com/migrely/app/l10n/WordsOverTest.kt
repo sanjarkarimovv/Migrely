@@ -57,4 +57,21 @@ class WordsOverTest {
     fun `Given a no-break space between a number and its unit then nothing is counted`() {
         assertEquals(emptyList<String>(), wordsOver(LIMIT, "Vor 12 Min. notiert"))
     }
+
+    /**
+     * Uzbek's apostrophe letter, in each form the alphabet decision weighs (BRD D312 (4), EC-L10N-68): Android breaks
+     * around none of them, so "ko‘rsatilmaganligi" (18) is one word, not "ko" and "rsatilmaganligi" (15).
+     */
+    @Test
+    fun `Given an apostrophe between letters then it is inside the word, in every form`() {
+        val forms = listOf("‘", "’", "'", "ʻ", "ʼ")
+        val counted = forms.map { wordsOver(LIMIT, "Hech narsa ko${it}rsatilmaganligi") }
+
+        assertEquals(forms.map { listOf("ko${it}rsatilmaganligi") }, counted)
+    }
+
+    @Test
+    fun `Given an apostrophe after a word then it joins nothing`() {
+        assertEquals(emptyList<String>(), wordsOver(LIMIT, "‘Kopfschmerztagen’ und ’Tagebuch’"))
+    }
 }

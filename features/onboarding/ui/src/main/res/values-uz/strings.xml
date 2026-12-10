@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek, Latin script, in the alphabet of Law OʻRQ-1184 (BRD D312 (4)): one text for every uz region. Built
+     from the reviewed glossary (change add-uzbek-localization, task 3.4); edit the glossary, not this file. -->
+<resources>
+    <string name="onboarding_step">%1$d-qadam, jami %2$d</string>
+    <string name="onboarding_skip">Ötkazib yuboriş</string>
+    <string name="onboarding_skip_description">Bu qadamni ötkazib yuboriş</string>
+    <string name="onboarding_language">Til</string>
+    <string name="onboarding_language_system">Telefondagidek</string>
+    <string name="onboarding_cancel">Bekor qiliş</string>
+    <string name="onboarding_goal_title">Migrely sizga nima uçun kerak?</string>
+    <string name="onboarding_goal_doctor">Şifokorim uçun yozuv yuritiş</string>
+    <string name="onboarding_goal_triggers">Migrenimni qözğatuvçi omillarni topiş</string>
+    <string name="onboarding_goal_painkillers">Dori qabul qilgan kunlarimni yozib boriş</string>
+    <string name="onboarding_disclaimer">Migrely — boş oğriği kundaligi. U taşxis qöymaydi va davolamaydi.</string>
+    <string name="onboarding_restore">Zaxira fayldan tiklaş</string>
+    <string name="onboarding_frequency_title">Migren sizda qançalik tez-tez böladi?</string>
+    <string name="onboarding_frequency_under_four">Oyiga 4 tadan kam</string>
+    <string name="onboarding_frequency_four_to_fourteen">Oyiga 4–14 ta</string>
+    <string name="onboarding_frequency_fifteen_or_more">Oyiga 15 ta va undan köp</string>
+    <string name="onboarding_period_title">Hayzni ham yozib borasizmi?</string>
+    <string name="onboarding_period_body">Migren köpinça hayz sikli bilan birga keladi. Buni Sozlamalarda özgartiriş mumkin.</string>
+    <string name="onboarding_period_yes">Ha</string>
+    <string name="onboarding_period_no">Yöq</string>
+    <string name="onboarding_reminder_title">Har kuni eslatilsinmi?</string>
+    <string name="onboarding_reminder_body">Har keçqurun Migrely kuningiz qanday ötganini söraydi, şunda oğriqsiz kunlar ham hisobga olinadi.</string>
+    <string name="onboarding_not_saved">Bu javob saqlanmadi. Migrely usiz ham işlaydi.</string>
+    <string name="onboarding_message_dismiss">Yopiş</string>
+</resources>

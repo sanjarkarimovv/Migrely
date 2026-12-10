@@ -162,4 +162,35 @@ class HistoryTimeUiFormatterTest {
             formatter().formatDate(start, "Asia/Tashkent", spoken = true)
         )
     }
+
+    /** Uzbek's "23-oktabr" never ends a line on "23-" (BRD D312 (6), EC-L10N-70): a word joiner follows the hyphen. */
+    @Test
+    fun `Given Uzbek then a day keeps its number with its month`() {
+        val uzbek = HistoryTimeUiFormatter(
+            locale = { Locale.forLanguageTag("uz-UZ") },
+            is24HourFormat = { true },
+            deviceZone = { TASHKENT },
+            bestDateTimePattern = { _, skeleton ->
+                // Android's own Uzbek patterns (ICU 75).
+                when (skeleton) {
+                    "Hm" -> "HH:mm"
+                    "EEE" -> "EEE"
+                    "dMMM" -> "d-MMM"
+                    "EEEdMMM" -> "EEE, d-MMM"
+                    "EEEdMMMM" -> "EEE, d-MMMM"
+                    else -> "EEEE, d-MMMM"
+                }
+            }
+        )
+        val start = millis("2026-10-23T14:05")
+
+        assertEquals(
+            "juma, 23-\u2060oktabr",
+            uzbek.formatDayTitle(LocalDate.of(2026, 10, 23).toEpochDay())
+        )
+        assertEquals(
+            "Jum, 23-\u2060okt, 14:05",
+            uzbek.formatRange(start, start + 3_600_000L, "Asia/Tashkent").start
+        )
+    }
 }

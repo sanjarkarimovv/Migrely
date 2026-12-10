@@ -6,6 +6,8 @@ import android.os.Build
 import android.util.Log
 import com.migrely.app.activity.CurrentActivityHolder
 import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
+import com.migrely.app.datasource.language.datasource.FormattingScreenLanguageDataSource
+import com.migrely.app.datasource.language.datasource.ScreenLanguageDataSource
 import com.migrely.app.datasource.language.datasource.StoredAppLanguageDataSource
 import com.migrely.app.datasource.language.datasource.SystemAppLanguageDataSource
 import com.migrely.app.datasource.notification.datasource.NotificationDataSource
@@ -44,6 +46,13 @@ internal object AppLanguageModule {
             resumedActivity = currentActivityHolder::resumed
         )::apply
     )
+
+    /** The screens' language, for the duplicate check's Uzbek letters (change add-uzbek-localization D11). */
+    @Provides
+    fun providesScreenLanguageDataSource(
+        @ApplicationContext context: Context,
+        formattingLocales: FormattingLocales
+    ): ScreenLanguageDataSource = FormattingScreenLanguageDataSource(context, formattingLocales)
 
     /** At every start on Android 13 and newer (design D2); with nothing to move to below it. */
     @Provides
