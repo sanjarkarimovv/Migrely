@@ -6,4 +6,4 @@
 - [x] 4. Badge art `docs/release/store/google-play-badge-en.png`, copied by `images()`. Verify: `cmp` with `/assets/img/`.
 - [x] 5. OpenSpec deltas, README. Verify: `openspec validate website-positioning-refresh --strict`.
 - [ ] 6. `medical-reviewer` and `legal-finance-analyst` verdicts (asked via main 2026-12-11 17:5x; the PR waits for them).
-- [x] 7. Archive, PR, merge, "ready to deploy" to main.
+- [ ] 7. Merge PR #380 after task 6, then "ready to deploy" to main.
