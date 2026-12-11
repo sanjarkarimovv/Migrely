@@ -457,8 +457,8 @@ The site SHALL serve `/compare/` as the answer to "What is a good Migraine Buddy
 #### Scenario: Migrely's trade-offs
 
 - **WHEN** a visitor reads "What does Migrely leave out?" or Migrely's card
-- **THEN** it says Migrely is Android only, new and without reviews, in English and German, that the PDF report is
-  Premium, and that with no cloud sync a new phone needs Android's own transfer or a backup file
+- **THEN** it says Migrely is Android only and young with few ratings so far, that the app and its PDF report are in English,
+  German, Spanish, Portuguese (Brazil), French and Uzbek, that the PDF report is Premium, and that with no cloud sync a new phone needs Android's own transfer or a backup file
 
 #### Scenario: Something could not be verified
 
@@ -570,7 +570,7 @@ The home page SHALL show the promo video from the site itself, with a poster, pl
 
 ### Requirement: Home page definition and questions
 
-The home page SHALL say what Migrely is in one paragraph of 40 to 60 words under the H2 "What is Migrely?". It SHALL answer five questions asked before installing, each under its own heading, link to `/support/` for more, and publish them as a `FAQPage` in its `@graph`. No question SHALL appear on both the home page and `/support/`.
+The home page SHALL say what Migrely is in one paragraph of 40 to 60 words under the H2 "What is Migrely?". It SHALL answer six questions asked before installing, each under its own heading, link to `/support/` for more, and publish them as a `FAQPage` in its `@graph`. No question SHALL appear on both the home page and `/support/`.
 
 #### Scenario: An answer engine asks what Migrely is
 
@@ -582,7 +582,7 @@ The home page SHALL say what Migrely is in one paragraph of 40 to 60 words under
 
 - **WHEN** a visitor reads "Questions before you install"
 - **THEN** they find whether it is free, whether it needs the internet, whether it is only for Android, whether the
-  diary is backed up and what Premium adds, and a link to the help page
+  diary is backed up, what Premium adds and which languages it is in, and a link to the help page
 
 #### Scenario: The same question on both pages
 
@@ -845,7 +845,7 @@ The QR code on `/android-t2/` SHALL encode the test-2 Play link directly, and `d
 
 ### Requirement: The stated app languages match the app
 
-The build SHALL read the languages in `app/src/main/res/xml/locales_config.xml` and stop when they differ from the ones the site states, or when the site says "English only". `/llms.txt` and `/compare/` SHALL say the app is in English and German and that the PDF report stays in English.
+The build SHALL read the languages in `app/src/main/res/xml/locales_config.xml` and stop when they differ from the ones the site states, or when the site says "English only". `/llms.txt`, `/compare/` and the home page's language answer SHALL name every language in the file, say the PDF report can be made in the same languages, that Settings, Look, Language chooses one, and that the spreadsheet export stays English. Uzbek SHALL be named only after the public Google Play page shows 1.8.0.
 
 #### Scenario: A language is added
 
@@ -899,3 +899,38 @@ The site SHALL serve one IndexNow key file at its root, named after its own 32-h
 - **WHEN** the site is built
 - **THEN** `check_direct_answers()` covers `/va-migraine-log/` and stops the build if either new heading's first
   paragraph is outside 40 to 60 words
+
+### Requirement: Home page positioning and two layers
+
+The home page's first screen SHALL state a clear record for the doctor as the benefit, with no internet permission as the proof, and SHALL show an app screen, the official Google Play badge and a link to `/privacy-check/` worded as a check the reader can do. It SHALL say beside every mention of the doctor report that it is Premium, and list what is free and what is Premium in two layers with the prices from `PREMIUM_PLANS`. The one tap claim SHALL be "one tap starts the log" (BRD ATK-F1, D313).
+
+#### Scenario: The first screen
+
+- **WHEN** a visitor opens `/` on a phone 320 px wide
+- **THEN** the H1, the app screen, the Google Play badge and the privacy-check link are on the first screen
+- **AND** the page makes no claim that the doctor report is free
+
+#### Scenario: The prices
+
+- **WHEN** a visitor reads "Free to keep your diary, Premium for the doctor report"
+- **THEN** they see $29.99 a year with a 7-day free trial for new subscribers, $4.99 a month and $59.99 once, as "US prices", and that Google Play shows the local price
+- **AND** the whole history is listed as free
+
+#### Scenario: One tap claim
+
+- **WHEN** the home page, `/compare/` or `/llms.txt` states how fast a log starts
+- **THEN** it says one tap starts the log, and it never says "3 taps" as the start (the ad pages and the video keep "3 taps" for a full entry: started, how bad, ended)
+
+#### Scenario: No script, cookie or third-party request
+
+- **WHEN** the home page is built with the badge and the screens
+- **THEN** every image is served from the site itself, the CSP stays `script-src 'none'` and no page has an executable script (JSON-LD data blocks only)
+
+### Requirement: The official Google Play badge
+
+The home page SHALL show Google's "Get it on Google Play" badge from `docs/release/store/google-play-badge-en.png`, copied unchanged to `/assets/img/`, with its alt text "Get it on Google Play", its own clear space and the notice "Google Play and the Google Play logo are trademarks of Google LLC.". Each badge link SHALL keep the page's tagged Play URL (BRD D137).
+
+#### Scenario: A badge link
+
+- **WHEN** the home page is built
+- **THEN** every badge links to the Play URL with `referrer` carrying `utm_campaign=home`, and the image file is byte-equal to the source art

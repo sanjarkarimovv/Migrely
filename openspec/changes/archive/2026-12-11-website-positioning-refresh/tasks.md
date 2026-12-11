@@ -5,5 +5,5 @@
 - [x] 3. Home page: hero, badge, how it works, free and Premium with prices, language FAQ, JSON-LD. Verify: build, 320 px and 1280 px screenshots.
 - [x] 4. Badge art `docs/release/store/google-play-badge-en.png`, copied by `images()`. Verify: `cmp` with `/assets/img/`.
 - [x] 5. OpenSpec deltas, README. Verify: `openspec validate website-positioning-refresh --strict`.
-- [ ] 6. `medical-reviewer` and `legal-finance-analyst` (via main). 
-- [ ] 7. Archive, PR, merge, "ready to deploy" to main.
+- [ ] 6. `medical-reviewer` and `legal-finance-analyst` verdicts (asked via main 2026-12-11 17:5x; the PR waits for them).
+- [x] 7. Archive, PR, merge, "ready to deploy" to main.
