@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 from datetime import date, datetime
 from pathlib import Path
@@ -46,11 +47,15 @@ BACKUP_RULE = ('On Android 9 and later Migrely allows this only end-to-end encry
                'without one, the entries move only by direct transfer to a new phone. On Android 8 they are backed up '
                'like other apps\' data.')
 # Premium's US prices, on /compare/, /support/ and /llms.txt alike (BRD D147).
+PLAY_BADGE = 'google-play-badge-en.png'
+PREMIUM_PLANS = [('Yearly', '$29.99', 'a year, with a 7-day free trial for new subscribers'), ('Monthly', '$4.99', 'a month'),
+                 ('Once', '$59.99', 'one time, no renewal')]
 PREMIUM_PRICES = '$29.99 a year with a 7-day free trial, $4.99 a month, or $59.99 once (US prices)'
 # What Migrely is, in 40 to 60 words: the home page's definition and /llms.txt's summary (BRD D147).
-WHAT_IS = ('Migrely is a migraine and headache diary for Android. Log an attack in a few taps, see each month drawn '
-           'as a night sky, and get your medicine days counted. It has no account and no internet permission, so it '
-           'cannot send your entries over the internet. Logging is free; Premium adds a doctor report and Insights.')
+WHAT_IS = ('Migrely is a migraine and headache diary for Android. One tap starts an attack log, each month is drawn '
+           'as a night sky, and your migraine days and medicine days are counted. It has no account and no internet '
+           'permission, so it cannot send your entries over the internet. Logging is free; Premium adds a doctor '
+           'report and Insights.')
 # /headache-diary/ (BRD D138): the date its facts were last checked against the sources, as ISO and as text.
 DIARY_REVIEWED = ('2026-11-04', '4 November 2026')
 # The printable template, made by website/make_diary_pdf.py (BRD D140).
@@ -173,11 +178,15 @@ ORGANIZATION['founder'] = {'@id': FOUNDER['@id']}
 BY_MIGRELY = {'@id': ORGANIZATION['@id']}
 # The app's languages, checked against locales_config.xml at build time (BRD D198). The store listing's language is
 # not the app's and is not stated here.
-APP_LANGUAGES = {'en': 'English', 'de': 'German', 'es': 'Spanish', 'pt': 'Portuguese', 'fr': 'French'}
-# The app's own language, not the store listing's. The PDF report and the spreadsheet export stay English (BRD D195).
-LANGUAGES_FACT = ('The app is in English, German, Spanish, Portuguese (Brazil) and French. It follows the phone\'s language or, on Android 13 and later, the '
-                  'app language in Android\'s settings. The PDF report stays in English.')
-LANGUAGES_LIMIT = 'the app is in English, German, Spanish, Portuguese (Brazil) and French, and its PDF report is in English'
+APP_LANGUAGES = {'en': 'English', 'de': 'German', 'es': 'Spanish', 'pt': 'Portuguese', 'fr': 'French', 'uz': 'Uzbek'}
+# The app's own language, not the store listing's. Since 1.7.0 (BRD D309, D310) the doctor PDF follows the app's languages
+# and Settings, Look, Language picks one; since 1.8.0 (D312) Uzbek is the sixth. The spreadsheet export stays English.
+LANGUAGES_FACT = ('The app is in English, German, Spanish, Portuguese (Brazil), French and Uzbek. It follows the phone\'s '
+                  'language when the phone uses one of them, and otherwise is in English. You can also choose the language in '
+                  'Settings, Look, Language. The PDF report for your doctor can be made in any of the six; the spreadsheet '
+                  'export stays in English.')
+LANGUAGES_LIMIT = ('the app and its PDF report are in English, German, Spanish, Portuguese (Brazil), French and Uzbek, '
+                   'and the spreadsheet export is in English')
 LOCALES = ROOT / 'app' / 'src' / 'main' / 'res' / 'xml' / 'locales_config.xml'
 # In a page's JSON-LD until the build knows its sitemap date: dateModified always equals lastmod (BRD D136, D199).
 MODIFIED = '@@LASTMOD@@'
@@ -439,15 +448,23 @@ def play_button(path, label='Get it on Google Play'):
             f'</svg><span>{label}</span></a>')
 
 
+def play_badge(path):
+    """Google's official "Get it on Google Play" badge, unmodified (docs/release/store/google-play-badge-en.png) and served
+    from the site itself, linking to the same tagged Play URL as play_button (BRD D137, D313). The image carries the
+    badge's clear space, so no CSS may resize it past its ratio or recolour it."""
+    return (f'<a class="play-badge" href="{esc(play_link(campaign(path)))}"><img src="/assets/img/{PLAY_BADGE}" '
+            'alt="Get it on Google Play" width="200" height="77"></a>')
+
+
 FEATURES = [
-    ('Log in seconds', 'One tap when a migraine starts, even in a dark room. Migrely keeps the time until the end is '
-     'logged, and you can add the details later.'),
+    ('One tap starts the log', 'Tap when a migraine starts, even in a dark room. Migrely keeps the time until you log '
+     'the end, and you can add how bad it was and the details later.'),
     ('Each month, drawn as a night sky', 'Every day is drawn from what you logged: clear, hazy, cloudy or a storm. Patterns '
      'show at a glance, with period and pain-free days marked.'),
     ('Watch your medication days', 'A gentle note when painkillers or triptans reach the days a month that can make '
      'headaches more frequent, so you can talk to your doctor in time.'),
-    ('A report for your doctor', 'A clear PDF with a summary, a calendar and every migraine and medication, ready to '
-     'share at your appointment.'),
+    ('A report for your doctor', 'A clear PDF (Premium) with a summary, a calendar and every migraine and medication, '
+     'ready to share at your appointment, in English, German, Spanish, Portuguese (Brazil), French or Uzbek.'),
     ('See what is often logged together', 'Triggers often logged with your migraines, the days and hours they come, the '
      'days around your period and how you rated your medicines.'),
     ('Gentle on your eyes', 'Dark by default, light if you like, and always dark during a migraine. Large text, '
@@ -464,13 +481,14 @@ HOME_FAQ = [
      'No. Migrely has no internet permission, so Android stops it from connecting. Logging, your history, reminders '
      'and export all work in airplane mode. Only Premium (buying, checking and restoring it) and rating the app go '
      'through Google Play, which goes online.'),
+    ('Which languages is Migrely in?', LANGUAGES_FACT),
     ('Is Migrely only for Android?',
      f'Yes. Migrely is for Android phones with {MIN_ANDROID} or later, and you install it from Google Play.'),
     ('Is my diary backed up?',
      f'If your phone\'s backup is on, Android backs up Migrely\'s entries to your Google account. {BACKUP_RULE} You '
      'can also export a backup file yourself in Settings, Your data.'),
     ('What does Premium add?',
-     'A PDF report for your doctor, with a summary, a calendar and every migraine and medication, and Insights: '
+     'A PDF report for your doctor, which you can make in six languages, with a summary, a calendar and every migraine and medication, and Insights: '
      'triggers often logged with your migraines, the days and hours they come, the days around your period and how '
      'you rated your medicines. Safety warnings are never Premium.'),
 ]
@@ -520,31 +538,101 @@ FAQ = [
 ]
 
 
+# The home page's hero and two layers (BRD D313). The positioning is a clear record for the doctor, with "no internet
+# permission" as the proof; counts and the whole history are free, the doctor PDF and Insights are Premium, and the
+# page says so beside every mention of the report. The tap claim is one: ONE TAP STARTS THE LOG (BRD ATK-F1, the "Migraine
+# started" button); a full entry is start, how bad, end ("3 taps" stays on the ad pages and in the video, where it is true too).
+HOME_H1 = 'A clear migraine record for your doctor'
+HOME_LEAD = ('One tap starts the log when a migraine begins. Migrely counts your migraine days and medicine days, and '
+             'makes a PDF for your doctor (Premium). It has no internet permission, so the app itself cannot send your '
+             'entries over the internet.')
+HOME_MICRO = (f'{MIN_ANDROID} or later. Logging and your whole history are free. The doctor report and Insights are '
+              'Premium.')
+HOME_TRUST = 'Google Play Data safety, as we declared it: no data collected, no data shared. No ads. No account.'
+HOME_HERO_ALT = ('Migrely\'s Home screen with sample data: a calm night sky and the month of October, each day drawn '
+                 'from what was logged, with a Period button.')
+HOME_STEPS = [
+    ('01-log-v2', 'Attack mode: Migrely keeps the time until the end is logged', 'Tap when it starts',
+     'One tap starts the log, even in a dark room. Migrely keeps the time until you log the end.'),
+    ('02-sky-v3', 'Each month, drawn as a night sky', 'See your month',
+     'Each day is drawn from what you logged, and your migraine days and medicine days are counted.'),
+    ('03-report-v3', 'The Doctor report screen with a page of the PDF report, sample data',
+     'Share a report with your doctor',
+     'Premium. A PDF with a summary, a calendar and every migraine and medication, in the language you choose.'),
+]
+FREE_LAYER = [
+    'Logging an attack, started with one tap',
+    'Your migraine days and medicine days, counted for each month',
+    'Your whole history, never behind a paywall',
+    'Medications, reminders, backup and spreadsheet export',
+    'Every safety warning',
+]
+PREMIUM_LAYER = [
+    'The doctor report: a PDF with a summary, a calendar and every migraine and medication, in English, German, '
+    'Spanish, Portuguese (Brazil), French or Uzbek',
+    'Insights: triggers often logged with your migraines, and when they come',
+]
+HOME_PRICE_NOTE = ('US prices. Google Play shows the price in your currency before you pay and handles the payment. '
+                   'The yearly plan\'s free trial is for new subscribers. Your whole history and every safety warning '
+                   'stay free with or without Premium.')
+
+
 def home():
-    shots = ''.join(
-        f'<figure><img src="/assets/img/{name}.webp" alt="{esc(alt)}" width="360" height="640" loading="lazy"></figure>'
-        for name, alt in [('01-log-v2', 'Attack mode: Migrely keeps the time until the end is logged'),
-                          ('02-sky-v3', 'Each month, drawn as a night sky'),
-                          ('03-report-v3', 'A clear report for your doctor'),
-                          ('04-insights-v2', 'Insights: triggers often logged with migraines, and when they come')])
+    def shot(name, alt, **attrs):
+        extra = ''.join(f' {k}="{v}"' for k, v in attrs.items())
+        return f'<img src="/assets/img/{name}.webp" alt="{esc(alt)}" width="360" height="640"{extra}>'
+
+    steps = ''.join(
+        f'<li><figure>{shot(name, alt, loading="lazy")}</figure><h3>{esc(title)}</h3><p>{esc(text)}</p></li>'
+        for name, alt, title, text in HOME_STEPS)
+    plans = ''.join(f'<article role="listitem"><h3>{esc(name)}</h3><p class="amount">{esc(price)}</p><p>{esc(note)}</p></article>'
+                    for name, price, note in PREMIUM_PLANS)
     features = ''.join(f'<article><h3>{esc(t)}</h3><p>{esc(d)}</p></article>' for t, d in FEATURES)
     scenes = ''.join(f'<li>{esc(scene)}</li>' for scene in PROMO_SCENES)
     guides = ''.join(f'<article><h3><a href="{esc(href)}">{esc(name)}</a></h3><p>{esc(summary)}</p></article>'
                      for href, name, summary in GUIDES)
     questions = ''.join(f'<h3>{esc(question)}</h3><p>{esc(answer)}</p>' for question, answer in HOME_FAQ)
+    free_items = ''.join(f'<li>{esc(item)}</li>' for item in FREE_LAYER)
+    premium_items = ''.join(f'<li>{esc(item)}</li>' for item in PREMIUM_LAYER)
     body = f'''
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-text">
-    <p class="eyebrow">Migraine tracker for Android</p>
-    <h1>A private migraine diary</h1>
-    <p class="lead">Log a migraine in seconds, see each month drawn as a night sky, and bring a clear report to your
-      doctor. No account, no internet permission, no ads.</p>
-    <div class="cta">{play_button('/')}<a class="quiet" href="/privacy/">How your data stays private</a></div>
+    <p class="eyebrow">A private migraine diary for Android</p>
+    <h1>{esc(HOME_H1)}</h1>
+    <p class="lead">{esc(HOME_LEAD)}</p>
+    <div class="cta">{play_badge('/')}<a class="quiet" href="/privacy-check/">Check it yourself in 2 minutes (Android 13 and later)</a></div>
+    <p class="meta">{esc(HOME_MICRO)}</p>
+    <p class="meta">{esc(HOME_TRUST)}</p>
   </div>
-  <img class="hero-icon" src="/assets/img/icon-512.png" alt="The Migrely icon: a white calendar with a crescent moon on violet" width="256" height="256">
+  {shot('02-sky-v3', HOME_HERO_ALT, **{'class': 'hero-shot', 'fetchpriority': 'high'})}
 </div></section>
 
 <section class="wrap block measure"><h2>What is Migrely?</h2><p>{esc(WHAT_IS)}</p></section>
+
+<section class="wrap block" id="how"><h2>How it works</h2><ol class="how-steps">{steps}</ol></section>
+
+<section class="band" id="premium"><div class="wrap block">
+  <h2>Free to keep your diary, Premium for the doctor report</h2>
+  <div class="layers">
+    <article><h3>Free</h3><ul>{free_items}</ul></article>
+    <article><h3>Premium</h3><ul>{premium_items}</ul></article>
+  </div>
+  <div class="price-cards" role="list" aria-label="Premium prices">{plans}</div>
+  <p class="meta">{esc(HOME_PRICE_NOTE)}</p>
+  <div class="cta">{play_badge('/')}</div>
+</div></section>
+
+<section class="wrap block"><h2>Private by design</h2>
+  <ul class="ticks">
+    <li>Migrely has no internet permission, so the app itself cannot send what you enter over the internet.</li>
+    <li>No account to make, no tracking, no ads.</li>
+    <li>Your entries stay on your phone. If Android's own backup is on, it may also copy them to your Google account:
+      on Android 9 and later only end-to-end encrypted, which needs a screen lock.</li>
+    <li>Export a backup or a spreadsheet, or delete everything, whenever you like. A file you export goes where you
+      send it.</li>
+  </ul>
+  <p><a class="quiet" href="/privacy-check/">Check it yourself in two minutes (Android 13 and later)</a></p>
+</section>
 
 <section class="wrap block video"><h2 id="video-title">See Migrely in 30 seconds</h2>
   <figure>
@@ -557,50 +645,33 @@ def home():
   </figure>
 </section>
 
-<section class="shots" aria-label="Screens from Migrely"><div class="wrap strip">{shots}</div></section>
-
-<section class="wrap block"><h2>Everything a migraine diary should be</h2><div class="features">{features}</div></section>
-
-<section class="band"><div class="wrap block">
-  <h2>Private by design</h2>
-  <ul class="ticks">
-    <li>Migrely has no internet permission, so the app itself cannot send what you enter over the internet.</li>
-    <li>No account to make, no tracking, no ads.</li>
-    <li>Your entries stay on your phone. If Android's own backup is on, it may also copy them to your Google account:
-      on Android 9 and later only end-to-end encrypted, which needs a screen lock.</li>
-    <li>Export a backup or a spreadsheet, or delete everything, whenever you like. A file you export goes where you
-      send it.</li>
-  </ul>
-  <p><a class="quiet" href="/privacy-check/">Check it yourself in two minutes (Android 13 and later)</a></p>
-</div></section>
+<section class="band"><div class="wrap block"><h2>Everything a migraine diary should be</h2><div class="features">{features}</div></div></section>
 
 <section class="wrap block"><h2>Free guides</h2><div class="features">{guides}</div></section>
 
-<section class="wrap block two">
-  <div><h2>Free, and Premium when you want more</h2>
-    <p>Logging, your whole history, medications, reminders, backup and spreadsheet export, and every safety
-      warning are free. Premium adds only the doctor report and Insights, with a 7-day free trial on the yearly plan.</p></div>
-  <div><h2>Safety first</h2>
-    <p>The warning signs, when to call your local emergency number and when to get urgent medical advice, are always
-      in Settings. Migrely is a diary, not a medical device: it helps you keep a record and talk to your doctor.</p></div>
-</section>
+<section class="wrap block measure"><h2>Safety first</h2>
+  <p>The warning signs, when to call your local emergency number and when to get urgent medical advice, are always
+    in Settings, and they are never Premium. Migrely is a diary, not a medical device: it helps you keep a record and
+    talk to your doctor.</p></section>
 
 <section class="wrap block measure faq"><h2>Questions before you install</h2>{questions}
   <p>More answers, from moving to a new phone to cancelling, are on the <a href="/support/">help page</a>.</p></section>
 
-<section class="wrap block final"><h2>Start your diary today</h2>{play_button('/')}</section>
+<section class="wrap block final"><h2>Start your diary today</h2>{play_badge('/')}
+  <p class="meta">Google Play and the Google Play logo are trademarks of Google LLC.</p></section>
 '''
     app = {'@type': 'MobileApplication', 'name': 'Migrely: Migraine Tracker',
           'operatingSystem': 'Android', 'applicationCategory': 'HealthApplication', 'url': f'{BASE}/',
           'downloadUrl': PLAY, 'image': f'{BASE}/assets/img/icon-512.png',
-          'description': 'A private migraine diary: log in seconds, see your patterns, and share a report with '
-                         'your doctor.',
+          'inLanguage': list(APP_LANGUAGES),
+          'description': 'A migraine diary for Android with no internet permission: one tap starts a log, your migraine '
+                         'and medicine days are counted, and a PDF report for your doctor is Premium.',
           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
           'publisher': {'@type': 'Organization', 'name': 'Sulton UzDev'}}
     website = {'@type': 'WebSite', '@id': f'{BASE}/#website', 'name': 'Migrely', 'url': f'{BASE}/',
                'publisher': BY_MIGRELY}
     video = {'@type': 'VideoObject', 'name': 'Migrely in 30 seconds',
-             'description': 'Migrely\'s screens with sample data: logging a migraine in three taps, the month as a sky, the doctor '
+             'description': 'Migrely\'s screens with sample data: starting a migraine log, how bad and the end, the month as a sky, the doctor '
                             'report and Insights (Premium), and Android\'s permission list with no internet permission.',
              'thumbnailUrl': f'{BASE}/assets/video/{PROMO_VIDEO[1]}', 'contentUrl': f'{BASE}/assets/video/{PROMO_VIDEO[0]}',
              'uploadDate': PROMO_UPLOADED, 'duration': 'PT30S', 'publisher': BY_MIGRELY}
@@ -609,8 +680,8 @@ def home():
            'mainEntity': questions_ld(HOME_FAQ)}
     extra = json_ld({'@context': 'https://schema.org', '@graph': [ORGANIZATION, website, app, video, faq]})
     return page('/', 'Migrely: Migraine Tracker & Private Headache Diary',
-                'Log migraines in seconds, see your patterns and share a doctor-ready PDF. A private migraine diary '
-                'for Android: no account, no internet permission, no ads.', body, extra)
+                'A clear migraine record for your doctor. One tap starts the log, and Migrely counts your migraine '
+                'days. No account, no internet permission, no ads.', body, extra)
 
 
 def support():
@@ -865,7 +936,7 @@ def android_landing():
 
 <section class="ad-sec" id="plans" aria-labelledby="plans-h"><div class="wrap stack">
   <h2 id="plans-h">Free, and Premium</h2>
-  <div class="plans">
+  <div class="price-cards">
     <article class="plan"><h3>Free</h3><ul class="ticks" role="list"><li>Logging</li><li>The full history</li><li>Medications</li><li>Reminders</li><li>Backup and spreadsheet export</li></ul>
       <p class="meta">Safety warnings are never Premium.</p></article>
     <article class="plan premium"><h3>Premium</h3><ul class="ticks" role="list"><li>The doctor report</li><li>Insights</li></ul>
@@ -954,7 +1025,7 @@ def android_t2_landing():
 
 <section class="ad-sec" id="plans" aria-labelledby="plans-h"><div class="wrap stack">
   <h2 id="plans-h">Free, and Premium</h2>
-  <div class="plans">
+  <div class="price-cards">
     <article class="plan"><h3>Free</h3><ul class="ticks" role="list"><li>Logging</li><li>The full history</li><li>Medications</li><li>Reminders</li><li>Backup and spreadsheet export</li></ul>
       <p class="meta">Safety warnings are never Premium.</p></article>
     <article class="plan premium"><h3>Premium</h3><ul class="ticks" role="list"><li>The doctor report</li><li>Insights</li></ul>
@@ -1628,10 +1699,11 @@ COMPARE_APPS = [
         ('Free', 'Logging, the whole history, medications, reminders, backup and spreadsheet export, and every safety '
                  'warning'),
         ('Premium', f'Doctor PDF report and Insights: {PREMIUM_PRICES}'),
-        ('Doctor report', 'A PDF report (Premium); spreadsheet export is free'),
+        ('Doctor report', 'A PDF report (Premium) in English, German, Spanish, Portuguese (Brazil), French or Uzbek; '
+                          'spreadsheet export is free'),
         ('Does well', 'One-tap logging with a dark attack screen; medicine days counted by kind; privacy you can '
                       'check yourself on Android 13 and later'),
-        ('Limits', f'New, with no reviews yet; Android only; {LANGUAGES_LIMIT}; no weather, sleep or wearable data; '
+        ('Limits', f'Young, with few ratings so far; Android only; {LANGUAGES_LIMIT}; no weather, sleep or wearable data; '
                    'no cloud sync, so a new phone needs Android\'s own transfer or a backup file'),
     ], 'sources': [('Check Migrely\'s privacy yourself', '/privacy-check/'), ('About Migrely', '/about/'),
                    ('Google Play listing', play_page('com.migrely.app'))]},
@@ -1856,9 +1928,9 @@ COMPARE_QA = [
      'others have a free part and a paid part, and what is paid differs: the doctor PDF is Premium in Migrely, Nagi, '
      'Quiet Log and Relief, but free in Ember and Migraine Insight. Prices are on each card.'),
     ('What does Migrely leave out?',
-     'Migrely is Android only, new and without reviews yet. The app is in English, German, Spanish, Portuguese (Brazil) and French, and its PDF report is '
-     'in English and Premium. It has no weather, sleep or wearable data, and no cloud sync: a new phone needs '
-     'Android\'s own transfer or a backup file. Its whole history and spreadsheet export are free.'),
+     'Migrely is Android only and young, with few ratings so far. The app and its Premium PDF report are in English, '
+     'German, Spanish, Portuguese (Brazil), French and Uzbek. It has no weather, sleep or wearable data, and no cloud '
+     'sync: a new phone needs Android\'s own transfer or a backup file. Its whole history and spreadsheet export are free.'),
 ]
 
 
@@ -1910,6 +1982,7 @@ def images():
         Image.open(src).convert('RGB').resize((720, 1280), Image.LANCZOS).save(tmp)
         subprocess.run(['cwebp', '-quiet', '-q', '80', str(tmp), '-o', str(img / f'{name}.webp')], check=True)
         tmp.unlink()
+    shutil.copyfile(STORE_ART / 'google-play-badge-en.png', img / PLAY_BADGE)  # Google's artwork, never re-encoded
     icon = Image.open(ROOT / 'docs/release/icon/migrely-play-icon-512.png').convert('RGBA')
     icon.save(img / 'icon-512.png', optimize=True)
     icon.resize((180, 180), Image.LANCZOS).save(SITE / 'apple-touch-icon.png', optimize=True)
@@ -2269,6 +2342,25 @@ def check_min_sdk():
                          f'{MIN_SDK}). Update MIN_SDK (EC-WEB-22).')
 
 
+def check_home(built):
+    """The home page keeps Google's badge unchanged, with the tagged Play link, and one tap claim (BRD D313)."""
+    shown = SITE / 'assets' / 'img' / PLAY_BADGE
+    badge = Image.open(shown)
+    if shown.read_bytes() != (STORE_ART / 'google-play-badge-en.png').read_bytes() or badge.format != 'PNG' \
+            or badge.size != (646, 250):
+        raise SystemExit('The badge must be Google\'s unchanged 646 x 250 PNG (D313).')
+    home_html = built['/'][1]
+    tagged = 'utm_campaign%3Dhome'
+    badges = re.findall(r'<a class="play-badge" href="([^"]+)"', home_html)
+    if len(badges) < 3 or any(tagged not in link for link in badges):
+        raise SystemExit('The home page needs its Google Play badges with the tagged referrer (D137, D313).')
+    if re.search(r'\b3 taps\b|three taps', re.sub(r'<video.*?</figcaption>', '', home_html, flags=re.S)):
+        raise SystemExit('The home page claims "3 taps": its tap claim is "one tap starts the log" (D313).')
+    for price in ('$29.99', '$4.99', '$59.99'):
+        if price not in PREMIUM_PRICES or price not in home_html:
+            raise SystemExit(f'The home page does not show {price} from PREMIUM_PLANS (D313).')
+
+
 def check_languages():
     """Stops the build when the languages the site states differ from the ones the app ships (BRD D198)."""
     shipped = set(re.findall(r'<locale android:name="([A-Za-z-]+)"', LOCALES.read_text()))
@@ -2378,6 +2470,7 @@ def main():
         write_page(rel, content.replace(MODIFIED, dates[path]))
     write_page('404.html', not_found())
     images()
+    check_home(built)
     (SITE / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'  <url><loc>{BASE}{path}</loc><lastmod>{dates[path]}</lastmod></url>\n' for path in built)
