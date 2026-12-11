@@ -55,6 +55,11 @@ WHAT_IS = ('Migrely is a migraine and headache diary for Android. Log an attack 
 DIARY_REVIEWED = ('2026-11-04', '4 November 2026')
 # The printable template, made by website/make_diary_pdf.py (BRD D140).
 DIARY_PDFS = {'a4': 'migrely-headache-diary-a4.pdf', 'letter': 'migrely-headache-diary-letter.pdf'}
+# The 3-month version, 14 weeks with the same fields (BRD D314).
+DIARY_3M_PDFS = {'a4': 'migrely-headache-diary-3-month-a4.pdf', 'letter': 'migrely-headache-diary-3-month-letter.pdf'}
+# /migraine-appointment-checklist/ (BRD D314): its facts come from the same fact pack as the diary's (checked 4 November).
+APPT_REVIEWED = ('2026-11-04', '4 November 2026')
+APPT_TITLE = 'Migraine and headache appointment checklist: what to bring to your doctor'
 # The home page's promo video and its poster in /assets/video/ (BRD D146). /assets/ is cached for a year, so a new cut
 # gets a new name (EC-WEB-20). It is made in marketing/video/promo-v3, outside the repo, from real app screens only.
 PROMO_VIDEO = ('migrely-promo-v3-4.mp4', 'migrely-promo-v3-4-poster.jpg')
@@ -96,7 +101,9 @@ COMPARE_TITLE = 'Migraine Buddy alternatives for Android, compared on facts'
 # the page itself does not.
 GUIDES = [
     ('/headache-diary/', 'Free headache diary',
-     'What to write down and for how long, with a free printable 8-week template in A4 and US Letter.'),
+     'What to write down and for how long, with a free printable template for 8 weeks or 3 months, in A4 and US Letter.'),
+    ('/migraine-appointment-checklist/', 'Appointment checklist',
+     'What to bring to a headache or migraine appointment, from the diary items NICE lists, with a free printable diary.'),
     ('/medication-overuse-headache/', 'Medication-overuse headache',
      'How headache and medicine days are counted, how they compare with NHS advice, and how it is treated.'),
     ('/menstrual-migraine/', 'Menstrual migraine',
@@ -1074,13 +1081,14 @@ def medical_ld(path, name, reviewed, condition):
 
 def headache_diary():
     path = '/headache-diary/'
-    downloads = ''.join(f'<a class="play alt" href="{path}{DIARY_PDFS[size]}">{label}</a>'
-                        for size, label in [('a4', 'Download the template (A4, PDF)'),
-                                            ('letter', 'Download US Letter (PDF)')])
+    downloads = ''.join(f'<a class="play alt" href="{path}{files[size]}">{label}</a>'
+                        for files, labels in [(DIARY_PDFS, ['8 weeks, A4 (PDF)', '8 weeks, US Letter (PDF)']),
+                                              (DIARY_3M_PDFS, ['3 months, A4 (PDF)', '3 months, US Letter (PDF)'])]
+                        for size, label in zip(['a4', 'letter'], labels))
     body = f'''<section class="wrap block narrow prose"><h1>{esc(DIARY_TITLE)}</h1>
   {guide_top(path, DIARY_REVIEWED)}
   <p class="lead">A headache diary turns hazy weeks into facts your doctor can use. Here is what UK guidance suggests
-    recording, for how long, and a free 8-week template to print.</p>
+    recording, for how long, and free 8-week and 3-month templates to print.</p>
   <div class="cta">{downloads}</div>
   <h2>Why keep a headache diary?</h2>
   <p>NICE, which writes guidance for doctors in England, suggests considering a headache diary to help diagnose
@@ -1175,13 +1183,20 @@ def headache_diary():
       starts, and for some preventive treatments it links continuing them to how far migraines or headache days
       fall.</li></ul>
   <p>Before an appointment, add up each month's headache days and medicine days by kind, and list your questions.
-    Page 6 of the template has boxes for these counts.</p>
+    The last page of each template has boxes for these counts. The
+    <a href="/migraine-appointment-checklist/">appointment checklist</a> lists what else to bring.</p>
   {urgent_help()}
   <h2>What's in the template?</h2>
   <p>The free template is a 6-page PDF that covers 8 weeks. Page 1 explains how to use it and lists the warning signs for
     emergency help and for urgent medical advice. Pages 2 to 5 have one row for each day, two weeks to a page. Page 6 is a summary for your
     doctor, with medicine days counted by kind.</p>
   <p>It prints well in black and white, on A4 or US Letter.</p>
+  <h2>Is there a 3-month headache diary?</h2>
+  <p>Yes. The free 3-month template covers 14 weeks, a little over 3 months, on 9 pages. It keeps the same fields as
+    the 8-week one: a row for every day, two weeks to a page, and a summary for your doctor with medicine days counted
+    by kind. Both templates come as PDFs for A4 or US Letter paper.</p>
+  <p>NICE suggests at least 8 weeks. For headaches that seem linked to your period, the Migraine Trust suggests at
+    least 3 months.</p>
   <h2>Would you rather use your phone?</h2>
   <p>Migrely, our app, keeps the same diary on Android, with no account and no internet permission. Logging, your whole
     history and spreadsheet export are free, and it counts medicine days for you. Its doctor PDF report is part of
@@ -1189,9 +1204,85 @@ def headache_diary():
   <p>{play_button(path)}</p>
   {reviewed_block(DIARY_SOURCES, DIARY_REVIEWED)}</section>'''
     ld = medical_ld(path, DIARY_TITLE, DIARY_REVIEWED, {'@type': 'MedicalCondition', 'name': 'Headache'})
-    return page(path, 'Headache diary: free printable template · Migrely',
+    return page(path, 'Headache diary: free printable 3-month template · Migrely',
                 'What to write in a headache or migraine diary, for how long, and how to count headache and medicine '
-                'days. A free printable 8-week template, A4 and US Letter.', body, ld)
+                'days. Free printable 8-week and 3-month templates, A4 and US Letter.', body, ld)
+
+
+APPT_SOURCES = [
+    ('NICE CG150, Headaches in over 12s: recommendations 1.1.3, 1.1.4, 1.2.6 and 1.3.1', NICE_CG150),
+    ('ICHD-3, 8.2 Medication-overuse headache', ICHD_MOH),
+    ('NHS, Migraine', NHS_MIGRAINE),
+    ('NHS, Headaches', NHS_HEADACHES),
+    ('NHS, Meningitis', NHS_MENINGITIS),
+    ('The Migraine Trust, Keeping a headache diary',
+     'https://migrainetrust.org/live-with-migraine/self-management/keeping-a-migraine-diary/'),
+    ('The Migraine Trust, Menstrual migraine', MT_MENSTRUAL),
+]
+
+
+def appointment_checklist():
+    path = '/migraine-appointment-checklist/'
+    diary = '/headache-diary/'
+    downloads = ''.join(f'<a class="play alt" href="{diary}{files[size]}">{label}</a>'
+                        for files, labels in [(DIARY_PDFS, ['8 weeks, A4 (PDF)', '8 weeks, US Letter (PDF)']),
+                                              (DIARY_3M_PDFS, ['3 months, A4 (PDF)', '3 months, US Letter (PDF)'])]
+                        for size, label in zip(['a4', 'letter'], labels))
+    body = f'''<section class="wrap block narrow prose"><h1>{esc(APPT_TITLE)}</h1>
+  {guide_top(path, APPT_REVIEWED)}
+  <p class="lead">Appointments are short. This checklist turns the diary items that UK guidance (NICE) lists into
+    things to bring, so you and your doctor have something concrete to talk about. It is general information, not
+    medical advice.</p>
+  <h2>What should I bring to a headache or migraine appointment?</h2>
+  <p>Bring a headache diary, if you can: NICE suggests keeping one for at least 8 weeks when headaches are being
+    diagnosed. It should show how often headaches come, how long they last, how bad they are, other symptoms, every
+    medicine you took for them, possible triggers and any link to your period. Bring your questions too.</p>
+  {early_play(path)}
+  <h2>What should my diary show?</h2>
+  <p>NICE lists what to record: how often headaches come, how long each lasts and how bad it is, any other symptoms,
+    every medicine taken to relieve the headaches, prescribed or bought over the counter, possible triggers, and any
+    link to your period. Use this list to check that your diary has everything before you go.</p>
+  <ul><li><strong>How often:</strong> the date of every headache, and a line on pain-free days too.</li>
+    <li><strong>How long:</strong> when each headache started and stopped.</li>
+    <li><strong>How bad:</strong> mild, moderate or severe, or a number up to 10.</li>
+    <li><strong>Other symptoms:</strong> such as nausea, or light or sound bothering you.</li>
+    <li><strong>Every medicine:</strong> the name, dose and time, prescribed or bought, and whether it helped.</li>
+    <li><strong>Possible triggers:</strong> changes from your usual routine. A trigger seen alongside an attack is
+      not proof that it caused it.</li>
+    <li><strong>Your period:</strong> the days you have it, if you have periods.</li></ul>
+  <h2>Why list every medicine, including ones I buy myself?</h2>
+  <p>Your doctor needs the full picture of what you take for headaches, and NICE asks for all of it, prescribed and over
+    the counter. Taking medicine for attacks on many days a month can itself make headaches more frequent, which is
+    called medication-overuse headache. Don't stop or change medicines without talking to your doctor.</p>
+  <p><a href="/medication-overuse-headache/">More on medication-overuse headache</a>.</p>
+  <h2>How do I sum up my diary before the appointment?</h2>
+  <p>Add up each month's headache days and the days you took each kind of medicine for an attack. Count days, not
+    doses: a day with two doses counts once. Then write down the medicines you take to prevent headaches, and your
+    questions. The last page of Migrely's free printable diary has boxes for these counts, and for your questions.</p>
+  <h2>What if I have kept a diary for less than 8 weeks?</h2>
+  <p>Bring what you have, and tell your doctor how long you kept it. NICE suggests at least 8 weeks, and at least 2
+    menstrual cycles if your headaches seem linked to your period. Your doctor decides whether more is needed, and may
+    ask you to carry on, so keep writing in it until the appointment.</p>
+  <h2>What questions can I take with me?</h2>
+  <p>Write your questions down before you go, and bring the list. You could ask what kind of headache you have, whether
+    your treatment is working and how you will both tell, and what to do if your headaches change. Your diary gives you
+    and your doctor something concrete to talk about.</p>
+  {urgent_help()}
+  <h2>Where can I get a printable diary?</h2>
+  <p>Migrely's free printable headache diary comes in two lengths, 8 weeks and 3 months (14 weeks), on A4 or US
+    Letter paper. Each has a row for every day, with the fields in NICE's list, and a summary page for your doctor.
+    It prints well in black and white. <a href="{diary}">Read the headache diary guide</a> for how to fill it in.</p>
+  <div class="cta">{downloads}</div>
+  <h2>Would you rather use your phone?</h2>
+  <p>Migrely, our app, keeps the same diary on Android, with no account and no internet permission. Logging, your whole
+    history and spreadsheet export are free, and it counts medicine days for you. Its doctor PDF report is part of
+    Premium.</p>
+  <p>{play_button(path)}</p>
+  {reviewed_block(APPT_SOURCES, APPT_REVIEWED)}</section>'''
+    ld = medical_ld(path, APPT_TITLE, APPT_REVIEWED, {'@type': 'MedicalCondition', 'name': 'Headache'})
+    return page(path, 'Headache appointment checklist: what to bring · Migrely',
+                'What to bring to a headache or migraine appointment, built from the diary items NICE lists: how often, '
+                'how long, how bad, symptoms, every medicine, triggers and your period.', body, ld)
 
 
 # The medication-overuse table: medicine kind, days a month for more than 3 months (ICHD-3 8.2, NICE 1.2.7).
@@ -1957,6 +2048,7 @@ def lastmods(pages):
 PAGES = [('/', 'index.html', home), ('/about/', 'about/index.html', about),
          ('/privacy-check/', 'privacy-check/index.html', privacy_check),
          ('/headache-diary/', 'headache-diary/index.html', headache_diary),
+         ('/migraine-appointment-checklist/', 'migraine-appointment-checklist/index.html', appointment_checklist),
          ('/medication-overuse-headache/', 'medication-overuse-headache/index.html', medication_overuse),
          ('/menstrual-migraine/', 'menstrual-migraine/index.html', menstrual_migraine),
          ('/va-migraine-log/', 'va-migraine-log/index.html', va_migraine_log),
@@ -2214,7 +2306,7 @@ def check_promo_video():
 
 def check_diary_pdfs():
     """Stops the build when a download on /headache-diary/ would be missing (BRD D140)."""
-    missing = [name for name in DIARY_PDFS.values() if not (SITE / 'headache-diary' / name).exists()]
+    missing = [name for name in [*DIARY_PDFS.values(), *DIARY_3M_PDFS.values()] if not (SITE / 'headache-diary' / name).exists()]
     if missing:
         raise SystemExit(f'Missing {", ".join(missing)}: run python3 website/make_diary_pdf.py first.')
 
@@ -2222,7 +2314,7 @@ def check_diary_pdfs():
 # The guides whose question headings open with a 40- to 60-word answer, and the headings that are not answers to a
 # search: the app sections, the privacy section, the sources and the urgent-help section, whose headings are the
 # app's Warning signs wording and cannot be shortened (BRD D149, D171).
-ANSWER_PAGES = ['/headache-diary/', '/medication-overuse-headache/', '/menstrual-migraine/', '/compare/',
+ANSWER_PAGES = ['/headache-diary/', '/migraine-appointment-checklist/', '/medication-overuse-headache/', '/menstrual-migraine/', '/compare/',
                 '/va-migraine-log/']
 ANSWER_EXEMPT = {'When should I get help straight away?',
                  'Call your local emergency number if a headache comes with any of these:',
