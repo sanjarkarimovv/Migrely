@@ -64,10 +64,14 @@ exists, and SHALL open one dialog per tap, as "One opening per tap" guards Share
 - **WHEN** a widget is already on the home screen
 - **THEN** the row still shows, and another widget can be added (EC-WID-21)
 
-#### Scenario: Rotation or process death behind the dialog
-- **WHEN** the screen rotates, or Migrely's process is killed while the launcher's dialog is open, and the user then
-  returns
+#### Scenario: Rotation behind the dialog
+- **WHEN** the screen rotates while the launcher's dialog is open, and the user then returns
 - **THEN** Settings shows as before with no message, and nothing was stored (EC-WID-21)
+
+#### Scenario: Process killed behind the dialog
+- **WHEN** Migrely's visible process is killed while the launcher's dialog is open, and the user cancels
+- **THEN** nothing is stored and no message shows, but the user may land on the launcher home and not Settings
+  (EC-WID-21)
 
 #### Scenario: TalkBack, large font and keyboard
 - **WHEN** TalkBack, a 200% font, landscape or a keyboard is in use

@@ -13,8 +13,10 @@
   Done: 390fd93a.
 - [x] 0.2 android-engineer records the launcher shortcut's intent flags on API 36 and API 26 (design D2). Verify: the
   `dumpsys` lines are saved in the evidence folder.
-  Done for API 36 only: `walk/shortcut-flags-api36.txt`, `flg=0x1000c000` (new task, clear task, task on home); the
-  widget sends the same flags (4b380115). API 26 not recorded: no API 26 AVD is mine (5582 is QA's).
+  Done: API 36 in `walk/shortcut-flags-api36.txt`, `flg=0x1000c000` (new task, clear task, task on home); the widget
+  sends the same flags (4b380115). API 26: engineer did not record it (5582 is QA's); QA saw the widget's task on 2026-12-12
+  (`qa-t104/ev/recents-api26.txt`, Launcher3: `act=com.migrely.app.action.START_ATTACK flg=0x1000c000`, the same flags
+  as API 36). The launcher shortcut's own flags on API 26 were not dumped; the widget's flags are what matters here.
 
 ## 1. Platform glue (app)
 
@@ -122,12 +124,35 @@
   The previews in `drawable-*nodpi` are crops of those 2×1 widgets (100% font). Restored: app data equal to the
   baseline tar, device settings equal to `device-baseline.txt`, widgets removed, TalkBack and its Diagnosis mode off,
   emulator off.
-  Not checked: an API 26 AVD (the picker PNG, the flags there); a white wallpaper; a cold start at night with the app
-  theme on Light; in-app "Delete all data" (Clear storage was walked); 100% font at 1×1 and 4×1 (unit tests cover the
-  fit); pt at 200%; Switch Access and the launcher keyboard; Samsung or Xiaomi launchers; a 5-column grid; reboot;
-  a full storage; a clock change.
-- [ ] 4.3 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
+  Not checked by the engineer on API 36 (QA walked part of it, see below): a white wallpaper; a cold start at night with
+  the app theme on Light; in-app "Delete all data" (Clear storage was walked); 100% font at 1×1 and 4×1 (unit tests
+  cover the fit); pt at 200%; Switch Access and the launcher keyboard; Samsung or Xiaomi launchers; a 5-column grid;
+  reboot; a full storage; a clock change.
+
+  QA walk 2026-12-12 on c82f11d0 (`migrely-work/qa-t104/ev/`, `shots/`):
+  - API 26 (emulator-5582, Launcher3): Settings row and pin dialog (`26-pin-dialog.png`); the `drawable/` background
+    with rounded corners; the picker PNG (`26-picker.png`); 1×1 mark only, 2×1 label on 2 lines, 4×1 on 1 line
+    (`26-1x1.png`, `26-home-2x1.png`, `26-4x1.png`); taps in every state; the German label (`26-de-home.png`);
+    uninstall removes the widget (`26-after-uninstall.png`).
+  - API 26: a tap after `am force-stop` still started an attack. The EC-WID-23 limit holds on API 31+ only (measured
+    on API 36); API 26 does not show it.
+  - API 36: install over 1.8.0 with data; EC-WID-09 white wallpaper (`36-white-wp.png`); EC-WID-11 keyboard, Tab then
+    Enter twice (`36-kbd-focus.png`); EC-WID-16 free user after the trial, a tap starts the attack and no paywall;
+    EC-WID-19 clock and zone; EC-WID-20 Warning signs; per-app language (`36-es.png`).
+  - QA not covered: EC-WID-18 (a truly full disk was not reached: 16 MB free, the start saved); Switch Access and
+    TalkBack on API 26 (not on the image); a launcher that cannot pin; Samsung and Xiaomi launchers; reboot; EC-WID-17
+    (backup and CSV equality).
+- [x] 4.3 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
   are linked in the PR.
+  - code-reviewer 2026-12-12 on f228ae22: MERGE. Should-fix 1, the Recents replay (an attack started again when the
+    task's base intent is `START_ATTACK`), is pre-existing in the shortcut and is issue #385 (S2), fixed in PR #386.
+    Should-fix 2, tasks 0.2 and 4.2 ticked without API 26 evidence, is fixed above (QA walked API 26). Nit 3, the widget
+    refreshes run in raw threads with no catch, chained behind the channel refresh; nit 4, no test for the provider's
+    `LOCALE_CHANGED` dispatch: both are deferred as known follow-ups, not blockers.
+  - qa-engineer 2026-12-12 on c82f11d0: GO, evidence in `migrely-work/qa-t104/`. QA found one thing outside the
+    spec's words: when Migrely's visible process is killed with `kill -9` while the launcher's pin sheet is open,
+    Cancel lands on the launcher home, not Settings; nothing is stored and no message shows. The Settings scenario is
+    reworded to say so.
 
 ## 5. Verify part 2
 
@@ -139,9 +164,10 @@
   behind the sheet, Back, tap again opens it (55, 56); TalkBack says "Home screen widget", "Add “Migraine started”
   to your home screen" (57). The role is asserted in `HomeScreenWidgetRowTest`.
   Not checked on the device: an unsupported launcher and the row's absence during an attack (Settings cannot be
-  reached in attack mode; unit tests cover both); keyboard Tab reach; process death behind the sheet.
+  reached in attack mode; unit tests cover both); keyboard Tab reach; process death behind the sheet (QA, 4.3: only an artificial `kill -9` was tried, see 4.3).
 
 ## 6. Docs
 
-- [ ] 6.1 Archive into `openspec/specs/home-widget` and `openspec/specs/app-settings`, and mark BRD §13 row 76 as done.
+- [x] 6.1 Archive into `openspec/specs/home-widget` and `openspec/specs/app-settings`, and mark BRD §13 row 76 as done.
   Verify: `openspec validate --strict` passes after the archive.
+  Done 2026-12-12 on feature/add-quick-start-entry: `openspec validate --all --strict` after the archive; row 76 marked.

@@ -1,4 +1,13 @@
-## ADDED Requirements
+# home-widget Specification
+
+## Purpose
+Defines the "Migraine started" home-screen widget: one tap opens the launcher shortcut's start-attack path, with no
+state and no health data on it, always in the dark-room look, in the app's language, in sizes from 1×1 to 4 columns
+with a label that fits or goes, and the same for Free and Premium. It also holds the stopped-app limit (Force stop or
+Clear storage on API 31+ cancels the tap until the user opens Migrely), the unchanged manifest permissions and data
+(BRD D316, EC-WID-01–23, ATK-F1, EC-ATK-01, D76, D185, D310).
+
+## Requirements
 
 ### Requirement: One tap from the home screen
 A home-screen widget "Migraine started" SHALL start an attack in one tap. It SHALL do so by sending the launcher
@@ -54,9 +63,10 @@ shortcut's intent with the flags the launcher gives a static shortcut, so the ta
 - **THEN** the start is the phone's current time in its current zone, as with the in-app button (EC-WID-19)
 
 ### Requirement: The widget after the user stopped the app
-Android cancels the widget's tap action when the user force-stops Migrely or clears its storage, and a tap SHALL then
-do nothing until Migrely is opened once. Migrely SHALL send the tap action again at every process start, so one opening
-restores it. The widget, Settings and the app SHALL add no text or screen about this (BRD D316 (12)).
+On Android 12 and later (API 31+), Android cancels the widget's tap action when the user force-stops Migrely or clears
+its storage, and a tap SHALL then do nothing until the user opens Migrely. Migrely SHALL send the tap action again at
+every process start, so one opening restores it. The widget, Settings and the app SHALL add no text or screen about
+this (BRD D316 (12)).
 
 #### Scenario: Force stop, then a tap
 - **WHEN** the user force-stops Migrely and taps the widget before opening the app
@@ -65,6 +75,11 @@ restores it. The widget, Settings and the app SHALL add no text or screen about 
 #### Scenario: Clear storage, then a tap
 - **WHEN** the user clears Migrely's storage and taps the widget before opening the app
 - **THEN** nothing happens, and the widget stays on the home screen (EC-WID-23)
+
+#### Scenario: Android 8 (API 26)
+- **WHEN** the user force-stops Migrely on API 26 and taps the widget
+- **THEN** the attack starts as in EC-WID-01: this limit is not seen on API 26 (QA 2026-12-12), and it is not promised
+  either way on API 27–30 (EC-WID-23)
 
 #### Scenario: Opened once
 - **WHEN** Migrely is opened once after a force stop or Clear storage, and the user taps the widget

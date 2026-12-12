@@ -104,7 +104,11 @@ Values and files: `docs/ux/t104-widget.md` (W1–W9, §4).
   `LOCALE_CHANGED` cannot repair the widget. The tap action is a launcher-held PendingIntent, so a second path (an
   activity alias, a broadcast hop, a different intent) would need the same cancelled PendingIntent. A broadcast hop is
   already rejected (D7).
-- The recovery is the refresh at every process start (D4), which the spec now requires. Nothing else is added.
+- The recovery is the refresh at every process start (D4), which the spec requires: it reaches `updateAppWidget`
+  through `MigrelyApplication.onCreate`. After a Force stop no broadcast or alarm reaches the package, so in practice
+  only a start by the user brings the widget back: it works again once the user opens Migrely. Nothing else is added.
+- API 31+ only. QA walked API 26 (2026-12-12): there a tap after `am force-stop` still started an attack. The limit is
+  measured on API 36 and holds from API 31; do not promise it on 26–30 either way.
 - User risk: in pain, one tap does nothing. It only follows a deliberate Force stop or Clear storage (or a cleaner
   tool); a normal process kill is not this case (walk 11, 12: `kill -9`, the tap works). Nothing is lost: no attack
   was written, and the app's own one-tap start is a launch away. A message cannot be shown, as no code runs; a line
