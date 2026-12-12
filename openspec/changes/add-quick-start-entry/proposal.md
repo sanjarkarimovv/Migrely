@@ -13,16 +13,17 @@ or a video.
 - **D316, part 1: a home-screen widget "Migraine started".**
   - A tap sends the launcher shortcut's own intent (`com.migrely.app.action.START_ATTACK`), so every attack rule is
     reused. It starts an attack, or shows the one in progress, with Undo; it never shows onboarding first.
-  - The widget is stateless and shows no health data: only the brand mark and "Migraine started". It never changes
+  - The widget is stateless and shows no health data: only the shortcut's storm-cloud mark and "Migraine started". It never changes
     with an attack, and it has no update timer.
   - It always has the dark-room look. It is on the home screen only, never the lock screen.
-  - It is 2×1 by default and resizable from 1×1 to 4×1. It reads as one TalkBack node and supports API 26 and up.
+  - It is 2×1 by default and resizable from 1×1 to 4 columns wide, and taller. It reads as one TalkBack node and supports API 26 and up.
   - Its label follows the app's language.
 - **D316, part 2 (it can be cut from 1.9.0): a Settings row.** It sits at the end of "Your diary" and opens the
   launcher's own "add to home screen" dialog (`requestPinAppWidget`). It is hidden where the launcher cannot pin.
 - Manifest: one `<receiver>` and its `appwidget-provider` XML. There is no new `uses-permission`, no INTERNET and no
   new library.
-- New strings: one in 6 languages (the Settings row). The widget reuses `shortcut_start_attack` and
+- New strings: two in 6 languages, the Settings row's title and summary (`settings_widget` "Home screen widget",
+  `settings_widget_summary` "Add “Migraine started” to your home screen"). The widget reuses `shortcut_start_attack` and
   `shortcut_start_attack_long`.
 
 ## Out of scope

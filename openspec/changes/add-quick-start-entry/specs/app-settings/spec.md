@@ -28,12 +28,25 @@ D185, D310, D316).
 - **WHEN** the phone's launcher cannot pin widgets
 - **THEN** "Your diary" ends with "Your data" and shows no widget row (EC-WID-21)
 
+#### Scenario: During an attack
+- **WHEN** an attack is in progress and the user opens Settings
+- **THEN** "Your diary" ends with "Your data" (EC-WID-21)
+
 ## ADDED Requirements
 
 ### Requirement: Add the widget from Settings
-The widget row SHALL show only where the launcher can pin widgets, and SHALL open the launcher's own dialog to add the
+The widget row SHALL show only where the launcher can pin widgets and no attack is in progress or unknown, as Share and
+Rate. It SHALL open the launcher's own dialog to add the
 "Migraine started" widget. Migrely SHALL show no message of its own and store nothing. The row SHALL stay while a widget
 exists, and SHALL open one dialog per tap, as "One opening per tap" guards Share and Rate (BRD D185, D316 (7)).
+
+#### Scenario: Attack state not yet known
+- **WHEN** Settings is still loading and the attack state is not yet known
+- **THEN** the widget row is absent, and it appears once no attack is known (EC-WID-21)
+
+#### Scenario: An attack starts while Settings is open
+- **WHEN** an attack starts while Settings is open
+- **THEN** the widget row leaves as Share and Rate do, and returns once the attack has ended (EC-WID-21)
 
 #### Scenario: Adding the widget
 - **WHEN** the user taps the widget row and confirms the launcher's dialog

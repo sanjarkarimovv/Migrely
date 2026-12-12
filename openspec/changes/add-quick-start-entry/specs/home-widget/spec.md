@@ -53,7 +53,7 @@ shortcut's intent with the flags the launcher gives a static shortcut, so the ta
 - **THEN** the start is the phone's current time in its current zone, as with the in-app button (EC-WID-19)
 
 ### Requirement: The widget shows no health data
-The widget SHALL show only the brand mark and "Migraine started". It SHALL never show whether an attack is in progress,
+The widget SHALL show only the shortcut's storm-cloud mark and "Migraine started". It SHALL never show whether an attack is in progress,
 a time, a count or a last migraine, SHALL not change when an attack starts or ends, and SHALL have no update timer. It
 SHALL be offered for the home screen only, not the lock screen (BRD D316 (3)).
 
@@ -96,7 +96,7 @@ of at least 4.5:1, and nothing on it SHALL move (BRD D316 (4)).
 - **THEN** the widget is the same dim surface, with no bright area (EC-WID-09)
 
 ### Requirement: The widget for every reader
-The widget SHALL be 2×1 by default and resizable from 1×1 to 4×1. Its label SHALL never be clipped or broken inside a
+The widget SHALL be 2×1 by default and resizable from 1×1 to 4 columns wide, and taller. Its label SHALL never be clipped or broken inside a
 word; when it cannot fit, only the mark SHALL show. It SHALL be one accessibility node named "Migraine started" with a
 button role, and SHALL work the same from API 26 (BRD D316 (4), EC-WID-10…12).
 

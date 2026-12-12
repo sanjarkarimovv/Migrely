@@ -55,21 +55,29 @@ shows in store screenshots and video. The tile is left for later.
 - The picker's name and description are resolved by Android, as the shortcut's are.
 
 ### D5. Look (`ux-designer` decides the values)
-- One RemoteViews layout: a `FrameLayout` root, a rounded dim background drawable with a 1 dp lighter edge, the brand
-  mark and a `TextView`.
-- The `TextView` uses `autoSizeTextType="uniform"` with a floor ux sets, `maxLines="2"` and `breakStrategy` simple. It
-  is hidden in the narrowest size class (`RemoteViews` size mapping on 31+; `onAppWidgetOptionsChanged` with the min
-  width on 26–30).
+Values and files: `docs/ux/t104-widget.md` (W1–W9, §4).
+- One RemoteViews layout, `layout/widget_start_attack.xml`:
+  - a `FrameLayout` root with `android:id="@android:id/background"` (W2), on the rounded dim background drawable with
+    a 1 dp lighter edge (`drawable-v31` copy uses the system radius);
+  - a content `LinearLayout` with the mark (`ic_widget_start_attack`, the shortcut's storm cloud drawn for the dark,
+    W3) and the label `TextView` in `sans-serif-medium`;
+  - on top, a text-less `Button` filling the frame, with the ripple background and the click `PendingIntent`.
+- The label size is chosen by the provider, not by `autoSizeTextType` (W4). For the widget's current size it measures
+  the label in the app's language and picks the largest size that fits whole, with a 13 sp floor, set in px. When even
+  13 sp does not fit, the label is `GONE` and only the mark shows. It is recomputed in `onUpdate` and
+  `onAppWidgetOptionsChanged` on every API level.
 - There are no `values-night` variants: one look.
-- The root has `contentDescription` set to the label. Children are `importantForAccessibility="no"`, so TalkBack reads
-  one node.
+- The `Button` carries `contentDescription` set to the label; the content is `importantForAccessibility="no"`. TalkBack
+  reads one node, "Migraine started, Button", and keyboard and Switch Access reach it (W6). If the walk shows a
+  launcher already speaks a role for the plain root, the overlay may be dropped; the role must stay.
 
 ### D6. Settings row (part 2)
 - datasource: `HomeWidgetPinDataSource` (source interface, implementation over `AppWidgetManager`), with
   `isPinSupported()` and `requestPin()`.
 - The provider's `ComponentName` comes from the `app` module through Hilt, so datasource never names an `app` class.
 - settings domain: `HomeWidgetRepository`, `GetWidgetPinSupportedUseCase` and `RequestWidgetPinUseCase`.
-- presentation: `showWidgetRow` in the view state, and one event. The row reuses Share and Rate's one-opening-per-tap
+- presentation: `showWidgetRow` in the view state (pin supported and no attack known in progress, the same attack
+  state Share and Rate use), and one event. The row is a `LinkRow` with title and summary (W10, W11). The row reuses Share and Rate's one-opening-per-tap
   guard (D185).
 - No success callback `PendingIntent`: Migrely shows no message, so it needs none.
 
