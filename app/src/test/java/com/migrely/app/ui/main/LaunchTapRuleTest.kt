@@ -35,6 +35,15 @@ class LaunchTapRuleTest {
     }
 
     @Test
+    fun `Given the shortcut's intent replayed from Recents then no attack starts`() {
+        val replayed = SHORTCUT_FLAGS or Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
+
+        assertFalse(
+            classUnderTest.startsAttack(ACTION_START_ATTACK, replayed, startDecided = false)
+        )
+    }
+
+    @Test
     fun `Given a launch from the app icon then no attack starts`() {
         assertFalse(
             classUnderTest.startsAttack(Intent.ACTION_MAIN, SHORTCUT_FLAGS, startDecided = false)

@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
             }
         // Honour the shortcut only until the start is decided; a recreated activity restores its back stack instead.
         // A recreation while the splash still waits has decided nothing yet, so it keeps the shortcut (review I2).
+        // Like the visit reminder's, the shortcut's intent replayed from Recents is not a new tap (#385).
         val startAttack = launchTapRule.startsAttack(
             action = intent?.action,
             flags = intent?.flags ?: 0,
