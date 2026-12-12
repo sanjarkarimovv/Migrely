@@ -8,6 +8,8 @@ import com.migrely.app.report.domain.model.ReportAttackDomainModel
 import com.migrely.app.report.domain.model.ReportDomainModel
 import com.migrely.app.report.domain.model.ReportLanguageChoiceDomainModel
 import com.migrely.app.report.domain.model.ReportLanguageDomainModel
+import com.migrely.app.report.domain.model.ReportMonthCountsDomainModel
+import com.migrely.app.report.domain.model.ReportMonthRowDomainModel
 import com.migrely.app.report.domain.model.ReportOptionsDomainModel
 import com.migrely.app.report.domain.model.ReportPeriodDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
@@ -21,6 +23,7 @@ import com.migrely.app.report.domain.repository.GetReportRecordsRepository
 import com.migrely.app.report.domain.repository.WriteReportRepository
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -107,6 +110,35 @@ class CreateReportUseCaseTest {
         assertEquals(LocalDate.of(2026, 10, 25), report.firstValue.madeOn)
         assertEquals(1, report.firstValue.summary.bedRestAttacks)
         assertEquals(listOf("A note"), report.firstValue.notes.map { it.note })
+    }
+
+    /** 26 July to 25 October: four calendar months, the migraine of 20 October in the last (D315). */
+    @Test
+    fun `When creating for three months then a row for each month the period touches`() {
+        givenRecords(ATTACK)
+        given(
+            writeReportRepository.writeReport(any())
+        ).willReturn(ReportWriteResultDomainModel.Written("content://r"))
+
+        classUnderTest.executeInBackground(request(includeNotes = false, includeCredit = true))
+
+        val report = argumentCaptor<ReportDomainModel>()
+        verify(writeReportRepository).writeReport(report.capture())
+        val rows = report.firstValue.monthRows
+        assertEquals(
+            listOf(7, 8, 9, 10).map { YearMonth.of(2026, it) },
+            rows.map(ReportMonthRowDomainModel::month)
+        )
+        assertEquals(listOf(6, 31, 30, 25), rows.map(ReportMonthRowDomainModel::daysInReport))
+        assertEquals(
+            listOf(
+                ReportMonthCountsDomainModel.NothingLogged,
+                ReportMonthCountsDomainModel.NothingLogged,
+                ReportMonthCountsDomainModel.NothingLogged,
+                ReportMonthCountsDomainModel.Counted(migraineDays = 1, medicationDays = 0)
+            ),
+            rows.map(ReportMonthRowDomainModel::counts)
+        )
     }
 
     @Test

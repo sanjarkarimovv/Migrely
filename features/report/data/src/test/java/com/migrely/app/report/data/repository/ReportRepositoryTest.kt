@@ -52,6 +52,7 @@ private val REPORT = ReportDomainModel(
     emptyList(),
     emptyList(),
     emptyList(),
+    emptyList(),
     includeCredit = true,
     language = ReportLanguageDomainModel.German
 )

@@ -184,6 +184,8 @@ data class ReportDomainModel(
     val dates: ReportDatesDomainModel,
     val madeOn: LocalDate,
     val summary: ReportSummaryDomainModel,
+    /** A row for each calendar month the period touches, oldest first; empty when it touches one (D315). */
+    val monthRows: List<ReportMonthRowDomainModel>,
     val months: List<ReportMonthDomainModel>,
     val attacks: List<ReportAttackDomainModel>,
     val medications: List<ReportMedicationDomainModel>,
@@ -211,6 +213,33 @@ data class ReportSummaryDomainModel(
     val averagePeak: ReportPainLevelDomainModel?,
     val chronic: Boolean
 )
+
+/**
+ * A calendar month the period touches (BRD D315): [dates] are the period's dates in it, so a month the period covers in
+ * part has its first or last dates cut. [counts] are its share of the summary's totals.
+ */
+data class ReportMonthRowDomainModel(
+    val month: YearMonth,
+    val dates: ReportDatesDomainModel,
+    val counts: ReportMonthCountsDomainModel
+) {
+    /** The month's days in the report. */
+    val daysInReport: Int get() = (dates.to.toEpochDay() - dates.from.toEpochDay() + 1).toInt()
+
+    /** Whether the period covers the month from its first day to its last. */
+    val isWholeMonth: Boolean
+        get() = dates.from == month.atDay(1) && dates.to == month.atEndOfMonth()
+}
+
+/** A month's counts, or that nothing at all was logged in its days of the period (BRD D81, D315 (4)). */
+sealed interface ReportMonthCountsDomainModel {
+    /** No attack, no intake of any kind and no pain-free mark: no record is not the same as no migraine. */
+    data object NothingLogged : ReportMonthCountsDomainModel
+
+    /** Migraine days and days with attack medication, by the summary's rules (D45, D57, D83). */
+    data class Counted(val migraineDays: Int, val medicationDays: Int) :
+        ReportMonthCountsDomainModel
+}
 
 /** One month of the heat map: a level for each of its dates. */
 data class ReportMonthDomainModel(val month: YearMonth, val levels: List<ReportDayLevelDomainModel>)

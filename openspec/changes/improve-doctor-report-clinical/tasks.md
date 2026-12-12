@@ -19,14 +19,17 @@
 
 ## 1. Domain
 
-- [ ] 1.1 Add `ReportMonthRowDomainModel`, `ReportMonthCountsDomainModel` and `ReportDomainModel.monthRows`. Each row
+- [x] 1.1 Add `ReportMonthRowDomainModel`, `ReportMonthCountsDomainModel` and `ReportDomainModel.monthRows`. Each row
   carries the period's dates clipped to its month: the `from` and `to` that `daysInReport` counts.
   `ReportCalculator.monthRows` shares the summary's date sets (design D1). Tests:
   - every counting scenario of the spec;
   - the totals invariant on seeded random records;
   - no rows for a single month.
   Verify: `./gradlew :features:report:domain:test` green, and a mutation that counts whole months turns it red.
-- [ ] 1.2 `CreateReportUseCase` fills `monthRows`. Verify: its test asserts rows for a 3-month period.
+  Done: `ReportCalculatorMonthRowsTest` 19/19 green (200 seeded random rounds for the invariant). The row keeps
+  `dates` and derives `daysInReport` and `isWholeMonth`. Mutation (rows count every record's migraine dates, not the
+  period's): 3 of 19 red (invariant, EC-REP-34, began-before), then reverted.
+- [x] 1.2 `CreateReportUseCase` fills `monthRows`. Verify: its test asserts rows for a 3-month period.
 
 ## 2. Data
 

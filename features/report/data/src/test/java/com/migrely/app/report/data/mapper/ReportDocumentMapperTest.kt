@@ -77,6 +77,7 @@ private fun report(
     dates = ReportDatesDomainModel(LocalDate.of(2026, 7, 26), LocalDate.of(2026, 10, 25)),
     madeOn = LocalDate.of(2026, 10, 25),
     summary = SUMMARY,
+    monthRows = emptyList(),
     months = listOf(
         ReportMonthDomainModel(
             YearMonth.of(2026, 10),
