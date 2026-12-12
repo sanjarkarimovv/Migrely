@@ -21,7 +21,7 @@ days and medication days" (strategy §6) needs that number printed.
   - Days in this report;
   - Migraine days;
   - Days with attack medication.
-- A month the period covers only in part names its dates in the Month cell, for example "12–30 September 2026", on
+- A month the period covers only in part names its dates in the Month cell, for example "September 12 – 30, 2026" in English, on
   one line (medical-reviewer D4). A whole month keeps its title, "October 2026". No new string: the range comes from
   the platform's date-interval formatter.
 - The rows count by the summary's own rules, so they add up to the summary's totals. A full month matches History's

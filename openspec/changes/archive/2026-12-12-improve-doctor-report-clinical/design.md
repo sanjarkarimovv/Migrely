@@ -51,6 +51,23 @@
 - `ReportText` gets `HeadingMonths`, `ColumnMonth` and `ColumnDaysInReport`. The two count headers map to the existing
   `MigraineDays` and `MedicationDays` keys, and the empty-month cell to `LegendNothing`.
 
+#### D2 amendment (2026-12-12, device walk): a heading keeps its next piece
+D2 planned no change to the page layout. The walk showed that was not true for one report: with the 12-month table
+(13 rows) on page 1, the "Calendar" heading was left alone at the foot of the page, its row of months on page 2.
+- Before: a heading kept only `HEADING_KEEP` (72 pt) free below it, which a row of months is taller than.
+- Now (06ffdb47, `ReportPageLayout.keptBelow`): a heading keeps below it whichever is taller, 72 pt or the whole of the
+  next piece. If that does not fit on the page, the heading moves to the next page with it. A piece taller than a page
+  still starts a new page once (`current.isNotEmpty()` guard), so nothing loops.
+- Scope: this is in the shared layout, so it applies to every heading in every report, not only to "Month by month"
+  or "Calendar". A report that had a heading near a page's foot can now break one line earlier than 1.8.0 did. It
+  never drops or reorders anything.
+- Evidence: the instrumented test `givenRoomForAHeadingButNotItsCalendarRow_whenWritten_thenTheHeadingGoesOverWithIt`
+  (red before the change, green after; `datasource/implementation` 156/156 on API 36), and QA's 12-12 12-month report
+  (`migrely-work/qa-t103/pdfs/r8-en-12m.pdf`: page 1 ends with the table, page 2 starts with "Calendar"). The walk's
+  before and after pages are `migrely-work/t103/shots/pdf-en-12m-24m-pages.png` and `pdf-en-12m-fixed-pages.png`.
+- Not checked: a heading that precedes another tall piece (a long migraines table) near a page's foot has the same
+  rule, but no walked report shows it.
+
 ### D3. Rejected
 - Whole calendar months counted from every record, as the chronic fact does. That puts outside data in a table the
   person bounded by a period. It would also break "the rows add up to the totals", and with it the doctor's check. The
@@ -69,20 +86,42 @@
 - The fitting test for 900 attacks with notes over 24 months must still end at 50 pages or fewer.
 
 ### D5. Test strategy
-- JVM: `ReportCalculatorTest` covers every EC-REP-26 to EC-REP-36 case, and checks the totals invariant on randomised
-  records with a fixed seed.
-- JVM: `ReportDocumentMapperTest` covers block order, the absence of the table for a single month, "Nothing logged",
-  and that the month table never gets a `shortenedNote`.
-- Instrumented: the existing `ReportLanguagesFittingTest` and `ReportDocumentDataSourceImplTest` gain the month table
-  in all 6 languages on A4 and Letter. No header breaks inside a word.
-- JVM with a fake range formatter: which rows get a range (first, last, current, single day; none for whole months),
-  and the no-break step leaves no U+0020, U+2009 or "-" in a range cell.
-- Instrumented with the real ICU: the en-GB, de and uz strings of the spec on API 36; record what API 26 gives (spacing
-  may differ, and is safe once no-break).
-- `ReportLanguagesFittingTest`: every month-table cell, ranges included, is one line; no line ends inside a word;
-  record the header line count. `ReportPdfGlyphsTest`: one range cell per language, so U+00A0 and U+2011 are checked.
+What covers each case, as built. "By construction" means the code path is shared, so no separate test can differ.
+- JVM `ReportCalculatorMonthRowsTest` (19 tests; the older `ReportCalculatorTest` is the summary's) names a test for:
+  - EC-REP-26: a period inside one month gives no rows;
+  - EC-REP-27: the three-month days (19, 31, 30, 11), and October whole equals History's October;
+  - EC-REP-28: across the month change, began before the period, in progress, all-day, and the seeded random rounds
+    that check "rows add up to the totals";
+  - EC-REP-29: nothing logged, pain-free or preventive only (0 and 0), attack medication only (0 and 2);
+  - EC-REP-30: an intake in New York near midnight, two intakes on the Berlin clock-change day, preventives with a
+    "Not sure" acute;
+  - EC-REP-33: a sharp change gives only the counts;
+  - EC-REP-34: 16 migraine days in the month, 6 in the period.
+  A period mark alone is "nothing logged" by construction: marks are not in `ReportRecordsDomainModel` (D1).
+- JVM `ReportDocumentMapperTest`: block order, no table for a single month, "Nothing logged" cells, no
+  `shortenedNote`, de and fr integers, which rows get a range (EC-REP-38).
+- Robolectric `ReportPdfLanguagesTest` and `ReportPdfGlyphsTest`: the three keys and each range per language, U+00A0
+  and U+2011 (EC-REP-32, EC-REP-38).
+- Instrumented `ReportDocumentDataSourceImplTest` and `ReportLanguagesFittingTest`: 24 months with 900 attacks and
+  notes, at most 50 pages, 25 rows kept (EC-REP-31); every cell one line in 6 languages on A4 and Letter (EC-REP-32);
+  the orphan-heading test (D2 amendment). `ReportMonthPartIcuTest`: real ICU on API 36 and API 26 (EC-REP-38).
+- Covered by no test of its own, and why:
+  - EC-REP-35 (free user, Premium restored): no Premium or paywall code is in the diff. QA's 12-12 walk compared a free
+    user on 1.8.0 and on 707f0879 (`migrely-work/qa-t103/shots/free-180-doctor-report.png`, `free-707f-doctor-report.png`).
+    "Premium restored on a new phone" was not walked: it is covered only by the report path being unchanged.
+  - EC-REP-36 (a migraine deleted; edit, restore, import): `CreateReportUseCase` reads the stored records when "Create
+    report" is tapped, and `monthRows` and `summary` use the same records and calculator
+    (`CreateReportUseCase.kt:44-51`), so a deleted migraine cannot be in one and not the other. The exclusion of a
+    migraine being deleted is D83's, as before. QA's 12-12 walk deleted a migraine after a report and made a second
+    one: October went from 4 to 3 migraine days (`r8-en-3m.pdf`, `r8-en-3m-after-delete.pdf`). Edit, backup restore
+    and import were not walked: they reach the report by the same read.
+  - EC-REP-37 (update from 1.8.0): no migration exists in the diff (Room stays 7). QA's 12-12 walk updated 1.8.0 with a
+    report in the cache and made a new one with the table (`qa-t103/logs/cache-180.txt`, `pdfs/v180-en-3m.pdf`, which
+    has no table). The evidence folder holds the cached file's checksum from before the update, not one from after, so
+    "the old file is unchanged" rests on QA's verdict and on no code touching the cache.
+- 200% font on the phone (EC-REP-32): the walk's two pixel-identical renders (`t103/font200.txt`, `landscape.txt`).
 - Negative control: a build that counts whole months, or drops the period filter from `monthRows`, turns the invariant
-  test red; a build without the no-break step breaks the uz range in the fitting test.
+  test red (3 of 19, task 1.1); a build without the no-break step turns the 3 `formatMonthPart` tests red (task 2.2).
 
 ## Risks
 

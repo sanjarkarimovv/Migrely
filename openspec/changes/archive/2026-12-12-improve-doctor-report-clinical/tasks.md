@@ -123,10 +123,18 @@
   database with the report screen open.
 - [x] 5.3 `:app:checkReleasePermissions` passes, unchanged. Verify: the command exits 0.
   Done: BUILD SUCCESSFUL (`migrely-work/t103/permissions.log`). No manifest or dependency change in the diff.
-- [ ] 5.4 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
+- [x] 5.4 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
   record are linked in the PR.
+  Done: code-reviewer 2026-12-12: MERGE, 4 nits (none blocking), two folded in by the docs commit, two left as nits.
+  QA 2026-12-12: GO on 707f0879, evidence `migrely-work/qa-t103/` (1.8.0 update with a report in the cache, a migraine
+  deleted after a report, free user on 1.8.0 and 707f0879, rows against History, EN/DE/UZ strings). One failing test,
+  `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday`, fails the same on `develop` f10d8705
+  (2 runs each, same numbers), and `git diff f10d8705 707f0879 -- designsystem` is empty: issue #277, S4, not caused by
+  this change (`migrely-work/qa-t103/logs/c277.md`).
 
 ## 6. Docs
 
-- [ ] 6.1 Archive the change into `openspec/specs/doctor-report`, and mark BRD §13 row 75 as done. Verify:
+- [x] 6.1 Archive the change into `openspec/specs/doctor-report`, and mark BRD §13 row 75 as done. Verify:
   `openspec validate --strict` passes after the archive.
+  Done: archived as `2026-12-12-improve-doctor-report-clinical` (8 requirements added to `doctor-report`, Purpose
+  updated); `openspec validate --all --strict` 32 passed, 0 failed; BRD §13 row 75 marked archived.

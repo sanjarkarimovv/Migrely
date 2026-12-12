@@ -80,23 +80,24 @@ gives), on one line that never breaks. A single day SHALL be one date; a whole m
 "Days in this report" column SHALL stay (BRD D315 (3), EC-REP-38).
 
 #### Scenario: The first and the current month
-- **WHEN** a 3-month report is made on 11 December 2026 in English (United Kingdom), covering 12 September to
-  11 December, with a migraine in progress
-- **THEN** the Month cells name 12 to 30 September 2026, October 2026, November 2026 and 1 to 11 December 2026: the
-  two ranges equal the en-GB date-interval output for those dates, made no-break, and the two whole months read
-  "October 2026" and "November 2026"
+- **WHEN** a 3-month report is made on 11 December 2026 in English, covering 12 September to 11 December, with a
+  migraine in progress
+- **THEN** the Month cells read "September 12 – 30, 2026", "October 2026", "November 2026" and "December 1 – 11, 2026"
+- **AND** the two ranges equal the English date-interval output for those dates, made no-break (the spaces around the
+  dash are no-break spaces), and the two whole months read as on the calendar
 - **AND** the December row counts today as a migraine day (EC-REP-38)
 
 #### Scenario: One day of a month
 - **WHEN** the period is 30 November to 1 December 2026
-- **THEN** each row names its one date, 30 November 2026 and 1 December 2026, as the locale's single date (no range),
-  each with 1 day in this report (EC-REP-38)
+- **THEN** each row names its one date, "November 30, 2026" and "December 1, 2026" in English, as the locale's single
+  date (no range), each with 1 day in this report (EC-REP-38)
 
 #### Scenario: German and Uzbek
 - **WHEN** a report covering 12 September to 11 December 2026 is made in German, and again in Uzbek
-- **THEN** the first row equals that language's date-interval output for 12 to 30 September 2026 (in German, for
-  example, 12.–30. September 2026; in Uzbek, after the alphabet step, 12–30-sentabr, 2026), each on one line on A4 and
-  on Letter, with no break after the dash or the hyphen (EC-REP-38)
+- **THEN** the first row equals that language's date-interval output for 12 to 30 September 2026, after the alphabet
+  and no-break steps (in German "12.–30. September 2026", with no space around the dash; in Uzbek "12 – 30‑sentabr,
+  2026", with spaces around the en dash and U+2011 as the hyphen), each on one line on A4 and on Letter, with no break
+  after the dash or the hyphen (EC-REP-38)
 
 ### Requirement: A month with nothing logged
 When a month's days in the period hold no attack, no intake of any kind and no pain-free mark, its two count cells SHALL
@@ -130,7 +131,8 @@ percentage, difference, average change, chart, colour, shading, threshold mark, 
 
 #### Scenario: A partly covered month with 15 or more migraine days
 - **WHEN** the period starts 20 September, September had 16 migraine days in all, and 6 of them fall in the period
-- **THEN** the September row names 20 to 30 September 2026, with 11 days in this report and 6 migraine days
+- **THEN** the September row names "September 20 – 30, 2026" in English, with 11 days in this report and 6 migraine
+  days
 - **AND** "A month with 15 or more migraine days" still reads "Yes", as History counts it (EC-REP-34)
 
 ### Requirement: The month table is never shortened
