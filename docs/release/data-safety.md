@@ -30,14 +30,14 @@ whenever a permission, a library or the billing changes.
   ACTION_VIEW hand-offs to other apps: no permission, no SDK, no network call by the app, no entries and no attachment
   in the text, no way for the app to learn whom the person chose. Nothing is rewarded, counted or stored. Once the
   person is in Google Play, Play's own handling applies. The form answer stays "No data collected, no data shared".
-- **App language (1.5.0 added Spanish, Portuguese (Brazil) and French to English and German; the in-app picker is from
-  1.7.0):** on Android 13 and later the choice is Android's own per-app language setting, which Android keeps, so the
+- **App language (1.5.0 added Spanish, Portuguese (Brazil) and French to English and German, 1.8.0 added Uzbek; the
+  in-app picker is from 1.7.0):** on Android 13 and later the choice is Android's own per-app language setting, which Android keeps, so the
   app does not store it. On Android 8 to 12 there is no system setting behind the picker, so from 1.7.0 the app stores
   the choice itself, in its settings file (`migrely_preferences.xml`). If nothing is picked, the phone's language list
   decides and nothing is stored. The privacy policy page stays English (the app's link says "(auf Englisch)", "(en
-  inglés)", "(em inglês)" or "(en anglais)").
-- **PDF language (1.7.0):** the app stores the language chosen for the doctor report (English, German, Spanish,
-  Portuguese (Brazil) or French) in the same settings file, only when the person picks one; until then the report
+  inglés)", "(em inglês)", "(en anglais)" or "(inglizça)").
+- **PDF language (1.7.0; Uzbek added in 1.8.0):** the app stores the language chosen for the doctor report (English,
+  German, Spanish, Portuguese (Brazil), French or Uzbek) in the same settings file, only when the person picks one; until then the report
   follows the app language and nothing is stored. It is not health data and is sent nowhere. Like the other settings it
   is part of Android's backup (Auto Backup, end-to-end encrypted from Android 9 when a screen lock is set, and
   device-to-device transfer; the backup rule files include the shared preferences and exclude only

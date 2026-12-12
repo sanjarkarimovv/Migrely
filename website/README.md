@@ -167,3 +167,9 @@ To update the site (one recipe; a dashboard zip upload is not used, it cannot co
 - Data deletion URL: `https://migrely.health/delete-data/`
 - Website: `https://migrely.health`
 - Contact email: `support@migrely.health`
+- **Home page positioning** (BRD D313): `HOME_H1`, `HOME_LEAD`, `HOME_STEPS`, `FREE_LAYER`, `PREMIUM_LAYER` and
+  `PREMIUM_PLANS` feed the first screen, "How it works" and the price block. The tap claim is "one tap starts the log";
+  `check_home()` stops the build on "3 taps" there. The Google Play badge is Google's unchanged PNG
+  (`docs/release/store/google-play-badge-en.png`, copied to `/assets/img/`); never recolour, crop or resize its ratio, and
+  keep the trademark notice under the last badge. Languages: `APP_LANGUAGES` names the six; name a language only after
+  the public Play page shows the release that has it.

@@ -1,30 +1,30 @@
 {
   "/": {
-    "lastmod": "2026-12-11",
-    "sha256": "62de03db6d332b441a640094550184355c71d7b3c7e430aec93f8a4a717ab520"
+    "lastmod": "2026-12-12",
+    "sha256": "d30c0924054fd9b657f236f5b7a3321d356d32ae8b141e34f663dcf758cf5e1b"
   },
   "/about/": {
-    "lastmod": "2026-12-11",
+    "lastmod": "2026-12-12",
     "sha256": "74191de25049cfd0de95a1f66180557f59d391cc699b2d73f43deb9ad85a3076"
   },
   "/android-t2/": {
-    "lastmod": "2026-11-27",
-    "sha256": "6d873cdffb812b20205a5f8f0587a4ce641ec81a9630dca71664065eec81a7cb"
+    "lastmod": "2026-12-11",
+    "sha256": "10c5e30b735c9dfdb9130abb8517326fcbc5d5a1576af049e233b2fd9b2a0311"
   },
   "/android/": {
-    "lastmod": "2026-11-27",
-    "sha256": "6b536f49cce243c21c7b130306fec238ce96dbfdf9f540eeff8391cac4c14f31"
+    "lastmod": "2026-12-11",
+    "sha256": "ef7c81f0ecc2fc82df9e36fe406665785bc9d1f08ec4c63732c6655dc41b86fa"
   },
   "/compare/": {
-    "lastmod": "2026-12-11",
-    "sha256": "94801b8672b1c32291866eb2867bd1900986e81fa942a8e9a9674a8c9b361873"
+    "lastmod": "2026-12-12",
+    "sha256": "115a8b3c11b55751c3df362998c39089cdc332cc24cc2624801076fb31288c3a"
   },
   "/delete-data/": {
-    "lastmod": "2026-12-11",
+    "lastmod": "2026-12-12",
     "sha256": "7b38e07ab835105d943d645f2ac9925964ef105dbec0f22a3171182b403dc9ae"
   },
   "/headache-diary/": {
-    "lastmod": "2026-12-11",
+    "lastmod": "2026-12-12",
     "sha256": "b0732ac5305fcdddb0d7cab6c63622ad0cd4918f9df9513fca9dd6a72fbd8e9a"
   },
   "/instagram/": {
@@ -36,7 +36,7 @@
     "sha256": "729281f2497d594c4d62937d39fd96b7ada47fd2314af0e85906c46314074828"
   },
   "/menstrual-migraine/": {
-    "lastmod": "2026-12-11",
+    "lastmod": "2026-12-12",
     "sha256": "c5502d98acb213b5b8fd7d2edcc30a52789c8ee8c7f55ee2477eb93f0a96ac43"
   },
   "/migraine-appointment-checklist/": {
@@ -44,19 +44,19 @@
     "sha256": "f24dfd221f7477f6c505879be9c0ca9764e65bb5674e9166e1d92dcb071fc8fb"
   },
   "/privacy-check/": {
-    "lastmod": "2026-12-11",
-    "sha256": "c7c695a10fbe32b4f589b5599d3ab2d839b9ab81eca0cd78bed0f3f4a27d5ee8"
+    "lastmod": "2026-12-12",
+    "sha256": "d056dfef87e4834c826457ed6bb710905ca233da8ce408a3ea551b8dec8499a3"
   },
   "/privacy/": {
-    "lastmod": "2026-12-11",
-    "sha256": "ca44e6048375dc20f73af1a54394452330f790cc4b508c5539bb6686681271c8"
+    "lastmod": "2026-12-12",
+    "sha256": "8e784b8acf19b1b7ada2158fdfc4154de281361e1c371c3c185875dd70c1290f"
   },
   "/support/": {
-    "lastmod": "2026-12-11",
-    "sha256": "e0a08ef3a60b125d604bfdef35a4760a8bf571522e05a223d4d9b4aad35fae97"
+    "lastmod": "2026-12-12",
+    "sha256": "c37abf4c162354b8cc856138c99dce897776150de303fb3df95141ae2e5ffaa2"
   },
   "/va-migraine-log/": {
-    "lastmod": "2026-12-11",
+    "lastmod": "2026-12-12",
     "sha256": "b05fd9c53d502734cd1d79c8193b7ed2e9060699a1357e9731ce39504162ef24"
   }
 }
