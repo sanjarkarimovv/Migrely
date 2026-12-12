@@ -96,10 +96,8 @@ class StartAttackWidgetViewsTest {
         val started = requireNotNull(shadowOf(context).nextStartedActivity)
         assertEquals(ACTION_START_ATTACK, started.action)
         assertEquals(ComponentName(context, MainActivity::class.java), started.component)
-        assertEquals(
-            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK,
-            started.flags and (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
+        // As the Pixel launcher sends the shortcut on API 36: flg=0x1000c000 (migrely-work/t104).
+        assertEquals(0x1000c000, started.flags)
     }
 
     @Test

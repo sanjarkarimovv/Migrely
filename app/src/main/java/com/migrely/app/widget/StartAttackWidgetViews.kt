@@ -70,8 +70,9 @@ class StartAttackWidgetViews(private val context: Context) {
         }
 
     /**
-     * The launcher shortcut's intent with the flags a launcher gives a static shortcut (design D2, recorded on API 26
-     * and 36), so a tap takes the shortcut's tested path in `MainActivity`. One request code: every widget is the same.
+     * The launcher shortcut's intent with the flags the launcher gives the static shortcut (design D2; Pixel launcher on
+     * API 36 sends `flg=0x1000c000`: new task, clear task, task on home), so a tap takes the shortcut's tested path in
+     * `MainActivity`. One request code: every widget is the same.
      */
     private fun startAttackIntent(): PendingIntent = PendingIntent.getActivity(
         context,
@@ -83,7 +84,9 @@ class StartAttackWidgetViews(private val context: Context) {
     )
 
     companion object {
-        const val SHORTCUT_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        const val SHORTCUT_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TASK or
+            Intent.FLAG_ACTIVITY_TASK_ON_HOME
 
         private const val REQUEST_CODE = 0
 

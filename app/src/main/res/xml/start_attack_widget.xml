@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The "Migraine started" home-screen widget (BRD D316, design D3, ux t104 W5, W8): stateless, so no update timer. 2×1 by
-    default, from 1×1 to 4 columns wide, and taller. Home screen only, never the lock screen. The picker shows the live
-    layout on Android 12 and newer and the language's PNG below it; its name is the receiver's label.
+    default, resizable from 1×1 to the full width, and taller. Home screen only, never the lock screen. The picker shows
+    the live layout on Android 12 and newer and the language's PNG below it; its name is the receiver's label. No
+    maxResizeWidth: on the Pixel launcher (API 36) a 290dp cap held the widget to 2 of 4 columns (T104 walk).
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/shortcut_start_attack_long"
     android:initialLayout="@layout/widget_start_attack"
-    android:maxResizeWidth="400dp"
     android:minWidth="110dp"
     android:minHeight="40dp"
     android:minResizeWidth="40dp"
