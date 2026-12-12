@@ -13,6 +13,8 @@
     <string name="settings_reminders_summary">Un recordatorio diario y la pregunta de si un medicamento ayudó</string>
     <string name="settings_your_data">Tus datos</string>
     <string name="settings_your_data_summary">Copia de seguridad, exportar para Excel e importar</string>
+    <string name="settings_widget">Widget de la pantalla de inicio</string>
+    <string name="settings_widget_summary">Añadir “Empezó la migraña” a la pantalla de inicio</string>
     <string name="settings_track_periods">Registrar la menstruación</string>
     <string name="settings_track_periods_summary">Marca los días de menstruación en Inicio y en Historial. Las marcas que guardaste se conservan en cualquier caso.</string>
     <string name="settings_theme">Tema</string>

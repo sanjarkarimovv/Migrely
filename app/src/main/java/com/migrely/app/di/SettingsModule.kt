@@ -13,6 +13,7 @@ import com.migrely.app.settings.data.repository.SettingsRepository
 import com.migrely.app.settings.domain.usecase.DeleteAllDataUseCase
 import com.migrely.app.settings.domain.usecase.GetAppearanceUseCase
 import com.migrely.app.settings.domain.usecase.GetSettingsUseCase
+import com.migrely.app.settings.domain.usecase.RequestWidgetPinUseCase
 import com.migrely.app.settings.domain.usecase.SetAppLanguageUseCase
 import com.migrely.app.settings.domain.usecase.SetPeriodTrackingUseCase
 import com.migrely.app.settings.domain.usecase.SetThemeUseCase
@@ -68,6 +69,7 @@ internal object SettingsModule {
         SetPeriodTrackingUseCase(repository, coroutines),
         SetThemeUseCase(repository, coroutines),
         SetAppLanguageUseCase(repository, coroutines),
+        RequestWidgetPinUseCase(repository, coroutines),
         SettingsPresentationMapper(ThemePresentationMapper(), AppLanguagePresentationMapper()),
         ThemeDomainMapper(),
         AppLanguageDomainMapper(),

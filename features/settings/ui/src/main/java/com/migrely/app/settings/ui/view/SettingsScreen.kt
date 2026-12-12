@@ -114,7 +114,8 @@ data class SettingsActions(
     val onLicences: () -> Unit,
     val onDeleteAllData: () -> Unit,
     val onShare: () -> Unit,
-    val onRate: () -> Unit
+    val onRate: () -> Unit,
+    val onHomeScreenWidget: () -> Unit
 )
 
 /**
@@ -208,7 +209,8 @@ fun SettingsDependencies.Settings(
             onLicences = settingsViewModel::onLicencesAction,
             onDeleteAllData = settingsViewModel::onDeleteAllDataAction,
             onShare = settingsViewModel::onShareAction,
-            onRate = settingsViewModel::onRateAction
+            onRate = settingsViewModel::onRateAction,
+            onHomeScreenWidget = settingsViewModel::onHomeScreenWidgetAction
         ),
         messages = {
             MigrelySnackbarHost(
@@ -358,6 +360,16 @@ private fun SettingsItems(
         summary = stringResource(R.string.settings_your_data_summary),
         onClick = actions.onYourData
     )
+    // The launcher's own dialog, which Migrely cannot darken: only where it can pin and with no attack known (BRD D316,
+    // ux W10, W12). No chevron: it opens no screen. One opening per tap, with Share and Rate (EC-SHR-05, EC-WID-21).
+    if (settings != null && settings.showWidgetRow) {
+        LinkRow(
+            title = stringResource(R.string.settings_widget),
+            summary = stringResource(R.string.settings_widget_summary),
+            onClick = { if (openingGuard.tryOpen()) actions.onHomeScreenWidget() },
+            opensScreen = false
+        )
+    }
     SectionHeader(stringResource(R.string.settings_section_look))
     if (settings != null) {
         LinkRow(
@@ -649,13 +661,14 @@ private fun RowTexts(title: String, summary: String, titleColor: Color, modifier
 }
 
 internal val PREVIEW_SETTINGS_ACTIONS =
-    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 internal val PREVIEW_SETTINGS = SettingsUiModel(
     periodTracking = true,
     theme = ThemeUiModel.Dark,
     language = AppLanguageUiModel.MatchPhone,
     version = "0.1.0",
-    showShareAndRate = true
+    showShareAndRate = true,
+    showWidgetRow = true
 )
 
 @Preview(name = "Settings")

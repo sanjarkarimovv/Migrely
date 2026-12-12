@@ -11,6 +11,7 @@ import com.migrely.app.datasource.preferences.datasource.UnsavedMarksDataSource
 import com.migrely.app.datasource.report.datasource.ReportDocumentDataSource
 import com.migrely.app.datasource.schedule.datasource.PremiumCheckScheduleDataSource
 import com.migrely.app.datasource.schedule.datasource.ReminderScheduleDataSource
+import com.migrely.app.datasource.widget.datasource.HomeWidgetPinDataSource
 import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
 import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
@@ -34,12 +35,14 @@ internal object SettingsDataModule {
         preferencesDataSource: PreferencesDataSource,
         appInfoDataSource: AppInfoDataSource,
         attackDataSource: AttackDataSource,
-        appLanguageDataSource: AppLanguageDataSource
+        appLanguageDataSource: AppLanguageDataSource,
+        homeWidgetPinDataSource: HomeWidgetPinDataSource
     ) = SettingsRepository(
         preferencesDataSource,
         appInfoDataSource,
         attackDataSource,
         appLanguageDataSource,
+        homeWidgetPinDataSource,
         ThemeDomainMapper(),
         ThemeDataMapper(),
         AppLanguageDomainMapper(),
