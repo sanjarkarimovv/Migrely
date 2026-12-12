@@ -18,6 +18,7 @@ import com.migrely.app.start.SessionStartObserver
 import com.migrely.app.start.StartEntryPoint
 import com.migrely.app.storage.CodeCacheMark
 import com.migrely.app.storage.ContextCodeCacheFolder
+import com.migrely.app.widget.HomeWidgetRefresher
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -39,13 +40,16 @@ class MigrelyApplication : Application() {
     @Inject
     lateinit var sessionSavesDataSource: SessionSavesDataSource
 
+    @Inject
+    lateinit var homeWidgetRefresher: HomeWidgetRefresher
+
     // The formatters' own instance, so a refresh here reaches them (T23 review of 2d99dabd). From an entry point, not
     // injected: the locale is applied before `super.onCreate()`, where Hilt injects.
     private val formattingLocales: FormattingLocales by lazy {
         EntryPointAccessors.fromApplication(this, LocaleEntryPoint::class.java).formattingLocales()
     }
 
-    /** The language list the channel names were last written in (BRD D195). */
+    /** The language list the channel names and the widgets were last written in (BRD D195, D316). */
     private var channelLocales: LocaleList? = null
 
     override fun attachBaseContext(base: Context) {
@@ -72,7 +76,7 @@ class MigrelyApplication : Application() {
         )
         // A payment completed while the app runs unlocks Premium at once (review I1).
         purchaseUpdatesWatcher.start()
-        refreshChannelNames(resources.configuration)
+        followLanguage(resources.configuration)
         // The reminders are planned here, at every process start, whatever starts it: a restored backup or a lost
         // WorkManager store brings the settings back but no planned run (BRD D66, D175, EC-REM-22). A daily run already
         // planned is kept, even a late one, so the start never loses today's reminder (D176, EC-REM-24).
@@ -96,14 +100,18 @@ class MigrelyApplication : Application() {
         super.onConfigurationChanged(newConfig)
         formattingLocales.refresh(this)
         formattingLocales.applyToProcess(this)
-        refreshChannelNames(newConfig)
+        followLanguage(newConfig)
     }
 
     // Android's notification settings name Migrely's existing channels in the app's language; none is created here
-    // (EC-L10N-07). Off the main thread: it asks the notification service for the channels.
-    private fun refreshChannelNames(configuration: Configuration) {
+    // (EC-L10N-07). The home-screen widgets are drawn again in it, and at every process start (BRD D316, EC-WID-15).
+    // Off the main thread: both ask a system service.
+    private fun followLanguage(configuration: Configuration) {
         if (configuration.locales == channelLocales) return
         channelLocales = configuration.locales
-        thread { notificationDataSource.refreshChannelNames() }
+        thread {
+            notificationDataSource.refreshChannelNames()
+            homeWidgetRefresher.refreshAll()
+        }
     }
 }

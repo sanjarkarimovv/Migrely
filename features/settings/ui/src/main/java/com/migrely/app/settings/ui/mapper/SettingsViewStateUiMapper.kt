@@ -15,7 +15,8 @@ class SettingsViewStateUiMapper(
             theme = themeUiMapper.toUi(viewState.settings.theme),
             language = appLanguageUiMapper.toUi(viewState.settings.language),
             version = viewState.settings.version,
-            showShareAndRate = viewState.settings.showShareAndRate
+            showShareAndRate = viewState.settings.showShareAndRate,
+            showWidgetRow = viewState.settings.showWidgetRow
         )
     }
 }

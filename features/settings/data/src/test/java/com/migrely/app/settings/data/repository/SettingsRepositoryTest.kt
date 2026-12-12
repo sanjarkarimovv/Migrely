@@ -7,6 +7,7 @@ import com.migrely.app.datasource.exception.FileDataException
 import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.datasource.preferences.model.ThemeDataModel
+import com.migrely.app.datasource.widget.datasource.HomeWidgetPinDataSource
 import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
 import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
@@ -35,11 +36,13 @@ class SettingsRepositoryTest {
     private val appInfoDataSource: AppInfoDataSource = mock()
     private val attackDataSource: AttackDataSource = mock()
     private val appLanguageDataSource: AppLanguageDataSource = mock()
+    private val homeWidgetPinDataSource: HomeWidgetPinDataSource = mock()
     private val classUnderTest = SettingsRepository(
         preferencesDataSource,
         appInfoDataSource,
         attackDataSource,
         appLanguageDataSource,
+        homeWidgetPinDataSource,
         ThemeDomainMapper(),
         ThemeDataMapper(),
         AppLanguageDomainMapper(),
@@ -52,6 +55,7 @@ class SettingsRepositoryTest {
         given(preferencesDataSource.theme()).willReturn(ThemeDataModel.System)
         given(appInfoDataSource.versionName()).willReturn("1.2.0")
         given(appLanguageDataSource.appLanguage()).willReturn("es")
+        given(homeWidgetPinDataSource.isPinSupported()).willReturn(true)
 
         assertEquals(
             SettingsDomainModel(
@@ -59,7 +63,8 @@ class SettingsRepositoryTest {
                 theme = ThemeDomainModel.System,
                 language = AppLanguageDomainModel.Spanish,
                 version = "1.2.0",
-                attackInProgress = false
+                attackInProgress = false,
+                widgetPinSupported = true
             ),
             classUnderTest.settings()
         )
@@ -74,6 +79,22 @@ class SettingsRepositoryTest {
 
         given(attackDataSource.inProgress()).willThrow(DatabaseDataException())
         assertEquals(null, classUnderTest.settings().attackInProgress)
+    }
+
+    @Test
+    fun `When reading where the launcher cannot pin then the widget row is not offered`() {
+        given(preferencesDataSource.theme()).willReturn(ThemeDataModel.Dark)
+        given(appInfoDataSource.versionName()).willReturn("1.9.0")
+        given(homeWidgetPinDataSource.isPinSupported()).willReturn(false)
+
+        assertEquals(false, classUnderTest.settings().widgetPinSupported)
+    }
+
+    @Test
+    fun `When the widget is asked for then the launcher's dialog is requested`() {
+        classUnderTest.requestWidgetPin()
+
+        verify(homeWidgetPinDataSource).requestPin()
     }
 
     @Test

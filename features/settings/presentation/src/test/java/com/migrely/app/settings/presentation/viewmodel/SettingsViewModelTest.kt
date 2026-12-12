@@ -6,6 +6,7 @@ import com.migrely.app.settings.domain.model.SettingsDomainModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
 import com.migrely.app.settings.domain.model.ThemeDomainModel
 import com.migrely.app.settings.domain.usecase.GetSettingsUseCase
+import com.migrely.app.settings.domain.usecase.RequestWidgetPinUseCase
 import com.migrely.app.settings.domain.usecase.SetAppLanguageUseCase
 import com.migrely.app.settings.domain.usecase.SetPeriodTrackingUseCase
 import com.migrely.app.settings.domain.usecase.SetThemeUseCase
@@ -38,6 +39,7 @@ import org.mockito.Mock
 import org.mockito.junit.MockitoJUnitRunner
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 
 private val SETTINGS = SettingsDomainModel(
@@ -45,13 +47,15 @@ private val SETTINGS = SettingsDomainModel(
     ThemeDomainModel.Light,
     AppLanguageDomainModel.Spanish,
     "1.2.0",
-    false
+    false,
+    true
 )
 private val SHOWN = SettingsPresentationModel(
     false,
     ThemePresentationModel.Light,
     AppLanguagePresentationModel.Spanish,
     "1.2.0",
+    true,
     true
 )
 
@@ -66,6 +70,8 @@ class SettingsViewModelTest :
 
     @Mock private lateinit var setAppLanguageUseCase: SetAppLanguageUseCase
 
+    @Mock private lateinit var requestWidgetPinUseCase: RequestWidgetPinUseCase
+
     @Before
     fun setUp() {
         classUnderTest = SettingsViewModel(
@@ -73,6 +79,7 @@ class SettingsViewModelTest :
             setPeriodTrackingUseCase,
             setThemeUseCase,
             setAppLanguageUseCase,
+            requestWidgetPinUseCase,
             SettingsPresentationMapper(ThemePresentationMapper(), AppLanguagePresentationMapper()),
             ThemeDomainMapper(),
             AppLanguageDomainMapper(),
@@ -233,21 +240,24 @@ class SettingsViewModelTest :
     }
 
     @Test
-    fun `Given an attack in progress or unknown then share and rate are hidden`() = runTest {
-        listOf(true, null).forEach { attack ->
-            getSettingsUseCase.givenSuccessfulExecution(
-                SETTINGS.copy(attackInProgress = attack)
-            )
-            val state = async(start = UNDISPATCHED) { classUnderTest.viewState.first() }
+    fun `Given an attack in progress or unknown then share, rate and the widget row are hidden`() =
+        runTest {
+            listOf(true, null).forEach { attack ->
+                getSettingsUseCase.givenSuccessfulExecution(
+                    SETTINGS.copy(attackInProgress = attack)
+                )
+                val state = async(start = UNDISPATCHED) { classUnderTest.viewState.first() }
 
-            classUnderTest.onEnter()
+                classUnderTest.onEnter()
 
-            assertEquals(
-                SettingsViewState.Ready(SHOWN.copy(showShareAndRate = false)),
-                state.await()
-            )
+                assertEquals(
+                    SettingsViewState.Ready(
+                        SHOWN.copy(showShareAndRate = false, showWidgetRow = false)
+                    ),
+                    state.await()
+                )
+            }
         }
-    }
 
     @Test
     fun `When an attack starts, then ends, while Settings shows then the section follows`() =
@@ -259,10 +269,10 @@ class SettingsViewModelTest :
             getSettingsUseCase.givenSuccessfulExecution(SETTINGS)
             classUnderTest.onAttackChanged()
 
-            assertEquals(
-                listOf(false, true),
-                states.await().map { (it as SettingsViewState.Ready).settings.showShareAndRate }
-            )
+            val shown = states.await().map { (it as SettingsViewState.Ready).settings }
+            assertEquals(listOf(false, true), shown.map { it.showShareAndRate })
+            // The widget row leaves and comes back with them (EC-WID-21).
+            assertEquals(listOf(false, true), shown.map { it.showWidgetRow })
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -283,6 +293,34 @@ class SettingsViewModelTest :
         runCurrent()
         collector.cancel()
 
-        assertEquals(listOf(SettingsViewState.Ready(SHOWN.copy(showShareAndRate = false))), states)
+        assertEquals(
+            listOf(
+                SettingsViewState.Ready(SHOWN.copy(showShareAndRate = false, showWidgetRow = false))
+            ),
+            states
+        )
+    }
+
+    @Test
+    fun `Given the launcher cannot pin a widget then only the widget row is hidden`() = runTest {
+        getSettingsUseCase.givenSuccessfulExecution(SETTINGS.copy(widgetPinSupported = false))
+        val state = async(start = UNDISPATCHED) { classUnderTest.viewState.first() }
+
+        classUnderTest.onEnter()
+
+        assertEquals(SettingsViewState.Ready(SHOWN.copy(showWidgetRow = false)), state.await())
+    }
+
+    /** No message and nothing written (BRD D316 (7)); one opening per tap is the screen's guard (EC-SHR-05). */
+    @Test
+    fun `When the widget row is chosen then the launcher's dialog is asked for, once`() = runTest {
+        classUnderTest.onHomeScreenWidgetAction()
+
+        verify(useCaseExecutor).execute(
+            useCase = eq(requestWidgetPinUseCase),
+            onResult = any(),
+            onException = any()
+        )
+        verifyNoInteractions(setPeriodTrackingUseCase, setThemeUseCase, setAppLanguageUseCase)
     }
 }

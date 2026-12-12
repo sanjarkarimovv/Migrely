@@ -4,6 +4,7 @@ import com.migrely.app.architecture.domain.UseCaseExecutor
 import com.migrely.app.architecture.presentation.viewmodel.BaseViewModel
 import com.migrely.app.settings.domain.model.SettingsWriteResultDomainModel
 import com.migrely.app.settings.domain.usecase.GetSettingsUseCase
+import com.migrely.app.settings.domain.usecase.RequestWidgetPinUseCase
 import com.migrely.app.settings.domain.usecase.SetAppLanguageUseCase
 import com.migrely.app.settings.domain.usecase.SetPeriodTrackingUseCase
 import com.migrely.app.settings.domain.usecase.SetThemeUseCase
@@ -17,7 +18,7 @@ import com.migrely.app.settings.presentation.model.ThemePresentationModel
 import com.migrely.app.settings.presentation.navigation.SettingsPresentationNavigationEvent
 
 /**
- * Settings (BRD SET-F1, SET-F2, D70, D79, D93–D97, D185, D310), reached from home's header. The one thing kept is the number
+ * Settings (BRD SET-F1, SET-F2, D70, D79, D93–D97, D185, D310, D316), reached from home's header. The one thing kept is the number
  * of the latest read, so a read made before an attack started never shows "Share and rate" when it answers last.
  */
 @Suppress("TooManyFunctions", "LongParameterList")
@@ -26,6 +27,7 @@ class SettingsViewModel(
     private val setPeriodTrackingUseCase: SetPeriodTrackingUseCase,
     private val setThemeUseCase: SetThemeUseCase,
     private val setAppLanguageUseCase: SetAppLanguageUseCase,
+    private val requestWidgetPinUseCase: RequestWidgetPinUseCase,
     private val settingsPresentationMapper: SettingsPresentationMapper,
     private val themeDomainMapper: ThemeDomainMapper,
     private val appLanguageDomainMapper: AppLanguageDomainMapper,
@@ -42,13 +44,19 @@ class SettingsViewModel(
      */
     fun onResume() = load()
 
-    /** An attack started or ended while Settings shows: "Share and rate" follows (BRD EC-SHR-13). */
+    /**
+     * An attack started or ended while Settings shows: "Share and rate" and the widget row follow (BRD EC-SHR-13,
+     * EC-WID-21).
+     */
     fun onAttackChanged() = load()
 
     /** Nothing is written, rewarded or counted (BRD D185). */
     fun onShareAction() = notify(SettingsPresentationNotification.OpenShareSheet)
 
     fun onRateAction() = notify(SettingsPresentationNotification.OpenStorePage)
+
+    /** The launcher's own dialog; Migrely shows no message and stores nothing (BRD D316 (7), EC-WID-21). */
+    fun onHomeScreenWidgetAction() = requestWidgetPinUseCase()
 
     fun onBackAction() = emitNavigationEvent(SettingsPresentationNavigationEvent.OnBack)
 

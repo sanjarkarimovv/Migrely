@@ -31,7 +31,8 @@ class SettingsUiMappersTest {
                 theme = ThemeUiModel.Light,
                 language = AppLanguageUiModel.Portuguese,
                 version = "1.2.0",
-                showShareAndRate = false
+                showShareAndRate = false,
+                showWidgetRow = true
             ),
             mapper.toUi(
                 SettingsViewState.Ready(
@@ -40,7 +41,8 @@ class SettingsUiMappersTest {
                         ThemePresentationModel.Light,
                         AppLanguagePresentationModel.Portuguese,
                         "1.2.0",
-                        false
+                        false,
+                        true
                     )
                 )
             )

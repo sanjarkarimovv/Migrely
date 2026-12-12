@@ -5,6 +5,7 @@ import com.migrely.app.datasource.attack.datasource.AttackDataSource
 import com.migrely.app.datasource.exception.DataException
 import com.migrely.app.datasource.language.datasource.AppLanguageDataSource
 import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
+import com.migrely.app.datasource.widget.datasource.HomeWidgetPinDataSource
 import com.migrely.app.settings.data.mapper.AppLanguageDataMapper
 import com.migrely.app.settings.data.mapper.AppLanguageDomainMapper
 import com.migrely.app.settings.data.mapper.ThemeDataMapper
@@ -16,6 +17,7 @@ import com.migrely.app.settings.domain.model.ThemeDomainModel
 import com.migrely.app.settings.domain.repository.GetAttackInProgressRepository
 import com.migrely.app.settings.domain.repository.GetSettingsRepository
 import com.migrely.app.settings.domain.repository.GetThemeRepository
+import com.migrely.app.settings.domain.repository.RequestWidgetPinRepository
 import com.migrely.app.settings.domain.repository.SetAppLanguageRepository
 import com.migrely.app.settings.domain.repository.SetPeriodTrackingRepository
 import com.migrely.app.settings.domain.repository.SetThemeRepository
@@ -29,6 +31,7 @@ class SettingsRepository(
     private val appInfoDataSource: AppInfoDataSource,
     private val attackDataSource: AttackDataSource,
     private val appLanguageDataSource: AppLanguageDataSource,
+    private val homeWidgetPinDataSource: HomeWidgetPinDataSource,
     private val themeDomainMapper: ThemeDomainMapper,
     private val themeDataMapper: ThemeDataMapper,
     private val appLanguageDomainMapper: AppLanguageDomainMapper,
@@ -38,13 +41,15 @@ class SettingsRepository(
     SetThemeRepository,
     GetThemeRepository,
     GetAttackInProgressRepository,
-    SetAppLanguageRepository {
+    SetAppLanguageRepository,
+    RequestWidgetPinRepository {
     override fun settings() = SettingsDomainModel(
         periodTracking = preferencesDataSource.periodTracking(),
         theme = themeDomainMapper.toDomain(preferencesDataSource.theme()),
         language = appLanguageDomainMapper.toDomain(appLanguageDataSource.appLanguage()),
         version = appInfoDataSource.versionName(),
-        attackInProgress = attackInProgressNow()
+        attackInProgress = attackInProgressNow(),
+        widgetPinSupported = homeWidgetPinDataSource.isPinSupported()
     )
 
     /** Null when the diary cannot be read, which keeps "Share and rate" hidden (BRD EC-SHR-12). */
@@ -88,6 +93,8 @@ class SettingsRepository(
         attackDataSource.inProgressChanges().catch { exception ->
             if (exception is DataException) emit(false) else throw exception
         }
+
+    override fun requestWidgetPin() = homeWidgetPinDataSource.requestPin()
 
     private inline fun write(block: () -> Unit) = try {
         block()

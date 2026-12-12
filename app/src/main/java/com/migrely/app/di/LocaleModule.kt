@@ -8,6 +8,7 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.locale.PhoneLanguages
 import com.migrely.app.locale.SystemLocale
+import com.migrely.app.widget.HomeWidgetRefresher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -45,4 +46,11 @@ internal object LocaleModule {
         },
         systemConfiguration = { Resources.getSystem().configuration.locales[0] }
     )
+
+    /** The "Migraine started" widgets follow the app's language (BRD D316, design D4). */
+    @Provides
+    fun providesHomeWidgetRefresher(
+        @ApplicationContext context: Context,
+        formattingLocales: FormattingLocales
+    ) = HomeWidgetRefresher(context, formattingLocales)
 }

@@ -21,6 +21,7 @@ class SettingsPresentationMapperTest {
                     ThemePresentationModel.System,
                     AppLanguagePresentationModel.German,
                     "1.2.0",
+                    true,
                     true
                 ),
                 SettingsPresentationMapper(
@@ -32,7 +33,8 @@ class SettingsPresentationMapperTest {
                         ThemeDomainModel.System,
                         AppLanguageDomainModel.German,
                         "1.2.0",
-                        false
+                        false,
+                        true
                     )
                 )
             )
@@ -54,9 +56,39 @@ class SettingsPresentationMapperTest {
                         ThemeDomainModel.Dark,
                         AppLanguageDomainModel.MatchPhone,
                         "1.4.0",
-                        attack
+                        attack,
+                        true
                     )
                 ).showShareAndRate
+            )
+        }
+    }
+
+    /** As Share and rate, and only where the launcher can pin (BRD D316, EC-WID-21). */
+    @Test
+    fun `The widget row shows only when no attack is known and the launcher can pin`() {
+        listOf(
+            Triple(false, true, true),
+            Triple(false, false, false),
+            Triple(true, true, false),
+            Triple(null, true, false)
+        ).forEach { (attack, supported, shown) ->
+            assertEquals(
+                "attack in progress: $attack, pin supported: $supported",
+                shown,
+                SettingsPresentationMapper(
+                    ThemePresentationMapper(),
+                    AppLanguagePresentationMapper()
+                ).toPresentation(
+                    SettingsDomainModel(
+                        true,
+                        ThemeDomainModel.Dark,
+                        AppLanguageDomainModel.MatchPhone,
+                        "1.9.0",
+                        attack,
+                        supported
+                    )
+                ).showWidgetRow
             )
         }
     }

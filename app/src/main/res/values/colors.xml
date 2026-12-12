@@ -4,4 +4,20 @@
     <color name="window_background">#FF0F1115</color>
     <!-- Migrely violet, the icon's colour (BRD D116); also the circle behind the icon on the launch screen. -->
     <color name="brand_violet">#FF5B50D6</color>
+    <!--
+        The "Migraine started" widget (ux t104 W1): one dark-room look in every phone mode and app theme. RemoteViews
+        cannot read Compose colours, so these copy the design system's; WidgetColorsTest keeps them equal.
+    -->
+    <!-- MigrelyColors.AttackModeSurface -->
+    <color name="widget_surface">#FF12151A</color>
+    <!-- New: the dimmest slate with 3:1 against a black wallpaper. -->
+    <color name="widget_edge">#FF555C67</color>
+    <!-- The dark scheme's onSurface. -->
+    <color name="widget_label">#FFC8CCD2</color>
+    <!-- The dark scheme's primaryContainer. -->
+    <color name="widget_mark_disc">#FF2E3460</color>
+    <!-- The dark scheme's primary. -->
+    <color name="widget_mark">#FFA9B1E8</color>
+    <!-- The dark scheme's primary at 16%. -->
+    <color name="widget_pressed">#29A9B1E8</color>
 </resources>
