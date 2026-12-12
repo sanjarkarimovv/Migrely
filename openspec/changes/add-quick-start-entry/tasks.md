@@ -1,6 +1,6 @@
 # Tasks
 
-- BRD: D316, EC-WID-01 to EC-WID-22.
+- BRD: D316, EC-WID-01 to EC-WID-23.
 - Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`.
 - Evidence goes in `migrely-work/t104/` (walk in `walk/`; the folder name differs from the plan).
 - Part 1 (tasks 1–4) ships alone if part 2 (task 5) is not ready by the 1.9.0 cut.
@@ -106,7 +106,7 @@
   | No attack, app in background on Settings | Attack mode, "Migraine started" snackbar with Undo, 16→17 attacks, 1 open | 08 |
   | Attack in progress | No second attack (17/1); widget pixels identical before and during | 09, 10 |
   | Process death (`run-as kill -9`), during and with no attack | Existing attack shown / new attack started | 11, 12 |
-  | After `am force-stop` or Clear storage | Tap does nothing until Migrely's process starts again (Android cancels the PendingIntent; see RISK) | 14, 15 |
+  | After `am force-stop` or Clear storage | Tap does nothing until Migrely is opened once (Android cancels the PendingIntent; logcat `ActivityNotFoundException`); accepted, EC-WID-23, design D8 | 14, 15 |
   | First run after Clear storage, onboarding not done | Attack starts, no onboarding (D76) | 19 |
   | Quick double tap; two widgets in a row | One attack each time | 20, 21 |
   | Just ended | New attack, old one keeps its end; Undo removes only the new one | 23–25 |

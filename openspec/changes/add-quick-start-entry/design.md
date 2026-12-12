@@ -79,6 +79,13 @@ Values and files: `docs/ux/t104-widget.md` (W1–W9, §4).
 - presentation: `showWidgetRow` in the view state (pin supported and no attack known in progress, the same attack
   state Share and Rate use), and one event. The row is a `LinkRow` with title and summary (W10, W11). The row reuses Share and Rate's one-opening-per-tap
   guard (D185).
+- As built (accepted by product, 2026-12-12): pin support is a field of `SettingsDomainModel`, read with the other
+  settings, and the repository has one request function, so there is no `GetWidgetPinSupportedUseCase`. The behaviour
+  in the spec is unchanged.
+- Walk notes, no spec change: a second tap about 0.35 s after the first lands on the launcher's opening sheet and closes
+  it, while Migrely sends one request (the launcher owns its sheet; the spec promises one request per tap, EC-WID-21).
+  The preview PNGs were cut at density 420 into `drawable-*nodpi`; they matter only on API 26–30, and their size in
+  the picker belongs to the not-yet-run API 26 check, a batch item (handbook 1a).
 - No success callback `PendingIntent`: Migrely shows no message, so it needs none.
 
 ### D7. Rejected
@@ -88,6 +95,24 @@ Values and files: `docs/ux/t104-widget.md` (W1–W9, §4).
 - **A broadcast hop (widget, then receiver, then the database).** It starts an attack without opening the app: no Undo
   on screen, and a silent write. The shortcut path is tested and shows Undo.
 - **Following the phone's dark mode.** Two looks to test. A bright widget in a dark room is the very thing we avoid.
+
+### D8. A stopped app: accepted limit, no workaround (D316 (12), EC-WID-23)
+- Measured 2026-12-12, API 36, Pixel launcher (`migrely-work/t104/walk/14`, `15`): after `am force-stop` or Clear
+  storage Android cancels every PendingIntent the app owns. A tap on the placed widget logs `ActivityNotFoundException`
+  and does nothing, until the app is opened once. Opening it refreshes the widget (D4) and taps work again (walk 13).
+- No fallback exists. A force-stopped app runs no code and gets no broadcast, so `onUpdate`, `onReceive` and
+  `LOCALE_CHANGED` cannot repair the widget. The tap action is a launcher-held PendingIntent, so a second path (an
+  activity alias, a broadcast hop, a different intent) would need the same cancelled PendingIntent. A broadcast hop is
+  already rejected (D7).
+- The recovery is the refresh at every process start (D4), which the spec now requires. Nothing else is added.
+- User risk: in pain, one tap does nothing. It only follows a deliberate Force stop or Clear storage (or a cleaner
+  tool); a normal process kill is not this case (walk 11, 12: `kill -9`, the tap works). Nothing is lost: no attack
+  was written, and the app's own one-tap start is a launch away. A message cannot be shown, as no code runs; a line
+  on the widget or in Settings would add words for every user to cover a rare case. So: no copy, no UI, nothing that
+  delays 1.9.0.
+- Marketing copy must not say the widget "always works" (D316 (11)); `support-agent` answers with "open Migrely once".
+- Not checked, so not promised: a reboot, an OEM "clear all" in Recents, and Android 11+ hibernation of unused apps
+  (all may leave the app stopped). If any is seen on a real phone, it comes back as a 1.9.x question.
 
 ## Risks
 

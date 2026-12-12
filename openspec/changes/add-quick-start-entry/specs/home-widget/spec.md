@@ -28,7 +28,8 @@ shortcut's intent with the flags the launcher gives a static shortcut, so the ta
 - **THEN** that migraine's end moves to the new start, as with the in-app button (EC-WID-03, EC-ATK-05)
 
 #### Scenario: Before onboarding is done
-- **WHEN** onboarding was never finished, or storage was cleared, or all data deleted, and the user taps the widget
+- **WHEN** onboarding was never finished, or all data was deleted, or storage was cleared and Migrely has been opened
+  since, and the user taps the widget
 - **THEN** the attack starts with no onboarding first (EC-WID-04)
 
 #### Scenario: The app open on another screen
@@ -37,7 +38,7 @@ shortcut's intent with the flags the launcher gives a static shortcut, so the ta
 - **THEN** home opens in attack mode with the attack started, as with the launcher shortcut (EC-WID-05)
 
 #### Scenario: The process is gone
-- **WHEN** Migrely's process was killed, or the phone restarted, and the user taps the widget
+- **WHEN** Migrely's process was killed (low memory, `kill -9`), or the phone restarted, and the user taps the widget
 - **THEN** Migrely starts from nothing and the attack starts (EC-WID-06)
 
 #### Scenario: A double tap, or two widgets
@@ -51,6 +52,24 @@ shortcut's intent with the flags the launcher gives a static shortcut, so the ta
 #### Scenario: Clock moved back or a new zone
 - **WHEN** the phone's clock was moved back, or the phone is in a new zone, and the user taps the widget
 - **THEN** the start is the phone's current time in its current zone, as with the in-app button (EC-WID-19)
+
+### Requirement: The widget after the user stopped the app
+Android cancels the widget's tap action when the user force-stops Migrely or clears its storage, and a tap SHALL then
+do nothing until Migrely is opened once. Migrely SHALL send the tap action again at every process start, so one opening
+restores it. The widget, Settings and the app SHALL add no text or screen about this (BRD D316 (12)).
+
+#### Scenario: Force stop, then a tap
+- **WHEN** the user force-stops Migrely and taps the widget before opening the app
+- **THEN** nothing happens and nothing is lost, and Migrely shows no message (EC-WID-23)
+
+#### Scenario: Clear storage, then a tap
+- **WHEN** the user clears Migrely's storage and taps the widget before opening the app
+- **THEN** nothing happens, and the widget stays on the home screen (EC-WID-23)
+
+#### Scenario: Opened once
+- **WHEN** Migrely is opened once after a force stop or Clear storage, and the user taps the widget
+- **THEN** the attack starts as in EC-WID-01, and with onboarding unfinished it starts with no onboarding first
+  (EC-WID-23, EC-WID-04)
 
 ### Requirement: The widget shows no health data
 The widget SHALL show only the shortcut's storm-cloud mark and "Migraine started". It SHALL never show whether an attack is in progress,

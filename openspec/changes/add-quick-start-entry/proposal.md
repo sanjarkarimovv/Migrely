@@ -37,6 +37,8 @@ or a video.
 - Lock-screen or keyguard widgets, Wear OS, and a Glance or Compose widget dependency.
 - Any change to how an attack starts, Undo, onboarding (D76) or the launcher shortcut.
 - Keeping an unsaved form when the widget is tapped. That is existing shortcut behaviour (D316 (10)).
+- A workaround or message for a stopped app: after Force stop or Clear storage Android cancels the widget's tap until
+  Migrely is opened once. No code runs in a stopped app, so there is none (D316 (12), design D8).
 - Prompting people to add the widget anywhere other than the Settings row: no card, banner or onboarding step.
 - Store listing, site and video copy. Those come after 1.9.0 is live (D316 (11)).
 
@@ -59,7 +61,7 @@ or a video.
 - **Permissions:** the merged manifest's `uses-permission` list is unchanged (`:app:checkReleasePermissions`).
 - **Release:** 1.9.0 (cut ~2026-12-18). Part 2 can be cut without holding part 1. Anything not merged and walked by
   the cut moves to the next week.
-- **BRD:** D316, EC-WID-01 to EC-WID-22, §13 row 76, §6.2.
+- **BRD:** D316, EC-WID-01 to EC-WID-23, §13 row 76, §6.2.
 - **Reviewers:**
   - `ux-designer`: the widget look and sizes, and the row copy and place.
   - `medical-reviewer`: not needed. No health sentence is added; the label reuses a reviewed string. If ux changes any
