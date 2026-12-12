@@ -1,23 +1,23 @@
 {
   "/": {
-    "lastmod": "2026-12-01",
-    "sha256": "a43b9feef1147a93ab8ee0a99cf45d8566b562cd5cf2adf2cb787bda398ab289"
+    "lastmod": "2026-12-12",
+    "sha256": "54bf9a0bbaa3999af1cad2980a91b57a8cbc93e4eb1ad9cce90b54b49ff0396a"
   },
   "/about/": {
     "lastmod": "2026-11-30",
     "sha256": "2feb231bf358e223ff33be8f269c202ef9306fe68b6aecc94ecbd15a6d6e2c40"
   },
   "/android-t2/": {
-    "lastmod": "2026-11-27",
-    "sha256": "6d873cdffb812b20205a5f8f0587a4ce641ec81a9630dca71664065eec81a7cb"
+    "lastmod": "2026-12-11",
+    "sha256": "10c5e30b735c9dfdb9130abb8517326fcbc5d5a1576af049e233b2fd9b2a0311"
   },
   "/android/": {
-    "lastmod": "2026-11-27",
-    "sha256": "6b536f49cce243c21c7b130306fec238ce96dbfdf9f540eeff8391cac4c14f31"
+    "lastmod": "2026-12-11",
+    "sha256": "ef7c81f0ecc2fc82df9e36fe406665785bc9d1f08ec4c63732c6655dc41b86fa"
   },
   "/compare/": {
-    "lastmod": "2026-12-05",
-    "sha256": "79fc251e77624e5a6f7ba4134ea57da0642424a28c8014c02ce689a464f24e0d"
+    "lastmod": "2026-12-12",
+    "sha256": "16bb78a22e3cba59f1327b4184e78a67d19cc2638ecaeab60e4e6b3e28887813"
   },
   "/delete-data/": {
     "lastmod": "2026-11-30",
@@ -40,16 +40,16 @@
     "sha256": "34f0e85a7e2f1b218d3fe23c609e853ce6f8b92e4dc77896c80c12db1c1327cb"
   },
   "/privacy-check/": {
-    "lastmod": "2026-11-30",
-    "sha256": "5314c83079d32b386b1f76dbeafbce89f4d490a1757cb385bd74c0729193e479"
+    "lastmod": "2026-12-12",
+    "sha256": "f7f3d232740663fd4e3c0f86ee4e468fdc840f16d785724cf26358ab87591706"
   },
   "/privacy/": {
-    "lastmod": "2026-11-30",
-    "sha256": "c29dfb5be3b10bd3c880b02d8dc92490f03a0859bc39b6afc8d9ab63b5418684"
+    "lastmod": "2026-12-11",
+    "sha256": "b56cf413f3249f6a00f6b66d86328bfcd6ecbe89939e2835e0fd693db822c06c"
   },
   "/support/": {
-    "lastmod": "2026-11-30",
-    "sha256": "9a0656dc0016ac34c077445b9ed619937dd0d4bb749b9faca334f989b9ae0bbb"
+    "lastmod": "2026-12-12",
+    "sha256": "fd77d45d0eee394968b215651e501d84ea2894b2b709c4669b5733a22067a229"
   },
   "/va-migraine-log/": {
     "lastmod": "2026-12-01",
