@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The "Migraine started" widget (ux t104 W2); WidgetRoom in widget/LabelSizePicker.kt measures with the same. -->
+    <dimen name="widget_padding_horizontal">10dp</dimen>
+    <dimen name="widget_padding_vertical">8dp</dimen>
+    <dimen name="widget_mark">32dp</dimen>
+    <dimen name="widget_gap">8dp</dimen>
+    <dimen name="widget_corner_radius">16dp</dimen>
+    <dimen name="widget_edge">1dp</dimen>
+</resources>

@@ -13,6 +13,8 @@
     <string name="settings_reminders_summary">Un rappel quotidien et une question sur l’effet d’un médicament</string>
     <string name="settings_your_data">Vos données</string>
     <string name="settings_your_data_summary">Sauvegarder, exporter pour Excel et importer</string>
+    <string name="settings_widget">Widget pour l’écran d’accueil</string>
+    <string name="settings_widget_summary">Ajouter « Début de la migraine » à l’écran d’accueil</string>
     <string name="settings_track_periods">Suivre les règles</string>
     <string name="settings_track_periods_summary">Marquez les jours de règles sur l’Accueil et dans l’Historique. Les marques que vous avez enregistrées restent dans tous les cas.</string>
     <string name="settings_theme">Thème</string>

@@ -12,6 +12,8 @@
     <string name="settings_reminders_summary">Tägliche Nachfrage und die Frage, ob ein Medikament geholfen hat</string>
     <string name="settings_your_data">Deine Daten</string>
     <string name="settings_your_data_summary">Sichern, für Excel exportieren und importieren</string>
+    <string name="settings_widget">Widget für den Startbildschirm</string>
+    <string name="settings_widget_summary">„Migräne beginnt“ zum Startbildschirm hinzufügen</string>
     <string name="settings_track_periods">Periode erfassen</string>
     <string name="settings_track_periods_summary">Periodentage auf der Startseite und im Verlauf markieren. Gespeicherte Markierungen bleiben in jedem Fall.</string>
     <string name="settings_theme">Design</string>

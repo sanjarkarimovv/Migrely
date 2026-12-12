@@ -9,6 +9,7 @@ import com.migrely.app.settings.domain.model.ThemeDomainModel
 import com.migrely.app.settings.domain.repository.GetAttackInProgressRepository
 import com.migrely.app.settings.domain.repository.GetSettingsRepository
 import com.migrely.app.settings.domain.repository.GetThemeRepository
+import com.migrely.app.settings.domain.repository.RequestWidgetPinRepository
 import com.migrely.app.settings.domain.repository.SetPeriodTrackingRepository
 import com.migrely.app.settings.domain.repository.SetThemeRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.given
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsUseCasesTest {
@@ -33,7 +35,8 @@ class SettingsUseCasesTest {
             theme = ThemeDomainModel.Light,
             language = AppLanguageDomainModel.Spanish,
             version = "1.2.0",
-            attackInProgress = false
+            attackInProgress = false,
+            widgetPinSupported = true
         )
         given(get.settings()).willReturn(settings)
         given(set.setPeriodTracking(true)).willReturn(SettingsWriteResultDomainModel.Failed)
@@ -94,4 +97,13 @@ class SettingsUseCasesTest {
                 appearances
             )
         }
+
+    @Test
+    fun `When the widget row is tapped then the launcher's dialog is asked for`() {
+        val request: RequestWidgetPinRepository = mock()
+
+        RequestWidgetPinUseCase(request, CoroutineContextProvider.Default).executeInBackground(Unit)
+
+        verify(request).requestWidgetPin()
+    }
 }

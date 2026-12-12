@@ -13,6 +13,8 @@
     <string name="settings_reminders_summary">Kunlik eslatma va dori yordam berganini söraş</string>
     <string name="settings_your_data">Ma’lumotlar</string>
     <string name="settings_your_data_summary">Zaxira nusxa, Excel uçun eksport va import</string>
+    <string name="settings_widget">Boş ekran vidjeti</string>
+    <string name="settings_widget_summary">«Migren boşlandi» tugmasini boş ekranga qöşiş</string>
     <string name="settings_track_periods">Hayzni ham yozib boriş</string>
     <string name="settings_track_periods_summary">Hayz kunlarini boş ekranda va Tarixda belgilaş. Saqlangan belgilar har qanday holatda qoladi.</string>
     <string name="settings_theme">Mavzu</string>

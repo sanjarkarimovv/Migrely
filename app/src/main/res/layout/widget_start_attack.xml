@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The "Migraine started" widget (BRD D316, ux t104 W2, W6). The root is the system's widget background, so on Android 12
+    and newer the app opens from the widget's own shape. The mark and the label are one centred group that TalkBack skips;
+    the Button on top fills the widget, carries the tap and is the one node: "Migraine started, Button". The provider
+    sets the label's size, or hides it, and both texts in the app's language. As the picker's preview on Android 12 and
+    newer, the label shows at 16 sp in the phone's language (W8).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_start_attack_background">
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/widget_padding_horizontal"
+        android:paddingTop="@dimen/widget_padding_vertical"
+        android:paddingEnd="@dimen/widget_padding_horizontal"
+        android:paddingBottom="@dimen/widget_padding_vertical">
+
+        <ImageView
+            android:layout_width="@dimen/widget_mark"
+            android:layout_height="@dimen/widget_mark"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_start_attack" />
+
+        <TextView
+            android:id="@+id/widget_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/widget_gap"
+            android:breakStrategy="simple"
+            android:fontFamily="sans-serif-medium"
+            android:hyphenationFrequency="none"
+            android:maxLines="2"
+            android:text="@string/shortcut_start_attack"
+            android:textAlignment="viewStart"
+            android:textColor="@color/widget_label"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/widget_button"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_start_attack_ripple"
+        android:contentDescription="@string/shortcut_start_attack"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:stateListAnimator="@null" />
+</FrameLayout>

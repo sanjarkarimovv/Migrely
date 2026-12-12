@@ -15,6 +15,7 @@ import com.migrely.app.datasource.preferences.datasource.PreferencesDataSource
 import com.migrely.app.locale.AppLanguageMigration
 import com.migrely.app.locale.FormattingLocales
 import com.migrely.app.locale.PickedLanguageApplier
+import com.migrely.app.widget.HomeWidgetRefresher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,6 +37,7 @@ internal object AppLanguageModule {
         preferencesDataSource: PreferencesDataSource,
         formattingLocales: FormattingLocales,
         notificationDataSource: NotificationDataSource,
+        homeWidgetRefresher: HomeWidgetRefresher,
         currentActivityHolder: CurrentActivityHolder
     ): AppLanguageDataSource = systemAppLanguage(context) ?: StoredAppLanguageDataSource(
         preferencesDataSource,
@@ -43,6 +45,7 @@ internal object AppLanguageModule {
             context = context,
             formattingLocales = formattingLocales,
             notificationDataSource = notificationDataSource,
+            refreshWidgets = homeWidgetRefresher::refreshAll,
             resumedActivity = currentActivityHolder::resumed
         )::apply
     )

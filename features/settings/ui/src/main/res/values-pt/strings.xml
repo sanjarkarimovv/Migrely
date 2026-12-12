@@ -13,6 +13,8 @@
     <string name="settings_reminders_summary">Um lembrete diário e a pergunta se um medicamento ajudou</string>
     <string name="settings_your_data">Seus dados</string>
     <string name="settings_your_data_summary">Backup, exportar para Excel e importar</string>
+    <string name="settings_widget">Widget da tela inicial</string>
+    <string name="settings_widget_summary">Adicionar “A enxaqueca começou” à tela inicial</string>
     <string name="settings_track_periods">Registrar a menstruação</string>
     <string name="settings_track_periods_summary">Marque os dias de menstruação no Início e no Histórico. As marcações que você salvou continuam de qualquer forma.</string>
     <string name="settings_theme">Tema</string>

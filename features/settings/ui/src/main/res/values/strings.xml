@@ -13,6 +13,9 @@
     <string name="settings_reminders_summary">A daily check-in, and asking if a medication helped</string>
     <string name="settings_your_data">Your data</string>
     <string name="settings_your_data_summary">Back up, export for Excel, and import</string>
+    <!-- Adds the "Migraine started" home-screen widget through the launcher's own dialog (BRD D316, ux t104 W11). -->
+    <string name="settings_widget">Home screen widget</string>
+    <string name="settings_widget_summary">Add “Migraine started” to your home screen</string>
     <string name="settings_track_periods">Track periods</string>
     <string name="settings_track_periods_summary">Mark period days on home and in History. Marks you saved stay either way.</string>
 
