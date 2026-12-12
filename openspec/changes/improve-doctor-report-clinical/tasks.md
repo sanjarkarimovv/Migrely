@@ -2,7 +2,7 @@
 
 - BRD: D315, EC-REP-26 to EC-REP-38.
 - Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`.
-- Evidence goes in `migrely-work/pdf-clinical-t103/`.
+- Evidence goes in `migrely-work/t103/` (the brief's folder; this line first named `pdf-clinical-t103/`).
 - UX: `docs/ux/t103-month-table.md` (M1 weights, M2 partial-month range, M3 "Nothing logged", §4 tests).
 - Strings: medical PASS 2026-12-12 (med-wave1b), all 6 languages.
 
@@ -70,18 +70,28 @@
 
 ## 4. Layout checks (instrumented)
 
-- [ ] 4.1 Real ICU on API 36: the en-GB, de and uz cells of the scenarios in "A month in part names its dates" equal
+- [x] 4.1 Real ICU on API 36: the en-GB, de and uz cells of the scenarios in "A month in part names its dates" equal
   `DateIntervalFormat` output for those dates after `letters` and the no-break step (no hard-coded spacing). Record
   what API 26 gives. Verify: the test is green on emulator-5570, and the API 26 strings are saved in the evidence
   folder.
-- [ ] 4.2 Extend `ReportLanguagesFittingTest` with every month-table cell, ranges included, in 6 languages on A4 and
+  Done: `app/src/androidTest/.../ReportMonthPartIcuTest` 2/2 green on emulator-5570 API 36, run with `am instrument`
+  on the installed APKs (not `:app:connectedDebugAndroidTest`, which uninstalls the app). API 36 strings for 7
+  locales, with code points: `migrely-work/t103/icu-api36.txt`. API 36 en-GB writes "12–30 September 2026" with no
+  space around the dash, unlike ICU4J 78's thin spaces; the test compares with the device's interval, so it holds.
+- [x] 4.2 Extend `ReportLanguagesFittingTest` with every month-table cell, ranges included, in 6 languages on A4 and
   Letter. Each cell is one line, and no line ends inside a word. Record the header line count; ux expects 1.
   - Negative control: a build without the no-break step breaks the uz range.
-- [ ] 4.3 Extend `ReportPdfGlyphsTest` with one range cell per language, so U+00A0 and U+2011 are checked.
-- [ ] 4.4 Extend `ReportDocumentDataSourceImplTest` with 24 months, 900 attacks and notes: 50 pages or fewer, and the
+- [x] 4.3 Extend `ReportPdfGlyphsTest` with one range cell per language, so U+00A0 and U+2011 are checked.
+- [x] 4.4 Extend `ReportDocumentDataSourceImplTest` with 24 months, 900 attacks and notes: 50 pages or fewer, and the
   month table whole.
   Verify for 4.2–4.4: `ANDROID_SERIAL=emulator-5570 ./gradlew :datasource:implementation:connectedDebugAndroidTest`
   green for those classes.
+  Done: `:datasource:implementation:connectedDebugAndroidTest` 155/155 green on API 36. Header line counts: 1 for
+  every header, 6 languages, A4 and Letter (`migrely-work/t103/fitting-api36.txt`). Negative control is in the test
+  itself: the Uzbek range ICU gives breaks in a narrow column, the no-break one stays one line. 4.3 is the Robolectric
+  `ReportPdfGlyphsTest` (4/4): one range cell per language through the app's formatter, U+00A0 and U+2011 found.
+  4.4: 24 months, 900 migraines with notes: at most 50 pages, the month table keeps its 25 rows (by identity after
+  `fittedBlocks`), migraines and notes shortened with their two notes.
 
 ## 5. Verify
 
