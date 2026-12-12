@@ -79,6 +79,9 @@ class ResourceReportStrings(private val resources: Resources, override val local
         ReportText.FifteenDays -> ReportR.string.pdf_fifteen_days
         ReportText.Yes -> ReportR.string.pdf_yes
         ReportText.No -> ReportR.string.pdf_no
+        ReportText.HeadingMonths -> ReportR.string.pdf_heading_months
+        ReportText.ColumnMonth -> ReportR.string.pdf_col_month
+        ReportText.ColumnDaysInReport -> ReportR.string.pdf_col_days_in_report
         ReportText.HeadingCalendar -> ReportR.string.pdf_heading_calendar
         ReportText.LegendNothing -> ReportR.string.pdf_legend_nothing
         ReportText.LegendPainFree -> ReportR.string.pdf_legend_pain_free

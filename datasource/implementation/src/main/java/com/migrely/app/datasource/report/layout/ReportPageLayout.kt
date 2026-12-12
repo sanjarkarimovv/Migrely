@@ -118,12 +118,12 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
             current = mutableListOf()
             y = MARGIN
         }
-        items.forEach { item ->
+        items.forEachIndexed { index, item ->
             when (item) {
                 Item.Break -> newPage()
                 is Item.Draw -> {
-                    val needed =
-                        item.piece.height + if (item.piece.keepWithNext) HEADING_KEEP else 0f
+                    val needed = item.piece.height +
+                        if (item.piece.keepWithNext) keptBelow(items.getOrNull(index + 1)) else 0f
                     if (y + needed > bottom && current.isNotEmpty()) {
                         newPage()
                         item.header?.let {
@@ -139,6 +139,13 @@ internal class ReportPageLayout(private val document: ReportDocumentDataModel) {
         if (current.isNotEmpty() || pages.isEmpty()) pages += current
         return pages
     }
+
+    /**
+     * The room a heading keeps below it: [HEADING_KEEP], or all of what follows when that is taller, as a calendar's
+     * row of months, so a heading never stays alone at a page's foot (walk T103).
+     */
+    private fun keptBelow(next: Item?): Float =
+        maxOf(HEADING_KEEP, (next as? Item.Draw)?.piece?.height ?: 0f)
 
     private fun items(blocks: List<ReportBlockDataModel>): List<Item> = blocks.flatMap { block ->
         when (block) {

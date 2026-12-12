@@ -73,6 +73,9 @@
     <string name="pdf_fifteen_days">Un mes con 15 o más días con migraña</string>
     <string name="pdf_yes">Sí</string>
     <string name="pdf_no">No</string>
+    <string name="pdf_heading_months">Mes a mes</string>
+    <string name="pdf_col_month">Mes</string>
+    <string name="pdf_col_days_in_report">Días en este informe</string>
     <string name="pdf_heading_calendar">Calendario</string>
     <string name="pdf_legend_nothing">Nada anotado</string>
     <string name="pdf_legend_pain_free">Sin dolor</string>

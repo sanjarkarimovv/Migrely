@@ -1,15 +1,19 @@
 package com.migrely.app.datasource.report.datasource
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.migrely.app.datasource.report.layout.ReportPageLayout
+import com.migrely.app.datasource.report.layout.fittedBlocks
 import com.migrely.app.datasource.report.model.ReportBlockDataModel
 import com.migrely.app.datasource.report.model.ReportColumnDataModel
 import com.migrely.app.datasource.report.model.ReportDayLevelDataModel
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportFactDataModel
+import com.migrely.app.datasource.report.model.ReportFollowedTableDataModel
 import com.migrely.app.datasource.report.model.ReportHeatMonthDataModel
 import com.migrely.app.datasource.report.model.ReportLegendDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
@@ -192,5 +196,157 @@ class ReportDocumentDataSourceImplTest {
 
         assertFalse(file.exists())
         assertFalse(file.parentFile!!.exists())
+    }
+
+    /**
+     * The heaviest report (D315 (8), EC-REP-31): 24 months, 900 migraines each with a note. It stays within 50 pages;
+     * the month table keeps all 25 rows, and only the migraines and their notes are shortened, each saying so.
+     */
+    @Test
+    fun givenTwentyFourHeavyMonthsWithNotes_whenWritten_thenAtMost50Pages_andTheMonthTableWhole() {
+        val monthTable = ReportBlockDataModel.Table(
+            columns = listOf(
+                ReportColumnDataModel("Month", 1.2f),
+                ReportColumnDataModel("Days in this report", 1f),
+                ReportColumnDataModel("Migraine days", 1f),
+                ReportColumnDataModel("Days with attack medication", 1.4f)
+            ),
+            rows = List(25) {
+                listOf("12\u00A0–\u00A030 September 2026", "19", "Nothing logged", "31")
+            }
+        )
+        val migraines = ReportBlockDataModel.Table(
+            columns = List(8) { ReportColumnDataModel("Column $it", 1f) },
+            rows = List(900) {
+                listOf(
+                    "1 Oct 2026, 09:00",
+                    "2 h 5 min",
+                    "7 · Severe",
+                    "Bed rest",
+                    "Left side",
+                    "Nausea, Aura",
+                    "Stress",
+                    "Ibuprofen 400 mg"
+                )
+            },
+            shortenedNote = "Showing the latest %1\$d of %2\$d migraines."
+        )
+        val notes = ReportBlockDataModel.Table(
+            columns = listOf(ReportColumnDataModel("Date", 1f), ReportColumnDataModel("Note", 5f)),
+            rows = List(900) {
+                listOf(
+                    "1 Oct 2026",
+                    "Slept badly, stress at work, skipped lunch. ".repeat(3) + it
+                )
+            },
+            follows = ReportFollowedTableDataModel(
+                migraines,
+                List(900) {
+                    it
+                },
+                "Notes from the latest %1\$d migraines."
+            )
+        )
+        val heavy = document(rows = 0).copy(
+            blocks = listOf(
+                ReportBlockDataModel.Title("Migraine diary report"),
+                ReportBlockDataModel.Facts(
+                    List(7) {
+                        ReportFactDataModel("Fact $it", "5.9 (18 days in all)")
+                    }
+                ),
+                ReportBlockDataModel.Heading("Month by month"),
+                monthTable,
+                ReportBlockDataModel.Heading("Calendar"),
+                ReportBlockDataModel.HeatMap(
+                    WEEKDAYS,
+                    List(25) {
+                        ReportHeatMonthDataModel(
+                            "Month $it",
+                            it % 7,
+                            List(30) {
+                                ReportDayLevelDataModel.Severe
+                            }
+                        )
+                    },
+                    emptyList()
+                ),
+                ReportBlockDataModel.PageBreak,
+                ReportBlockDataModel.Heading("Migraines"),
+                migraines,
+                ReportBlockDataModel.Heading("Notes"),
+                notes
+            )
+        )
+
+        val layout = ReportPageLayout(heavy)
+        val fitted = fittedBlocks(heavy.blocks, heavy.maxPages, layout::pageCount)
+        classUnderTest.write(heavy)
+
+        assertTrue(pagesOf(written.single()) <= 50)
+        assertTrue(fitted.any { it === monthTable })
+        assertEquals(25, (fitted[3] as ReportBlockDataModel.Table).rows.size)
+        val tables = fitted.filterIsInstance<ReportBlockDataModel.Table>()
+        assertTrue(tables[1].rows.size < 900)
+        assertTrue(tables[2].rows.size < 900)
+        assertTrue(
+            fitted.filterIsInstance<ReportBlockDataModel.Paragraph>().map { it.text }.toString(),
+            fitted.filterIsInstance<ReportBlockDataModel.Paragraph>().size == 2
+        )
+    }
+
+    /**
+     * A heading never stays alone at a page's foot (walk T103, ux §5): with a 13-row month table above it, "Calendar"
+     * goes over with its first row of months, so page 1 is the same as when a page break comes before it.
+     */
+    @Test
+    fun givenRoomForAHeadingButNotItsCalendarRow_whenWritten_thenTheHeadingGoesOverWithIt() {
+        val table = { rows: Int ->
+            ReportBlockDataModel.Table(
+                columns = listOf(
+                    ReportColumnDataModel("Month", 1f),
+                    ReportColumnDataModel("Days", 1f)
+                ),
+                rows = List(rows) { listOf("October 2026", "31") }
+            )
+        }
+        val layout = ReportPageLayout(document(rows = 0))
+        val rows = (1..200).last {
+            layout.pageCount(listOf(table(it), ReportBlockDataModel.Heading("Calendar"))) ==
+                1
+        }
+        val heatMap = ReportBlockDataModel.HeatMap(
+            WEEKDAYS,
+            List(3) {
+                ReportHeatMonthDataModel("Month $it", 0, List(31) { ReportDayLevelDataModel.Mild })
+            },
+            emptyList()
+        )
+        val together = listOf(table(rows), ReportBlockDataModel.Heading("Calendar"), heatMap)
+        val broken =
+            listOf(
+                table(rows),
+                ReportBlockDataModel.PageBreak,
+                ReportBlockDataModel.Heading("Calendar"),
+                heatMap
+            )
+
+        classUnderTest.write(document(rows = 0).copy(blocks = together))
+        classUnderTest.write(document(rows = 0).copy(blocks = broken))
+
+        val (first, second) = written.map { firstPageOf(it) }
+        assertEquals(2, written.map(::pagesOf).distinct().single())
+        assertTrue("the heading stayed on page 1", first.sameAs(second))
+    }
+
+    private fun firstPageOf(file: File): Bitmap = PdfRenderer(
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    ).use { pdf ->
+        pdf.openPage(0).use { page ->
+            Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).also {
+                it.eraseColor(android.graphics.Color.WHITE)
+                page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            }
+        }
     }
 }

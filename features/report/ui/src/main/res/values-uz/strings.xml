@@ -69,6 +69,9 @@
     <string name="pdf_fifteen_days">Migrenli kunlar 15 va undan köp bölgan oy</string>
     <string name="pdf_yes">Ha</string>
     <string name="pdf_no">Yöq</string>
+    <string name="pdf_heading_months">Oyma-oy</string>
+    <string name="pdf_col_month">Oy</string>
+    <string name="pdf_col_days_in_report">Hisobotdagi kunlar</string>
     <string name="pdf_heading_calendar">Taqvim</string>
     <string name="pdf_legend_nothing">Heç narsa yozilmagan</string>
     <string name="pdf_legend_pain_free">Oğriqsiz</string>

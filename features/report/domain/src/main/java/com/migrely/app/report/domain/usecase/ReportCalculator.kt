@@ -9,7 +9,9 @@ import com.migrely.app.report.domain.model.ReportIntakeDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationCategoryDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
+import com.migrely.app.report.domain.model.ReportMonthCountsDomainModel
 import com.migrely.app.report.domain.model.ReportMonthDomainModel
+import com.migrely.app.report.domain.model.ReportMonthRowDomainModel
 import com.migrely.app.report.domain.model.ReportNoteDomainModel
 import com.migrely.app.report.domain.model.ReportPainLevelDomainModel
 import com.migrely.app.report.domain.model.ReportRecordsDomainModel
@@ -48,9 +50,8 @@ class ReportCalculator(private val dates: ReportDatesDomainModel, private val no
     fun summary(records: ReportRecordsDomainModel): ReportSummaryDomainModel {
         val attacks = attacks(records)
         val started = attacks.filter { it.start.atZone(it.zone).toLocalDate() in period }
-        val migraineDates = attacks.flatMap(::touched).filter(period::contains).toSet()
-        val acute = intakes(records).filter { it.kind == ReportMedicationKindDomainModel.Acute }
-        val medicationDates = acute.map(::dateOf).toSet()
+        val migraineDates = migraineDates(records)
+        val medicationDates = medicationDates(records)
         // Overuse by home's rule (D45): 30-day spans back from the period's last day, each counted whole from every
         // record, so a span reaching before the period counts as home's card would (review C1).
         val allAcute = records.intakes.filter { it.kind == ReportMedicationKindDomainModel.Acute }
@@ -73,6 +74,38 @@ class ReportCalculator(private val dates: ReportDatesDomainModel, private val no
                 allMigraineDates.count { YearMonth.from(it) == month } >= CHRONIC_DAYS
             }
         )
+    }
+
+    /**
+     * A row for each calendar month the period touches, when it touches two or more (D315): the period's dates in it,
+     * and its share of the very date sets the summary counts, so the rows add up to the summary's totals. A month with
+     * no attack, intake of any kind or pain-free mark in its days of the period has nothing logged (D81).
+     */
+    fun monthRows(records: ReportRecordsDomainModel): List<ReportMonthRowDomainModel> {
+        val months = monthsOfPeriod()
+        if (months.size < 2) return emptyList()
+        val migraineDates = migraineDates(records)
+        val medicationDates = medicationDates(records)
+        val loggedDates = migraineDates + intakes(records).map(::dateOf) +
+            records.painFreeDates.filter(period::contains)
+        return months.map { month ->
+            val inMonth = { date: LocalDate -> YearMonth.from(date) == month }
+            ReportMonthRowDomainModel(
+                month = month,
+                dates = ReportDatesDomainModel(
+                    maxOf(month.atDay(1), dates.from),
+                    minOf(month.atEndOfMonth(), dates.to)
+                ),
+                counts = if (loggedDates.none(inMonth)) {
+                    ReportMonthCountsDomainModel.NothingLogged
+                } else {
+                    ReportMonthCountsDomainModel.Counted(
+                        migraineDays = migraineDates.count(inMonth),
+                        medicationDays = medicationDates.count(inMonth)
+                    )
+                }
+            )
+        }
     }
 
     /** A month of the heat map for each month the period touches. */
@@ -129,6 +162,17 @@ class ReportCalculator(private val dates: ReportDatesDomainModel, private val no
                 ReportNoteDomainModel(attack.start.atZone(attack.zone).toLocalDate(), note, index)
             }
         }
+
+    /** Every date of the period a migraine touched (D57). */
+    private fun migraineDates(records: ReportRecordsDomainModel): Set<LocalDate> =
+        attacks(records).flatMap(::touched).filter(period::contains).toSet()
+
+    /** Every date of the period with an attack-medication intake, in the zone it was taken (D45). */
+    private fun medicationDates(records: ReportRecordsDomainModel): Set<LocalDate> =
+        intakes(records)
+            .filter { it.kind == ReportMedicationKindDomainModel.Acute }
+            .map(::dateOf)
+            .toSet()
 
     private fun touched(attack: ReportAttackDomainModel): List<LocalDate> {
         val range = AttackDays.datesTouched(attack.start, attack.zone, attack.end, now)

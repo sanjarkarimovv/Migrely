@@ -52,6 +52,7 @@ private val REPORT = ReportDomainModel(
     emptyList(),
     emptyList(),
     emptyList(),
+    emptyList(),
     includeCredit = true,
     language = ReportLanguageDomainModel.German
 )
@@ -105,9 +106,13 @@ class ReportRepositoryTest {
         unsavedMarksDataSource,
         ReportRecordsDomainMapper(),
         ReportDocumentMapper(
-            ReportDateTimeFormatter({ true }) { _, skeleton ->
-                if (skeleton == "Hm") "HH:mm" else "d MMM y"
-            }
+            ReportDateTimeFormatter(
+                is24HourFormat = { true },
+                bestDateTimePattern = { _, skeleton ->
+                    if (skeleton == "Hm") "HH:mm" else "d MMM y"
+                },
+                dateInterval = { from, to, _ -> "$from/$to" }
+            )
         ),
         ReportLanguageDataMapper(),
         { tag -> EnglishReportStrings().also { asked += tag } },

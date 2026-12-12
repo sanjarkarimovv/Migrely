@@ -48,6 +48,7 @@ class CreateReportUseCase(
             dates = dates,
             madeOn = today,
             summary = calculator.summary(records),
+            monthRows = calculator.monthRows(records),
             months = calculator.months(records),
             attacks = calculator.attacks(records),
             medications = calculator.medications(records),

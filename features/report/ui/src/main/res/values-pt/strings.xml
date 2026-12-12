@@ -73,6 +73,9 @@
     <string name="pdf_fifteen_days">Um mês com 15 ou mais dias com enxaqueca</string>
     <string name="pdf_yes">Sim</string>
     <string name="pdf_no">Não</string>
+    <string name="pdf_heading_months">Mês a mês</string>
+    <string name="pdf_col_month">Mês</string>
+    <string name="pdf_col_days_in_report">Dias neste relatório</string>
     <string name="pdf_heading_calendar">Calendário</string>
     <string name="pdf_legend_nothing">Nada anotado</string>
     <string name="pdf_legend_pain_free">Sem dor</string>
