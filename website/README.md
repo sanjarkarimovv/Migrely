@@ -17,14 +17,16 @@ This writes `website/public/`. It needs Pillow and `cwebp`. The images come from
   `./gradlew :app:checkReleasePermissions` first. Without the report it prints a note and skips the check.
 - **`website/lastmod.json`** keeps each page's hash and the date its HTML last changed. The sitemap's `lastmod` comes
   from it (BRD D136). The build updates it, and it is committed with the site.
-- **The headache diary template** (`/headache-diary/*.pdf`, BRD D139, D140) is made by
-  `python3 website/make_diary_pdf.py`, which prints it with Google Chrome as A4 and US Letter (macOS path; set `CHROME`
-  for another) and checks that each PDF has 6 pages. Run it when the template changes and commit the PDFs. `build.py`
-  only checks that they exist. When the page's facts are checked again, update `DIARY_REVIEWED` in `build.py`, which
+- **The headache diary templates** (`/headache-diary/*.pdf`, BRD D139, D140, D314) are made by
+  `python3 website/make_diary_pdf.py [8w|3m]`, which prints them with Google Chrome as A4 and US Letter (macOS path; set
+  `CHROME` for another) and checks that each PDF has its page count (8 weeks: 6 pages; 3 months, 14 weeks: 9). Run it
+  when a template changes, name the one you changed (every run changes the PDFs' creation date) and commit the PDFs.
+  `build.py` only checks that they exist. When the page's facts are checked again, update `DIARY_REVIEWED` in `build.py`, which
   dates both the page and the PDFs' footer, and remake the PDFs.
-- **Medical pages** (`/headache-diary/`, `/medication-overuse-headache/`, `/menstrual-migraine/`) share
+- **Medical pages** (`/headache-diary/`, `/migraine-appointment-checklist/`, `/medication-overuse-headache/`,
+  `/menstrual-migraine/`) share
   `urgent_help()`, `reviewed_block()` and `medical_ld()`. Each has its own review date (`DIARY_REVIEWED`,
-  `MOH_REVIEWED`, `MENSTRUAL_REVIEWED`): update it when the page's facts are checked against its sources again.
+  `APPT_REVIEWED`, `MOH_REVIEWED`, `MENSTRUAL_REVIEWED`): update it when the page's facts are checked against its sources again.
   Their facts come from fact packs in `marketing/research/2026-11-04-*-facts.md` (outside the repo). Each claim there
   has its source and an exact quote, so re-read those sources before moving a date (BRD D149).
   - Every question heading (H2 or H3) on these pages opens with a 40- to 60-word direct answer;
@@ -165,3 +167,9 @@ To update the site (one recipe; a dashboard zip upload is not used, it cannot co
 - Data deletion URL: `https://migrely.health/delete-data/`
 - Website: `https://migrely.health`
 - Contact email: `support@migrely.health`
+- **Home page positioning** (BRD D313): `HOME_H1`, `HOME_LEAD`, `HOME_STEPS`, `FREE_LAYER`, `PREMIUM_LAYER` and
+  `PREMIUM_PLANS` feed the first screen, "How it works" and the price block. The tap claim is "one tap starts the log";
+  `check_home()` stops the build on "3 taps" there. The Google Play badge is Google's unchanged PNG
+  (`docs/release/store/google-play-badge-en.png`, copied to `/assets/img/`); never recolour, crop or resize its ratio, and
+  keep the trademark notice under the last badge. Languages: `APP_LANGUAGES` names the six; name a language only after
+  the public Play page shows the release that has it.
