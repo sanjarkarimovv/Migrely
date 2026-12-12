@@ -11,7 +11,8 @@ and days are stored so the record stays correct across midnight, daylight-saving
 The user SHALL be able to start an attack with a single tap on the home screen or from the launcher shortcut. A started
 attack SHALL record the current time and the device's current time zone as its start. After starting, the app SHALL
 offer to undo the start for the undo window defined in `in-app-messages`: 5 seconds, or longer when the user's
-accessibility timeout asks for more (BRD ATK-F1, 6.1 item 13, EC-UX-16).
+accessibility timeout asks for more. Reopening the app from Recents SHALL NOT start an attack (BRD ATK-F1, 6.1 item 13,
+EC-UX-16, #385).
 
 #### Scenario: Start from the home screen
 - **WHEN** no attack is in progress and the user taps "Migraine started"
@@ -21,6 +22,16 @@ accessibility timeout asks for more (BRD ATK-F1, 6.1 item 13, EC-UX-16).
 #### Scenario: Start from the launcher shortcut
 - **WHEN** no attack is in progress and the user chooses "Migraine started" from the app icon's shortcut menu
 - **THEN** the app opens with an attack in progress, started at the current time
+
+#### Scenario: Reopened from Recents after the shortcut or the home-screen widget
+- **WHEN** the app was opened by the launcher shortcut or the home-screen widget, the attack was ended, Back closed the
+  app, and the user reopens it from Recents
+- **THEN** no attack starts and Home shows (#385)
+
+#### Scenario: A real tap still starts an attack
+- **WHEN** the user taps the launcher shortcut or the home-screen widget, whether or not the app was reopened from
+  Recents earlier
+- **THEN** an attack starts as in "Start from the launcher shortcut" (#385)
 
 #### Scenario: Undo a start
 - **WHEN** the user taps "Undo" within the undo window after starting an attack
