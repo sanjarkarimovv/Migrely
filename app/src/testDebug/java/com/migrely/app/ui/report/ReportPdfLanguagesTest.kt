@@ -3,9 +3,13 @@ package com.migrely.app.ui.report
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
 import com.migrely.app.datasource.report.model.ReportBlockDataModel
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
+import com.migrely.app.designsystem.format.UzbekLetters
 import com.migrely.app.di.reportDateTimeFormatter
 import com.migrely.app.locale.ResourceReportStringsFactory
 import com.migrely.app.report.data.mapper.ReportDocumentMapper
@@ -18,7 +22,9 @@ import com.migrely.app.report.domain.model.ReportDomainModel
 import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
+import com.migrely.app.report.domain.model.ReportMonthCountsDomainModel
 import com.migrely.app.report.domain.model.ReportMonthDomainModel
+import com.migrely.app.report.domain.model.ReportMonthRowDomainModel
 import com.migrely.app.report.domain.model.ReportNoteDomainModel
 import com.migrely.app.report.domain.model.ReportPainLevelDomainModel
 import com.migrely.app.report.domain.model.ReportSummaryDomainModel
@@ -28,6 +34,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -231,7 +238,120 @@ class ReportPdfLanguagesTest {
             }
         }
     }
+
+    /** The month table's words from each language's resources, as ux §2 and medical passed them (D315). */
+    @Test
+    fun `Given months then Month by month in each language, from its resources`() {
+        val expected = mapOf(
+            "en" to listOf("Month by month", "Month", "Days in this report", "Nothing logged"),
+            "de" to listOf("Monat für Monat", "Monat", "Tage in diesem Bericht", "Nichts notiert"),
+            "es" to listOf("Mes a mes", "Mes", "Días en este informe", "Nada anotado"),
+            "pt" to listOf("Mês a mês", "Mês", "Dias neste relatório", "Nada anotado"),
+            "fr" to listOf("Mois par mois", "Mois", "Jours dans ce rapport", "Rien de noté"),
+            "uz" to listOf("Oyma-oy", "Oy", "Hisobotdagi kunlar", "Heç narsa yozilmagan")
+        )
+        LANGUAGES.forEach { language ->
+            val blocks = pdf(language, monthsReport()).blocks
+            val table = blocks[5] as ReportBlockDataModel.Table
+            val (heading, month, days, nothing) = expected.getValue(language)
+
+            assertEquals(language, ReportBlockDataModel.Heading(heading), blocks[4])
+            assertEquals(language, listOf(month, days), table.columns.take(2).map { it.title })
+            assertEquals(language, listOf(nothing, nothing), table.rows[1].drop(2))
+        }
+    }
+
+    /** EC-REP-32: the German count headers, each word whole, and a whole month named as on the calendar. */
+    @Test
+    fun `Given German then Migraenetage and Tage mit Akutmedikation, months as the calendar's`() {
+        val blocks = pdf("de", monthsReport()).blocks
+        val table = blocks[5] as ReportBlockDataModel.Table
+        val calendar = blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single()
+
+        assertEquals(
+            listOf("Migränetage", "Tage mit Akutmedikation"),
+            table.columns.drop(2).map { it.title }
+        )
+        val wholeMonths = table.rows.subList(1, 3).map { it.first() }
+        assertEquals(calendar.months.subList(1, 3).map { it.title }, wholeMonths)
+    }
+
+    /**
+     * A month in part names its dates as ICU writes the interval, in the new letters for Uzbek, and as one unbreakable
+     * word (EC-REP-38, ux M2); the whole months keep the calendar's titles (EC-REP-32).
+     */
+    @Test
+    fun `Given a month in part then ICU's interval, lettered and no-break, in each language`() {
+        LANGUAGES.forEach { language ->
+            val document = pdf(language, monthsReport())
+            val table = document.blocks[5] as ReportBlockDataModel.Table
+            val locale = factory.create(language).locale
+            val calendar = document.blocks.filterIsInstance<ReportBlockDataModel.HeatMap>().single()
+
+            assertEquals(
+                language,
+                listOf(
+                    noBreak(UzbekLetters.of(interval(SEPTEMBER_12, SEPTEMBER_30, locale), locale)),
+                    calendar.months[1].title,
+                    calendar.months[2].title,
+                    noBreak(UzbekLetters.of(interval(DECEMBER_1, DECEMBER_11, locale), locale))
+                ),
+                table.rows.map { it.first() }
+            )
+            val first = table.rows.first().first()
+            assertFalse(language, first.any { it == ' ' || it == '-' || it == '\u2009' })
+        }
+    }
 }
+
+private val SEPTEMBER_12: LocalDate = LocalDate.of(2026, 9, 12)
+private val SEPTEMBER_30: LocalDate = LocalDate.of(2026, 9, 30)
+private val DECEMBER_1: LocalDate = LocalDate.of(2026, 12, 1)
+private val DECEMBER_11: LocalDate = LocalDate.of(2026, 12, 11)
+
+/** What ICU gives for the interval, written in UTC as the app does; the test's own call, not the app's. */
+private fun interval(from: LocalDate, to: LocalDate, locale: Locale): String {
+    val millis = { date: LocalDate -> date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
+    return DateIntervalFormat.getInstance("yMMMMd", locale)
+        .apply { timeZone = TimeZone.GMT_ZONE }
+        .format(DateInterval(millis(from), millis(to)))
+}
+
+private fun noBreak(text: String) =
+    text.replace(' ', '\u00A0').replace('\u2009', '\u00A0').replace('-', '\u2011')
+
+/** The spec's report of 12 September to 11 December 2026, October with nothing logged. */
+private fun monthsReport() = report().copy(
+    dates = ReportDatesDomainModel(SEPTEMBER_12, DECEMBER_11),
+    monthRows = listOf(
+        ReportMonthRowDomainModel(
+            YearMonth.of(2026, 9),
+            ReportDatesDomainModel(SEPTEMBER_12, SEPTEMBER_30),
+            ReportMonthCountsDomainModel.Counted(4, 3)
+        ),
+        ReportMonthRowDomainModel(
+            YearMonth.of(2026, 10),
+            ReportDatesDomainModel(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31)),
+            ReportMonthCountsDomainModel.NothingLogged
+        ),
+        ReportMonthRowDomainModel(
+            YearMonth.of(2026, 11),
+            ReportDatesDomainModel(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)),
+            ReportMonthCountsDomainModel.Counted(9, 7)
+        ),
+        ReportMonthRowDomainModel(
+            YearMonth.of(2026, 12),
+            ReportDatesDomainModel(DECEMBER_1, DECEMBER_11),
+            ReportMonthCountsDomainModel.Counted(2, 2)
+        )
+    ),
+    months = (9..12).map {
+        ReportMonthDomainModel(
+            YearMonth.of(2026, it),
+            List(YearMonth.of(2026, it).lengthOfMonth()) { ReportDayLevelDomainModel.Nothing }
+        )
+    }
+)
 
 private val SUMMARY = ReportSummaryDomainModel(
     days = 92,
@@ -251,6 +371,7 @@ private fun report() = ReportDomainModel(
     dates = ReportDatesDomainModel(LocalDate.of(2026, 7, 26), LocalDate.of(2026, 10, 25)),
     madeOn = LocalDate.of(2026, 10, 25),
     summary = SUMMARY,
+    monthRows = emptyList(),
     months = listOf(
         ReportMonthDomainModel(YearMonth.of(2026, 10), List(31) { ReportDayLevelDomainModel.Mild })
     ),

@@ -1,13 +1,19 @@
 package com.migrely.app.datasource.report.layout
 
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
 import android.text.StaticLayout
 import android.text.format.DateFormat
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.migrely.app.datasource.report.model.ReportBlockDataModel
 import com.migrely.app.datasource.report.model.ReportColumnDataModel
 import com.migrely.app.datasource.report.model.ReportDocumentDataModel
 import com.migrely.app.datasource.report.model.ReportPaperDataModel
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -238,6 +244,83 @@ private val LANGUAGES = listOf(
     )
 )
 
+/** A month table's fixed words in one language (D315, ux §2): its headers and "Nothing logged". */
+private data class MonthTable(val tag: String, val headers: List<String>, val nothingLogged: String)
+
+/** ux M1's weights, as `ReportDocumentMapper` gives them: Month, Days in this report, Migraine days, medication days. */
+private val MONTH_WEIGHTS = listOf(1.2f, 1f, 1f, 1.4f)
+
+/** The month table's `pdf_` texts in the six languages, copied from the resources as [LANGUAGES] are. */
+private val MONTH_TABLES = listOf(
+    MonthTable(
+        "en-US",
+        listOf("Month", "Days in this report", "Migraine days", "Days with attack medication"),
+        "Nothing logged"
+    ),
+    MonthTable(
+        "de-DE",
+        listOf("Monat", "Tage in diesem Bericht", "Migränetage", "Tage mit Akutmedikation"),
+        "Nichts notiert"
+    ),
+    MonthTable(
+        "es-ES",
+        listOf(
+            "Mes",
+            "Días en este informe",
+            "Días con migraña",
+            "Días con medicación para las crisis"
+        ),
+        "Nada anotado"
+    ),
+    MonthTable(
+        "pt-BR",
+        listOf(
+            "Mês",
+            "Dias neste relatório",
+            "Dias com enxaqueca",
+            "Dias com medicamento para crise"
+        ),
+        "Nada anotado"
+    ),
+    MonthTable(
+        "fr-FR",
+        listOf(
+            "Mois",
+            "Jours dans ce rapport",
+            "Jours de migraine",
+            "Jours avec traitement de crise"
+        ),
+        "Rien de noté"
+    ),
+    MonthTable(
+        "uz-UZ",
+        listOf("Oy", "Hisobotdagi kunlar", "Migrenli kunlar", "Xuruj dorisi qabul qilingan kunlar"),
+        "Heç narsa yozilmagan"
+    )
+)
+
+/**
+ * ICU's interval of two dates in UTC, month in full, as the app's `ReportModule` asks for it. With [noBreak], the step
+ * `ReportDateTimeFormatter.formatMonthPart` takes after it: spaces and thin spaces no-break, hyphens non-breaking. The
+ * Uzbek month names ICU gives need no letter change (ux M2), so the converter is left out here.
+ */
+private fun monthPart(
+    from: LocalDate,
+    to: LocalDate,
+    locale: Locale,
+    noBreak: Boolean = true
+): String {
+    val millis = { date: LocalDate -> date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
+    val text = DateIntervalFormat.getInstance("yMMMMd", locale)
+        .apply { timeZone = TimeZone.GMT_ZONE }
+        .format(DateInterval(millis(from), millis(to)))
+    return if (noBreak) {
+        text.replace(' ', '\u00A0').replace('\u2009', '\u00A0').replace('-', '\u2011')
+    } else {
+        text
+    }
+}
+
 /**
  * The PDF fits in each of its 5 languages (BRD D309 (4), design D4, task 2.4), drawn with the device's own font: the
  * credit line and the first page's "Made with Migrely on <date>." each on one line (legal condition 3), and no word of
@@ -405,6 +488,82 @@ class ReportLanguagesFittingTest {
             }.map { "${it.text}" }
         )
         assertEquals(false, row[3].breaksInsideAWord())
+    }
+
+    /**
+     * The month table (D315, EC-REP-32, EC-REP-38, ux M1, M2): every cell on one line in the six languages on A4 and
+     * Letter: each whole month of 2026 as the calendar titles it, each month's range 12 to 28 and 1 to 11, one day,
+     * "Nothing logged" and a count; no header breaks inside a word. The header line counts are logged (ux expects 1).
+     */
+    @Test
+    fun givenEachLanguage_thenEveryMonthTableCellIsOneLine_andNoHeaderBreaksInsideAWord() {
+        val failures = MONTH_TABLES.flatMap { language ->
+            val locale = Locale.forLanguageTag(language.tag)
+            val title = DateTimeFormatter.ofPattern(
+                DateFormat.getBestDateTimePattern(locale, "yMMMM"),
+                locale
+            )
+            val months = (1..12).map { YearMonth.of(2026, it) }
+            val monthCells =
+                months.map { title.format(it).replaceFirstChar { c -> c.titlecase(locale) } } +
+                    months.flatMap {
+                        listOf(
+                            monthPart(it.atDay(12), it.atDay(28), locale),
+                            monthPart(it.atDay(1), it.atDay(11), locale),
+                            monthPart(it.atDay(1), it.atDay(1), locale)
+                        )
+                    }
+            val rows = monthCells.map {
+                listOf(it, "31", language.nothingLogged, language.nothingLogged)
+            }
+            val table = ReportBlockDataModel.Table(
+                columns = language.headers.zip(MONTH_WEIGHTS) { title, weight ->
+                    ReportColumnDataModel(title, weight)
+                },
+                rows = rows
+            )
+            ReportPaperDataModel.entries.flatMap { paper ->
+                val (headers, cells) = layout(paper).tableLayouts(table).let {
+                    it.first() to
+                        it.drop(1).flatten()
+                }
+                Log.i(
+                    "T103",
+                    "${language.tag} $paper header lines ${headers.map { it.lineCount }}, " +
+                        "widths ${headers.map { it.width }}, first range \"${rows[12].first()}\""
+                )
+                headers.filter {
+                    it.breaksInsideAWord()
+                }.map { "${language.tag} $paper header \"${it.text}\"" } +
+                    cells.filter { it.lineCount != 1 || it.breaksInsideAWord() }
+                        .map { "${language.tag} $paper cell \"${it.text}\" ${it.lineCount} lines" }
+            }
+        }
+
+        assertEquals(emptyList<String>(), failures)
+    }
+
+    /**
+     * The no-break step is what keeps a range whole where its column is narrow (ux M2): the Uzbek range ICU gives
+     * breaks after its hyphen, the same range made no-break stays one line (the check's negative control).
+     */
+    @Test
+    fun givenANarrowMonthColumn_thenOnlyTheNoBreakRangeStaysWhole() {
+        val uzbek = Locale.forLanguageTag("uz-UZ")
+        val from = LocalDate.of(2026, 9, 12)
+        val to = LocalDate.of(2026, 9, 30)
+        fun layoutOf(range: String) = layout(ReportPaperDataModel.A4).tableLayouts(
+            ReportBlockDataModel.Table(
+                columns = listOf(ReportColumnDataModel("Oy", 0.3f), ReportColumnDataModel("", 6f)),
+                rows = listOf(listOf(range, ""))
+            )
+        )[1][0]
+
+        val raw = layoutOf(monthPart(from, to, uzbek, noBreak = false))
+        val noBreak = layoutOf(monthPart(from, to, uzbek))
+
+        assertEquals("\"${raw.text}\" breaks", true, raw.lineCount > 1)
+        assertEquals("\"${noBreak.text}\"", 1, noBreak.lineCount)
     }
 
     /** A line that starts after neither a space nor a hyphen, or text cut by an ellipsis. */

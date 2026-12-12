@@ -69,6 +69,9 @@
     <string name="pdf_fifteen_days">Ein Monat mit 15 oder mehr Migränetagen</string>
     <string name="pdf_yes">Ja</string>
     <string name="pdf_no">Nein</string>
+    <string name="pdf_heading_months">Monat für Monat</string>
+    <string name="pdf_col_month">Monat</string>
+    <string name="pdf_col_days_in_report">Tage in diesem Bericht</string>
     <string name="pdf_heading_calendar">Kalender</string>
     <string name="pdf_legend_nothing">Nichts notiert</string>
     <string name="pdf_legend_pain_free">Schmerzfrei</string>
