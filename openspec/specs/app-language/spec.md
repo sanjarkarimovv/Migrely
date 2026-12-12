@@ -437,7 +437,7 @@ No permission SHALL be added (BRD EC-L10N-20, EC-L10N-21, EC-L10N-24, D148, D195
 
 #### Scenario: The doctor report in the listing
 - **WHEN** the German listing mentions the doctor report
-- **THEN** it does not say the PDF is in German
+- **THEN** it says the PDF can be made in the languages the app offers (D309) and never that it is English only
 
 #### Scenario: The site before the German app is live
 - **WHEN** the German build is not yet live on Google Play
@@ -674,7 +674,7 @@ recorded limit (BRD EC-L10N-41, D304 (15)).
 - **THEN** only changing the phone's language does it; this is recorded as a known limit
 
 ### Requirement: Spanish, Portuguese and French outside the app follow the app
-Each listing SHALL translate the main listing, promise only what the app does, say the PDF is English, name no
+Each listing SHALL translate the main listing, promise only what the app does, say the PDF can be made in the languages the app offers (D309), name no
 competitor, show screenshots in its own language only, and go live only after a human search of the trademark registers.
 The site SHALL change its statement of the app's languages only once 1.5.0 is live, with no Spanish or Portuguese page
 here. No permission SHALL be added (BRD EC-L10N-44 to EC-L10N-46, D148, D304).
@@ -695,7 +695,7 @@ here. No permission SHALL be added (BRD EC-L10N-44 to EC-L10N-46, D148, D304).
 
 #### Scenario: The doctor report in the listing
 - **WHEN** a Spanish, Portuguese or French listing mentions the doctor report
-- **THEN** it says the PDF is in English
+- **THEN** it says the PDF can be made in the languages the app offers and never that it is English only
 
 #### Scenario: The site before 1.5.0 is live
 - **WHEN** 1.5.0 is not yet live on Google Play
