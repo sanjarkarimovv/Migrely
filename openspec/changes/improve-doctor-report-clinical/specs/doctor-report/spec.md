@@ -73,6 +73,27 @@ D57, D83, D315 (3)).
 - **WHEN** a migraine was edited, or a backup restored or a file imported, before "Create report" is tapped
 - **THEN** the rows count the records as they stand at that tap (EC-REP-36)
 
+### Requirement: A month in part names its dates
+When the period covers a month only in part, that row's Month cell SHALL name the dates it covers: from the period's first
+day in that month to its last, in the report's language, the month in full, on one line that never breaks, as in
+"20–30 September 2026". A single day SHALL be one date. A whole month SHALL keep its calendar title. The "Days in this
+report" column SHALL stay (BRD D315 (3), EC-REP-38).
+
+#### Scenario: The first and the current month
+- **WHEN** a 3-month report is made on 11 December 2026 in English (United Kingdom), covering 12 September to
+  11 December, with a migraine in progress
+- **THEN** the Month cells read "12 – 30 September 2026", "October 2026", "November 2026" and "1 – 11 December 2026"
+- **AND** the December row counts today as a migraine day (EC-REP-38)
+
+#### Scenario: One day of a month
+- **WHEN** the period is 30 November to 1 December 2026
+- **THEN** the rows read "30 November 2026" and "1 December 2026", each with 1 day in this report (EC-REP-38)
+
+#### Scenario: German and Uzbek
+- **WHEN** a report covering 12 September to 11 December 2026 is made in German, and again in Uzbek
+- **THEN** the first row reads "12.–30. September 2026" in German and "12 – 30-sentabr, 2026" in Uzbek, each on one
+  line on A4 and on Letter, with no break after the dash or the hyphen (EC-REP-38)
+
 ### Requirement: A month with nothing logged
 When a month's days in the period hold no attack, no intake of any kind and no pain-free mark, its two count cells SHALL
 read "Nothing logged" in place of 0. A period mark alone SHALL count as nothing logged (BRD D81, D315 (4)).
@@ -105,7 +126,7 @@ percentage, difference, average change, chart, colour, shading, threshold mark, 
 
 #### Scenario: A partly covered month with 15 or more migraine days
 - **WHEN** the period starts 20 September, September had 16 migraine days in all, and 6 of them fall in the period
-- **THEN** the September row shows 11 days in this report and 6 migraine days
+- **THEN** the September row reads "20 – 30 September 2026", 11 days in this report and 6 migraine days
 - **AND** "A month with 15 or more migraine days" still reads "Yes", as History counts it (EC-REP-34)
 
 ### Requirement: The month table is never shortened

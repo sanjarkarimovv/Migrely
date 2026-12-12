@@ -1,27 +1,29 @@
 # Tasks
 
-- BRD: D315, EC-REP-26 to EC-REP-37.
+- BRD: D315, EC-REP-26 to EC-REP-38.
 - Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`.
 - Evidence goes in `migrely-work/pdf-clinical-t103/`.
-- Before task 4: ux-designer gives the column weights and partial-row typography, and medical-reviewer passes the
-  strings.
+- UX: `docs/ux/t103-month-table.md` (M1 weights, M2 partial-month range, M3 "Nothing logged", §4 tests).
+- Before task 3: medical-reviewer passes the 5 translations in ux §2.
 
 ## 0. Review before code
 
-- [ ] 0.1 ux-designer writes `docs/ux/t103-month-table.md`. It covers:
-  - the column weights, A4 and Letter;
-  - how a partial month row reads;
-  - the final English for the 3 new keys;
-  - the check that "Nothing logged" reads right in a count cell.
+- [x] 0.1 ux-designer writes `docs/ux/t103-month-table.md`. It covers the column weights, how a partial month row
+  reads, the final English for the 3 new keys, and the check that "Nothing logged" reads right in a count cell.
   Verify: the file exists on this branch.
-- [ ] 0.2 medical-reviewer PASS on the 3 new keys in 6 languages, on the 3 reused keys in their new place, and on the
-  no-trend rule (D315 (5)). Verify: the PASS is recorded in `docs/ux/t103-month-table.md`.
+  Done: 631c94d2.
+- [ ] 0.2 medical-reviewer PASS on the 3 new keys, the 3 reused keys in their new place, the no-trend rule (D315 (5))
+  and the partial-month range (D4).
+  English: D1–D3 PASS, and D4 FIX designed in ux M2 (2026-12-12). Still open: the 5 translations of ux §2, sent by
+  main.
+  Verify: the PASS is recorded in `docs/ux/t103-month-table.md`.
 
 ## 1. Domain
 
-- [ ] 1.1 Add `ReportMonthRowDomainModel`, `ReportMonthCountsDomainModel` and `ReportDomainModel.monthRows`.
+- [ ] 1.1 Add `ReportMonthRowDomainModel`, `ReportMonthCountsDomainModel` and `ReportDomainModel.monthRows`. Each row
+  carries the period's dates clipped to its month: the `from` and `to` that `daysInReport` counts.
   `ReportCalculator.monthRows` shares the summary's date sets (design D1). Tests:
-  - every scenario of the spec;
+  - every counting scenario of the spec;
   - the totals invariant on seeded random records;
   - no rows for a single month.
   Verify: `./gradlew :features:report:domain:test` green, and a mutation that counts whole months turns it red.
@@ -30,30 +32,55 @@
 ## 2. Data
 
 - [ ] 2.1 Add the `ReportText` keys `HeadingMonths`, `ColumnMonth` and `ColumnDaysInReport`. `ReportDocumentMapper` adds
-  the heading and the table after the summary, with no `shortenedNote`, and puts "Nothing logged" in empty months.
-  Tests: block order, the single-month case, empty months, integer formatting in de and fr.
+  the heading and `Table([Month 1.2f, Days in this report 1f, Migraine days 1f, Days with attack medication 1.4f])`
+  after the summary. The table has no `shortenedNote`. Empty months get "Nothing logged" in both count cells.
+  JVM tests:
+  - block order;
+  - the single-month case;
+  - empty months;
+  - integer formatting in de and fr.
   Verify: `./gradlew :features:report:data:test` green.
+- [ ] 2.2 Add `ReportDateTimeFormatter.formatMonthPart(from, to, locale)`, injected as a function the way
+  `bestDateTimePattern` is (design D2). The steps are: format in UTC, then `letters`, then the no-break step
+  (U+0020 and U+2009 become U+00A0, "-" becomes U+2011). The app passes
+  `DateIntervalFormat.getInstance("yMMMMd", locale)`. JVM tests with a fake formatter:
+  - a range for the first, the last and the current month, and a single day;
+  - none for whole months;
+  - no U+0020, U+2009 or "-" left in a range cell.
+  Verify: `./gradlew :features:report:data:test` green, and a build without the no-break step turns the last test red.
 
 ## 3. Strings
 
-- [ ] 3.1 Add `pdf_heading_months`, `pdf_col_month` and `pdf_col_days_in_report` to `features/report/ui` `values`, `-de`,
-  `-es`, `-pt`, `-fr` and `-uz` (Uzbek in the new alphabet, D312). Map them in `app/.../ResourceReportStrings.kt`.
-  Verify: the gate's translation check passes, and removing one `-uz` key turns it red.
+- [ ] 3.1 Add `pdf_heading_months`, `pdf_col_month` and `pdf_col_days_in_report` from ux §2 to `features/report/ui`
+  `values`, `-de`, `-es`, `-pt`, `-fr` and `-uz` (Uzbek in the new alphabet, D312). Map them in
+  `app/.../ResourceReportStrings.kt`. Verify: the gate's translation check passes, and removing one `-uz` key turns it
+  red.
 
-## 4. Layout checks
+## 4. Layout checks (instrumented)
 
-- [ ] 4.1 Extend `ReportLanguagesFittingTest` and `ReportDocumentDataSourceImplTest` with:
-  - the month table in 6 languages on A4 and Letter;
-  - 24 months with 900 attacks and notes, at 50 pages or fewer.
-  Verify: `ANDROID_SERIAL=emulator-5570 ./gradlew :datasource:implementation:connectedDebugAndroidTest` green for those
-  classes.
+- [ ] 4.1 Real ICU on API 36: the en-GB, de and uz strings of the scenarios in "A month in part names its dates". Record
+  what API 26 gives. Verify: the test is green on emulator-5570, and the API 26 strings are saved in the evidence
+  folder.
+- [ ] 4.2 Extend `ReportLanguagesFittingTest` with every month-table cell, ranges included, in 6 languages on A4 and
+  Letter. Each cell is one line, and no line ends inside a word. Record the header line count; ux expects 1.
+  - Negative control: a build without the no-break step breaks the uz range.
+- [ ] 4.3 Extend `ReportPdfGlyphsTest` with one range cell per language, so U+00A0 and U+2011 are checked.
+- [ ] 4.4 Extend `ReportDocumentDataSourceImplTest` with 24 months, 900 attacks and notes: 50 pages or fewer, and the
+  month table whole.
+  Verify for 4.2–4.4: `ANDROID_SERIAL=emulator-5570 ./gradlew :datasource:implementation:connectedDebugAndroidTest`
+  green for those classes.
 
 ## 5. Verify
 
 - [ ] 5.1 Run the gate. Verify: `./gradlew assembleDebug test ktlintCheck detekt lint` exits 0, with the log saved.
-- [ ] 5.2 Device walk on emulator-5570 (API 36), plus one report on API 26. Make 3-month reports in en, de and uz, and
-  12- and 24-month custom ranges. Check the rows against History's month summaries and the summary totals, and record
-  the 6 PDFs as evidence. Verify: the PDFs and a notes file are in the evidence folder.
+- [ ] 5.2 Device walk on emulator-5570 (API 36), plus one report on API 26. Make:
+  - 3-month reports in en, de and uz, viewed at 100% zoom;
+  - one report from 25 Nov to 5 Dec;
+  - 12- and 24-month custom ranges;
+  - page 1 printed to PDF in greyscale.
+  Check the rows against History's month summaries and the summary totals. Look at the spacing between the summary,
+  the "Month by month" heading and the calendar (ux §5).
+  Verify: the PDFs and a notes file are in the evidence folder.
 - [ ] 5.3 `:app:checkReleasePermissions` passes, unchanged. Verify: the command exits 0.
 - [ ] 5.4 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
   record are linked in the PR.

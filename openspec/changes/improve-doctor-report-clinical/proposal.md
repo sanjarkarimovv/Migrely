@@ -21,6 +21,9 @@ days and medication days" (strategy §6) needs that number printed.
   - Days in this report;
   - Migraine days;
   - Days with attack medication.
+- A month the period covers only in part names its dates in the Month cell, for example "12–30 September 2026", on
+  one line (medical-reviewer D4). A whole month keeps its title, "October 2026". No new string: the range comes from
+  the platform's date-interval formatter.
 - The rows count by the summary's own rules, so they add up to the summary's totals. A full month matches History's
   month summary.
 - When a month's days in the period hold nothing at all, its count cells say "Nothing logged" instead of a 0.
@@ -50,7 +53,7 @@ days and medication days" (strategy §6) needs that number printed.
 - None.
 
 ### Modified Capabilities
-- `doctor-report`: adds "Month by month", "Month rows count like the summary", "A month with nothing logged",
+- `doctor-report`: adds "Month by month", "Month rows count like the summary", "A month in part names its dates", "A month with nothing logged",
   "Numbers only between months", "The month table is never shortened", "The month table in every report language" and
   "The month table changes nothing else".
 
@@ -67,6 +70,6 @@ days and medication days" (strategy §6) needs that number printed.
 - **Premium:** unchanged. The PDF stays Premium, and the monthly counts stay free in History.
 - **Release:** 1.9.0 (cut ~2026-12-18). It does not hold the cut: anything not merged and walked by then ships the next
   week.
-- **BRD:** D315, EC-REP-26 to EC-REP-37, §13 row 75, REP-F2.
+- **BRD:** D315, EC-REP-26 to EC-REP-38, §13 row 75, REP-F2.
 - **Reviewers:** `medical-reviewer` for the 3 new keys in 6 languages, the 3 reused strings in their new place and the
   no-trend rule. `ux-designer` for the table layout.
