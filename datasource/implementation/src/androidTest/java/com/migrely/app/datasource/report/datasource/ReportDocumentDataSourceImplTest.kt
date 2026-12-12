@@ -1,6 +1,7 @@
 package com.migrely.app.datasource.report.datasource
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
@@ -292,5 +293,60 @@ class ReportDocumentDataSourceImplTest {
             fitted.filterIsInstance<ReportBlockDataModel.Paragraph>().map { it.text }.toString(),
             fitted.filterIsInstance<ReportBlockDataModel.Paragraph>().size == 2
         )
+    }
+
+    /**
+     * A heading never stays alone at a page's foot (walk T103, ux §5): with a 13-row month table above it, "Calendar"
+     * goes over with its first row of months, so page 1 is the same as when a page break comes before it.
+     */
+    @Test
+    fun givenRoomForAHeadingButNotItsCalendarRow_whenWritten_thenTheHeadingGoesOverWithIt() {
+        val table = { rows: Int ->
+            ReportBlockDataModel.Table(
+                columns = listOf(
+                    ReportColumnDataModel("Month", 1f),
+                    ReportColumnDataModel("Days", 1f)
+                ),
+                rows = List(rows) { listOf("October 2026", "31") }
+            )
+        }
+        val layout = ReportPageLayout(document(rows = 0))
+        val rows = (1..200).last {
+            layout.pageCount(listOf(table(it), ReportBlockDataModel.Heading("Calendar"))) ==
+                1
+        }
+        val heatMap = ReportBlockDataModel.HeatMap(
+            WEEKDAYS,
+            List(3) {
+                ReportHeatMonthDataModel("Month $it", 0, List(31) { ReportDayLevelDataModel.Mild })
+            },
+            emptyList()
+        )
+        val together = listOf(table(rows), ReportBlockDataModel.Heading("Calendar"), heatMap)
+        val broken =
+            listOf(
+                table(rows),
+                ReportBlockDataModel.PageBreak,
+                ReportBlockDataModel.Heading("Calendar"),
+                heatMap
+            )
+
+        classUnderTest.write(document(rows = 0).copy(blocks = together))
+        classUnderTest.write(document(rows = 0).copy(blocks = broken))
+
+        val (first, second) = written.map { firstPageOf(it) }
+        assertEquals(2, written.map(::pagesOf).distinct().single())
+        assertTrue("the heading stayed on page 1", first.sameAs(second))
+    }
+
+    private fun firstPageOf(file: File): Bitmap = PdfRenderer(
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    ).use { pdf ->
+        pdf.openPage(0).use { page ->
+            Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).also {
+                it.eraseColor(android.graphics.Color.WHITE)
+                page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            }
+        }
     }
 }
