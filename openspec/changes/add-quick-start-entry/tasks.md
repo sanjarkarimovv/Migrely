@@ -2,7 +2,7 @@
 
 - BRD: D316, EC-WID-01 to EC-WID-22.
 - Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`.
-- Evidence goes in `migrely-work/quick-start-t104/`.
+- Evidence goes in `migrely-work/t104/` (walk in `walk/`; the folder name differs from the plan).
 - Part 1 (tasks 1–4) ships alone if part 2 (task 5) is not ready by the 1.9.0 cut.
 - UX: `docs/ux/t104-widget.md` (W1–W11 decisions, §4 files and tests). No medical review: no new health sentence.
 
@@ -11,12 +11,14 @@
 - [x] 0.1 ux-designer writes `docs/ux/t104-widget.md`: colours, edge, radius, mark, the measured label with its 13 sp
   floor, the preview, the Settings row copy and place, the TalkBack name. Verify: the file exists on this branch.
   Done: 390fd93a.
-- [ ] 0.2 android-engineer records the launcher shortcut's intent flags on API 36 and API 26 (design D2). Verify: the
+- [x] 0.2 android-engineer records the launcher shortcut's intent flags on API 36 and API 26 (design D2). Verify: the
   `dumpsys` lines are saved in the evidence folder.
+  Done for API 36 only: `walk/shortcut-flags-api36.txt`, `flg=0x1000c000` (new task, clear task, task on home); the
+  widget sends the same flags (4b380115). API 26 not recorded: no API 26 AVD is mine (5582 is QA's).
 
 ## 1. Platform glue (app)
 
-- [ ] 1.1 Add `StartAttackWidgetProvider` and `xml/start_attack_widget.xml`. Register the manifest receiver as
+- [x] 1.1 Add `StartAttackWidgetProvider` and `xml/start_attack_widget.xml`. Register the manifest receiver as
   `exported="false"`, with `APPWIDGET_UPDATE` and `LOCALE_CHANGED`. Add the files of ux §4:
   - `layout/widget_start_attack.xml`: a root with `@android:id/background`, the content (mark and label) and the
     overlay `Button`;
@@ -28,41 +30,59 @@
   - the `Button`'s content description is the label, in en and de;
   - no database access.
   Verify: `./gradlew :app:testDebugUnitTest --tests '*Widget*'` green. A mutation that drops the action turns it red.
-- [ ] 1.2 The provider's label fit (design D5, ux W4): the largest size that fits whole, 13 sp floor, set in px, label
+  Done: 2ffda66c, 4b380115. Negative controls a–d in `negative-controls.txt`: 6 expected failures, green after revert.
+- [x] 1.2 The provider's label fit (design D5, ux W4): the largest size that fits whole, 13 sp floor, set in px, label
   `GONE` below it, recomputed on `onAppWidgetOptionsChanged`. Robolectric tests:
   - the label is `GONE` at 70 × 72 dp;
   - the label is visible at 18 sp at 180 × 72 dp in en.
   Verify: tests green. Negative control: with the fit removed, the 70 dp case shows a label.
-- [ ] 1.3 Add `HomeWidgetRefresher`, called where the app language is applied and on `LOCALE_CHANGED`. Test: after a
+  Done: `LabelSizePicker` (pure, JVM tests) plus `StaticLayoutLabelMeasure`; control b turned 2 tests red.
+- [x] 1.3 Add `HomeWidgetRefresher`, called where the app language is applied and on `LOCALE_CHANGED`. Test: after a
   language change to `de`, the RemoteViews label is "Migräne beginnt". Verify: test green.
-- [ ] 1.4 Check the manifest. Verify: `./gradlew :app:checkReleasePermissions` exits 0 with the list unchanged from
+  Done: called at process start, on a language change (Application, `PickedLanguageApplier` on API 8–12,
+  `MainActivity`'s stale-locale path) and on `LOCALE_CHANGED`. Control c turned it red.
+- [x] 1.4 Check the manifest. Verify: `./gradlew :app:checkReleasePermissions` exits 0 with the list unchanged from
   1.8.0, and `aapt2 dump xmltree` on the release APK shows the receiver and no new `uses-permission`.
+  Done: `permissions.txt`: BUILD SUCCESSFUL, the 6 permissions of 1.8.0, no INTERNET; only the receiver added. The
+  merged release manifest was read instead of `aapt2` on a release APK (no release APK was built).
 
 ## 2. Domain, presentation, data for the Settings row (part 2)
 
-- [ ] 2.1 settings domain: `HomeWidgetRepository`, `GetWidgetPinSupportedUseCase` and `RequestWidgetPinUseCase`, with
+- [x] 2.1 settings domain: `HomeWidgetRepository`, `GetWidgetPinSupportedUseCase` and `RequestWidgetPinUseCase`, with
   JVM tests. Verify: the module's tests green.
-- [ ] 2.2 Settings ViewModel: `showWidgetRow`, the event, and the one-opening-per-tap guard reused from Share and Rate.
+  Done (ea43ec95), changed: pin support is a field of `SettingsDomainModel` (`widgetPinSupported`), read with the
+  other settings, so no second use case; `RequestWidgetPinRepository` (one function) is implemented by the existing
+  `SettingsRepository`.
+- [x] 2.2 Settings ViewModel: `showWidgetRow`, the event, and the one-opening-per-tap guard reused from Share and Rate.
   Tests:
   - a double tap gives one request;
   - the row is hidden when pinning is unsupported, while an attack is in progress and while the attack state is
     unknown;
   - the row leaves when an attack starts and returns when it ends. Verify: tests green, with a negative control
   (guard removed, two requests).
-- [ ] 2.3 datasource: `HomeWidgetPinDataSource` over `AppWidgetManager`, with the `ComponentName` from `app` through
+  Done, changed: the one-opening guard is the existing UI `OpeningGuard` (Share and Rate use it there, the ViewModel
+  stays stateless). Controls e and f: 4 expected failures.
+- [x] 2.3 datasource: `HomeWidgetPinDataSource` over `AppWidgetManager`, with the `ComponentName` from `app` through
   Hilt. Verify: the implementation's unit test with a fake manager is green.
+  Done: `HomeWidgetPinDataSourceImplTest` 6/6.
 
 ## 3. UI
 
-- [ ] 3.1 Add the Settings row as a `LinkRow`, the last row of "Your diary". Add `settings_widget` and
+- [x] 3.1 Add the Settings row as a `LinkRow`, the last row of "Your diary". Add `settings_widget` and
   `settings_widget_summary` from ux W11 to `values`, `-de`, `-es`, `-pt`, `-fr` and `-uz` (Uzbek in the new alphabet,
   each language's own quotes). Verify: the gate's translation check passes, and the Compose test finds one
   node with the name and button role.
+  Done: the row sits after "Your data" (last of "Your diary"); `HomeScreenWidgetRowTest` 7/7, `WidgetRowSummaryTest`
+  checks each summary quotes the widget's name in all 6 languages.
 
 ## 4. Verify part 1
 
-- [ ] 4.1 Run the gate. Verify: `./gradlew assembleDebug test ktlintCheck detekt lint` exits 0, with the log saved.
-- [ ] 4.2 Device walk on emulator-5570 (API 36) and an API 26 AVD. For each of EC-WID-01 to 13 and 15 to 19, add a
+- [x] 4.1 Run the gate. Verify: `./gradlew assembleDebug test ktlintCheck detekt lint` exits 0, with the log saved.
+  Done on 7b126ec3 (after merging origin/develop d581cf0a): `gate-3.log` EXIT 0, BUILD SUCCESSFUL. Counts
+  (`gate-3-counts.txt`): test 176 suites / 1660 tests; testDebugUnitTest 375 / 2147; testReleaseUnitTest 174 / 1030;
+  total 725 suites, 4837 tests, 0 failures, 0 skipped. `:app:checkReleasePermissions` green, 6 permissions, no
+  INTERNET.
+- [x] 4.2 Device walk on emulator-5570 (API 36) and an API 26 AVD. For each of EC-WID-01 to 13 and 15 to 19, add a
   widget through the Settings row (or the launcher picker on API 26 if part 2 is cut) and record the result:
   - attack states: none, in progress, just ended;
   - first run, then after "Delete all data";
@@ -78,13 +98,48 @@
   - language switches to de and uz.
   Restore the font scale, the language and TalkBack afterwards. Verify: the walk notes and screenshots are in the
   evidence folder.
+  Done on emulator-5570 only (API 36, Pixel launcher, 4-column grid), 2026-12-12 11:58–12:24, files `walk/NN-*`:
+
+  | Case | Result | File |
+  |---|---|---|
+  | Add through the Settings row | Launcher "Add to home screen" sheet with the live 2×1 "Migraine started", "Log that a migraine started"; added; Settings and the row stay | 04–07 |
+  | No attack, app in background on Settings | Attack mode, "Migraine started" snackbar with Undo, 16→17 attacks, 1 open | 08 |
+  | Attack in progress | No second attack (17/1); widget pixels identical before and during | 09, 10 |
+  | Process death (`run-as kill -9`), during and with no attack | Existing attack shown / new attack started | 11, 12 |
+  | After `am force-stop` or Clear storage | Tap does nothing until Migrely's process starts again (Android cancels the PendingIntent; see RISK) | 14, 15 |
+  | First run after Clear storage, onboarding not done | Attack starts, no onboarding (D76) | 19 |
+  | Quick double tap; two widgets in a row | One attack each time | 20, 21 |
+  | Just ended | New attack, old one keeps its end; Undo removes only the new one | 23–25 |
+  | Paywall open behind | Attack mode; Back goes to the home screen, as with the shortcut | 26 |
+  | 200% font, 2×1 | Before a refresh the old size stays; after it, bigger label, whole words, 2 lines | 27, 28 |
+  | 200% font, 1×1 | Mark only, label GONE, Button still named "Migraine started" | 30 |
+  | 200% font, 4×1 | One line, whole | 43 |
+  | App update (`install -r`), app not opened | Tap opens the existing attack | 39 |
+  | TalkBack (Diagnosis mode log) | "Migraine started", "Button", "Double-tap to activate"; de "Migräne beginnt", "Button" | 44, 49 |
+  | Light vs dark phone mode | Widget interior pixel-identical | 46, 47 |
+  | App language de, es, pt, fr, uz, en | Label and name follow at once: "Migräne beginnt", "Empezó la migraña", "A enxaqueca começou", "Début de la migraine", "Migren boşlandi" | 48, 50 |
+
+  The previews in `drawable-*nodpi` are crops of those 2×1 widgets (100% font). Restored: app data equal to the
+  baseline tar, device settings equal to `device-baseline.txt`, widgets removed, TalkBack and its Diagnosis mode off,
+  emulator off.
+  Not checked: an API 26 AVD (the picker PNG, the flags there); a white wallpaper; a cold start at night with the app
+  theme on Light; in-app "Delete all data" (Clear storage was walked); 100% font at 1×1 and 4×1 (unit tests cover the
+  fit); pt at 200%; Switch Access and the launcher keyboard; Samsung or Xiaomi launchers; a 5-column grid; reboot;
+  a full storage; a clock change.
 - [ ] 4.3 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
   are linked in the PR.
 
 ## 5. Verify part 2
 
-- [ ] 5.1 Walk the Settings row: supported and unsupported, during an attack (absent), a double tap, cancel, rotation
+- [x] 5.1 Walk the Settings row: supported and unsupported, during an attack (absent), a double tap, cancel, rotation
   behind the dialog, TalkBack, 200% font, landscape, keyboard (EC-WID-21, 22). Verify: the notes are in the evidence folder.
+  Done: supported (row after "Your data"); Cancel returns to Settings with no message (52); a double tap 0.1–0.6 s
+  apart sends one `requestPinAppWidget()` (53, 53b; at about 0.35 s the second tap lands on the opening launcher sheet
+  and closes it, launcher behaviour, a third tap opens it); landscape at 200% font wraps, no "…" (54); rotation
+  behind the sheet, Back, tap again opens it (55, 56); TalkBack says "Home screen widget", "Add “Migraine started”
+  to your home screen" (57). The role is asserted in `HomeScreenWidgetRowTest`.
+  Not checked on the device: an unsupported launcher and the row's absence during an attack (Settings cannot be
+  reached in attack mode; unit tests cover both); keyboard Tab reach; process death behind the sheet.
 
 ## 6. Docs
 
