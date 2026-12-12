@@ -8,7 +8,7 @@
 - Android's own backup may copy the entries to the user's Google account. On Android 9 and later the app allows this only end-to-end encrypted, which needs a screen lock; without one, the entries move only by direct transfer to a new phone. On Android 8 they are backed up like other apps' data. Files the user exports go wherever they send them.
 - No account, no ads, and no analytics or tracking code of its own.
 - Free: logging, the whole history, medications, reminders, backup and spreadsheet export, and every safety warning.
-- Premium adds the doctor PDF report and Insights: $29.99 a year with a 7-day free trial, $4.99 a month, or $59.99 once (US prices).
+- Premium adds the doctor PDF report and Insights: $29.99 a year with a 7-day free trial for new subscribers, $4.99 a month, or $59.99 once (US prices).
 - Not a medical device: it does not diagnose, treat or prevent any condition. Its medicine-day note uses the ICHD-3 day counts for medication-overuse headache and suggests talking to a doctor.
 - Contact: support@migrely.health
 - Official YouTube profile: https://www.youtube.com/@migrely

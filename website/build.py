@@ -48,9 +48,9 @@ BACKUP_RULE = ('On Android 9 and later Migrely allows this only end-to-end encry
                'like other apps\' data.')
 # Premium's US prices, on /compare/, /support/ and /llms.txt alike (BRD D147).
 PLAY_BADGE = 'google-play-badge-en.png'
-PREMIUM_PLANS = [('Yearly', '$29.99', 'a year, with a 7-day free trial for new subscribers'), ('Monthly', '$4.99', 'a month'),
+PREMIUM_PLANS = [('Yearly', '$29.99', 'a year, renews every year until you cancel. 7-day free trial for new subscribers, then $29.99.'), ('Monthly', '$4.99', 'a month, renews every month until you cancel'),
                  ('Once', '$59.99', 'one time, no renewal')]
-PREMIUM_PRICES = '$29.99 a year with a 7-day free trial, $4.99 a month, or $59.99 once (US prices)'
+PREMIUM_PRICES = '$29.99 a year with a 7-day free trial for new subscribers, $4.99 a month, or $59.99 once (US prices)'
 # What Migrely is, in 40 to 60 words: the home page's definition and /llms.txt's summary (BRD D147).
 WHAT_IS = ('Migrely is a migraine and headache diary for Android. One tap starts an attack log, each month is drawn '
            'as a night sky, and your migraine days and medicine days are counted. It has no account and no internet '
@@ -476,7 +476,7 @@ HOME_FAQ = [
     ('Is Migrely free?',
      'Yes. Logging, your whole history, medications, reminders, backup and spreadsheet export, and every safety '
      'warning are free. Premium is optional: it adds only the doctor report and Insights, and its yearly plan starts with a 7-day free '
-     'trial.'),
+     'trial for new subscribers.'),
     ('Does Migrely need the internet?',
      'No. Migrely has no internet permission, so Android stops it from connecting. Logging, your history, reminders '
      'and export all work in airplane mode. Only Premium (buying, checking and restoring it) and rating the app go '
@@ -572,8 +572,9 @@ PREMIUM_LAYER = [
     'Spanish, Portuguese (Brazil), French or Uzbek',
     'Insights: triggers often logged with your migraines, and when they come',
 ]
-HOME_PRICE_NOTE = ('US prices. Google Play shows the price in your currency before you pay and handles the payment. '
-                   'The yearly plan\'s free trial is for new subscribers. Your whole history and every safety warning '
+HOME_PRICE_NOTE = ('US prices, in US dollars; local tax may be added. Google Play shows the price in your currency before you pay and handles the payment. '
+                   'The yearly plan\'s free trial is for new subscribers. Subscriptions renew until cancelled in Google Play; cancel '
+                   'before a trial ends and you are not charged. Your whole history and every safety warning '
                    'stay free with or without Premium.')
 
 
@@ -818,8 +819,8 @@ def privacy_check():
   <p>These are all the permissions Migrely asks for. Those in quotes appear in the list under those names. On
     phones with Google Play, billing may be listed too. “View network connections” is asked for only from version
     1.1.1; earlier versions ask for the other five.</p>
-  <p>“View network connections” is not the internet permission. It only lets an app see whether the phone is online;
-    it cannot connect. “Have full network access” is the internet permission, and Migrely does not have it.</p>
+  <p>“View network connections” is not the internet permission. That one lets an app see the phone's network state,
+    such as whether it is online. Migrely uses it only to see if the phone is online, and it cannot connect. “Have full network access” is the internet permission, and Migrely does not have it.</p>
   <div class="perms">{cards}</div>
   <h2>What can still leave my phone?</h2>
   <p>Without the internet permission, the app itself sends nothing over the internet. Three things are up to Android, Google Play or
