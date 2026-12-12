@@ -26,7 +26,7 @@ class StaticLayoutLabelMeasure(private val metrics: DisplayMetrics) : LabelMeasu
         }
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, widthPx)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            // The builder breaks lines simply by default, as the layout's TextView does.
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             .setIncludePad(true)
             .build()
