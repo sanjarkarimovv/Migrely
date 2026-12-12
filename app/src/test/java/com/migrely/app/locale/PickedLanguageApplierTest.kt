@@ -3,6 +3,7 @@ package com.migrely.app.locale
 import android.app.Activity
 import android.content.Context
 import com.migrely.app.datasource.notification.datasource.NotificationDataSource
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
@@ -15,12 +16,14 @@ class PickedLanguageApplierTest {
     private val formattingLocales: FormattingLocales = mock()
     private val notificationDataSource: NotificationDataSource = mock()
     private val activity: Activity = mock()
+    private val calls = mutableListOf<String>()
     private val onMainThread = mutableListOf<() -> Unit>()
 
     private fun applier(resumed: Activity?) = PickedLanguageApplier(
         context = context,
         formattingLocales = formattingLocales,
         notificationDataSource = notificationDataSource,
+        refreshWidgets = { calls += "widgets" },
         resumedActivity = { resumed },
         mainThread = { onMainThread += it }
     )
@@ -29,6 +32,9 @@ class PickedLanguageApplierTest {
     fun `When applied then channel names, then on the main thread formatters and screen`() {
         applier(activity).apply()
         verify(activity, never()).recreate()
+        verify(notificationDataSource).refreshChannelNames()
+        // The widgets are drawn in the new language off the main thread, with the channel names (BRD D316, EC-WID-15).
+        assertEquals(listOf("widgets"), calls)
 
         onMainThread.forEach { it() }
 
@@ -48,5 +54,6 @@ class PickedLanguageApplierTest {
 
         verify(formattingLocales).refresh(context)
         verify(notificationDataSource).refreshChannelNames()
+        assertEquals(listOf("widgets"), calls)
     }
 }

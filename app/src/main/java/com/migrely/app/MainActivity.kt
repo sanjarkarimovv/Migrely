@@ -160,9 +160,14 @@ class MainActivity : ComponentActivity() {
             builtWith = builtWith,
             current = { formattingLocales.fresh(applicationContext) },
             recreate = ::recreate,
-            // Android's notification settings name the channels in the new language too. Off the main thread: it asks
-            // the notification service for the channels.
-            languageChanged = { thread { locale.notificationDataSource().refreshChannelNames() } }
+            // Android's notification settings name the channels in the new language too, and the home-screen widgets
+            // read it (BRD D316). Off the main thread: both ask a system service.
+            languageChanged = {
+                thread {
+                    locale.notificationDataSource().refreshChannelNames()
+                    locale.homeWidgetRefresher().refreshAll()
+                }
+            }
         )
     }
 

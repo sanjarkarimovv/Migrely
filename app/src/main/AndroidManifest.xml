@@ -71,6 +71,22 @@
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
+        <!--
+            The "Migraine started" home-screen widget (BRD D316): a receiver and its provider XML, never a permission. Its
+            name in the picker is the launcher shortcut's. The phone's language change redraws its label (design D4).
+        -->
+        <receiver
+            android:name=".widget.StartAttackWidgetProvider"
+            android:exported="false"
+            android:label="@string/shortcut_start_attack">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/start_attack_widget" />
+        </receiver>
         <!-- Doctor reports in the cache, shared through the share sheet with a one-off read grant (BRD REP-F4, D85). -->
         <provider
             android:name="androidx.core.content.FileProvider"
