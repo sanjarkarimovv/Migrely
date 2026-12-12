@@ -1,7 +1,9 @@
-"""Prints the 8-week headache diary template to PDF, A4 and US Letter (BRD D139, D140).
+"""Prints the headache diary templates to PDF, A4 and US Letter: 8 weeks and 3 months (BRD D139, D140, D314).
 
-Run from the repo root when the template changes, then commit the PDFs:
-python3 website/make_diary_pdf.py
+Run from the repo root when a template changes, then commit the PDFs:
+python3 website/make_diary_pdf.py [8w|3m]
+Without an argument it makes both templates; a new run changes every PDF's creation date, so name the template you
+changed.
 It needs Google Chrome, at its macOS path unless CHROME names another. The site build only checks that the PDFs
 exist, so it needs no Chrome itself.
 """
@@ -13,16 +15,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-from build import DIARY_PDFS
+from build import DIARY_3M_PDFS, DIARY_PDFS
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / 'website' / 'public' / 'assets' / 'fonts'
 OUT = ROOT / 'website' / 'public' / 'headache-diary'
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 SIZES = {'a4': 'A4 landscape', 'letter': 'letter landscape'}
-PAGES = 6
-FOOTER = ('Free from migrely.health · A diary, not a medical device · Not reviewed by a clinician · '
-          'Updated 12 November 2026')
+# Each template: the weeks it covers, its title, its files, and the date in its footer.
+TEMPLATES = {
+    '8w': {'weeks': 8, 'title': '8 weeks', 'files': DIARY_PDFS, 'updated': '12 November 2026'},
+    '3m': {'weeks': 14, 'title': '3 months', 'files': DIARY_3M_PDFS, 'updated': '11 December 2026'},
+}
+FOOTER = 'Free from migrely.health · A diary, not a medical device · Not reviewed by a clinician · Updated {updated}'
 
 # The daily log's columns: heading, hint under it, width in percent.
 COLUMNS = [
@@ -71,14 +76,19 @@ th small { display: block; font-weight: 400; color: #333; font-size: 7.5pt; }
 '''
 
 
-def foot(n):
-    return f'<div class="foot"><span>{html.escape(FOOTER)}</span><span>Page {n} of {PAGES}</span></div>'
+def footer(template):
+    return FOOTER.format(updated=template['updated'])
 
 
-def how_to():
+def foot(n, template):
+    pages = template['weeks'] // 2 + 2
+    return f'<div class="foot"><span>{html.escape(footer(template))}</span><span>Page {n} of {pages}</span></div>'
+
+
+def how_to(template):
     # The warning signs are the app's Warning signs page word for word (BRD D171, issue #199).
     return f'''<section class="page">
-<div class="top"><h1>Headache diary · 8 weeks</h1>
+<div class="top"><h1>Headache diary · {template['title']}</h1>
   <div class="fill">Name <span></span> Start date <span></span></div></div>
 <div class="cols intro"><div>
   <h2>How to use it</h2>
@@ -88,7 +98,7 @@ def how_to():
       on past midnight, write "cont." under Started on the next day's row.</li>
     <li>Write every painkiller or headache medicine you take, prescribed or not, with the dose and time, and whether it
       helped. Include painkillers taken for other pain, such as period pain.</li>
-    <li>After each 4 weeks, fill in the summary on page 6. Bring the diary to your appointment. For longer, print
+    <li>After each 4 weeks, fill in the summary on page {template['weeks'] // 2 + 2}. Bring the diary to your appointment. For longer, print
       another copy.</li></ol>
   <p>UK guidance (NICE CG150) suggests keeping a headache diary for at least 8 weeks: how often, how long and how bad;
     other symptoms; all medicines; possible triggers; and any link to your period.</p>
@@ -128,22 +138,27 @@ def how_to():
   <p>These counts are for diagnosis; the everyday advice is lower: the NHS suggests not taking painkillers on more than
     2 days a week. Talk to your doctor, and don't stop or change medicines on your own.</p>
 </div></div>
-{foot(1)}</section>'''
+{foot(1, template)}</section>'''
 
 
-def log(n):
+def log(n, template):
     head = ''.join(f'<th style="width:{w}%">{html.escape(t)}<small>{html.escape(h)}</small></th>'
                    for t, h, w in COLUMNS)
     rows = ''.join('<tr>' + '<td></td>' * len(COLUMNS) + '</tr>' for _ in range(14))
     weeks = f'Weeks {2 * n - 1}–{2 * n}'
     return f'''<section class="page"><div class="top"><h2>{weeks}</h2><div class="fill">From <span></span></div></div>
 <table class="log"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>
-{foot(n + 1)}</section>'''
+{foot(n + 1, template)}</section>'''
 
 
-def summary():
+def summary_weeks(weeks):
+    """The summary's rows: every 4 weeks, the last row shorter when the weeks do not divide by 4."""
+    return [f'Weeks {a}–{min(a + 3, weeks)}' for a in range(1, weeks + 1, 4)]
+
+
+def summary(template):
     head = '<th style="width:13%"></th>' + ''.join(f'<th>{html.escape(t)}</th>' for t in SUMMARY)
-    rows = ''.join(f'<tr><th>{w}</th>' + '<td></td>' * len(SUMMARY) + '</tr>' for w in ['Weeks 1–4', 'Weeks 5–8'])
+    rows = ''.join(f'<tr><th>{w}</th>' + '<td></td>' * len(SUMMARY) + '</tr>' for w in summary_weeks(template['weeks']))
     lines = '<div class="lines">' + '<div></div>' * 6 + '</div>'
     return f'''<section class="page"><h1>Summary for your doctor</h1>
 <p>Count days, not doses: a day with two doses counts once, and a day with T and P counts under both, and once under
@@ -151,39 +166,46 @@ def summary():
 <table class="summary"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>
 <div class="cols" style="margin-top:6mm"><div><h2>Medicines I take to prevent headaches</h2>{lines}</div>
 <div><h2>Questions for my doctor</h2>{lines}</div></div>
-{foot(PAGES)}</section>'''
+{foot(template['weeks'] // 2 + 2, template)}</section>'''
 
 
-def document(size):
-    pages = [how_to()] + [log(n) for n in range(1, 5)] + [summary()]
+def document(size, template):
+    pages = [how_to(template)] + [log(n, template) for n in range(1, template['weeks'] // 2 + 1)] + [summary(template)]
     style = STYLE.replace('{fonts}', FONTS.as_uri()).replace('{size}', size)
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Headache diary · 8 weeks · '
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Headache diary · {template["title"]} · '
             f'Migrely</title><style>{style}</style></head><body>{"".join(pages)}</body></html>')
 
 
 def main():
+    wanted = sys.argv[1:] or list(TEMPLATES)
+    unknown = [name for name in wanted if name not in TEMPLATES]
+    if unknown:
+        sys.exit(f'Unknown template {unknown}: choose from {list(TEMPLATES)}.')
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for name, size in SIZES.items():
-            source = Path(tmp) / f'{name}.html'
-            source.write_text(document(size))
-            target = OUT / DIARY_PDFS[name]
-            run = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
-                                  f'--user-data-dir={tmp}/p', '--no-pdf-header-footer', f'--print-to-pdf={target}',
-                                  source.as_uri()], capture_output=True, text=True)
-            if run.returncode != 0:
-                sys.exit(f'Chrome failed for {name}:\n{run.stderr}')
-            # A page that overflows would print as an extra page.
-            pages = len(re.findall(rb'/Type\s*/Page(?!s)', target.read_bytes()))
-            if pages != PAGES:
-                sys.exit(f'{target.name} has {pages} pages, not {PAGES}.')
-            # The page-1 footer must stay on page 1: a box that grows too long pushes it off while the page count
-            # stays the same (#200).
-            first = subprocess.run(['pdftotext', '-f', '1', '-l', '1', str(target), '-'], capture_output=True,
-                                   text=True).stdout
-            if FOOTER.split(' · ')[-1] not in first:
-                sys.exit(f'{target.name}: the footer is not on page 1. Page 1 overflows: rebalance its columns.')
-            print('wrote', target.relative_to(ROOT))
+        for key in wanted:
+            template = TEMPLATES[key]
+            pages_wanted = template['weeks'] // 2 + 2
+            for name, size in SIZES.items():
+                source = Path(tmp) / f'{key}-{name}.html'
+                source.write_text(document(size, template))
+                target = OUT / template['files'][name]
+                run = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run',
+                                      f'--user-data-dir={tmp}/p', '--no-pdf-header-footer',
+                                      f'--print-to-pdf={target}', source.as_uri()], capture_output=True, text=True)
+                if run.returncode != 0:
+                    sys.exit(f'Chrome failed for {key} {name}:\n{run.stderr}')
+                # A page that overflows would print as an extra page.
+                pages = len(re.findall(rb'/Type\s*/Page(?!s)', target.read_bytes()))
+                if pages != pages_wanted:
+                    sys.exit(f'{target.name} has {pages} pages, not {pages_wanted}.')
+                # The page-1 footer must stay on page 1: a box that grows too long pushes it off while the page count
+                # stays the same (#200).
+                first = subprocess.run(['pdftotext', '-f', '1', '-l', '1', str(target), '-'], capture_output=True,
+                                       text=True).stdout
+                if footer(template).split(' · ')[-1] not in first:
+                    sys.exit(f'{target.name}: the footer is not on page 1. Page 1 overflows: rebalance its columns.')
+                print('wrote', target.relative_to(ROOT))
 
 
 if __name__ == '__main__':
