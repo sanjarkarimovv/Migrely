@@ -78,6 +78,8 @@
   on the installed APKs (not `:app:connectedDebugAndroidTest`, which uninstalls the app). API 36 strings for 7
   locales, with code points: `migrely-work/t103/icu-api36.txt`. API 36 en-GB writes "12–30 September 2026" with no
   space around the dash, unlike ICU4J 78's thin spaces; the test compares with the device's interval, so it holds.
+  API 26 (Migrely_API_26 on port 5570): 2/2 green, `icu-api26.txt`. API 26 en-GB has no-break spaces around the
+  dash ("12 – 30 September 2026"); de, es, pt-BR, fr and uz match API 36.
 - [x] 4.2 Extend `ReportLanguagesFittingTest` with every month-table cell, ranges included, in 6 languages on A4 and
   Letter. Each cell is one line, and no line ends inside a word. Record the header line count; ux expects 1.
   - Negative control: a build without the no-break step breaks the uz range.
@@ -92,11 +94,17 @@
   `ReportPdfGlyphsTest` (4/4): one range cell per language through the app's formatter, U+00A0 and U+2011 found.
   4.4: 24 months, 900 migraines with notes: at most 50 pages, the month table keeps its 25 rows (by identity after
   `fittedBlocks`), migraines and notes shortened with their two notes.
+  After the walk fix (5.2): 156/156, with the new orphan-heading test. `:designsystem:connectedDebugAndroidTest`:
+  77 run, 7 skipped, 1 failed: `MonthSkyCalendarTest.leadingEmptyDaysPushTheFirstDayToItsWeekday` (day 1 and day 4
+  tops differ by 3 dp). It fails the same at font 100% and with the display override reset; the diff does not touch
+  `designsystem`, so it is not this change's. Reported to main.
 
 ## 5. Verify
 
-- [ ] 5.1 Run the gate. Verify: `./gradlew assembleDebug test ktlintCheck detekt lint` exits 0, with the log saved.
-- [ ] 5.2 Device walk on emulator-5570 (API 36), plus one report on API 26. Make:
+- [x] 5.1 Run the gate. Verify: `./gradlew assembleDebug test ktlintCheck detekt lint` exits 0, with the log saved.
+  Done: `nice -n 19 ./gradlew --max-workers=2 assembleDebug test ktlintCheck detekt lint` exit 0, BUILD SUCCESSFUL
+  (`migrely-work/t103/gate-1.log`); 4731 JVM tests, 0 failures (report domain 57, data 49, app 510).
+- [x] 5.2 Device walk on emulator-5570 (API 36), plus one report on API 26. Make:
   - 3-month reports in en, de and uz, viewed at 100% zoom;
   - one report from 25 Nov to 5 Dec;
   - 12- and 24-month custom ranges;
@@ -104,7 +112,17 @@
   Check the rows against History's month summaries and the summary totals. Look at the spacing between the summary,
   the "Month by month" heading and the calendar (ux §5).
   Verify: the PDFs and a notes file are in the evidence folder.
-- [ ] 5.3 `:app:checkReleasePermissions` passes, unchanged. Verify: the command exits 0.
+  Done: `migrely-work/t103/walk-notes.md` (14 rows), PDFs in `pdfs/`, renders in `shots/`. 3 months in en, de and
+  uz; 25 Nov to 5 Dec in en, de and uz; one day each; one month; 12 and 24 months; rows equal History's October and
+  September; rows add up to the totals in 5 PDFs; 200% font and landscape give pixel-identical pages; greyscale
+  render. Found and fixed: the 12-month report left "Calendar" alone at the foot of page 1 (ux §5's worry). A heading
+  now keeps 72 pt or the whole of what follows, whichever is taller (`ReportPageLayout.keptBelow`, 06ffdb47), with an
+  instrumented test that was red before. Not walked: TalkBack, rotation and process death (the report screen is
+  unchanged), paywall and restore (no billing code in the diff), a real printer, and the 1.8.0 cached file.
+  The migraine in progress was a forced state: attack mode hides History, so the walk set the end to NULL in the
+  database with the report screen open.
+- [x] 5.3 `:app:checkReleasePermissions` passes, unchanged. Verify: the command exits 0.
+  Done: BUILD SUCCESSFUL (`migrely-work/t103/permissions.log`). No manifest or dependency change in the diff.
 - [ ] 5.4 code-reviewer, then qa-engineer on the diff (time-boxed, handbook §1a). Verify: the review and the Go/No-Go
   record are linked in the PR.
 
