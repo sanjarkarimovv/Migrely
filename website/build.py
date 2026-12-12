@@ -58,7 +58,7 @@ DIARY_PDFS = {'a4': 'migrely-headache-diary-a4.pdf', 'letter': 'migrely-headache
 # The 3-month version, 14 weeks with the same fields (BRD D314).
 DIARY_3M_PDFS = {'a4': 'migrely-headache-diary-3-month-a4.pdf', 'letter': 'migrely-headache-diary-3-month-letter.pdf'}
 # /migraine-appointment-checklist/ (BRD D314): its facts come from the same fact pack as the diary's (checked 4 November).
-APPT_REVIEWED = ('2026-11-04', '4 November 2026')
+APPT_REVIEWED = ('2026-12-12', '12 December 2026')
 APPT_TITLE = 'Migraine and headache appointment checklist: what to bring to your doctor'
 # The home page's promo video and its poster in /assets/video/ (BRD D146). /assets/ is cached for a year, so a new cut
 # gets a new name (EC-WEB-20). It is made in marketing/video/promo-v3, outside the repo, from real app screens only.
@@ -1218,6 +1218,8 @@ APPT_SOURCES = [
     ('The Migraine Trust, Keeping a headache diary',
      'https://migrainetrust.org/live-with-migraine/self-management/keeping-a-migraine-diary/'),
     ('The Migraine Trust, Menstrual migraine', MT_MENSTRUAL),
+    ('The Migraine Trust, Migraine attack triggers',
+     'https://migrainetrust.org/live-with-migraine/self-management/common-triggers/'),
 ]
 
 
@@ -1241,7 +1243,8 @@ def appointment_checklist():
   <h2>What should my diary show?</h2>
   <p>NICE lists what to record: how often headaches come, how long each lasts and how bad it is, any other symptoms,
     every medicine taken to relieve the headaches, prescribed or bought over the counter, possible triggers, and any
-    link to your period. Use this list to check that your diary has everything before you go.</p>
+    link to your period.</p>
+  <p>This checklist adds a few practical details to NICE's list. Use it to check your diary before you go.</p>
   <ul><li><strong>How often:</strong> the date of every headache, and a line on pain-free days too.</li>
     <li><strong>How long:</strong> when each headache started and stopped.</li>
     <li><strong>How bad:</strong> mild, moderate or severe, or a number up to 10.</li>
@@ -1256,9 +1259,10 @@ def appointment_checklist():
     called medication-overuse headache. Don't stop or change medicines without talking to your doctor.</p>
   <p><a href="/medication-overuse-headache/">More on medication-overuse headache</a>.</p>
   <h2>How do I sum up my diary before the appointment?</h2>
-  <p>Add up each month's headache days and the days you took each kind of medicine for an attack. Count days, not
-    doses: a day with two doses counts once. Then write down the medicines you take to prevent headaches, and your
-    questions. The last page of Migrely's free printable diary has boxes for these counts, and for your questions.</p>
+  <p>Add up the headache days and the days you took each kind of painkiller or headache medicine, including any you
+    took for other pain, such as period pain. Count days, not doses: a day with two doses of one medicine counts once.</p>
+  <p>Then write down the medicines you take to prevent headaches, and your questions. The last page of Migrely's free
+    printable diary has boxes for these counts, for each 4 weeks, and for your questions.</p>
   <h2>What if I have kept a diary for less than 8 weeks?</h2>
   <p>Bring what you have, and tell your doctor how long you kept it. NICE suggests at least 8 weeks, and at least 2
     menstrual cycles if your headaches seem linked to your period. Your doctor decides whether more is needed, and may
@@ -1306,8 +1310,6 @@ MOH_SOURCES = [
     ('NHS, Meningitis', NHS_MENINGITIS),
     ('The Migraine Trust, Medication overuse headache',
      'https://migrainetrust.org/understand-migraine/types-of-migraine/medication-overuse-headache/'),
-    ('American Migraine Foundation, Medication overuse headache',
-     'https://americanmigrainefoundation.org/resource-library/medication-overuse-headache/'),
     ('American Migraine Foundation, Medication overuse headache: a patient guide (PDF)',
      'https://americanmigrainefoundation.org/wp-content/uploads/2024/09/2203_AMF_Medication_Overuse_V5_Digital.pdf'),
     ('Diener HC and others, The Lancet Neurology, 2019: medication overuse headache (abstract)',
