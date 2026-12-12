@@ -40,6 +40,7 @@ import com.migrely.app.premium.PremiumStartChecks
 import com.migrely.app.start.StartEntryPoint
 import com.migrely.app.subscription.domain.model.RefreshPremiumRequestDomainModel
 import com.migrely.app.ui.main.AppNavHost
+import com.migrely.app.ui.main.LaunchTapRule
 import com.migrely.app.ui.main.VisitTapAction
 import com.migrely.app.ui.main.VisitTapRule
 import com.migrely.app.ui.main.di.AppNavHostDependencies
@@ -105,6 +106,8 @@ class MainActivity : ComponentActivity() {
     private val darkThemeUiResolver = DarkThemeUiResolver()
 
     private val visitTapRule = VisitTapRule()
+
+    private val launchTapRule = LaunchTapRule()
 
     private val premiumStartChecks = PremiumStartChecks(
         refresh = {
@@ -194,7 +197,11 @@ class MainActivity : ComponentActivity() {
             }
         // Honour the shortcut only until the start is decided; a recreated activity restores its back stack instead.
         // A recreation while the splash still waits has decided nothing yet, so it keeps the shortcut (review I2).
-        val startAttack = startsWithOnboarding == null && intent?.action == ACTION_START_ATTACK
+        val startAttack = launchTapRule.startsAttack(
+            action = intent?.action,
+            flags = intent?.flags ?: 0,
+            startDecided = startsWithOnboarding != null
+        )
         // Opened to log a migraine, by the shortcut or the daily reminder: nothing holds that up (BRD D76).
         val openedToLog = startAttack ||
             intent?.getBooleanExtra(NotificationDataSourceImpl.EXTRA_DISMISS_DAILY, false) == true
@@ -387,7 +394,7 @@ class MainActivity : ComponentActivity() {
         NotificationDataSourceImpl.EXTRA_OPEN_DOCTOR_REPORT,
         false
     ) == true &&
-        intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+        launchTapRule.isTap(intent.flags)
 
     /**
      * The visit reminder's tap (design D6): Home, then History, which opens the report through its own premium gate.
