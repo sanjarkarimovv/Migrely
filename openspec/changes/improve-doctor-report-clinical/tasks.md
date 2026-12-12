@@ -33,7 +33,7 @@
 
 ## 2. Data
 
-- [ ] 2.1 Add the `ReportText` keys `HeadingMonths`, `ColumnMonth` and `ColumnDaysInReport`. `ReportDocumentMapper` adds
+- [x] 2.1 Add the `ReportText` keys `HeadingMonths`, `ColumnMonth` and `ColumnDaysInReport`. `ReportDocumentMapper` adds
   the heading and `Table([Month 1.2f, Days in this report 1f, Migraine days 1f, Days with attack medication 1.4f])`
   after the summary. The table has no `shortenedNote`. Empty months get "Nothing logged" in both count cells.
   JVM tests:
@@ -42,7 +42,9 @@
   - empty months;
   - integer formatting in de and fr.
   Verify: `./gradlew :features:report:data:test` green.
-- [ ] 2.2 Add `ReportDateTimeFormatter.formatMonthPart(from, to, locale)`, injected as a function the way
+  Done: 6 new `ReportDocumentMapperTest` cases (order, weights and no `shortenedNote`, rows with ranges and "Nothing
+  logged", one day each, single month, de and fr integers), red before the mapper change, green after.
+- [x] 2.2 Add `ReportDateTimeFormatter.formatMonthPart(from, to, locale)`, injected as a function the way
   `bestDateTimePattern` is (design D2). The steps are: format in UTC, then `letters`, then the no-break step
   (U+0020 and U+2009 become U+00A0, "-" becomes U+2011). The app passes
   `DateIntervalFormat.getInstance("yMMMMd", locale)`. JVM tests with a fake formatter:
@@ -51,13 +53,20 @@
   - none for whole months;
   - no U+0020, U+2009 or "-" left in a range cell.
   Verify: `./gradlew :features:report:data:test` green, and a build without the no-break step turns the last test red.
+  Done: data 49/49. Which rows get a range is asserted in the mapper test with a recording fake. Negative control: the
+  no-break step removed turns the 3 `formatMonthPart` tests red (49 run, 3 failed), then restored. The app passes
+  `DateIntervalFormat.getInstance("yMMMMd", locale)` with `TimeZone.GMT_ZONE` (`ReportModule.monthDaysInterval`).
 
 ## 3. Strings
 
-- [ ] 3.1 Add `pdf_heading_months`, `pdf_col_month` and `pdf_col_days_in_report` from ux §2 to `features/report/ui`
+- [x] 3.1 Add `pdf_heading_months`, `pdf_col_month` and `pdf_col_days_in_report` from ux §2 to `features/report/ui`
   `values`, `-de`, `-es`, `-pt`, `-fr` and `-uz` (Uzbek in the new alphabet, D312). Map them in
   `app/.../ResourceReportStrings.kt`. Verify: the gate's translation check passes, and removing one `-uz` key turns it
   red.
+  Done: the ux §2 text in all 6 files. Robolectric `ReportPdfLanguagesTest` asserts them per language, the German count
+  headers (EC-REP-32), and each range equal to ICU's interval after `UzbekLetters` and the no-break step. Negative
+  control: `pdf_col_month` removed from `values-uz` turns that test red and `:features:report:ui:lintDebug` fails with
+  `MissingTranslation`; restored.
 
 ## 4. Layout checks (instrumented)
 

@@ -18,6 +18,8 @@ import com.migrely.app.report.domain.model.ReportDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationCategoryDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
+import com.migrely.app.report.domain.model.ReportMonthCountsDomainModel
+import com.migrely.app.report.domain.model.ReportMonthRowDomainModel
 import com.migrely.app.report.domain.model.ReportNoteDomainModel
 import com.migrely.app.report.domain.model.ReportPainLevelDomainModel
 import com.migrely.app.report.domain.model.ReportTagDomainModel
@@ -86,8 +88,8 @@ class ReportDocumentMapper(private val reportDateTimeFormatter: ReportDateTimeFo
                 maxPages = MAXIMUM_REPORT_PAGES,
                 credit = if (report.includeCredit) text(ReportText.Credit) else null,
                 blocks =
-                summary(report) + calendar(report) + attacks(attacksTable) + medications(report) +
-                    notes(report, attacksTable)
+                summary(report) + monthTable(report) + calendar(report) + attacks(attacksTable) +
+                    medications(report) + notes(report, attacksTable)
             )
         }
 
@@ -174,6 +176,50 @@ class ReportDocumentMapper(private val reportDateTimeFormatter: ReportDateTimeFo
             maximumFractionDigits = 1
             isGroupingUsed = false
         }.format(value)
+
+        /**
+         * "Month by month" when the period touches two or more months (D315): numbers only, never shortened, by ux's
+         * weights (M1), so every header and cell is one line in all six languages on A4 and Letter.
+         */
+        private fun monthTable(report: ReportDomainModel): List<ReportBlockDataModel> =
+            if (report.monthRows.isEmpty()) {
+                emptyList()
+            } else {
+                listOf(
+                    ReportBlockDataModel.Heading(text(ReportText.HeadingMonths)),
+                    ReportBlockDataModel.Table(
+                        columns = listOf(
+                            ReportColumnDataModel(text(ReportText.ColumnMonth), 1.2f),
+                            ReportColumnDataModel(text(ReportText.ColumnDaysInReport), 1f),
+                            ReportColumnDataModel(text(ReportText.MigraineDays), 1f),
+                            ReportColumnDataModel(text(ReportText.MedicationDays), 1.4f)
+                        ),
+                        rows = report.monthRows.map(::row)
+                    )
+                )
+            }
+
+        /** A month in part names its dates, read before its count (medical D4, ux M2). */
+        private fun row(row: ReportMonthRowDomainModel): List<String> {
+            val month = if (row.isWholeMonth) {
+                reportDateTimeFormatter.formatMonth(row.month, locale)
+            } else {
+                reportDateTimeFormatter.formatMonthPart(row.dates.from, row.dates.to, locale)
+            }
+            return listOf(month, integer(row.daysInReport)) + countsOf(row.counts)
+        }
+
+        /** No record is not the same as no migraine, so an empty month says so in both cells (D81, ux M3). */
+        private fun countsOf(counts: ReportMonthCountsDomainModel): List<String> = when (counts) {
+            ReportMonthCountsDomainModel.NothingLogged -> List(2) { text(ReportText.LegendNothing) }
+            is ReportMonthCountsDomainModel.Counted -> listOf(
+                integer(counts.migraineDays),
+                integer(counts.medicationDays)
+            )
+        }
+
+        private fun integer(value: Int): String =
+            NumberFormat.getIntegerInstance(locale).format(value)
 
         private fun calendar(report: ReportDomainModel): List<ReportBlockDataModel> = listOf(
             ReportBlockDataModel.Heading(text(ReportText.HeadingCalendar)),

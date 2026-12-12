@@ -1,6 +1,9 @@
 package com.migrely.app.di
 
 import android.content.Context
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
 import android.text.format.DateFormat
 import androidx.core.content.FileProvider
 import com.migrely.app.architecture.domain.UseCaseExecutor
@@ -42,6 +45,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
 import javax.inject.Singleton
 
 /** The doctor report (change add-doctor-report, BRD D81–D85). One repository serves every repository interface. */
@@ -138,5 +144,22 @@ internal fun reportDateTimeFormatter(is24HourFormat: () -> Boolean) = ReportDate
     weekdayInitial = UzbekLetters::initial,
     bestDateTimePattern = { locale, skeleton ->
         DateFormat.getBestDateTimePattern(locale, skeleton)
-    }
+    },
+    dateInterval = ::monthDaysInterval
 )
+
+private const val MONTH_DAYS_SKELETON = "yMMMMd"
+
+/**
+ * ICU's interval of two dates of one month, month in full ("12 – 30 September 2026", one date when they are the same;
+ * BRD D315 (3), ux M2). Both dates are taken at midnight in UTC and written in UTC, so no phone zone moves them.
+ */
+private fun monthDaysInterval(from: LocalDate, to: LocalDate, locale: Locale): String {
+    val format = DateIntervalFormat.getInstance(MONTH_DAYS_SKELETON, locale).apply {
+        timeZone = TimeZone.GMT_ZONE
+    }
+    return format.format(DateInterval(epochMillisOf(from), epochMillisOf(to)))
+}
+
+private fun epochMillisOf(date: LocalDate): Long =
+    date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()

@@ -71,6 +71,9 @@
     <string name="pdf_fifteen_days">A month with 15 or more migraine days</string>
     <string name="pdf_yes">Yes</string>
     <string name="pdf_no">No</string>
+    <string name="pdf_heading_months">Month by month</string>
+    <string name="pdf_col_month">Month</string>
+    <string name="pdf_col_days_in_report">Days in this report</string>
     <string name="pdf_heading_calendar">Calendar</string>
     <string name="pdf_legend_nothing">Nothing logged</string>
     <string name="pdf_legend_pain_free">Pain-free</string>

@@ -22,11 +22,19 @@ class ReportDateTimeFormatterTest {
         "yMMMd" to "d MMM y",
         "yMMMM" to "MMMM 'de' y"
     )
+    private val intervals = mutableListOf<Triple<LocalDate, LocalDate, Locale>>()
+
+    /** What ICU gives for 12 to 30 September 2026 in Uzbek: U+2009 around the dash, a hyphen before the month. */
+    private var interval = "12\u2009–\u200930-sentabr, 2026"
     private val classUnderTest = ReportDateTimeFormatter(
         is24HourFormat = { is24Hour },
         bestDateTimePattern = { locale, skeleton ->
             asked += locale to skeleton
             patterns.getValue(skeleton)
+        },
+        dateInterval = { from, to, locale ->
+            intervals += Triple(from, to, locale)
+            interval
         }
     )
 
@@ -97,13 +105,66 @@ class ReportDateTimeFormatterTest {
             is24HourFormat = { is24Hour },
             letters = { text, locale -> "${locale.language}:$text" },
             weekdayInitial = { day, _ -> day.name.take(2) },
-            bestDateTimePattern = { _, skeleton -> patterns.getValue(skeleton) }
+            bestDateTimePattern = { _, skeleton -> patterns.getValue(skeleton) },
+            dateInterval = { _, _, _ -> "" }
         )
 
         assertEquals("En:October de 2026", lettered.formatMonth(YearMonth.of(2026, 10), Locale.US))
         assertEquals("en:20 Oct 2026", lettered.formatDate(LocalDate.of(2026, 10, 20), Locale.US))
         assertEquals("en:2:30\u00A0PM", lettered.formatTime(AFTERNOON, Locale.US))
         assertEquals("WE", lettered.formatWeekdayInitial(DayOfWeek.WEDNESDAY, Locale.US))
+    }
+
+    /** A month in part names its days on one line that never breaks (BRD D315 (3), EC-REP-38, ux M2). */
+    @Test
+    fun `When naming a month in part then the interval of its dates, made no-break`() {
+        val uzbek = Locale.forLanguageTag("uz")
+
+        val part = classUnderTest.formatMonthPart(
+            LocalDate.of(2026, 9, 12),
+            LocalDate.of(2026, 9, 30),
+            uzbek
+        )
+
+        assertEquals(
+            listOf(Triple(LocalDate.of(2026, 9, 12), LocalDate.of(2026, 9, 30), uzbek)),
+            intervals
+        )
+        assertEquals("12\u00A0–\u00A030\u2011sentabr,\u00A02026", part)
+    }
+
+    @Test
+    fun `Given any spacing ICU gives then no space, thin space or hyphen is left to break at`() {
+        interval = "September 12 – 30, 2026 a-b\u2009c"
+
+        val part = classUnderTest.formatMonthPart(
+            LocalDate.of(2026, 9, 12),
+            LocalDate.of(2026, 9, 30),
+            Locale.US
+        )
+
+        assertEquals(false, part.any { it == ' ' || it == '\u2009' || it == '-' })
+        assertEquals("September\u00A012\u00A0–\u00A030,\u00A02026\u00A0a\u2011b\u00A0c", part)
+    }
+
+    /** The language's own letters come first, so a space or hyphen they write is made no-break too (D312 (4)). */
+    @Test
+    fun `Given the app's letters then the interval goes through them before the no-break step`() {
+        val lettered = ReportDateTimeFormatter(
+            is24HourFormat = { is24Hour },
+            letters = { text, locale -> "${locale.language} $text-x" },
+            bestDateTimePattern = { _, skeleton -> patterns.getValue(skeleton) },
+            dateInterval = { _, _, _ -> "1 December 2026" }
+        )
+
+        assertEquals(
+            "en\u00A01\u00A0December\u00A02026\u2011x",
+            lettered.formatMonthPart(
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 1),
+                Locale.UK
+            )
+        )
     }
 
     @Test

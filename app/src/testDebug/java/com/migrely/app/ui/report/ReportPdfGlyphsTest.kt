@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
+import com.migrely.app.di.reportDateTimeFormatter
 import com.migrely.app.locale.ResourceReportStrings
 import com.migrely.app.report.data.strings.ReportCount
 import com.migrely.app.report.data.strings.ReportText
 import com.migrely.app.report.domain.model.ReportBuiltInTagDomainModel
+import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,6 +85,30 @@ class ReportPdfGlyphsTest {
     fun `The no-break spaces have glyphs, and are not skipped`() {
         assertEquals(emptyList<String>(), missing("2:30\u00A0PM 12:27\u202FPM « a »"))
         assertTrue(texts("fr").any { it.contains('\u00A0') })
+    }
+
+    /**
+     * A month in part is one no-break word (D315 (3), ux M2): its U+00A0 and, in Uzbek, U+2011 must have glyphs, never
+     * a box. One range cell per language, made as the app makes it.
+     */
+    @Test
+    fun `Every month-in-part range cell has its glyphs, no-break spaces and hyphen too`() {
+        val formatter = reportDateTimeFormatter { true }
+        val ranges = LANGUAGES.associateWith {
+            formatter.formatMonthPart(
+                LocalDate.of(2026, 9, 12),
+                LocalDate.of(2026, 9, 30),
+                Locale.forLanguageTag(it)
+            )
+        }
+
+        val missing = ranges.flatMap { (language, range) ->
+            missing(range).map { "$language U+%04X in \"$range\"".format(it.codePointAt(0)) }
+        }
+
+        assertEquals(emptyList<String>(), missing)
+        assertTrue(ranges.toString(), ranges.values.all { it.contains('\u00A0') })
+        assertTrue(ranges.toString(), ranges.getValue("uz").contains('\u2011'))
     }
 
     /** The check can fail: a private-use character has no glyph in any system font. */

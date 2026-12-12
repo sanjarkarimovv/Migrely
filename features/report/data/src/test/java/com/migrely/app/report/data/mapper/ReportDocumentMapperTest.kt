@@ -15,7 +15,9 @@ import com.migrely.app.report.domain.model.ReportLanguageDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationCategoryDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationDomainModel
 import com.migrely.app.report.domain.model.ReportMedicationKindDomainModel
+import com.migrely.app.report.domain.model.ReportMonthCountsDomainModel
 import com.migrely.app.report.domain.model.ReportMonthDomainModel
+import com.migrely.app.report.domain.model.ReportMonthRowDomainModel
 import com.migrely.app.report.domain.model.ReportNoteDomainModel
 import com.migrely.app.report.domain.model.ReportPainLevelDomainModel
 import com.migrely.app.report.domain.model.ReportSummaryDomainModel
@@ -51,6 +53,21 @@ private val SUMMARY = ReportSummaryDomainModel(
     chronic = false
 )
 
+private fun monthRow(month: Int, from: Int, to: Int, counts: ReportMonthCountsDomainModel) =
+    ReportMonthRowDomainModel(
+        YearMonth.of(2026, month),
+        ReportDatesDomainModel(LocalDate.of(2026, month, from), LocalDate.of(2026, month, to)),
+        counts
+    )
+
+/** The spec's 3-month report made on 11 December 2026: 12 September to 11 December (D315). */
+private val MONTH_ROWS = listOf(
+    monthRow(9, 12, 30, ReportMonthCountsDomainModel.Counted(4, 3)),
+    monthRow(10, 1, 31, ReportMonthCountsDomainModel.Counted(9, 7)),
+    monthRow(11, 1, 30, ReportMonthCountsDomainModel.NothingLogged),
+    monthRow(12, 1, 11, ReportMonthCountsDomainModel.Counted(2, 2))
+)
+
 private fun attack(zone: ZoneId, end: Instant?) = ReportAttackDomainModel(
     start = Instant.parse("2026-10-20T04:00:00Z"),
     zone = zone,
@@ -72,12 +89,13 @@ private fun report(
     notes: List<ReportNoteDomainModel> = emptyList(),
     attacks: List<ReportAttackDomainModel> =
         listOf(attack(TASHKENT, Instant.parse("2026-10-20T06:15:00Z"))),
-    includeCredit: Boolean = true
+    includeCredit: Boolean = true,
+    monthRows: List<ReportMonthRowDomainModel> = emptyList()
 ) = ReportDomainModel(
     dates = ReportDatesDomainModel(LocalDate.of(2026, 7, 26), LocalDate.of(2026, 10, 25)),
     madeOn = LocalDate.of(2026, 10, 25),
     summary = SUMMARY,
-    monthRows = emptyList(),
+    monthRows = monthRows,
     months = listOf(
         ReportMonthDomainModel(
             YearMonth.of(2026, 10),
@@ -112,8 +130,16 @@ private fun bestPattern(locale: Locale, skeleton: String): String = when (skelet
 class ReportDocumentMapperTest {
     private var locale: Locale = Locale.UK
     private var is24Hour = true
+    private val intervals = mutableListOf<Pair<LocalDate, LocalDate>>()
     private val classUnderTest = ReportDocumentMapper(
-        ReportDateTimeFormatter(is24HourFormat = { is24Hour }, bestDateTimePattern = ::bestPattern)
+        ReportDateTimeFormatter(
+            is24HourFormat = { is24Hour },
+            bestDateTimePattern = ::bestPattern,
+            dateInterval = { from, to, _ ->
+                intervals += from to to
+                "${from.dayOfMonth}to${to.dayOfMonth}${from.month}"
+            }
+        )
     )
 
     private fun document(
@@ -501,5 +527,100 @@ class ReportDocumentMapperTest {
 
         assertEquals("5,9 (18 days in all)", facts[0].value)
         assertEquals("2,9 (9 days in all)", facts[2].value)
+    }
+
+    @Test
+    fun `Given months then Month by month after the summary and before the calendar (D315)`() {
+        val blocks = blocks(report(monthRows = MONTH_ROWS))
+
+        assertEquals(
+            listOf(
+                "Title",
+                "Paragraph",
+                "Heading",
+                "Facts",
+                "Heading",
+                "Table",
+                "Heading",
+                "HeatMap"
+            ),
+            blocks.take(8).map { it::class.simpleName }
+        )
+        assertEquals(ReportBlockDataModel.Heading("Month by month"), blocks[4])
+        assertEquals(ReportBlockDataModel.Heading("Calendar"), blocks[6])
+    }
+
+    @Test
+    fun `Given months then four columns by ux's weights, never shortened`() {
+        val table = blocks(report(monthRows = MONTH_ROWS))[5] as ReportBlockDataModel.Table
+
+        assertEquals(
+            listOf(
+                "Month" to 1.2f,
+                "Days in this report" to 1f,
+                "Migraine days" to 1f,
+                "Days with attack medication" to 1.4f
+            ),
+            table.columns.map { it.title to it.weight }
+        )
+        assertNull(table.shortenedNote)
+        assertNull(table.follows)
+    }
+
+    /** Whole months keep the calendar's title; a month in part names its dates; no record is "Nothing logged". */
+    @Test
+    fun `Given months then each row's month, days and counts, a range for a month in part`() {
+        val table = blocks(report(monthRows = MONTH_ROWS))[5] as ReportBlockDataModel.Table
+
+        assertEquals(
+            listOf(
+                listOf("12to30SEPTEMBER", "19", "4", "3"),
+                listOf("October 2026", "31", "9", "7"),
+                listOf("November 2026", "30", "Nothing logged", "Nothing logged"),
+                listOf("1to11DECEMBER", "11", "2", "2")
+            ),
+            table.rows
+        )
+        assertEquals(
+            listOf(
+                LocalDate.of(2026, 9, 12) to LocalDate.of(2026, 9, 30),
+                LocalDate.of(2026, 12, 1) to LocalDate.of(2026, 12, 11)
+            ),
+            intervals
+        )
+    }
+
+    @Test
+    fun `Given one day of each month then a range of that one day each (EC-REP-38)`() {
+        val rows = listOf(
+            monthRow(11, 30, 30, ReportMonthCountsDomainModel.Counted(0, 0)),
+            monthRow(12, 1, 1, ReportMonthCountsDomainModel.Counted(1, 0))
+        )
+
+        val table = blocks(report(monthRows = rows))[5] as ReportBlockDataModel.Table
+
+        assertEquals(listOf("30to30NOVEMBER", "1to1DECEMBER"), table.rows.map { it.first() })
+        assertEquals(listOf("1", "1"), table.rows.map { it[1] })
+    }
+
+    @Test
+    fun `Given one month then no Month by month, and the calendar follows the summary`() {
+        val blocks = blocks(report())
+
+        assertEquals(ReportBlockDataModel.Heading("Calendar"), blocks[4])
+        assertTrue(blocks.none { it == ReportBlockDataModel.Heading("Month by month") })
+        assertEquals(emptyList<Pair<LocalDate, LocalDate>>(), intervals)
+    }
+
+    @Test
+    fun `Given German or French then the counts are the locale's integers`() {
+        listOf(Locale.GERMANY, Locale.FRANCE).forEach {
+            locale = it
+
+            val table = blocks(report(monthRows = MONTH_ROWS))[5] as ReportBlockDataModel.Table
+
+            assertEquals(listOf("31", "9", "7"), table.rows[1].drop(1))
+            assertEquals(listOf("11", "2", "2"), table.rows[3].drop(1))
+        }
     }
 }
