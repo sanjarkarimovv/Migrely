@@ -57,9 +57,9 @@ choose.
 
 From version 1.4.0, the last page of the PDF report for your doctor carries one small line of plain text: "Made with
 Migrely, a personal migraine diary app. Not a medical device. migrely.health". From version 1.7.0 you choose the
-language of the report (English, German, Spanish, Portuguese (Brazil) or French), and this line is printed in that
-language: the English wording here is one of five, and the other four say the same, including that Migrely is not a
-medical device. The line has no logo, link or code of its own and no tracking, and it adds nothing you entered. It is
+language of the report (English, German, Spanish, Portuguese (Brazil), French or, from version 1.8.0, Uzbek), and this
+line is printed in that language: the English wording here is one of six, and the other five say the same, including
+that Migrely is not a medical device. The line has no logo, link or code of its own and no tracking, and it adds nothing you entered. It is
 on by default, and you can turn it off with the switch in Doctor report. The first page of the report has always said
 "Made with Migrely" with the date it was made, and from version 1.7.0 it is printed in the report's language too; that
 stays when the switch is off.
