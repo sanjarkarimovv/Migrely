@@ -4,7 +4,7 @@
 - Gate: `./gradlew assembleDebug test ktlintCheck detekt lint`.
 - Evidence goes in `migrely-work/pdf-clinical-t103/`.
 - UX: `docs/ux/t103-month-table.md` (M1 weights, M2 partial-month range, M3 "Nothing logged", §4 tests).
-- Before task 3: medical-reviewer passes the 5 translations in ux §2.
+- Strings: medical PASS 2026-12-12 (med-wave1b), all 6 languages.
 
 ## 0. Review before code
 
@@ -12,11 +12,10 @@
   reads, the final English for the 3 new keys, and the check that "Nothing logged" reads right in a count cell.
   Verify: the file exists on this branch.
   Done: 631c94d2.
-- [ ] 0.2 medical-reviewer PASS on the 3 new keys, the 3 reused keys in their new place, the no-trend rule (D315 (5))
+- [x] 0.2 medical-reviewer PASS on the 3 new keys, the 3 reused keys in their new place, the no-trend rule (D315 (5))
   and the partial-month range (D4).
-  English: D1–D3 PASS, and D4 FIX designed in ux M2 (2026-12-12). Still open: the 5 translations of ux §2, sent by
-  main.
-  Verify: the PASS is recorded in `docs/ux/t103-month-table.md`.
+  Done: English D1–D3 PASS, D4 FIX (2026-12-12). medical PASS 2026-12-12 (med-wave1b): the 5 translations of ux §2
+  (de, es, pt-BR, fr, uz) and the M2 range, which resolves D4. Relayed by main.
 
 ## 1. Domain
 
@@ -44,7 +43,8 @@
   `bestDateTimePattern` is (design D2). The steps are: format in UTC, then `letters`, then the no-break step
   (U+0020 and U+2009 become U+00A0, "-" becomes U+2011). The app passes
   `DateIntervalFormat.getInstance("yMMMMd", locale)`. JVM tests with a fake formatter:
-  - a range for the first, the last and the current month, and a single day;
+  - a range for the first, the last and the current month, and a single day; assert on the dates passed to the
+    formatter, never on hard-coded spacing;
   - none for whole months;
   - no U+0020, U+2009 or "-" left in a range cell.
   Verify: `./gradlew :features:report:data:test` green, and a build without the no-break step turns the last test red.
@@ -58,7 +58,8 @@
 
 ## 4. Layout checks (instrumented)
 
-- [ ] 4.1 Real ICU on API 36: the en-GB, de and uz strings of the scenarios in "A month in part names its dates". Record
+- [ ] 4.1 Real ICU on API 36: the en-GB, de and uz cells of the scenarios in "A month in part names its dates" equal
+  `DateIntervalFormat` output for those dates after `letters` and the no-break step (no hard-coded spacing). Record
   what API 26 gives. Verify: the test is green on emulator-5570, and the API 26 strings are saved in the evidence
   folder.
 - [ ] 4.2 Extend `ReportLanguagesFittingTest` with every month-table cell, ranges included, in 6 languages on A4 and
